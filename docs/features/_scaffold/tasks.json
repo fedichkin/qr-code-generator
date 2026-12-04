@@ -1,0 +1,68 @@
+{
+  "slug": "_scaffold",
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Створити проєкт Vite + React + TypeScript (strict) на pnpm, структуру src/{app,core,features,shared/ui,shared/styles}, alias @/ і base '/qr-code-generator/'",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "`pnpm install` і `pnpm build` проходять; `vite preview` віддає index.html; src/app/main.tsx монтує порожній App; packageManager зафіксовано в package.json",
+      "files_hint": ["package.json", "pnpm-lock.yaml", "index.html", "vite.config.ts", "tsconfig.json", "src/app/main.tsx", "src/app/App.tsx", "src/core/", "src/features/", "src/shared/ui/", "src/shared/styles/", ".gitignore"]
+    },
+    {
+      "id": "S2",
+      "title": "Підключити Vitest + Testing Library (jsdom) і smoke-тести: App рендериться; core/result.ts працює",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`pnpm test` (vitest run) зелений: smoke-тест рендеру App і юніт-тест Result-типу в src/core проходять",
+      "files_hint": ["vitest.config.ts", "src/test/setup.ts", "src/app/App.test.tsx", "src/core/result.ts", "src/core/result.test.ts"]
+    },
+    {
+      "id": "S3",
+      "title": "Підключити Playwright (Chromium) проти `vite preview` і e2e smoke: сторінка відкривається, заголовок видно",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`pnpm test:e2e` зелений локально; webServer у playwright.config.ts збирає й піднімає preview з base-шляхом",
+      "files_hint": ["playwright.config.ts", "e2e/smoke.spec.ts"]
+    },
+    {
+      "id": "S4",
+      "title": "Налаштувати ESLint (flat config: typescript-eslint, react-hooks, no-restricted-imports для src/core) + Prettier + typecheck",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`pnpm lint`, `pnpm typecheck`, `pnpm format:check` зелені; правило межі core перевірено навмисним порушенням (import react у src/core падає), порушення прибрано",
+      "files_hint": ["eslint.config.js", ".prettierrc", ".prettierignore"]
+    },
+    {
+      "id": "S5",
+      "title": "Закласти дизайн-токени (CSS-змінні теплої пастельної палітри, відступи, типографіка) і глобальні стилі",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "tokens.css і global.css імпортовано в src/app/main.tsx; App використовує лише var(--…) через App.module.css; `pnpm build` зелений",
+      "files_hint": ["src/shared/styles/tokens.css", "src/shared/styles/global.css", "src/app/App.module.css"]
+    },
+    {
+      "id": "S6",
+      "title": "Додати GitHub Actions workflow: typecheck → lint → format:check → test → build → test:e2e; деплой dist/ на GitHub Pages з main",
+      "layer": "scaffold",
+      "deps": ["S2", "S3", "S4"],
+      "acs": [],
+      "dod": "ci.yml валідний (actionlint, якщо доступний); кожна команда в ньому збігається з build_cmd/test_cmd/lint_cmd у docs/architecture-map.md і проходить локально",
+      "files_hint": [".github/workflows/ci.yml"]
+    },
+    {
+      "id": "S7",
+      "title": "Написати CLAUDE.md з конвенцій фундаменту (структура, правило залежностей, команди, тести, стилі)",
+      "layer": "scaffold",
+      "deps": ["S1", "S4", "S5"],
+      "acs": [],
+      "dod": "CLAUDE.md відображає docs/architecture-map.md §Conventions і §Stack, посилається на ADR-0001…0004; команди в ньому збігаються з package.json",
+      "files_hint": ["CLAUDE.md"]
+    }
+  ]
+}
