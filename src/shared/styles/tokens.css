@@ -1,0 +1,71 @@
+/*
+ * Design tokens — the single source of visual values (architecture map §Frontend / UI foundation).
+ * Components reference these via var(--…) only; no hard-coded colors in *.module.css.
+ * Palette: warm pastels.
+ */
+:root {
+  /* color — surfaces */
+  --color-bg: #fdf8f3;
+  --color-surface: #fffdfa;
+  --color-surface-muted: #f7ede3;
+  --color-border: #ead9c8;
+
+  /* color — text */
+  --color-text: #3d322b;
+  --color-text-muted: #7a6a5e;
+  --color-text-on-accent: #3d322b;
+
+  /* color — accents (warm pastels) */
+  --color-accent: #f4b393;
+  --color-accent-strong: #e8936b;
+  --color-peach: #fcd5b5;
+  --color-apricot: #f9c89b;
+  --color-rose: #f4c2c2;
+  --color-butter: #fbe7a1;
+  --color-sage: #cfe0c3;
+
+  /* color — feedback */
+  --color-warning-bg: #fff1cc;
+  --color-warning-text: #7a5300;
+  --color-error-bg: #fbdcd6;
+  --color-error-text: #8c2f1f;
+  --color-focus-ring: #e8936b;
+
+  /* spacing (4px scale) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* typography */
+  --font-family-base:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-size-xxl: 2.25rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.2;
+  --line-height-base: 1.5;
+
+  /* shape */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  /* elevation */
+  --shadow-sm: 0 1px 2px rgb(61 50 43 / 0.08);
+  --shadow-md: 0 4px 16px rgb(61 50 43 / 0.1);
+
+  /* layout */
+  --content-max-width: 72rem;
+}

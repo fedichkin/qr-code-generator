@@ -1,2 +1,23 @@
 .claude/*.local.md
 .worktrees/
+
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# misc
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
