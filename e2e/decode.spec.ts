@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import jsQR from 'jsqr';
-import { PNG } from 'pngjs';
+import { decodePreview } from './support/decode';
 
 /*
  * spec §6 NFR «Читабельність актуального коду» + sad.md §10 QG-1: a screenshot of the current code
@@ -19,15 +18,6 @@ const SAMPLES: [string, string][] = [
   ['the maximum length (504 bytes)', MAX_LENGTH],
   ['line feeds', 'line one\nline two\n'],
 ];
-
-/** Screenshot of the preview element → decoded text and bytes, or null when nothing is found. */
-async function decodePreview(page: Page, name: string) {
-  const png = PNG.sync.read(await page.getByRole('img', { name, exact: true }).screenshot());
-  const result = jsQR(new Uint8ClampedArray(png.data), png.width, png.height, {
-    inversionAttempts: 'attemptBoth',
-  });
-  return result && { text: result.data, bytes: result.binaryData };
-}
 
 function field(page: Page) {
   return page.getByRole('textbox', { name: 'Text or link' });

@@ -9,8 +9,8 @@ files_hint: ["e2e/support/decode.ts", "e2e/decode.spec.ts", "e2e/live-preview.sp
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05 F3"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — e2e AC-06/AC-06b: декодувати відновлений код і порівняти з вмістом поля

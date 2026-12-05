@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { decodePreview } from './support/decode';
 
 // SCR-01 transitions in real Chromium against the production build (screens.md, ADR-0005).
 const TOO_LONG = 'a'.repeat(505); // 504 UTF-8 bytes is the limit (ADR-0009)
@@ -157,6 +158,7 @@ test('AC-06: shortening outdated content back under the limit shows the current 
 }) => {
   await field(page).fill('https://example.dev');
   const old = await svgOf(page, 'current');
+  expect((await decodePreview(page, NAME.current))?.text).toBe('https://example.dev');
   await field(page).fill(TOO_LONG);
   await expect(preview(page, 'stale')).toBeVisible();
 
@@ -164,6 +166,7 @@ test('AC-06: shortening outdated content back under the limit shows the current 
 
   await expect(preview(page, 'current')).toBeVisible();
   expect(await svgOf(page, 'current')).not.toBe(old);
+  expect((await decodePreview(page, NAME.current))?.text).toBe(await field(page).inputValue());
   await expectNoExplanation(page);
 });
 
@@ -177,6 +180,9 @@ test('AC-06b: shortening from the no-code state shows the current code of the ne
   for (let i = 0; i < 2; i++) await field(page).press('Backspace');
 
   await expect(preview(page, 'current')).toBeVisible();
+  const value = await field(page).inputValue();
+  expect(value).toBe(TOO_LONG.slice(0, -2));
+  expect((await decodePreview(page, NAME.current))?.text).toBe(value);
   await expectNoExplanation(page);
 });
 

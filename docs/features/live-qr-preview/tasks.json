@@ -340,7 +340,7 @@
         "e2e/live-preview.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t17-e2e-decode-restored-code.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",
