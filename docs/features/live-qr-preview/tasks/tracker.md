@@ -11,7 +11,7 @@
 | T1 | Додати `StyleSettings`, `HexColor` і `DEFAULT_STYLE` у `src/core/style` | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T2 | Додати `uqr` і адаптер `encodeContent` з межею 2331 байт UTF-8 у `src/core/qr` | domain | Fedichkin Denis | M | — | done | COMMIT |
 | T3 | Реалізувати `renderSvg(code, style)` з полем тиші 4 модулі в `src/core/render` | domain | Fedichkin Denis | S | T1, T2 | done | COMMIT |
-| T4 | Реалізувати `editorReducer` і стани `PreviewState` у `src/core/preview` | domain | Fedichkin Denis | M | T1, T2 | todo | — |
+| T4 | Реалізувати `editorReducer` і стани `PreviewState` у `src/core/preview` | domain | Fedichkin Denis | M | T1, T2 | done | COMMIT |
 | T5 | Створити фічу `content-input`: багаторядкове поле й зарезервований live-слот пояснення | ui | Fedichkin Denis | M | — | done | COMMIT |
 | T6 | Створити фічу `qr-preview`: чотири стани, смуга-приглушення й текстова назва стану | ui | Fedichkin Denis | M | T4 | todo | — |
 | T7 | Зібрати сторінку в `App`: `useReducer(editorReducer)`, демо-код, скидання на `pageshow`, розкладка | wiring | Fedichkin Denis | M | T3, T4, T5, T6 | todo | — |

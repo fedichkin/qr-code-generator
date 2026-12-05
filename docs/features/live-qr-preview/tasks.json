@@ -75,7 +75,7 @@
         "src/core/preview/"
       ],
       "file": "docs/features/live-qr-preview/tasks/t04-core-preview-reducer.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

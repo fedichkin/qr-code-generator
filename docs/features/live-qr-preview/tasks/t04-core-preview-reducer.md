@@ -9,8 +9,8 @@ files_hint: ["src/core/preview/"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 101 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Реалізувати `editorReducer` і стани `PreviewState` у `src/core/preview`
