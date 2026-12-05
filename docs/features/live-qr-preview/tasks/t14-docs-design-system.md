@@ -9,8 +9,8 @@ files_hint: ["docs/design-system.md", "docs/features/live-qr-preview/screens.md"
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"   # measured: 35 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T14 — Оновити `docs/design-system.md`: демо-код замість текст-підказки, нові компоненти й токени в інвентарі

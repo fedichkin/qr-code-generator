@@ -256,5 +256,5 @@ updated_at: "2026-12-05"
 
 | Component | Why no existing primitive fits | Registered in design-system |
 |---|---|---|
-| ContentInput (`src/features/content-input/`) | В інвентарі немає жодного поля введення чи inline-помилки (`src/shared/ui/` порожня); це фіча, а не спільний примітив, бо поле потрібне лише одній фічі (ADR-0004, ADR-0003 проєкту). Складається з підпису, багаторядкового поля фіксованої висоти й зарезервованого слота пояснення (`aria-live="polite"`). | pending |
-| QrPreview (`src/features/qr-preview/`) | В інвентарі немає компонента для показу коду; потрібні чотири стани (`current`, `demo`, `stale`, `none`) зі смугою-приглушенням, фіксованим квадратом і `role="img"` + `aria-label` (ADR-0004, ADR-0006). Потрібен лише одній фічі, тож живе в `src/features/`. | pending |
+| ContentInput (`src/features/content-input/`) | В інвентарі немає жодного поля введення чи inline-помилки (`src/shared/ui/` порожня); це фіча, а не спільний примітив, бо поле потрібне лише одній фічі (ADR-0004, ADR-0003 проєкту). Складається з підпису, багаторядкового поля фіксованої висоти й зарезервованого слота пояснення (`aria-live="polite"`). | yes |
+| QrPreview (`src/features/qr-preview/`) | В інвентарі немає компонента для показу коду; потрібні чотири стани (`current`, `demo`, `stale`, `none`) зі смугою-приглушенням, фіксованим квадратом і `role="img"` + `aria-label` (ADR-0004, ADR-0006). Потрібен лише одній фічі, тож живе в `src/features/`. | yes |

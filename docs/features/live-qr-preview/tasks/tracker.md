@@ -21,6 +21,6 @@
 | T11 | Перевірити в e2e доступність чотирьох станів (axe), CLS = 0 і відсутність дій отримання коду | tests | Fedichkin Denis | M | T7 | done | COMMIT |
 | T12 | Перевірити в e2e, що вміст не залишає браузер: адреса, сховище, мережа, перезавантаження, «Назад/Вперед» | tests | Fedichkin Denis | S | T7, T8 | done | COMMIT |
 | T13 | Декодувати в CI п'ять зразків актуального коду й переконатися, що демо-код і застарілий код не декодуються | tests | Fedichkin Denis | M | T7 | done | COMMIT |
-| T14 | Оновити `docs/design-system.md`: демо-код замість текст-підказки, нові компоненти й токени в інвентарі | docs | Fedichkin Denis | S | T5, T6, T7 | todo | — |
+| T14 | Оновити `docs/design-system.md`: демо-код замість текст-підказки, нові компоненти й токени в інвентарі | docs | Fedichkin Denis | S | T5, T6, T7 | done | COMMIT |
 
 **Total:** 14 tasks, ~9.5 person-days (S ≈ 0.5 d, M ≈ 0.75 d).
