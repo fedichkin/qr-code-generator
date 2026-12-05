@@ -461,7 +461,7 @@
         "docs/features/live-qr-preview/test-plan.md"
       ],
       "file": "docs/features/live-qr-preview/tasks/t25-narrow-test-plan-ac07-ac09.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T26",

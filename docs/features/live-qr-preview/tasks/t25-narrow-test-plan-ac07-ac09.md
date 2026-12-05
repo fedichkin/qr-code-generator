@@ -9,8 +9,8 @@ files_hint: ["docs/features/live-qr-preview/test-plan.md"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05-2 F13, F16"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T25 — Звузити рядки test-plan AC-07 і AC-09 до фактичного покриття
@@ -36,5 +36,5 @@ step: "—"
 
 ## Definition of Done
 
-- [ ] Рядки AC-07 (e2e) і AC-09 (unit) у `test-plan.md` описують фактичне покриття
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті
+- [x] Рядки AC-07 (e2e) і AC-09 (unit) у `test-plan.md` описують фактичне покриття
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті

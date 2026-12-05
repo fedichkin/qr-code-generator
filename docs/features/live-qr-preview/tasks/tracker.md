@@ -32,7 +32,7 @@
 | T22 | Вимкнути поліфіл modulepreload Vite, що суперечить CSP `connect-src 'none'` | infra | Fedichkin Denis | S | — | done | COMMIT |
 | T23 | Виправити в дизайн-каноні джерело тексту помилки: `CoreError.code` → текст фічі | docs | Fedichkin Denis | S | — | done | COMMIT |
 | T24 | Відформатувати кореневий `CONTEXT.md` prettier, щоб CI-етап format:check був зеленим | docs | Fedichkin Denis | S | — | done | COMMIT |
-| T25 | Звузити рядки test-plan AC-07 і AC-09 до фактичного покриття | docs | Fedichkin Denis | S | — | todo | — |
+| T25 | Звузити рядки test-plan AC-07 і AC-09 до фактичного покриття | docs | Fedichkin Denis | S | — | done | COMMIT |
 | T26 | Поведінкова перевірка відсутності поліфіла modulepreload замість regex по бандлу | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T27 | `retries: 0` у проєкті Playwright `latency` | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T28 | Адаптер `encodeContent` перетворює виняток `uqr` на `err(TOO_LONG)` | domain | Fedichkin Denis | S | — | done | COMMIT |
