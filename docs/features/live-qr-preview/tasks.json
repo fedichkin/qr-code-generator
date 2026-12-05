@@ -33,7 +33,7 @@
         "pnpm-lock.yaml"
       ],
       "file": "docs/features/live-qr-preview/tasks/t02-core-qr-adapter.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

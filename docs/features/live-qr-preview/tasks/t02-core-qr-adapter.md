@@ -9,8 +9,8 @@ files_hint: ["src/core/qr/", "package.json", "pnpm-lock.yaml"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 66 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Додати `uqr` і адаптер `encodeContent` з межею 2331 байт UTF-8 у `src/core/qr`
