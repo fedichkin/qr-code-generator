@@ -358,7 +358,7 @@
         "e2e/latency.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t18-e2e-huge-paste-after-current.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",

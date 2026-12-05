@@ -111,30 +111,60 @@ test('p95 ≤ 100 ms just below the capacity limit (typing up to 504 bytes)', as
   expect(p95).toBeLessThanOrEqual(BUDGET_MS);
 });
 
+/**
+ * Append `length` characters the way a paste does (native setter + input event) and time it to
+ * the next painted frame.
+ */
+function pasteTimed(page: Page, length: number): Promise<number> {
+  return page.evaluate(async (count) => {
+    const textarea = document.querySelector('textarea')!;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+    const start = performance.now();
+    setValue.call(textarea, textarea.value + 'p'.repeat(count));
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+    return performance.now() - start;
+  }, length);
+}
+
+const MEGABYTE = 1024 * 1024;
+
 test('a 1 MB paste shows the explanation within 1 s, untruncated, and the page stays responsive', async ({
   page,
 }) => {
   const field = await openThrottled(page);
-  const size = 1024 * 1024;
 
-  // Set the value the way a paste does (native setter + input event) and time it to the next frame.
-  const elapsed = await page.evaluate(async (length) => {
-    const textarea = document.querySelector('textarea')!;
-    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
-    const start = performance.now();
-    setValue.call(textarea, 'p'.repeat(length));
-    textarea.dispatchEvent(new Event('input', { bubbles: true }));
-    await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-    return performance.now() - start;
-  }, size);
+  const elapsed = await pasteTimed(page, MEGABYTE);
 
   console.log(`1 MB paste → explanation: ${elapsed.toFixed(1)} ms`);
   expect(elapsed).toBeLessThanOrEqual(1000);
   await expect(page.getByText(TOO_LONG_TEXT)).toBeVisible();
   await expect(page.getByRole('img', { name: 'No QR code' })).toBeVisible();
-  expect(await field.inputValue()).toHaveLength(size);
+  expect(await field.inputValue()).toHaveLength(MEGABYTE);
 
   await field.press('End');
   await field.press('q');
-  expect(await field.inputValue()).toHaveLength(size + 1);
+  expect(await field.inputValue()).toHaveLength(MEGABYTE + 1);
+});
+
+test('a 1 MB paste after a current code shows the outdated code within 1 s, untruncated', async ({
+  page,
+}) => {
+  const field = await openThrottled(page);
+  const link = 'https://example.dev/portfolio';
+  await field.fill(link);
+  const current = page.getByRole('img', { name: 'QR code for your text', exact: true });
+  const lastCode = await current.locator('svg').evaluate((svg) => svg.outerHTML);
+
+  const elapsed = await pasteTimed(page, MEGABYTE);
+
+  console.log(`current → 1 MB paste → outdated: ${elapsed.toFixed(1)} ms`);
+  expect(elapsed).toBeLessThanOrEqual(1000);
+  const outdated = page.getByRole('img', { name: 'Outdated QR code', exact: true });
+  await expect(outdated).toBeVisible();
+  expect(await outdated.locator('svg').evaluate((svg) => svg.outerHTML)).toBe(lastCode);
+  await expect(page.getByText(TOO_LONG_TEXT)).toBeVisible();
+  const value = await field.inputValue();
+  expect(value).toHaveLength(link.length + MEGABYTE);
+  expect(value.startsWith(link)).toBe(true);
 });

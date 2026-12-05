@@ -25,7 +25,7 @@
 | T15 | Обмежити код версією 17 (504 байти UTF-8): новий ADR замість ADR-0002, прибрати `test.fail` R1 | domain | Fedichkin Denis | M | — | done | COMMIT |
 | T16 | e2e-семплер кадрів для AC-07: жоден кадр не показує неприглушений код для іншого вмісту | tests | Fedichkin Denis | M | T15 | done | COMMIT |
 | T17 | e2e AC-06/AC-06b: декодувати відновлений код і порівняти з вмістом поля | tests | Fedichkin Denis | S | T15 | done | COMMIT |
-| T18 | e2e: вставка 1 МБ після актуального коду дає «Outdated QR code» за ≤ 1 с без обрізання тексту | tests | Fedichkin Denis | S | T15 | todo | — |
+| T18 | e2e: вставка 1 МБ після актуального коду дає «Outdated QR code» за ≤ 1 с без обрізання тексту | tests | Fedichkin Denis | S | T15 | done | COMMIT |
 | T19 | App-тест: вміст-розмітка (`<script>`, `<img onerror>`) не потрапляє в DOM прев'ю | tests | Fedichkin Denis | S | — | todo | — |
 | T20 | Ізолювати тести затримки в окремий проєкт Playwright (`workers: 1`) і вимагати реальних записів Event Timing | tests | Fedichkin Denis | M | T15, T18 | todo | — |
 | T21 | Позитивний контроль: недимований демо-код декодується, приглушений — ні | tests | Fedichkin Denis | S | T17 | todo | — |

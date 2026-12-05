@@ -9,8 +9,8 @@ files_hint: ["e2e/latency.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05 F4"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T18 — e2e: вставка 1 МБ після актуального коду дає «Outdated QR code» за ≤ 1 с без обрізання тексту
