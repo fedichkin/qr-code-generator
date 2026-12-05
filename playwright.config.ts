@@ -28,6 +28,9 @@ export default defineConfig({
       testMatch: /latency\.spec\.ts/,
       dependencies: ['chromium'],
       workers: 1,
+      // A budget overrun that passes on a retry would only show up as flaky and keep CI green
+      // (review F18): a latency measurement gets exactly one attempt.
+      retries: 0,
     },
   ],
   webServer: {

@@ -487,7 +487,7 @@
         "playwright.config.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t27-latency-no-retries.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T28",

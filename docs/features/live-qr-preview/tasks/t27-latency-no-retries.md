@@ -9,8 +9,8 @@ files_hint: ["playwright.config.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05-2 F18"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T27 — `retries: 0` у проєкті Playwright `latency`
@@ -35,5 +35,5 @@ spec §6 NFR затримки; перше рев'ю F6.
 
 ## Definition of Done
 
-- [ ] Проєкт `latency` має `retries: 0` незалежно від `CI`
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті
+- [x] Проєкт `latency` має `retries: 0` незалежно від `CI`
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті

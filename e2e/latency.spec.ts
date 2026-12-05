@@ -30,6 +30,10 @@ const TOO_LONG_TEXT = 'Text is too long for a QR code. Shorten it to update the 
 
 test.describe.configure({ mode: 'serial' });
 
+test('latency budgets get no retries, even on CI — a retry would hide a budget overrun (review F18)', () => {
+  expect(test.info().project.retries).toBe(0);
+});
+
 async function openThrottled(page: Page) {
   await page.goto('./');
   const cdp = await page.context().newCDPSession(page);
