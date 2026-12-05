@@ -12,7 +12,7 @@
 
   /* color — text */
   --color-text: #3d322b;
-  --color-text-muted: #7a6a5e;
+  --color-text-muted: #6f5f53; /* ≥ 4.5:1 on --color-surface-muted (WCAG AA) */
   --color-text-on-accent: #3d322b;
 
   /* color — accents (warm pastels) */

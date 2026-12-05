@@ -218,7 +218,7 @@
         "pnpm-lock.yaml"
       ],
       "file": "docs/features/live-qr-preview/tasks/t11-e2e-a11y-layout.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
