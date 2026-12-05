@@ -9,8 +9,8 @@ files_hint: ["src/core/qr/qr.ts", "src/core/qr/qr.test.ts", "e2e/decode.spec.ts"
 owner: "Fedichkin Denis"
 estimate: "M"
 origin: "review-2026-12-05 F1"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Обмежити код версією 17 (504 байти UTF-8): новий ADR замість ADR-0002, прибрати `test.fail` R1

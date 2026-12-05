@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 // spec §6 NFR «Доступність» + «Стабільність розкладки», AC-08, AC-11 (screens.md SCR-01).
-const TOO_LONG = 'a'.repeat(2332);
+const TOO_LONG = 'a'.repeat(505); // 504 UTF-8 bytes is the limit (ADR-0009)
 const TOO_LONG_TEXT = 'Text is too long for a QR code. Shorten it to update the code.';
 
 type State = 'current' | 'demo' | 'stale' | 'none';

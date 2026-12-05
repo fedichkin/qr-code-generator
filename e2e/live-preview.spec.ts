@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // SCR-01 transitions in real Chromium against the production build (screens.md, ADR-0005).
-const TOO_LONG = 'a'.repeat(2332); // 2331 UTF-8 bytes is the limit (ADR-0002)
+const TOO_LONG = 'a'.repeat(505); // 504 UTF-8 bytes is the limit (ADR-0009)
 const TOO_LONG_TEXT = 'Text is too long for a QR code. Shorten it to update the code.';
 const NAME = {
   current: 'QR code for your text',

@@ -30,7 +30,7 @@ feature_size: "M"
 |---|---|---|
 | `EditorState` / `PreviewState` (`demo` \| `current` \| `stale` \| `none`) | `src/core/preview` | [ADR-0005](./adr/0005-model-preview-states-as-pure-core-reducer.md) |
 | `StyleSettings`, `HexColor`, `DEFAULT_STYLE` | `src/core/style` | [ADR-0007](./adr/0007-keep-style-settings-as-flat-typed-record.md) |
-| `QrCode` (матриця + типи модулів від `uqr`) | `src/core/qr` | [ADR-0001](./adr/0001-use-uqr-behind-matrix-adapter.md), [ADR-0002](./adr/0002-encode-utf8-bytes-ecc-m-up-to-version-40.md) |
+| `QrCode` (матриця + типи модулів від `uqr`) | `src/core/qr` | [ADR-0001](./adr/0001-use-uqr-behind-matrix-adapter.md), [ADR-0002](./adr/0002-encode-utf8-bytes-ecc-m-up-to-version-40.md), [ADR-0009](./adr/0009-cap-qr-version-at-17-for-phone-preview.md) |
 
 Ці типи не серіалізуються й не переживають перезавантаження сторінки.
 

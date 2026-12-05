@@ -14,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
  * apart so they never overlap.
  */
 
-const MAX_CONTENT_BYTES = 2331; // ADR-0002
+const MAX_CONTENT_BYTES = 504; // ADR-0009
 const BUDGET_MS = 100;
 const KEYSTROKES = 50;
 const MIN_REPORTED_MS = 16;
@@ -98,14 +98,14 @@ test('p95 ≤ 100 ms for ≈ 500 characters', async ({ page }) => {
   expect(p95).toBeLessThanOrEqual(BUDGET_MS);
 });
 
-test('p95 ≤ 100 ms just below the capacity limit (typing up to 2331 bytes)', async ({ page }) => {
+test('p95 ≤ 100 ms just below the capacity limit (typing up to 504 bytes)', async ({ page }) => {
   const field = await openThrottled(page);
   await field.fill('w'.repeat(MAX_CONTENT_BYTES - KEYSTROKES));
   await field.press('End');
 
   const p95 = await measure(page, typing(KEYSTROKES));
 
-  console.log(`latency p95 2331 bytes: ${p95.toFixed(1)} ms`);
+  console.log(`latency p95 ${MAX_CONTENT_BYTES} bytes: ${p95.toFixed(1)} ms`);
   expect(await field.inputValue()).toHaveLength(MAX_CONTENT_BYTES);
   await expect(page.getByRole('img', { name: 'QR code for your text' })).toBeVisible();
   expect(p95).toBeLessThanOrEqual(BUDGET_MS);

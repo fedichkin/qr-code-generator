@@ -7,7 +7,7 @@ vi.mock('uqr', { spy: true });
 const UQR_OPTIONS = {
   ecc: 'M',
   minVersion: 1,
-  maxVersion: 40,
+  maxVersion: 17,
   boostEcc: false,
   border: 0,
 } as const;
@@ -26,29 +26,29 @@ afterEach(() => {
 });
 
 describe('MAX_CONTENT_BYTES', () => {
-  it('is 2331 UTF-8 bytes (ECC M, versions 1–40, ADR-0002)', () => {
-    expect(MAX_CONTENT_BYTES).toBe(2331);
+  it('is 504 UTF-8 bytes (ECC M, versions 1–17, ADR-0009)', () => {
+    expect(MAX_CONTENT_BYTES).toBe(504);
   });
 
-  it('(a) matches what uqr itself can hold: 2331 bytes encode, 2332 bytes throw', () => {
-    const fits = Array.from(utf8('a'.repeat(2331)));
-    const overflows = Array.from(utf8('a'.repeat(2332)));
+  it('(a) matches what uqr itself can hold: 504 bytes encode, 505 bytes throw', () => {
+    const fits = Array.from(utf8('a'.repeat(504)));
+    const overflows = Array.from(utf8('a'.repeat(505)));
 
-    expect(uqr.encode(fits, UQR_OPTIONS).version).toBe(40);
+    expect(uqr.encode(fits, UQR_OPTIONS).version).toBe(17);
     expect(() => uqr.encode(overflows, UQR_OPTIONS)).toThrow();
   });
 });
 
 describe('encodeContent — the length limit', () => {
-  it('(b) returns ok for exactly 2331 bytes', () => {
-    const code = encodeOk('a'.repeat(2331));
+  it('(b) returns ok for exactly 504 bytes', () => {
+    const code = encodeOk('a'.repeat(504));
 
-    expect(code.version).toBe(40);
-    expect(code.size).toBe(177);
+    expect(code.version).toBe(17);
+    expect(code.size).toBe(85);
   });
 
-  it('(b) returns too-long for 2332 bytes without calling uqr', () => {
-    const result = encodeContent('a'.repeat(2332));
+  it('(b) returns too-long for 505 bytes without calling uqr', () => {
+    const result = encodeContent('a'.repeat(505));
 
     expect(result).toEqual({
       ok: false,
@@ -57,8 +57,8 @@ describe('encodeContent — the length limit', () => {
     expect(uqr.encode).not.toHaveBeenCalled();
   });
 
-  it('counts UTF-8 bytes, not UTF-16 units: 1166 Cyrillic letters (2332 bytes) are too long', () => {
-    const content = 'ж'.repeat(1166);
+  it('counts UTF-8 bytes, not UTF-16 units: 253 Cyrillic letters (506 bytes) are too long', () => {
+    const content = 'ж'.repeat(253);
     expect(content.length).toBeLessThanOrEqual(MAX_CONTENT_BYTES);
 
     const result = encodeContent(content);
@@ -67,8 +67,8 @@ describe('encodeContent — the length limit', () => {
     expect(uqr.encode).not.toHaveBeenCalled();
   });
 
-  it('accepts 1165 Cyrillic letters (2330 bytes)', () => {
-    expect(encodeContent('ж'.repeat(1165)).ok).toBe(true);
+  it('accepts 252 Cyrillic letters (504 bytes)', () => {
+    expect(encodeContent('ж'.repeat(252)).ok).toBe(true);
   });
 
   it('rejects a 1 MB paste by string length alone, without TextEncoder or uqr', () => {

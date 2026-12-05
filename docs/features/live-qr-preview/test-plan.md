@@ -20,7 +20,7 @@ feature_size: "M"
 
 | Level | Scope | Strategy (generic — no tool names) |
 |---|---|---|
-| Unit | Чисте ядро `src/core`: адаптер `encodeContent` і межа 2331/2332 байти, `isBlankContent`, `renderSvg` (поле тиші), `editorReducer` і всі переходи `PreviewState`, декодування матриці зразків. | У пам'яті, без браузера. Бібліотека матриці `uqr` працює всередині процесу й не мокається: межа місткості прив'язана до справжньої бібліотеки (R6). |
+| Unit | Чисте ядро `src/core`: адаптер `encodeContent` і межа 504/505 байт, `isBlankContent`, `renderSvg` (поле тиші), `editorReducer` і всі переходи `PreviewState`, декодування матриці зразків. | У пам'яті, без браузера. Бібліотека матриці `uqr` працює всередині процесу й не мокається: межа місткості прив'язана до справжньої бібліотеки (R6). |
 | Integration | <!-- N/A: фіча не має власної зовнішньої залежності (сховища, кешу, черги) — `data-model.md`: змін схеми немає, стан лише в пам'яті сторінки; бібліотека матриці вже перевіряється без моків на рівні unit --> N/A | — |
 | Contract | <!-- N/A: зовнішнього інтерфейсу немає (`contracts/api-sync-report.md`) --> N/A | — |
 | E2E | Покривається рівнем E2E-through-UI: окремого API чи точки входу без UI немає. | — |
@@ -41,7 +41,7 @@ feature_size: "M"
 | AC-03 (happy) | `dimmed example code cannot be decoded from a screenshot` | e2e-through-UI | Спроба програмно декодувати знімок прев'ю в стані демо-коду провалюється |
 | AC-04 (happy) | `blank or whitespace-only content returns the preview to the example code` | unit | `''`, пробіли, переноси, таби й NBSP (набір `trim()`) дають `demo` без помилки; `'a '` дає `current` |
 | AC-04 (happy) | `clearing the field brings back the example code without an error message` | e2e-through-UI | Після стирання вмісту прев'ю знову «Example QR code», а слот пояснення порожній |
-| AC-05 (error) | `content one byte over capacity is rejected as too long` | unit | `encodeContent` на справжній бібліотеці кодує 2331 байт UTF-8 і повертає помилку «задовгий» на 2332 байтах |
+| AC-05 (error) | `content one byte over capacity is rejected as too long` | unit | `encodeContent` на справжній бібліотеці кодує 504 байти UTF-8 (версія 17) і повертає помилку «задовгий» на 505 байтах (ADR-0009) |
 | AC-05 (error) | `too-long content after a current code keeps that code as stale` | unit | Редуктор переходить із `current` у `stale`, а останнім кодом лишається попередній актуальний код |
 | AC-05 (error) | `too-long state shows the explanation and an outdated band without truncating the text` | component | Слот під полем показує «Text is too long for a QR code. Shorten it to update the code.»; поле `aria-invalid`, текст повний; прев'ю має смугу «Outdated» і назву «Outdated QR code» |
 | AC-05 (error) | `exceeding capacity in the browser shows a stale, undecodable code with no layout shift` | e2e-through-UI | Пояснення з'являється, CLS = 0, текст у полі не обрізаний, знімок застарілого коду не декодується |
@@ -60,7 +60,7 @@ feature_size: "M"
 | AC-07 (invariant) | `no frame shows an undimmed code for other content during fast typing and large pastes` | e2e-through-UI | Під час швидкого введення й вставки 1 МБ кожен перевірений кадр має прев'ю, що відповідає полю; вибіркові знімки `current` декодуються у вміст поля |
 | AC-08 (cross-context) | `the page offers no way to take a code in any preview state` | component | У кожному з чотирьох станів (`current`, `demo`, `stale`, `none`) на сторінці немає кнопок і посилань; єдиний інтерактивний елемент — поле |
 | AC-08 (cross-context) | `the built page has no download, copy or link actions in demo, stale and no-code states` | e2e-through-UI | На production-збірці в станах демо-коду, застарілого коду й «немає коду» кількість кнопок і посилань дорівнює нулю |
-| AC-09 (invariant) | `each sample renders to a matrix that decodes back to the exact input` | unit | П'ять зразків (латинське посилання, «Привіт, світ 👋 » з кінцевим пробілом, емодзі, багаторядковий текст з LF, 2331 байт) декодуються з матриці символ у символ; «é» з комбінованим знаком лишається двома кодовими точками; поле тиші в SVG ≥ 4 модулі |
+| AC-09 (invariant) | `each sample renders to a matrix that decodes back to the exact input` | unit | П'ять зразків (латинське посилання, «Привіт, світ 👋 » з кінцевим пробілом, емодзі, багаторядковий текст з LF, 504 байти) декодуються з матриці символ у символ; «é» з комбінованим знаком лишається двома кодовими точками; поле тиші в SVG ≥ 4 модулі |
 | AC-09 (invariant) | `multiline field passes the raw value without trimming` | component | Enter додає перенос рядка й не надсилає форму; у колбек зміни приходить вміст разом із кінцевим пробілом і переносами |
 | AC-09 (invariant) | `a screenshot of the current code decodes to the exact field content` | e2e-through-UI | Для кожного з п'яти зразків, введених у браузері, знімок прев'ю декодується в рівно той текст, що в полі |
 | AC-10 (authorization) | `the field opts out of autofill and spell-checking` | component | Поле має вимкнені автозаповнення, перевірку правопису, автовиправлення й автокапіталізацію |
@@ -76,8 +76,8 @@ feature_size: "M"
 Кожен error/authorization AC (AC-05, AC-05b, AC-10, AC-11) має власні рядки в таблиці вище. Нижче —
 межові випадки, які spec і ADR передбачають, але які не є окремими AC.
 
-- Вміст рівно 2331 байт UTF-8 → expected: актуальний код (unit, AC-05; зразок «максимальна довжина» в AC-09).
-- Вміст 2332 байти UTF-8 → expected: «задовгий» (unit, AC-05).
+- Вміст рівно 504 байти UTF-8 → expected: актуальний код (unit, AC-05; зразок «максимальна довжина» в AC-09).
+- Вміст 505 байт UTF-8 → expected: «задовгий» (unit, AC-05).
 - Межа в байтах, а не в символах: кирилиця (2 байти) і емодзі (4 байти) біля межі → expected: «задовгий» спрацьовує за байтами UTF-8 (unit, AC-05).
 - Лише пробільні символи: таб, NBSP, CRLF, змішані → expected: демо-код без помилки (unit, AC-04).
 - Вміст із пробілом лише в кінці (`'a '`) → expected: актуальний код, пробіл закодований (unit, AC-04, AC-09).
@@ -97,7 +97,7 @@ feature_size: "M"
 
 - Seed strategy: фікстур бази даних немає (`data-model.md`). Тестові дані — константи поруч із тестами:
   п'ять зразків зі spec §6 (латинське посилання, «Привіт, світ 👋 » з кінцевим пробілом, емодзі,
-  багаторядковий текст із LF, рядок рівно 2331 байт UTF-8), рядок 2332 байти, рядки з пробільних
+  багаторядковий текст із LF, рядок рівно 504 байти UTF-8), рядок 505 байт, рядки з пробільних
   символів, рядок ≈ 1 МБ (генерується в тесті, не зберігається в репо), `DEFAULT_STYLE` з `src/core/style`
   і фабрика станів `EditorState` для кожного `PreviewState.kind`. Зразки ядра й e2e спільні, щоб
   обидва рівні перевіряли ті самі входи.
@@ -115,7 +115,7 @@ k6 чи Locust. Серверного навантаження немає, тож
 
 - NFR: затримка від події введення до наступного відмальованого кадру з новим станом прев'ю, p95 ≤ 100 мс
   (spec §6, QG-2, R2) → scenario: CPU сповільнений у 4×, 50 натискань на кожен із трьох розмірів вмісту
-  окремо (≈ 20 символів, ≈ 500 символів, вміст за крок до межі 2331 байт); assert p95 затримки ≤ 100 мс
+  окремо (≈ 20 символів, ≈ 500 символів, вміст за крок до межі 504 байти); assert p95 затримки ≤ 100 мс
   для кожного розміру. Перевищення біля межі — тригер перегляду ADR-0003.
 - NFR: вставка ≥ 1 МБ (spec §6.1) → scenario: одна вставка 1 МБ у порожнє поле й одна після актуального
   коду, CPU сповільнений у 4×; assert пояснення «задовгий» з'являється ≤ 1 с, текст у полі не обрізаний,

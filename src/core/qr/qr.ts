@@ -1,12 +1,18 @@
 /**
  * The only module that imports `uqr` (ADR-0001). Content is always handed over as UTF-8 bytes:
- * byte mode, ECC M, versions 1–40, no ECI, no ECC boost (ADR-0002).
+ * byte mode, ECC M, versions 1–17, no ECI, no ECC boost (ADR-0002, version cap: ADR-0009).
  */
 import { encode, QrCodeDataType } from 'uqr';
 import { err, ok, type CoreError, type Result } from '../result';
 
-/** Largest UTF-8 payload that fits a version-40 code at ECC M in byte mode (ADR-0002). */
-export const MAX_CONTENT_BYTES = 2331;
+/**
+ * Highest version allowed: above it the code no longer decodes reliably from the 14rem phone
+ * preview (ADR-0009).
+ */
+const MAX_VERSION = 17;
+
+/** Largest UTF-8 payload that fits a version-17 code at ECC M in byte mode (ADR-0009). */
+export const MAX_CONTENT_BYTES = 504;
 
 export type ModuleType = 'data' | 'finder' | 'timing' | 'alignment' | 'function';
 
@@ -58,7 +64,7 @@ export function encodeContent(content: string): Result<QrCode, EncodeError> {
   const result = encode(Array.from(bytes), {
     ecc: 'M',
     minVersion: 1,
-    maxVersion: 40,
+    maxVersion: MAX_VERSION,
     boostEcc: false,
     border: 0,
   });

@@ -303,7 +303,7 @@
         "docs/features/live-qr-preview/test-plan.md"
       ],
       "file": "docs/features/live-qr-preview/tasks/t15-cap-qr-version-17.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",
