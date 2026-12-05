@@ -9,8 +9,8 @@ files_hint: ["src/features/content-input/"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 76 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Створити фічу `content-input`: багаторядкове поле й зарезервований live-слот пояснення
