@@ -62,21 +62,41 @@ test('the CSP blocks outgoing requests from page code', async ({ page }) => {
   expect(violations.some((v) => /connect-src/.test(v))).toBe(true);
 });
 
-test('the build ships no modulepreload polyfill, whose fetch() would break connect-src', async ({
+test('without native modulepreload the page makes no fetch() and no connect-src violation', async ({
   page,
 }) => {
   // Vite's polyfill re-fetches modulepreload links with fetch() in browsers without native
-  // support; under connect-src 'none' that is a CSP violation once a second chunk exists (F9).
-  await page.goto('./');
-  const sources = await page
-    .locator('script[src]')
-    .evaluateAll((scripts) => scripts.map((s) => (s as HTMLScriptElement).src));
-  expect(sources.length).toBeGreaterThan(0);
+  // support; under connect-src 'none' that is a CSP violation (review F9). Check the behaviour,
+  // not the bundle text: the same feature test also lives in Vite's dynamic-import helper
+  // (review F17).
+  await page.addInitScript(() => {
+    DOMTokenList.prototype.supports = () => false;
+    const w = window as unknown as { __violations: string[] };
+    w.__violations = [];
+    document.addEventListener('securitypolicyviolation', (event) => {
+      w.__violations.push(`${event.effectiveDirective} ${event.blockedURI}`);
+    });
+  });
+  const fetches: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'fetch') fetches.push(request.url());
+  });
 
-  for (const src of sources) {
-    const code = await (await page.request.get(src)).text();
-    expect(code.length).toBeGreaterThan(1000);
-    const polyfill = /relList[\s\S]{0,60}supports\(\s*["'`]modulepreload["'`]\)/;
-    expect(polyfill.test(code), `modulepreload polyfill in ${src}`).toBe(false);
-  }
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1, name: 'QR Code Generator' })).toBeVisible();
+  // A modulepreload link appears the moment a second chunk is loaded; add one by hand so a
+  // polyfill would have something to fetch.
+  await page.evaluate(() => {
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = document.querySelector<HTMLScriptElement>('script[type="module"][src]')!.src;
+    document.head.append(link);
+  });
+  await page.waitForTimeout(500);
+
+  const violations = await page.evaluate(
+    () => (window as unknown as { __violations: string[] }).__violations,
+  );
+  expect(violations.filter((v) => v.startsWith('connect-src'))).toEqual([]);
+  expect(fetches).toEqual([]);
 });

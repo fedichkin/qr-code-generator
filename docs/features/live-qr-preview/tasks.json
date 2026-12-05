@@ -474,7 +474,7 @@
         "e2e/csp.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t26-behavioural-csp-polyfill-check.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T27",

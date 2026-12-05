@@ -9,8 +9,8 @@ files_hint: ["e2e/csp.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05-2 F17"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T26 — Поведінкова перевірка відсутності поліфіла modulepreload замість regex по бандлу
@@ -35,5 +35,5 @@ ADR-0008. Через `page.addInitScript` підмінити `DOMTokenList.proto
 
 ## Definition of Done
 
-- [ ] Тест у `e2e/csp.spec.ts` перевіряє поведінку (емуляція без modulepreload → немає `connect-src`-порушень і `fetch`-запитів), regex по бандлу прибрано
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті
+- [x] Тест у `e2e/csp.spec.ts` перевіряє поведінку (емуляція без modulepreload → немає `connect-src`-порушень і `fetch`-запитів), regex по бандлу прибрано
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті
