@@ -320,7 +320,7 @@
         "e2e/frames.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t16-e2e-frame-sampler.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",

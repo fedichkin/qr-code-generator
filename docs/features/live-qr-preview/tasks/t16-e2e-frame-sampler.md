@@ -9,8 +9,8 @@ files_hint: ["e2e/frames.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 origin: "review-2026-12-05 F2"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T16 — e2e-семплер кадрів для AC-07: жоден кадр не показує неприглушений код для іншого вмісту
