@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Додати `StyleSettings`, `HexColor` і `DEFAULT_STYLE` у `src/core/style` | domain | Fedichkin Denis | S | — | todo | — |
+| T1 | Додати `StyleSettings`, `HexColor` і `DEFAULT_STYLE` у `src/core/style` | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T2 | Додати `uqr` і адаптер `encodeContent` з межею 2331 байт UTF-8 у `src/core/qr` | domain | Fedichkin Denis | M | — | todo | — |
 | T3 | Реалізувати `renderSvg(code, style)` з полем тиші 4 модулі в `src/core/render` | domain | Fedichkin Denis | S | T1, T2 | todo | — |
 | T4 | Реалізувати `editorReducer` і стани `PreviewState` у `src/core/preview` | domain | Fedichkin Denis | M | T1, T2 | todo | — |
