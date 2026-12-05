@@ -9,8 +9,8 @@ files_hint: ["CONTEXT.md"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05 поза diff"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T24 — Відформатувати кореневий `CONTEXT.md` prettier, щоб CI-етап format:check був зеленим

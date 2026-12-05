@@ -31,6 +31,6 @@
 | T21 | Позитивний контроль: недимований демо-код декодується, приглушений — ні | tests | Fedichkin Denis | S | T17 | done | COMMIT |
 | T22 | Вимкнути поліфіл modulepreload Vite, що суперечить CSP `connect-src 'none'` | infra | Fedichkin Denis | S | — | done | COMMIT |
 | T23 | Виправити в дизайн-каноні джерело тексту помилки: `CoreError.code` → текст фічі | docs | Fedichkin Denis | S | — | done | COMMIT |
-| T24 | Відформатувати кореневий `CONTEXT.md` prettier, щоб CI-етап format:check був зеленим | docs | Fedichkin Denis | S | — | todo | — |
+| T24 | Відформатувати кореневий `CONTEXT.md` prettier, щоб CI-етап format:check був зеленим | docs | Fedichkin Denis | S | — | done | COMMIT |
 
 **Total:** 24 tasks — 14 from the breakdown + 10 review follow-ups (T15–T24, review-2026-12-05).

@@ -1,6 +1,6 @@
 ---
 status: Living
-updated_at: "2026-12-05"
+updated_at: '2026-12-05'
 ---
 
 # Domain Context — qr-code-generator
