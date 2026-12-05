@@ -405,7 +405,7 @@
         "e2e/decode.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t21-e2e-dimmed-demo-control.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T22",

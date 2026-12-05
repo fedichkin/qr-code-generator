@@ -9,8 +9,8 @@ files_hint: ["e2e/decode.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05 F8"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T21 — Позитивний контроль: недимований демо-код декодується, приглушений — ні

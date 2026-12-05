@@ -46,10 +46,25 @@ for (const [label, content] of SAMPLES) {
   });
 }
 
-test('AC-03: the dimmed example code does not decode', async ({ page }) => {
-  await expect(page.getByRole('img', { name: 'Example QR code' })).toBeVisible();
+test('AC-03: the dimmed example code does not decode, though the same code undimmed does', async ({
+  page,
+}) => {
+  const demo = page.getByRole('img', { name: 'Example QR code' });
+  await expect(demo).toBeVisible();
+  await expect(demo.locator('svg')).toHaveCount(1);
 
   expect(await decodePreview(page, 'Example QR code')).toBeNull();
+
+  // Control: without the band and the dimming, the very same SVG decodes to the page address, so
+  // the null above comes from the dimming and not from an empty or missing code (review F8).
+  await demo.evaluate((preview) => {
+    preview.querySelector('[aria-hidden="true"]:not(svg)')?.remove();
+    for (const layer of preview.querySelectorAll<HTMLElement>(':scope > div')) {
+      layer.style.opacity = '1';
+    }
+  });
+  await expect(demo.getByText('Example')).toHaveCount(0);
+  expect((await decodePreview(page, 'Example QR code'))?.text).toBe(new URL('./', page.url()).href);
 });
 
 test('AC-05: the dimmed outdated code does not decode', async ({ page }) => {
