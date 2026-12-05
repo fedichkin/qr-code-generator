@@ -61,3 +61,22 @@ test('the CSP blocks outgoing requests from page code', async ({ page }) => {
   expect(fetched).toBe('blocked');
   expect(violations.some((v) => /connect-src/.test(v))).toBe(true);
 });
+
+test('the build ships no modulepreload polyfill, whose fetch() would break connect-src', async ({
+  page,
+}) => {
+  // Vite's polyfill re-fetches modulepreload links with fetch() in browsers without native
+  // support; under connect-src 'none' that is a CSP violation once a second chunk exists (F9).
+  await page.goto('./');
+  const sources = await page
+    .locator('script[src]')
+    .evaluateAll((scripts) => scripts.map((s) => (s as HTMLScriptElement).src));
+  expect(sources.length).toBeGreaterThan(0);
+
+  for (const src of sources) {
+    const code = await (await page.request.get(src)).text();
+    expect(code.length).toBeGreaterThan(1000);
+    const polyfill = /relList[\s\S]{0,60}supports\(\s*["'`]modulepreload["'`]\)/;
+    expect(polyfill.test(code), `modulepreload polyfill in ${src}`).toBe(false);
+  }
+});

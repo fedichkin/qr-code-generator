@@ -419,7 +419,7 @@
         "e2e/csp.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t22-disable-modulepreload-polyfill.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T23",

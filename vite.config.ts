@@ -63,6 +63,11 @@ function initialJsBudget(budgetBytes: number): Plugin {
 export default defineConfig({
   base: '/qr-code-generator/',
   plugins: [react(), contentSecurityPolicy(), initialJsBudget(INITIAL_JS_BUDGET_BYTES)],
+  build: {
+    // The polyfill re-fetches modulepreload links with fetch(), which connect-src 'none' blocks
+    // (ADR-0008); every browser we target supports modulepreload natively.
+    modulePreload: { polyfill: false },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -29,7 +29,7 @@
 | T19 | App-тест: вміст-розмітка (`<script>`, `<img onerror>`) не потрапляє в DOM прев'ю | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T20 | Ізолювати тести затримки в окремий проєкт Playwright (`workers: 1`) і вимагати реальних записів Event Timing | tests | Fedichkin Denis | M | T15, T18 | done | COMMIT |
 | T21 | Позитивний контроль: недимований демо-код декодується, приглушений — ні | tests | Fedichkin Denis | S | T17 | done | COMMIT |
-| T22 | Вимкнути поліфіл modulepreload Vite, що суперечить CSP `connect-src 'none'` | infra | Fedichkin Denis | S | — | todo | — |
+| T22 | Вимкнути поліфіл modulepreload Vite, що суперечить CSP `connect-src 'none'` | infra | Fedichkin Denis | S | — | done | COMMIT |
 | T23 | Виправити в дизайн-каноні джерело тексту помилки: `CoreError.code` → текст фічі | docs | Fedichkin Denis | S | — | todo | — |
 | T24 | Відформатувати кореневий `CONTEXT.md` prettier, щоб CI-етап format:check був зеленим | docs | Fedichkin Denis | S | — | todo | — |
 

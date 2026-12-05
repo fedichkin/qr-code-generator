@@ -9,8 +9,8 @@ files_hint: ["vite.config.ts", "e2e/csp.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05 F9"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T22 — Вимкнути поліфіл modulepreload Vite, що суперечить CSP `connect-src 'none'`
