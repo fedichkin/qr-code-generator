@@ -14,7 +14,22 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}${BASE_PATH}`,
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: /latency\.spec\.ts/,
+    },
+    {
+      // Latency budgets (spec §6) run alone, after the parallel suite, on a single worker, so
+      // other workers do not compete for the CPU while 4× throttling is measured (review F6).
+      name: 'latency',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /latency\.spec\.ts/,
+      dependencies: ['chromium'],
+      workers: 1,
+    },
+  ],
   webServer: {
     command: `pnpm build && pnpm preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}${BASE_PATH}`,

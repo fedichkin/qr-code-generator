@@ -388,7 +388,7 @@
         "e2e/latency.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t20-e2e-latency-isolation.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T21",

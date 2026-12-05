@@ -9,8 +9,8 @@ files_hint: ["playwright.config.ts", "e2e/latency.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 origin: "review-2026-12-05 F6, F7"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T20 — Ізолювати тести затримки в окремий проєкт Playwright (`workers: 1`) і вимагати реальних записів Event Timing
