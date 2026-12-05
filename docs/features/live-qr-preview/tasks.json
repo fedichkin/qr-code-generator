@@ -114,7 +114,7 @@
         "src/shared/styles/tokens.css"
       ],
       "file": "docs/features/live-qr-preview/tasks/t06-ui-qr-preview.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
