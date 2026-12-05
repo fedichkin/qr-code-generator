@@ -22,5 +22,15 @@
 | T12 | Перевірити в e2e, що вміст не залишає браузер: адреса, сховище, мережа, перезавантаження, «Назад/Вперед» | tests | Fedichkin Denis | S | T7, T8 | done | COMMIT |
 | T13 | Декодувати в CI п'ять зразків актуального коду й переконатися, що демо-код і застарілий код не декодуються | tests | Fedichkin Denis | M | T7 | done | COMMIT |
 | T14 | Оновити `docs/design-system.md`: демо-код замість текст-підказки, нові компоненти й токени в інвентарі | docs | Fedichkin Denis | S | T5, T6, T7 | done | COMMIT |
+| T15 | Обмежити код версією 17 (504 байти UTF-8): новий ADR замість ADR-0002, прибрати `test.fail` R1 | domain | Fedichkin Denis | M | — | todo | — |
+| T16 | e2e-семплер кадрів для AC-07: жоден кадр не показує неприглушений код для іншого вмісту | tests | Fedichkin Denis | M | T15 | todo | — |
+| T17 | e2e AC-06/AC-06b: декодувати відновлений код і порівняти з вмістом поля | tests | Fedichkin Denis | S | T15 | todo | — |
+| T18 | e2e: вставка 1 МБ після актуального коду дає «Outdated QR code» за ≤ 1 с без обрізання тексту | tests | Fedichkin Denis | S | T15 | todo | — |
+| T19 | App-тест: вміст-розмітка (`<script>`, `<img onerror>`) не потрапляє в DOM прев'ю | tests | Fedichkin Denis | S | — | todo | — |
+| T20 | Ізолювати тести затримки в окремий проєкт Playwright (`workers: 1`) і вимагати реальних записів Event Timing | tests | Fedichkin Denis | M | T15, T18 | todo | — |
+| T21 | Позитивний контроль: недимований демо-код декодується, приглушений — ні | tests | Fedichkin Denis | S | T17 | todo | — |
+| T22 | Вимкнути поліфіл modulepreload Vite, що суперечить CSP `connect-src 'none'` | infra | Fedichkin Denis | S | — | todo | — |
+| T23 | Виправити в дизайн-каноні джерело тексту помилки: `CoreError.code` → текст фічі | docs | Fedichkin Denis | S | — | todo | — |
+| T24 | Відформатувати кореневий `CONTEXT.md` prettier, щоб CI-етап format:check був зеленим | docs | Fedichkin Denis | S | — | todo | — |
 
-**Total:** 14 tasks, ~9.5 person-days (S ≈ 0.5 d, M ≈ 0.75 d).
+**Total:** 24 tasks — 14 from the breakdown + 10 review follow-ups (T15–T24, review-2026-12-05).
