@@ -1,0 +1,283 @@
+{
+  "slug": "live-qr-preview",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Додати `StyleSettings`, `HexColor` і `DEFAULT_STYLE` у `src/core/style`",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "`src/core/style/style.test.ts` проходить: `isHexColor` приймає лише `#rrggbb`, відкидає рядки з ін'єкцією; `DEFAULT_STYLE` має значення з ADR-0007",
+      "files_hint": [
+        "src/core/style/"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t01-core-style-settings.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Додати `uqr` і адаптер `encodeContent` з межею 2331 байт UTF-8 у `src/core/qr`",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-09"
+      ],
+      "dod": "`src/core/qr/qr.test.ts` проходить, включно з двобічним тестом межі 2331/2332 (ADR-0002) і тестом «`uqr` не викликається для `too-long`»",
+      "files_hint": [
+        "src/core/qr/",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t02-core-qr-adapter.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Реалізувати `renderSvg(code, style)` з полем тиші 4 модулі в `src/core/render`",
+      "layer": "domain",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`src/core/render/render.test.ts` проходить, включно з перевіркою поля тиші ≥ 4 модулі з кожного боку (spec §6)",
+      "files_hint": [
+        "src/core/render/"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t03-core-render-svg.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Реалізувати `editorReducer` і стани `PreviewState` у `src/core/preview`",
+      "layer": "domain",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-05b",
+        "AC-06",
+        "AC-06b",
+        "AC-06c",
+        "AC-07"
+      ],
+      "dod": "`src/core/preview/preview.test.ts` проходить: тест на кожен перехід із таблиці `screens.md` і на ланцюжок AC-06c",
+      "files_hint": [
+        "src/core/preview/"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t04-core-preview-reducer.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Створити фічу `content-input`: багаторядкове поле й зарезервований live-слот пояснення",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-09",
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "`ContentInput.test.tsx` проходить: атрибути `autocomplete`/`spellcheck`/`autoCorrect`/`autoCapitalize`, `aria-invalid`, слот з `aria-live=\"polite\"` присутній в обох станах, текст пояснення з'являється/зникає, `onChange` отримує значення з `\\n`",
+      "files_hint": [
+        "src/features/content-input/"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t05-ui-content-input.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Створити фічу `qr-preview`: чотири стани, смуга-приглушення й текстова назва стану",
+      "layer": "ui",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05b",
+        "AC-08",
+        "AC-11"
+      ],
+      "dod": "`QrPreview.test.tsx` проходить: `getByRole('img', { name })` для кожного з чотирьох станів; `svg` має `aria-hidden`; для `none` немає `svg`; у жодному стані немає ролей `button`/`link`",
+      "files_hint": [
+        "src/features/qr-preview/",
+        "src/shared/styles/tokens.css"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t06-ui-qr-preview.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Зібрати сторінку в `App`: `useReducer(editorReducer)`, демо-код, скидання на `pageshow`, розкладка",
+      "layer": "wiring",
+      "deps": [
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-07",
+        "AC-10"
+      ],
+      "dod": "`src/app/App.test.tsx` проходить: введення → `img` «QR code for your text» зі зміненим SVG після кожного символу; стирання → «Example QR code»; задовга вставка після коду → «Outdated QR code» + пояснення; штучна подія `pageshow` з `persisted: true` → порожнє поле й «Example QR code»",
+      "files_hint": [
+        "src/app/",
+        "index.html"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t07-wiring-app.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Додати в production-збірку CSP-meta без вихідних запитів і перевірку бюджету JS 120 kB gzip",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`pnpm build` зелений і друкує фактичний gzip-розмір початкового JS проти 120 kB; штучне зниження бюджету в локальному прогоні валить збірку",
+      "files_hint": [
+        "vite.config.ts",
+        "tsconfig.node.json",
+        "e2e/csp.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t08-infra-csp-and-bundle-budget.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Виміряти в e2e затримку введення p95 ≤ 100 мс при 4× сповільненні CPU і вставку 1 МБ ≤ 1 с",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "`e2e/latency.spec.ts` проходить у `pnpm test:e2e`: p95 ≤ 100 мс окремо для трьох розмірів при 4× CPU, вставка 1 МБ → пояснення ≤ 1 с без обрізання",
+      "files_hint": [
+        "e2e/latency.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t09-e2e-latency.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Покрити e2e усі переходи станів прев'ю на SCR-01",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-05b",
+        "AC-06",
+        "AC-06b",
+        "AC-06c"
+      ],
+      "dod": "`e2e/live-preview.spec.ts` проходить у `pnpm test:e2e`; кожен AC з `acs` має щонайменше один `test(...)` з id AC у назві",
+      "files_hint": [
+        "e2e/live-preview.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t10-e2e-preview-states.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Перевірити в e2e доступність чотирьох станів (axe), CLS = 0 і відсутність дій отримання коду",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-11"
+      ],
+      "dod": "`e2e/a11y-layout.spec.ts` проходить: axe 0 serious/critical на чотирьох станах; CLS = 0 в обох сценаріях; жодної дії отримання коду в жодному стані",
+      "files_hint": [
+        "e2e/a11y-layout.spec.ts",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t11-e2e-a11y-layout.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Перевірити в e2e, що вміст не залишає браузер: адреса, сховище, мережа, перезавантаження, «Назад/Вперед»",
+      "layer": "tests",
+      "deps": [
+        "T7",
+        "T8"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`e2e/privacy.spec.ts` проходить на `vite preview`: адреса незмінна, сховища порожні, 0 мережевих запитів після завантаження, перезавантаження й «Назад» дають порожнє поле з демо-кодом",
+      "files_hint": [
+        "e2e/privacy.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t12-e2e-privacy.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Декодувати в CI п'ять зразків актуального коду й переконатися, що демо-код і застарілий код не декодуються",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-03",
+        "AC-05"
+      ],
+      "dod": "`e2e/decode.spec.ts` проходить у `pnpm test:e2e`: 5/5 зразків декодуються символ у символ; `demo` і `stale` не декодуються",
+      "files_hint": [
+        "e2e/decode.spec.ts",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t13-e2e-decode.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Оновити `docs/design-system.md`: демо-код замість текст-підказки, нові компоненти й токени в інвентарі",
+      "layer": "docs",
+      "deps": [
+        "T5",
+        "T6",
+        "T7"
+      ],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "`docs/design-system.md` описує демо-код у §Empty states і має рядки ContentInput та QrPreview з чинними `file:line`; `pnpm format:check` зелений",
+      "files_hint": [
+        "docs/design-system.md",
+        "docs/features/live-qr-preview/screens.md"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t14-docs-design-system.md",
+      "status": "todo"
+    }
+  ]
+}
