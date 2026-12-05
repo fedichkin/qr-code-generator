@@ -156,7 +156,7 @@
         "e2e/csp.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t08-infra-csp-and-bundle-budget.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

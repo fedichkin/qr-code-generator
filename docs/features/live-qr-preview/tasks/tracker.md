@@ -15,7 +15,7 @@
 | T5 | Створити фічу `content-input`: багаторядкове поле й зарезервований live-слот пояснення | ui | Fedichkin Denis | M | — | done | COMMIT |
 | T6 | Створити фічу `qr-preview`: чотири стани, смуга-приглушення й текстова назва стану | ui | Fedichkin Denis | M | T4 | todo | — |
 | T7 | Зібрати сторінку в `App`: `useReducer(editorReducer)`, демо-код, скидання на `pageshow`, розкладка | wiring | Fedichkin Denis | M | T3, T4, T5, T6 | todo | — |
-| T8 | Додати в production-збірку CSP-meta без вихідних запитів і перевірку бюджету JS 120 kB gzip | infra | Fedichkin Denis | M | — | todo | — |
+| T8 | Додати в production-збірку CSP-meta без вихідних запитів і перевірку бюджету JS 120 kB gzip | infra | Fedichkin Denis | M | — | done | COMMIT |
 | T9 | Виміряти в e2e затримку введення p95 ≤ 100 мс при 4× сповільненні CPU і вставку 1 МБ ≤ 1 с | tests | Fedichkin Denis | M | T7 | todo | — |
 | T10 | Покрити e2e усі переходи станів прев'ю на SCR-01 | tests | Fedichkin Denis | M | T7 | todo | — |
 | T11 | Перевірити в e2e доступність чотирьох станів (axe), CLS = 0 і відсутність дій отримання коду | tests | Fedichkin Denis | M | T7 | todo | — |

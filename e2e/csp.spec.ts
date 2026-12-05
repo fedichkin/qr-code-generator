@@ -1,0 +1,50 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// ADR-0008, verbatim. Changing it means revisiting the ADR.
+const POLICY =
+  "default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:";
+
+function collectCspViolations(page: Page): string[] {
+  const violations: string[] = [];
+  page.on('console', (message) => {
+    if (/Content Security Policy/i.test(message.text())) {
+      violations.push(message.text());
+    }
+  });
+  page.on('pageerror', (error) => violations.push(`pageerror: ${error.message}`));
+  return violations;
+}
+
+test('the production page carries the no-egress CSP meta verbatim', async ({ page }) => {
+  await page.goto('./');
+
+  const meta = page.locator('meta[http-equiv="Content-Security-Policy"]');
+  await expect(meta).toHaveCount(1);
+  await expect(meta).toHaveAttribute('content', POLICY);
+});
+
+test('the page loads and renders under the CSP without a single violation', async ({ page }) => {
+  const violations = collectCspViolations(page);
+
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1, name: 'QR Code Generator' })).toBeVisible();
+  // Styles from the CSS bundle applied: the body has the token background, not the UA default white.
+  await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  expect(violations).toEqual([]);
+});
+
+test('the CSP blocks outgoing requests from page code', async ({ page }) => {
+  const violations = collectCspViolations(page);
+  await page.goto('./');
+
+  const fetched = await page.evaluate(() =>
+    fetch('https://example.com/').then(
+      () => 'sent',
+      () => 'blocked',
+    ),
+  );
+
+  expect(fetched).toBe('blocked');
+  expect(violations.some((v) => /connect-src/.test(v))).toBe(true);
+});
