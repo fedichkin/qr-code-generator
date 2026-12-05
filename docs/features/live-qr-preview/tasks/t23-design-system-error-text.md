@@ -9,8 +9,8 @@ files_hint: ["docs/design-system.md"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05 F10"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T23 — Виправити в дизайн-каноні джерело тексту помилки: `CoreError.code` → текст фічі
