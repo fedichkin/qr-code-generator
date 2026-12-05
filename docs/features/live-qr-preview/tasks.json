@@ -173,7 +173,7 @@
         "e2e/latency.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t09-e2e-latency.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

@@ -9,8 +9,8 @@ files_hint: ["e2e/latency.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 41 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Виміряти в e2e затримку введення p95 ≤ 100 мс при 4× сповільненні CPU і вставку 1 МБ ≤ 1 с
