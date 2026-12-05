@@ -9,8 +9,8 @@ files_hint: ["e2e/support/content.ts", "e2e/frames.spec.ts", "e2e/a11y-layout.sp
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05-2 F20"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T29 — Спільні `MAX_CONTENT_BYTES`, `TOO_LONG`, `appendAsPaste` в `e2e/support/content.ts`
@@ -35,5 +35,5 @@ step: "—"
 
 ## Definition of Done
 
-- [ ] `e2e/support/content.ts` експортує `MAX_CONTENT_BYTES = 504`, `TOO_LONG` і `appendAsPaste(page, text)`; спеки використовують їх, локальних копій немає
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті
+- [x] `e2e/support/content.ts` експортує `MAX_CONTENT_BYTES = 504`, `TOO_LONG` і `appendAsPaste(page, text)`; спеки використовують їх, локальних копій немає
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті

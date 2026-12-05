@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { appendAsPaste, MAX_CONTENT_BYTES } from './support/content';
 
 /*
  * spec §6 NFR «Затримка»: p95 ≤ 100 ms from an input event to the next painted frame with the new
@@ -20,7 +21,6 @@ import { expect, test, type Page } from '@playwright/test';
  * other workers do not eat into the budget (review F6).
  */
 
-const MAX_CONTENT_BYTES = 504; // ADR-0009
 const BUDGET_MS = 100;
 const KEYSTROKES = 50;
 const MIN_REPORTED_MS = 16;
@@ -152,22 +152,6 @@ test('p95 ≤ 100 ms just below the capacity limit (typing up to 504 bytes)', as
   expectWithinBudget(result, KEYSTROKES);
 });
 
-/**
- * Append `length` characters the way a paste does (native setter + input event) and time it to
- * the next painted frame.
- */
-function pasteTimed(page: Page, length: number): Promise<number> {
-  return page.evaluate(async (count) => {
-    const textarea = document.querySelector('textarea')!;
-    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
-    const start = performance.now();
-    setValue.call(textarea, textarea.value + 'p'.repeat(count));
-    textarea.dispatchEvent(new Event('input', { bubbles: true }));
-    await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-    return performance.now() - start;
-  }, length);
-}
-
 const MEGABYTE = 1024 * 1024;
 
 test('a 1 MB paste shows the explanation within 1 s, untruncated, and the page stays responsive', async ({
@@ -175,7 +159,7 @@ test('a 1 MB paste shows the explanation within 1 s, untruncated, and the page s
 }) => {
   const field = await openThrottled(page);
 
-  const elapsed = await pasteTimed(page, MEGABYTE);
+  const elapsed = await appendAsPaste(page, 'p'.repeat(MEGABYTE));
 
   console.log(`1 MB paste → explanation: ${elapsed.toFixed(1)} ms`);
   expect(elapsed).toBeLessThanOrEqual(1000);
@@ -197,7 +181,7 @@ test('a 1 MB paste after a current code shows the outdated code within 1 s, untr
   const current = page.getByRole('img', { name: 'QR code for your text', exact: true });
   const lastCode = await current.locator('svg').evaluate((svg) => svg.outerHTML);
 
-  const elapsed = await pasteTimed(page, MEGABYTE);
+  const elapsed = await appendAsPaste(page, 'p'.repeat(MEGABYTE));
 
   console.log(`current → 1 MB paste → outdated: ${elapsed.toFixed(1)} ms`);
   expect(elapsed).toBeLessThanOrEqual(1000);

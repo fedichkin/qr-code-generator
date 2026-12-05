@@ -521,7 +521,7 @@
         "e2e/latency.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t29-e2e-shared-content-support.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

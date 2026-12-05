@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { MAX_CONTENT_BYTES, TOO_LONG } from './support/content';
 import { decodePreview } from './support/decode';
 
 /*
@@ -9,7 +10,7 @@ import { decodePreview } from './support/decode';
  * test plan prescribes, and on the 14rem phone square at DPR 2 and 3 (risk R1, ADR-0009).
  */
 
-const MAX_LENGTH = 'ж'.repeat(252); // 2 × 252 = 504 UTF-8 bytes, the version-17 limit (ADR-0009)
+const MAX_LENGTH = 'ж'.repeat(MAX_CONTENT_BYTES / 2); // 2 bytes each: exactly the limit
 const SAMPLES: [string, string][] = [
   ['a Latin link', 'https://example.dev/portfolio?ref=qr'],
   ['Cyrillic', 'Привіт, світ'],
@@ -27,8 +28,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./');
 });
 
-test('the maximum-length sample really is 504 UTF-8 bytes', () => {
-  expect(new TextEncoder().encode(MAX_LENGTH)).toHaveLength(504);
+test('the length fixtures sit on the limit: the maximum sample fits, TOO_LONG is one byte over', () => {
+  expect(MAX_CONTENT_BYTES).toBe(504);
+  expect(new TextEncoder().encode(MAX_LENGTH)).toHaveLength(MAX_CONTENT_BYTES);
+  expect(new TextEncoder().encode(TOO_LONG)).toHaveLength(MAX_CONTENT_BYTES + 1);
 });
 
 for (const [label, content] of SAMPLES) {
@@ -71,7 +74,7 @@ test('AC-05: the dimmed outdated code does not decode', async ({ page }) => {
   await field(page).fill('https://example.dev/portfolio?ref=qr');
   expect(await decodePreview(page, 'QR code for your text')).not.toBeNull();
 
-  await field(page).fill('a'.repeat(505));
+  await field(page).fill(TOO_LONG);
 
   await expect(page.getByRole('img', { name: 'Outdated QR code' })).toBeVisible();
   expect(await decodePreview(page, 'Outdated QR code')).toBeNull();

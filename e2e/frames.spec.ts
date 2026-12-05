@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { appendAsPaste, TOO_LONG } from './support/content';
 
 /*
  * AC-07 on every frame: the preview never shows an undimmed, unlabelled code («QR code for your
@@ -11,7 +12,6 @@ import { expect, test, type Page } from '@playwright/test';
  */
 
 const CURRENT = 'QR code for your text';
-const TOO_LONG = 'a'.repeat(505); // 504 UTF-8 bytes is the limit (ADR-0009)
 
 interface Frame {
   readonly value: string;
@@ -47,16 +47,6 @@ async function stopSampling(page: Page): Promise<Frame[]> {
     w.__sampling = false;
     return w.__frames;
   });
-}
-
-/** A paste as the browser does it: native value setter + one input event, in one task. */
-async function paste(page: Page, text: string) {
-  await page.evaluate((value) => {
-    const field = document.querySelector('textarea')!;
-    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
-    setter.call(field, field.value + value);
-    field.dispatchEvent(new Event('input', { bubbles: true }));
-  }, text);
 }
 
 const nextFrames = (page: Page, count: number) =>
@@ -99,7 +89,7 @@ async function sampleScenario(page: Page) {
   await page.keyboard.type('https://example.dev/qr?x=1', { delay: 8 });
   await nextFrames(page, 2);
   // A large paste that overflows the code right after a current code (current → stale).
-  await paste(page, TOO_LONG);
+  await appendAsPaste(page, TOO_LONG);
   await nextFrames(page, 3);
   // Back under the limit (stale → current), then emptied (current → demo).
   await field.fill('Привіт, світ 👋 ');
