@@ -9,8 +9,8 @@ files_hint: ["e2e/decode.spec.ts", "package.json", "pnpm-lock.yaml"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 54 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T13 — Декодувати в CI п'ять зразків актуального коду й переконатися, що демо-код і застарілий код не декодуються

@@ -257,7 +257,7 @@
         "pnpm-lock.yaml"
       ],
       "file": "docs/features/live-qr-preview/tasks/t13-e2e-decode.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
