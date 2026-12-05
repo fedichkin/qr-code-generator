@@ -9,8 +9,8 @@ files_hint: ["src/core/render/"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"   # measured: 46 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Реалізувати `renderSvg(code, style)` з полем тиші 4 модулі в `src/core/render`

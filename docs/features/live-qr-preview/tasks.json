@@ -51,7 +51,7 @@
         "src/core/render/"
       ],
       "file": "docs/features/live-qr-preview/tasks/t03-core-render-svg.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
