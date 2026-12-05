@@ -198,7 +198,7 @@
         "e2e/live-preview.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t10-e2e-preview-states.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",

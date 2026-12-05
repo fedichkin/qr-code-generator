@@ -9,8 +9,8 @@ files_hint: ["e2e/live-preview.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 90 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Покрити e2e усі переходи станів прев'ю на SCR-01

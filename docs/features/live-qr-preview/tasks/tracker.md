@@ -17,7 +17,7 @@
 | T7 | Зібрати сторінку в `App`: `useReducer(editorReducer)`, демо-код, скидання на `pageshow`, розкладка | wiring | Fedichkin Denis | M | T3, T4, T5, T6 | done | COMMIT |
 | T8 | Додати в production-збірку CSP-meta без вихідних запитів і перевірку бюджету JS 120 kB gzip | infra | Fedichkin Denis | M | — | done | COMMIT |
 | T9 | Виміряти в e2e затримку введення p95 ≤ 100 мс при 4× сповільненні CPU і вставку 1 МБ ≤ 1 с | tests | Fedichkin Denis | M | T7 | done | COMMIT |
-| T10 | Покрити e2e усі переходи станів прев'ю на SCR-01 | tests | Fedichkin Denis | M | T7 | todo | — |
+| T10 | Покрити e2e усі переходи станів прев'ю на SCR-01 | tests | Fedichkin Denis | M | T7 | done | COMMIT |
 | T11 | Перевірити в e2e доступність чотирьох станів (axe), CLS = 0 і відсутність дій отримання коду | tests | Fedichkin Denis | M | T7 | todo | — |
 | T12 | Перевірити в e2e, що вміст не залишає браузер: адреса, сховище, мережа, перезавантаження, «Назад/Вперед» | tests | Fedichkin Denis | S | T7, T8 | todo | — |
 | T13 | Декодувати в CI п'ять зразків актуального коду й переконатися, що демо-код і застарілий код не декодуються | tests | Fedichkin Denis | M | T7 | todo | — |
