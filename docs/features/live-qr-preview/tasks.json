@@ -446,6 +446,82 @@
       ],
       "file": "docs/features/live-qr-preview/tasks/t24-format-root-context.md",
       "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Звузити рядки test-plan AC-07 і AC-09 до фактичного покриття",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-07",
+        "AC-09"
+      ],
+      "dod": "Рядки AC-07 (e2e) і AC-09 (unit) у `test-plan.md` описують фактичне покриття",
+      "files_hint": [
+        "docs/features/live-qr-preview/test-plan.md"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t25-narrow-test-plan-ac07-ac09.md",
+      "status": "todo"
+    },
+    {
+      "id": "T26",
+      "title": "Поведінкова перевірка відсутності поліфіла modulepreload замість regex по бандлу",
+      "layer": "tests",
+      "deps": [],
+      "acs": [],
+      "dod": "Тест у `e2e/csp.spec.ts` перевіряє поведінку (емуляція без modulepreload → немає `connect-src`-порушень і `fetch`-запитів), regex по бандлу прибрано",
+      "files_hint": [
+        "e2e/csp.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t26-behavioural-csp-polyfill-check.md",
+      "status": "todo"
+    },
+    {
+      "id": "T27",
+      "title": "`retries: 0` у проєкті Playwright `latency`",
+      "layer": "tests",
+      "deps": [],
+      "acs": [],
+      "dod": "Проєкт `latency` має `retries: 0` незалежно від `CI`",
+      "files_hint": [
+        "playwright.config.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t27-latency-no-retries.md",
+      "status": "todo"
+    },
+    {
+      "id": "T28",
+      "title": "Адаптер `encodeContent` перетворює виняток `uqr` на `err(TOO_LONG)`",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "`encode` обгорнуто в `try/catch → err(TOO_LONG)`; unit-тест із замоканим винятком",
+      "files_hint": [
+        "src/core/qr/qr.ts",
+        "src/core/qr/qr.test.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t28-adapter-catches-uqr-throw.md",
+      "status": "todo"
+    },
+    {
+      "id": "T29",
+      "title": "Спільні `MAX_CONTENT_BYTES`, `TOO_LONG`, `appendAsPaste` в `e2e/support/content.ts`",
+      "layer": "tests",
+      "deps": [],
+      "acs": [],
+      "dod": "`e2e/support/content.ts` експортує `MAX_CONTENT_BYTES = 504`, `TOO_LONG` і `appendAsPaste(page, text)`; спеки використовують їх, локальних копій немає",
+      "files_hint": [
+        "e2e/support/content.ts",
+        "e2e/frames.spec.ts",
+        "e2e/a11y-layout.spec.ts",
+        "e2e/live-preview.spec.ts",
+        "e2e/decode.spec.ts",
+        "e2e/latency.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t29-e2e-shared-content-support.md",
+      "status": "todo"
     }
   ]
 }
