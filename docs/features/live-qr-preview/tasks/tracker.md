@@ -35,7 +35,7 @@
 | T25 | Звузити рядки test-plan AC-07 і AC-09 до фактичного покриття | docs | Fedichkin Denis | S | — | todo | — |
 | T26 | Поведінкова перевірка відсутності поліфіла modulepreload замість regex по бандлу | tests | Fedichkin Denis | S | — | todo | — |
 | T27 | `retries: 0` у проєкті Playwright `latency` | tests | Fedichkin Denis | S | — | todo | — |
-| T28 | Адаптер `encodeContent` перетворює виняток `uqr` на `err(TOO_LONG)` | domain | Fedichkin Denis | S | — | todo | — |
+| T28 | Адаптер `encodeContent` перетворює виняток `uqr` на `err(TOO_LONG)` | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T29 | Спільні `MAX_CONTENT_BYTES`, `TOO_LONG`, `appendAsPaste` в `e2e/support/content.ts` | tests | Fedichkin Denis | S | — | todo | — |
 
 **Total:** 29 tasks — 14 from the breakdown + 10 review follow-ups (T15–T24, review-2026-12-05) + 5 (T25–T29, review-2026-12-05-2).

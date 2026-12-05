@@ -9,8 +9,8 @@ files_hint: ["src/core/qr/qr.ts", "src/core/qr/qr.test.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05-2 F19"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T28 — Адаптер `encodeContent` перетворює виняток `uqr` на `err(TOO_LONG)`
@@ -35,5 +35,5 @@ Repo-ADR-0001/фіча ADR-0001: адаптер повертає `Result`, не 
 
 ## Definition of Done
 
-- [ ] `encode` обгорнуто в `try/catch → err(TOO_LONG)`; unit-тест із замоканим винятком
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті
+- [x] `encode` обгорнуто в `try/catch → err(TOO_LONG)`; unit-тест із замоканим винятком
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm test:e2e` чисті

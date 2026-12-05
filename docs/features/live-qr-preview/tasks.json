@@ -503,7 +503,7 @@
         "src/core/qr/qr.test.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t28-adapter-catches-uqr-throw.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T29",

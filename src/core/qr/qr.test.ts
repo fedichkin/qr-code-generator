@@ -71,6 +71,21 @@ describe('encodeContent — the length limit', () => {
     expect(encodeContent('ж'.repeat(252)).ok).toBe(true);
   });
 
+  it('turns an exception from uqr into too-long instead of throwing (ADR-0001, review F19)', () => {
+    vi.mocked(uqr.encode).mockImplementationOnce(() => {
+      throw new Error('Data too long');
+    });
+
+    let result: ReturnType<typeof encodeContent> | undefined;
+    expect(() => {
+      result = encodeContent('hello');
+    }).not.toThrow();
+    expect(result).toEqual({
+      ok: false,
+      error: { code: 'too-long', message: expect.any(String) },
+    });
+  });
+
   it('rejects a 1 MB paste by string length alone, without TextEncoder or uqr', () => {
     const encodeSpy = vi.spyOn(TextEncoder.prototype, 'encode');
 

@@ -61,13 +61,20 @@ export function encodeContent(content: string): Result<QrCode, EncodeError> {
     return err(TOO_LONG);
   }
 
-  const result = encode(Array.from(bytes), {
-    ecc: 'M',
-    minVersion: 1,
-    maxVersion: MAX_VERSION,
-    boostEcc: false,
-    border: 0,
-  });
+  let result: ReturnType<typeof encode>;
+  try {
+    result = encode(Array.from(bytes), {
+      ecc: 'M',
+      minVersion: 1,
+      maxVersion: MAX_VERSION,
+      boostEcc: false,
+      border: 0,
+    });
+  } catch {
+    // uqr throws when the data does not fit `maxVersion`. The byte check above should make that
+    // unreachable, but if the two limits ever drift apart the page must not crash (ADR-0001).
+    return err(TOO_LONG);
+  }
 
   return ok({
     version: result.version,
