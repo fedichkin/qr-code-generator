@@ -236,7 +236,7 @@
         "e2e/privacy.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t12-e2e-privacy.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
