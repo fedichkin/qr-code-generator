@@ -10,3 +10,31 @@
   line-height: var(--line-height-tight);
   color: var(--color-text);
 }
+
+/* < 48rem: one column — field, explanation slot, then the centred preview. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.preview {
+  display: flex;
+  justify-content: center;
+}
+
+/* ≥ 48rem: field on the left, sticky preview on the right. */
+@media (min-width: 48rem) {
+  .editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--preview-size-lg);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .preview {
+    position: sticky;
+    top: var(--space-6);
+  }
+}

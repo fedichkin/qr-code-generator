@@ -34,6 +34,19 @@ test('the page loads and renders under the CSP without a single violation', asyn
   expect(violations).toEqual([]);
 });
 
+test('typing and pasting into the field raises no CSP violation', async ({ page }) => {
+  const violations = collectCspViolations(page);
+  await page.goto('./');
+  const field = page.getByRole('textbox', { name: 'Text or link' });
+
+  await field.pressSequentially('https://example.dev/portfolio');
+  await expect(page.getByRole('img', { name: 'QR code for your text' })).toBeVisible();
+  await field.fill('a'.repeat(3000));
+  await expect(page.getByRole('img', { name: 'Outdated QR code' })).toBeVisible();
+
+  expect(violations).toEqual([]);
+});
+
 test('the CSP blocks outgoing requests from page code', async ({ page }) => {
   const violations = collectCspViolations(page);
   await page.goto('./');

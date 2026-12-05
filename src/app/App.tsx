@@ -1,9 +1,56 @@
+import { useEffect, useMemo, useReducer } from 'react';
+import { editorReducer, initialEditorState, isTooLong } from '@/core/preview';
+import { encodeContent } from '@/core/qr';
+import { renderSvg } from '@/core/render';
+import { ContentInput } from '@/features/content-input';
+import { QrPreview } from '@/features/qr-preview';
 import styles from './App.module.css';
 
+/** The demo code encodes this page's own address; encoded once per load (sad.md §8). */
+const demo = encodeContent(new URL(import.meta.env.BASE_URL, location.origin).href);
+const DEMO_CODE = demo.ok ? demo.value : null;
+
 export function App() {
+  // The field and the preview change in one dispatch, so in one React commit (ADR-0003).
+  const [state, dispatch] = useReducer(editorReducer, undefined, () => initialEditorState());
+  const { preview, style } = state;
+
+  const svg = useMemo(() => {
+    switch (preview.kind) {
+      case 'current':
+      case 'stale':
+        return renderSvg(preview.code, style);
+      case 'demo':
+        return DEMO_CODE && renderSvg(DEMO_CODE, style);
+      case 'none':
+        return null;
+    }
+  }, [preview, style]);
+
+  // A back/forward restore from the bfcache must not bring the content back (AC-10).
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) dispatch({ type: 'reset' });
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   return (
     <main className={styles.app}>
       <h1 className={styles.title}>QR Code Generator</h1>
+      <div className={styles.editor}>
+        <div className={styles.input}>
+          <ContentInput
+            value={state.content}
+            error={isTooLong(state) ? 'too-long' : null}
+            onChange={(content) => dispatch({ type: 'contentChanged', content })}
+          />
+        </div>
+        <div className={styles.preview}>
+          <QrPreview state={preview.kind} svg={svg} />
+        </div>
+      </div>
     </main>
   );
 }
