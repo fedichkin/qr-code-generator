@@ -9,8 +9,8 @@ files_hint: ["src/app/App.test.tsx"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-05 F5"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T19 — App-тест: вміст-розмітка (`<script>`, `<img onerror>`) не потрапляє в DOM прев'ю

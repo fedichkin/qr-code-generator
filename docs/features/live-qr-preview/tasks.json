@@ -371,7 +371,7 @@
         "src/app/App.test.tsx"
       ],
       "file": "docs/features/live-qr-preview/tasks/t19-app-markup-content.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T20",

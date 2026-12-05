@@ -137,4 +137,30 @@ describe('App', () => {
     expect(replaceState).not.toHaveBeenCalled();
     expect(location.href).toBe(href);
   });
+
+  it.each([
+    ['a script tag', '<script>window.__pwned = 1</script>'],
+    ['an image with onerror', '<img src=x onerror="window.__pwned = 1">'],
+    ['a closing svg and a new element', '</svg><img src=x onerror="window.__pwned = 1"><svg>'],
+  ])('encodes %s as text: no markup reaches the page (spec §6.1)', async (_label, content) => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    const before = container.querySelectorAll('script, img, foreignObject').length;
+
+    await user.click(field());
+    await user.paste(content);
+
+    expect(field()).toHaveValue(content);
+    const preview = screen.getByRole('img', { name: 'QR code for your text' });
+    expect(container.querySelectorAll('script, img, foreignObject')).toHaveLength(before);
+    expect(preview.innerHTML).not.toContain('onerror');
+    expect(preview.innerHTML).not.toContain('script');
+    expect([...preview.querySelectorAll('svg *')].map((el) => el.tagName)).toEqual(
+      expect.arrayContaining(['rect', 'path']),
+    );
+    expect(
+      [...preview.querySelectorAll('svg *')].every((el) => ['rect', 'path'].includes(el.tagName)),
+    ).toBe(true);
+    expect((window as { __pwned?: number }).__pwned).toBeUndefined();
+  });
 });
