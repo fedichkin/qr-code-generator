@@ -20,7 +20,7 @@ updated_at: "2026-12-06"
 |---|---|---|:---:|---|
 | 1 | Скелет проєкту — структура, тестова обв'язка, CI; збірка й порожній набір тестів проходять ([`_scaffold`](features/_scaffold/)) | `architecture-map.md` §Module inventory | S | spec'd |
 | 2 | Живий QR з тексту / посилання — поле введення + прев'ю, що перемальовується при кожній зміні (квадратні модулі) ([`live-qr-preview`](features/live-qr-preview/)) | `idea-brief.md` §1 Raw idea, §7 Recommendation | M | shipped |
-| 3 | Завантаження QR у SVG і PNG | `idea-brief.md` §1 Raw idea | S | idea |
+| 3 | Завантаження QR у SVG і PNG ([`download-qr`](features/download-qr/)) | `idea-brief.md` §1 Raw idea | S | spec'd |
 | 4 | Кольори QR — колір модулів (і, можливо, фону — D1) | `idea-brief.md` §1 Raw idea, §8 Open questions | S | idea |
 | 5 | Форма крапок — вибір форми модулів | `idea-brief.md` §1 Raw idea | S | idea |
 | 6 | Кутові «очі» — форма рамки + форма й колір зіниці | `idea-brief.md` §1 Raw idea, §5 Out of scope | S | idea |
