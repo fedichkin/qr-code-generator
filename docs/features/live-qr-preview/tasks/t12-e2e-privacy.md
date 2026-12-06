@@ -9,8 +9,8 @@ files_hint: ["e2e/privacy.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"   # measured: 35 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T12 — Перевірити в e2e, що вміст не залишає браузер: адреса, сховище, мережа, перезавантаження, «Назад/Вперед»

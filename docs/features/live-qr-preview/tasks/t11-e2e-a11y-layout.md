@@ -9,8 +9,8 @@ files_hint: ["e2e/a11y-layout.spec.ts", "package.json", "pnpm-lock.yaml"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 45 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — Перевірити в e2e доступність чотирьох станів (axe), CLS = 0 і відсутність дій отримання коду

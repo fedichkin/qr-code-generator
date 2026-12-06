@@ -14,7 +14,7 @@
         "src/core/style/"
       ],
       "file": "docs/features/live-qr-preview/tasks/t01-core-style-settings.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
@@ -33,7 +33,7 @@
         "pnpm-lock.yaml"
       ],
       "file": "docs/features/live-qr-preview/tasks/t02-core-qr-adapter.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
@@ -51,7 +51,7 @@
         "src/core/render/"
       ],
       "file": "docs/features/live-qr-preview/tasks/t03-core-render-svg.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
@@ -75,7 +75,7 @@
         "src/core/preview/"
       ],
       "file": "docs/features/live-qr-preview/tasks/t04-core-preview-reducer.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
@@ -93,7 +93,7 @@
         "src/features/content-input/"
       ],
       "file": "docs/features/live-qr-preview/tasks/t05-ui-content-input.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
@@ -114,7 +114,7 @@
         "src/shared/styles/tokens.css"
       ],
       "file": "docs/features/live-qr-preview/tasks/t06-ui-qr-preview.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
@@ -139,7 +139,7 @@
         "index.html"
       ],
       "file": "docs/features/live-qr-preview/tasks/t07-wiring-app.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
@@ -156,7 +156,7 @@
         "e2e/csp.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t08-infra-csp-and-bundle-budget.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
@@ -173,7 +173,7 @@
         "e2e/latency.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t09-e2e-latency.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
@@ -198,7 +198,7 @@
         "e2e/live-preview.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t10-e2e-preview-states.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
@@ -218,7 +218,7 @@
         "pnpm-lock.yaml"
       ],
       "file": "docs/features/live-qr-preview/tasks/t11-e2e-a11y-layout.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
@@ -236,7 +236,7 @@
         "e2e/privacy.spec.ts"
       ],
       "file": "docs/features/live-qr-preview/tasks/t12-e2e-privacy.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
@@ -257,7 +257,7 @@
         "pnpm-lock.yaml"
       ],
       "file": "docs/features/live-qr-preview/tasks/t13-e2e-decode.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
@@ -277,7 +277,251 @@
         "docs/features/live-qr-preview/screens.md"
       ],
       "file": "docs/features/live-qr-preview/tasks/t14-docs-design-system.md",
-      "status": "todo"
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Обмежити код версією 17 (504 байти UTF-8): новий ADR замість ADR-0002, прибрати `test.fail` R1",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-09",
+        "AC-05"
+      ],
+      "dod": "`maxVersion: 17`, `MAX_CONTENT_BYTES = 504`; unit-тест межі 504/505 з двох боків; e2e: зразок максимальної довжини (504 байти) декодується з прев'ю 14rem при DPR 2 і 3 без `test.fail`; ADR-0009 Accepted, ADR-0002 Superseded; sad/data-model/screens/test-plan оновлено",
+      "files_hint": [
+        "src/core/qr/qr.ts",
+        "src/core/qr/qr.test.ts",
+        "e2e/decode.spec.ts",
+        "e2e/live-preview.spec.ts",
+        "e2e/a11y-layout.spec.ts",
+        "e2e/latency.spec.ts",
+        "docs/features/live-qr-preview/adr/",
+        "docs/features/live-qr-preview/sad.md",
+        "docs/features/live-qr-preview/data-model.md",
+        "docs/features/live-qr-preview/screens.md",
+        "docs/features/live-qr-preview/test-plan.md"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t15-cap-qr-version-17.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "e2e-семплер кадрів для AC-07: жоден кадр не показує неприглушений код для іншого вмісту",
+      "layer": "tests",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "`e2e/frames.spec.ts` проходить: на кожному `requestAnimationFrame` під час швидкого набору й великої вставки назва прев'ю та SVG відповідають усталеному стану для `textarea.value` того кадру; тест падає, якщо превʼю відстає на кадр",
+      "files_hint": [
+        "e2e/frames.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t16-e2e-frame-sampler.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "e2e AC-06/AC-06b: декодувати відновлений код і порівняти з вмістом поля",
+      "layer": "tests",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-06b"
+      ],
+      "dod": "`decodePreview` винесено в `e2e/support/decode.ts`; тести AC-06/AC-06b перевіряють, що декодований текст відновленого коду дорівнює `field.inputValue()`",
+      "files_hint": [
+        "e2e/support/decode.ts",
+        "e2e/decode.spec.ts",
+        "e2e/live-preview.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t17-e2e-decode-restored-code.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "e2e: вставка 1 МБ після актуального коду дає «Outdated QR code» за ≤ 1 с без обрізання тексту",
+      "layer": "tests",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-05b"
+      ],
+      "dod": "Новий випадок у `e2e/latency.spec.ts`: коротке посилання → вставка 1 МБ; за ≤ 1 с прев'ю «Outdated QR code», пояснення видиме, значення поля — повний 1 МБ",
+      "files_hint": [
+        "e2e/latency.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t18-e2e-huge-paste-after-current.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "App-тест: вміст-розмітка (`<script>`, `<img onerror>`) не потрапляє в DOM прев'ю",
+      "layer": "tests",
+      "deps": [],
+      "acs": [],
+      "dod": "App-тест вводить `<script>`/`<img src=x onerror=…>` через поле; у документі не з'являється нових `script`/`img`, назва прев'ю — «QR code for your text»",
+      "files_hint": [
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t19-app-markup-content.md",
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Ізолювати тести затримки в окремий проєкт Playwright (`workers: 1`) і вимагати реальних записів Event Timing",
+      "layer": "tests",
+      "deps": [
+        "T15",
+        "T18"
+      ],
+      "acs": [],
+      "dod": "Тести затримки йдуть окремим проєктом без паралельних воркерів; p95 рахується лише після того, як observer віддав записи, і тест перевіряє, що записи покривають більшість натискань; поріг 100 мс не послаблено; переміряно після T15",
+      "files_hint": [
+        "playwright.config.ts",
+        "e2e/latency.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t20-e2e-latency-isolation.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Позитивний контроль: недимований демо-код декодується, приглушений — ні",
+      "layer": "tests",
+      "deps": [
+        "T17"
+      ],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Тест AC-03 спершу доводить, що SVG присутній і без `.band`/непрозорості демо-код декодується, лише потім — що приглушений не декодується",
+      "files_hint": [
+        "e2e/decode.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t21-e2e-dimmed-demo-control.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "Вимкнути поліфіл modulepreload Vite, що суперечить CSP `connect-src 'none'`",
+      "layer": "infra",
+      "deps": [],
+      "acs": [],
+      "dod": "`build.modulePreload: { polyfill: false }`; e2e/збірка доводить, що в `dist` немає коду поліфіла",
+      "files_hint": [
+        "vite.config.ts",
+        "e2e/csp.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t22-disable-modulepreload-polyfill.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Виправити в дизайн-каноні джерело тексту помилки: `CoreError.code` → текст фічі",
+      "layer": "docs",
+      "deps": [],
+      "acs": [],
+      "dod": "`docs/design-system.md` пише, що фіча перетворює `CoreError.code` на текст UI (не `CoreError.message`)",
+      "files_hint": [
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t23-design-system-error-text.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Відформатувати кореневий `CONTEXT.md` prettier, щоб CI-етап format:check був зеленим",
+      "layer": "docs",
+      "deps": [],
+      "acs": [],
+      "dod": "`pnpm format:check` чистий",
+      "files_hint": [
+        "CONTEXT.md"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t24-format-root-context.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Звузити рядки test-plan AC-07 і AC-09 до фактичного покриття",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-07",
+        "AC-09"
+      ],
+      "dod": "Рядки AC-07 (e2e) і AC-09 (unit) у `test-plan.md` описують фактичне покриття",
+      "files_hint": [
+        "docs/features/live-qr-preview/test-plan.md"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t25-narrow-test-plan-ac07-ac09.md",
+      "status": "done"
+    },
+    {
+      "id": "T26",
+      "title": "Поведінкова перевірка відсутності поліфіла modulepreload замість regex по бандлу",
+      "layer": "tests",
+      "deps": [],
+      "acs": [],
+      "dod": "Тест у `e2e/csp.spec.ts` перевіряє поведінку (емуляція без modulepreload → немає `connect-src`-порушень і `fetch`-запитів), regex по бандлу прибрано",
+      "files_hint": [
+        "e2e/csp.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t26-behavioural-csp-polyfill-check.md",
+      "status": "done"
+    },
+    {
+      "id": "T27",
+      "title": "`retries: 0` у проєкті Playwright `latency`",
+      "layer": "tests",
+      "deps": [],
+      "acs": [],
+      "dod": "Проєкт `latency` має `retries: 0` незалежно від `CI`",
+      "files_hint": [
+        "playwright.config.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t27-latency-no-retries.md",
+      "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "Адаптер `encodeContent` перетворює виняток `uqr` на `err(TOO_LONG)`",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "`encode` обгорнуто в `try/catch → err(TOO_LONG)`; unit-тест із замоканим винятком",
+      "files_hint": [
+        "src/core/qr/qr.ts",
+        "src/core/qr/qr.test.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t28-adapter-catches-uqr-throw.md",
+      "status": "done"
+    },
+    {
+      "id": "T29",
+      "title": "Спільні `MAX_CONTENT_BYTES`, `TOO_LONG`, `appendAsPaste` в `e2e/support/content.ts`",
+      "layer": "tests",
+      "deps": [],
+      "acs": [],
+      "dod": "`e2e/support/content.ts` експортує `MAX_CONTENT_BYTES = 504`, `TOO_LONG` і `appendAsPaste(page, text)`; спеки використовують їх, локальних копій немає",
+      "files_hint": [
+        "e2e/support/content.ts",
+        "e2e/frames.spec.ts",
+        "e2e/a11y-layout.spec.ts",
+        "e2e/live-preview.spec.ts",
+        "e2e/decode.spec.ts",
+        "e2e/latency.spec.ts"
+      ],
+      "file": "docs/features/live-qr-preview/tasks/t29-e2e-shared-content-support.md",
+      "status": "done"
     }
   ]
 }

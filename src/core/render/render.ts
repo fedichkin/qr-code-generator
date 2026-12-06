@@ -1,0 +1,72 @@
+/**
+ * Our own SVG renderer (project ADR-0002, feature ADR-0006). It takes only the matrix and the
+ * style — never the visitor's content — so the markup holds nothing but numbers and #rrggbb colors.
+ * Colors go in presentation attributes (`fill`), never `style=`, to stay inside the CSP (ADR-0008).
+ */
+import type { QrCode } from '../qr';
+import type { DotShape, EyePupilShape, HexColor, StyleSettings } from '../style';
+
+/** Quiet zone on every side, in modules (spec §6). */
+export const QUIET_ZONE = 4;
+
+type Layer = 'body' | 'pupil';
+
+function assertNever(value: never): never {
+  throw new Error(`Unhandled shape: ${String(value)}`);
+}
+
+/** A horizontal run of `width` dark modules starting at (x, y), in SVG path syntax. */
+function run(shape: DotShape | EyePupilShape, x: number, y: number, width: number): string {
+  switch (shape) {
+    case 'square':
+      return `M${x} ${y}h${width}v1h-${width}z`;
+    default:
+      return assertNever(shape);
+  }
+}
+
+/** The 3×3 centre of each of the three finder patterns. */
+function isPupil(code: QrCode, x: number, y: number): boolean {
+  if (code.types[y]?.[x] !== 'finder') return false;
+  const far = code.size - 4;
+  const centres: readonly (readonly [number, number])[] = [
+    [3, 3],
+    [far, 3],
+    [3, far],
+  ];
+  return centres.some(([cx, cy]) => Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
+}
+
+export function renderSvg(code: QrCode, style: StyleSettings): string {
+  const pupilColor: HexColor = style.eyePupilColor ?? style.moduleColor;
+  const separatePupils = pupilColor !== style.moduleColor;
+  const layerOf = (x: number, y: number): Layer =>
+    separatePupils && isPupil(code, x, y) ? 'pupil' : 'body';
+  const shapeOf: Record<Layer, DotShape | EyePupilShape> = {
+    body: style.dotShape,
+    pupil: style.eyePupilShape,
+  };
+
+  const paths: Record<Layer, string> = { body: '', pupil: '' };
+  code.modules.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      if (!row[x]) {
+        x++;
+        continue;
+      }
+      const layer = layerOf(x, y);
+      const start = x;
+      while (x < row.length && row[x] && layerOf(x, y) === layer) x++;
+      paths[layer] += run(shapeOf[layer], start + QUIET_ZONE, y + QUIET_ZONE, x - start);
+    }
+  });
+
+  const n = code.size + 2 * QUIET_ZONE;
+  let svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">` +
+    `<rect width="${n}" height="${n}" fill="${style.backgroundColor}"/>`;
+  if (paths.body) svg += `<path fill="${style.moduleColor}" d="${paths.body}"/>`;
+  if (paths.pupil) svg += `<path fill="${pupilColor}" d="${paths.pupil}"/>`;
+  return `${svg}</svg>`;
+}

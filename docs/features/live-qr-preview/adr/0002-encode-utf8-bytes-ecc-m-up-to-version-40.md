@@ -1,5 +1,6 @@
 ---
-status: Accepted
+status: Superseded
+superseded_by: "0009-cap-qr-version-at-17-for-phone-preview"
 owner: "Fedichkin Denis"
 reviewers: []
 updated_at: "2026-12-05"
@@ -9,7 +10,7 @@ ticket: ""
 
 # 0002 — Кодувати вміст байтами UTF-8 з рівнем корекції M у версіях 1–40, без ECI
 
-- **Status:** Accepted
+- **Status:** Superseded by [[0009-cap-qr-version-at-17-for-phone-preview]] (2026-12-05) — у частині максимальної версії й межі місткості: тепер версії 1–17 і 504 байти. Байтовий режим UTF-8, рівень M, без ECI й `boostEcc: false` лишаються чинними.
 - **Date:** 2026-12-05
 - **Deciders:** Fedichkin Denis (owner), Claude (design, сократичний прохід)
 

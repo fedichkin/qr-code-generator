@@ -9,8 +9,8 @@ files_hint: ["vite.config.ts", "tsconfig.node.json", "e2e/csp.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 44 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Додати в production-збірку CSP-meta без вихідних запитів і перевірку бюджету JS 120 kB gzip

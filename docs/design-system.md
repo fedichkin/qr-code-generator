@@ -3,7 +3,7 @@ status: Living
 tool: code               # figma | pencil | code — the single committed source of the design-tool choice (never sdd.local.md: that file is per-developer + gitignored)
 figma_file: ""           # tool: figma → the Figma file URL/key the canon lives in; else ""
 pen_file: ""             # tool: pencil → the .pen library path (e.g. docs/design/library.pen); else ""
-updated_at: "2026-12-04"
+updated_at: "2026-12-05"
 ---
 
 # Design system — qr-code-generator
@@ -20,7 +20,7 @@ updated_at: "2026-12-04"
 - **Posture:** responsive-both, база mobile-first. QR часто створюють на телефоні, щоб одразу ним поділитися, але на десктопі має бути видно прев'ю поруч із налаштуваннями.
 - **Breakpoints / device classes:**
   - `< 48rem` (телефон): одна колонка. Порядок: поле введення → прев'ю QR → налаштування стилю → кнопки завантаження.
-  - `≥ 48rem` (планшет і десктоп): дві колонки. Ліворуч поле введення й налаштування, праворуч прев'ю й кнопки завантаження (прев'ю sticky, тобто лишається на екрані під час прокручування). Ширина контейнера обмежена `--content-max-width` (`src/shared/styles/tokens.css:70`).
+  - `≥ 48rem` (планшет і десктоп): дві колонки. Ліворуч поле введення й налаштування, праворуч прев'ю й кнопки завантаження (прев'ю sticky, тобто лишається на екрані під час прокручування). Ширина контейнера обмежена `--content-max-width` (`src/shared/styles/tokens.css:73`). Розкладку задає `src/app/App.module.css:15-40`.
   - Стилі пишемо mobile-first: базові правила для вузького екрана, ширший доповнюємо через `@media (min-width: 48rem)`. CSS-змінні не працюють усередині media-запитів, тому значення `48rem` записуємо літералом.
 
 ## Design tool
@@ -32,8 +32,9 @@ updated_at: "2026-12-04"
 
 Єдине джерело: `src/shared/styles/tokens.css` (CSS-змінні в `:root`). Компоненти беруть значення тільки через `var(--…)`, кольори напряму в `*.module.css` не пишуться (CLAUDE.md §Styling). Нове значення спершу додаємо в `tokens.css`. Якщо згодом з'явиться Figma чи Pencil, токени копіюватимуть туди з цього файлу, а не навпаки.
 
-- **Colors:** тепла пастельна палітра, `src/shared/styles/tokens.css:7-32`. Поверхні: `--color-bg`, `--color-surface`, `--color-surface-muted`, `--color-border`. Текст: `--color-text`, `--color-text-muted`, `--color-text-on-accent`. Акценти: `--color-accent`, `--color-accent-strong` і пастелі peach, apricot, rose, butter, sage. Зворотний зв'язок: `--color-warning-*`, `--color-error-*`, `--color-focus-ring`. Кільце фокуса задано в `src/shared/styles/global.css:37`. Темної теми у v1 немає.
-- **Spacing / sizing:** шкала з кроком 4px від `--space-1` до `--space-8`, `src/shared/styles/tokens.css:34-42`. Радіуси (`--radius-sm/md/lg/pill`) і тіні (`--shadow-sm/md`) задано в `src/shared/styles/tokens.css:59-67`, ширину контенту — у `src/shared/styles/tokens.css:69-70`.
+- **Colors:** тепла пастельна палітра, `src/shared/styles/tokens.css:7-32`. Поверхні: `--color-bg`, `--color-surface`, `--color-surface-muted`, `--color-border`. Текст: `--color-text`, `--color-text-muted`, `--color-text-on-accent`. `--color-text-muted` (`#6f5f53`) дає ≥ 4.5:1 і на `--color-surface-muted` (live-qr-preview: axe знайшов 4.49:1 у попереднього `#7a6a5e`). Акценти: `--color-accent`, `--color-accent-strong` і пастелі peach, apricot, rose, butter, sage. Зворотний зв'язок: `--color-warning-*`, `--color-error-*`, `--color-focus-ring`. Кільце фокуса задано в `src/shared/styles/global.css:37`. Темної теми у v1 немає.
+- **Spacing / sizing:** шкала з кроком 4px від `--space-1` до `--space-8`, `src/shared/styles/tokens.css:34-42`. Радіуси (`--radius-sm/md/lg/pill`) і тіні (`--shadow-sm/md`) задано в `src/shared/styles/tokens.css:59-67`, ширину контенту й розміри квадрата прев'ю (`--preview-size-sm` 14rem для `< 48rem`, `--preview-size-lg` 20rem для `≥ 48rem`) — у `src/shared/styles/tokens.css:72-75`.
+- **Effects:** `--opacity-dimmed` (0.35) приглушує демо-код і застарілий код під смугою, `src/shared/styles/tokens.css:69-70`.
 - **Typography:** системний стек `--font-family-base`, моноширинний `--font-family-mono`, розміри від `--font-size-sm` до `--font-size-xxl`, накреслення regular/medium/bold і два значення line-height, `src/shared/styles/tokens.css:44-57`. Базові стилі `body` задано в `src/shared/styles/global.css:11-20`.
 
 ## Component inventory
@@ -42,15 +43,17 @@ updated_at: "2026-12-04"
 
 | Component | Source (`file:line` / node / URL) | States it supports | Notes |
 |---|---|---|---|
-| App shell (`App`) | `src/app/App.tsx:3`, стилі `src/app/App.module.css:1` | default | Каркас сторінки: `<main>` з `--content-max-width`, по центру, з відступами `--space-6`/`--space-4`. Сюди додається двоколонкова розкладка з §Platform posture. |
-| Page title | `src/app/App.tsx:6`, стилі `src/app/App.module.css:7` | default | `h1` з `--font-size-xxl` і `--font-weight-bold`. |
+| App shell (`App`) | `src/app/App.tsx:13`, стилі `src/app/App.module.css:1`, розкладка `src/app/App.module.css:15-40` | default | Каркас сторінки: `<main>` з `--content-max-width`, по центру, з відступами `--space-6`/`--space-4`. Тримає стан редактора (`useReducer(editorReducer)`). `< 48rem`: одна колонка, прев'ю по центру; `≥ 48rem`: `grid` з двох колонок (проміжок `--space-6`), прев'ю праворуч `position: sticky`. |
+| Page title | `src/app/App.tsx:41`, стилі `src/app/App.module.css:7` | default | `h1` з `--font-size-xxl` і `--font-weight-bold`. |
 | Focus ring | `src/shared/styles/global.css:37` | focus-visible | Глобальне кільце фокуса `--color-focus-ring` товщиною 2px. Компоненти не прибирають `outline`, хіба що замінюють його рівноцінним. |
+| ContentInput | `src/features/content-input/ContentInput.tsx:21`, стилі `src/features/content-input/ContentInput.module.css:1` | default, invalid (`too-long`) | Фіча, не примітив (потрібна одній фічі). Підпис «Text or link», `<textarea>` фіксованої висоти (4 рядки `< 48rem`, 6 рядків `≥ 48rem`) з внутрішнім скролом; автозаповнення, перевірку правопису, автовиправлення й автокапіталізацію вимкнено. Під полем завжди присутній слот пояснення з `aria-live="polite"` і зарезервованою висотою на два рядки (`src/features/content-input/ContentInput.module.css:31`): порожній без фону, заповнений — `--color-error-bg` / `--color-error-text`; поле має `aria-describedby` на слот і `aria-invalid` при помилці. |
+| QrPreview | `src/features/qr-preview/QrPreview.tsx:27`, стилі `src/features/qr-preview/QrPreview.module.css:2` | `current`, `demo`, `stale`, `none` | Фіча, не примітив. Фіксований квадрат `min(100%, --preview-size-sm/lg)` з `aspect-ratio: 1`, одна обгортка `role="img"` з `aria-label` за станом («QR code for your text» / «Example QR code» / «Outdated QR code» / «No QR code»). SVG з ядра вставляється inline з `aria-hidden`. `demo`/`stale`: код з `--opacity-dimmed` під смугою на 40 % висоти (`src/features/qr-preview/QrPreview.module.css:33`; `--color-butter` «Example» / `--color-warning-bg` «Outdated»), не сканується. `none`: «No code» на `--color-surface-muted` з пунктирною рамкою. |
 
 ## Interaction & writing conventions
 
-- **Errors:** помилки показуються inline під своїм полем. Це `CoreError.message` з `Result` (`src/core/result.ts`) на фоні `--color-error-bg` з текстом `--color-error-text`; поле зв'язане з помилкою через `aria-describedby`. Тостів і модальних вікон немає.
+- **Errors:** помилки показуються inline під своїм полем. Текст бере фіча: вона перетворює `CoreError.code` з `Result` (`src/core/result.ts`) на свій текст UI (напр. `ERROR_TEXT` у `src/features/content-input/ContentInput.tsx`); `CoreError.message` — технічний опис для розробника, на сторінці він не показується. Помилка стоїть на фоні `--color-error-bg` з текстом `--color-error-text`; поле зв'язане з помилкою через `aria-describedby`. Тостів і модальних вікон немає.
 - **Readability warning:** це окремий від помилки банер біля прев'ю (`--color-warning-bg` / `--color-warning-text`) з `role="status"`. Він **ніколи не блокує** завантаження.
-- **Empty states:** коли поле порожнє, на місці прев'ю стоїть звичайний текст-підказка (`--color-text-muted`), а кнопки завантаження disabled. Ілюстрацій немає.
+- **Empty states:** коли поле порожнє (або містить лише пробільні символи), прев'ю показує приглушений демо-код, що кодує адресу самої сторінки, зі смугою «Example» (QrPreview, стан `demo`). Демо-код не сканується. Дій отримання коду в неактуальних станах (`demo`, `stale`, `none`) немає (AC-08 фічі live-qr-preview); з кроку 3 кнопки завантаження в цих станах недоступні. Ілюстрацій немає.
 - **Loading:** окремого стану завантаження немає. Рендер синхронний і відбувається при кожній зміні, тому спінерів і скелетонів не буде. Якщо експорт PNG триває помітно довго, кнопка на цей час стає disabled.
 - **Validation:** живо, під час введення (on input). Прев'ю й помилка оновлюються одразу, кнопки «Submit» немає. Помилка прив'язана до свого поля.
-- **Microcopy tone:** коротко, дружньо й по суті, без технічного жаргону («Text is too long for a QR code», а не «Data overflow»). Мова інтерфейсу — англійська, як у наявному заголовку (`src/app/App.tsx:6`).
+- **Microcopy tone:** коротко, дружньо й по суті, без технічного жаргону («Text is too long for a QR code», а не «Data overflow»). Мова інтерфейсу — англійська, як у наявному заголовку (`src/app/App.tsx:41`); `index.html` має `lang="en"`.

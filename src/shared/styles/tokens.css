@@ -12,7 +12,7 @@
 
   /* color — text */
   --color-text: #3d322b;
-  --color-text-muted: #7a6a5e;
+  --color-text-muted: #6f5f53; /* ≥ 4.5:1 on --color-surface-muted (WCAG AA) */
   --color-text-on-accent: #3d322b;
 
   /* color — accents (warm pastels) */
@@ -66,6 +66,11 @@
   --shadow-sm: 0 1px 2px rgb(61 50 43 / 0.08);
   --shadow-md: 0 4px 16px rgb(61 50 43 / 0.1);
 
+  /* effects */
+  --opacity-dimmed: 0.35;
+
   /* layout */
   --content-max-width: 72rem;
+  --preview-size-sm: 14rem;
+  --preview-size-lg: 20rem;
 }

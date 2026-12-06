@@ -9,8 +9,8 @@ files_hint: ["src/core/style/"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"   # measured: 47 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Додати `StyleSettings`, `HexColor` і `DEFAULT_STYLE` у `src/core/style`

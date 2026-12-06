@@ -9,8 +9,8 @@ files_hint: ["src/features/qr-preview/", "src/shared/styles/tokens.css"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 87 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Створити фічу `qr-preview`: чотири стани, смуга-приглушення й текстова назва стану

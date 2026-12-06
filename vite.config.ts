@@ -1,11 +1,73 @@
 import { fileURLToPath, URL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+// Feature live-qr-preview, ADR-0008: content never leaves the browser. GitHub Pages cannot set
+// headers, so the policy ships as a meta tag — production only (the dev server needs HMR).
+const CONTENT_SECURITY_POLICY =
+  "default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:";
+
+// spec §6: initial JS ≤ 120 kB gzip (kB = 1000 bytes, as Vite reports sizes).
+const INITIAL_JS_BUDGET_BYTES = 120_000;
+
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: 'qr:content-security-policy',
+    apply: 'build',
+    transformIndexHtml() {
+      return [
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY },
+          injectTo: 'head-prepend',
+        },
+      ];
+    },
+  };
+}
+
+function initialJsBudget(budgetBytes: number): Plugin {
+  return {
+    name: 'qr:initial-js-budget',
+    enforce: 'post',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const initial = new Set<string>();
+      const visit = (fileName: string) => {
+        const chunk = bundle[fileName];
+        if (!chunk || chunk.type !== 'chunk' || initial.has(fileName)) return;
+        initial.add(fileName);
+        chunk.imports.forEach(visit);
+      };
+      for (const [fileName, output] of Object.entries(bundle)) {
+        if (output.type === 'chunk' && output.isEntry) visit(fileName);
+      }
+
+      let gzipBytes = 0;
+      for (const fileName of initial) {
+        const chunk = bundle[fileName];
+        if (chunk?.type === 'chunk') gzipBytes += gzipSync(chunk.code).length;
+      }
+
+      const summary = `initial JS ${(gzipBytes / 1000).toFixed(2)} kB gzip (budget ${budgetBytes / 1000} kB)`;
+      if (gzipBytes > budgetBytes) {
+        this.error(`JS budget exceeded: ${summary}`);
+      }
+      console.info(`\n[qr:initial-js-budget] ${summary}`);
+    },
+  };
+}
 
 // GitHub Pages serves the site from /qr-code-generator/ (ADR-0004).
 export default defineConfig({
   base: '/qr-code-generator/',
-  plugins: [react()],
+  plugins: [react(), contentSecurityPolicy(), initialJsBudget(INITIAL_JS_BUDGET_BYTES)],
+  build: {
+    // The polyfill re-fetches modulepreload links with fetch(), which connect-src 'none' blocks
+    // (ADR-0008); every browser we target supports modulepreload natively.
+    modulePreload: { polyfill: false },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

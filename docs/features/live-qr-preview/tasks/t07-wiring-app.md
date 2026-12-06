@@ -9,8 +9,8 @@ files_hint: ["src/app/", "index.html"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"   # measured: 80 inlined lines
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Зібрати сторінку в `App`: `useReducer(editorReducer)`, демо-код, скидання на `pageshow`, розкладка
