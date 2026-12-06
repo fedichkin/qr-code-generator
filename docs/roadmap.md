@@ -84,4 +84,4 @@ flowchart LR
 
 | Step | Shipped | Link |
 |---|---|---|
-| 2 · Живий QR з тексту / посилання (`live-qr-preview`) | 2026-12-06 | [changelog](features/live-qr-preview/changelog.md) |
+| 2 · Живий QR з тексту / посилання (`live-qr-preview`) | 2026-12-06 | [changelog](features/live-qr-preview/changelog.md) · [PR #1](https://github.com/fedichkin/qr-code-generator/pull/1) |
