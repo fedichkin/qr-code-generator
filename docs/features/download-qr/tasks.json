@@ -227,7 +227,7 @@
         "e2e/download-latency.spec.ts"
       ],
       "file": "docs/features/download-qr/tasks/t12-e2e-latency.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",

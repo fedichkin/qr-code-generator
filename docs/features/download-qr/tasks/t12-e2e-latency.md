@@ -9,8 +9,8 @@ files_hint: ["e2e/download-latency.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T12 — e2e: p95 часу до передачі файлу — PNG ≤ 1 с, SVG ≤ 200 мс при 4× CPU

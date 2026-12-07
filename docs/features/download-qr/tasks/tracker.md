@@ -19,7 +19,7 @@
 | T9 | e2e: збій PNG, клавіатура, озвучення | tests | Fedichkin Denis | M | T8 | done | COMMIT |
 | T10 | e2e: приватність | tests | Fedichkin Denis | S | T8 | done | COMMIT |
 | T11 | e2e: axe і CLS | tests | Fedichkin Denis | S | T7 | done | COMMIT |
-| T12 | e2e: затримка | tests | Fedichkin Denis | S | T8 | todo | — |
+| T12 | e2e: затримка | tests | Fedichkin Denis | S | T8 | done | COMMIT |
 | T13 | Оновити дизайн-канон | docs | Fedichkin Denis | S | T7 | todo | — |
 
 **Total:** 13 tasks, ~6 person-days (S ≈ 0.25–0.5 дня, M ≈ 0.5–1 день).
