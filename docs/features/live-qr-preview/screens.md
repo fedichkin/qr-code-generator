@@ -81,6 +81,9 @@ updated_at: "2026-12-05"
   стосується лише прев'ю: усередині нього дій отримання коду немає (див.
   [`download-qr/screens.md`](../download-qr/screens.md) SCR-01).
 - Фокус: на сторінці лише одне інтерактивне поле; кільце фокуса — глобальне (Focus ring).
+  З кроку 3 (download-qr) у порядку Tab після поля йдуть кнопки «Download SVG» / «Download PNG»
+  (DownloadActions); фокус на них не переміщується автоматично в жодному стані (див.
+  [`download-qr/screens.md`](../download-qr/screens.md) SCR-01).
 
 **Розкладка (canon §Platform posture, mobile-first):**
 

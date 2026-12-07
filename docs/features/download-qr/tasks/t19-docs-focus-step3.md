@@ -9,8 +9,8 @@ files_hint: ["docs/features/live-qr-preview/screens.md"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-07 R2-2"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T19 — live-qr-preview/screens.md: примітка кроку 3 до пункту про фокус
