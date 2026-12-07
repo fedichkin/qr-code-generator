@@ -1,0 +1,253 @@
+{
+  "slug": "download-qr",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Додати `exportScale`, `EXPORT_MIN_SIDE` і `EXPORT_FILE_NAMES` у `src/core/export`",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-06"
+      ],
+      "dod": "`src/core/export/export.test.ts` проходить: 29 → 1044, 41 → 1025, 93 → 1116, «найменша сторона ≥ 1024, кратна n» для n у 29…93, `EXPORT_FILE_NAMES` = `{ svg: 'qr-code.svg', png: 'qr-code.png' }`",
+      "files_hint": [
+        "src/core/export/"
+      ],
+      "file": "docs/features/download-qr/tasks/t01-core-export-scale.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Додати `renderSvg(code, style, options?)` з необов'язковим розміром у пікселях",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "`src/core/render/render.test.ts` проходить: точний SVG-рядок з `size` (`width`/`height`, незмінні `viewBox` і `d`) і рядок без `options` байт у байт як раніше",
+      "files_hint": [
+        "src/core/render/"
+      ],
+      "file": "docs/features/download-qr/tasks/t02-core-render-size.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Додати чисту функцію `statusMessage` з пріоритетом рядка під кнопками",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-04",
+        "AC-09"
+      ],
+      "dod": "`src/features/download-qr/statusMessage.test.ts` проходить: 4 `kind` × 5 значень результату дають повідомлення за пріоритетом, тексти дослівно з `screens.md`",
+      "files_hint": [
+        "src/features/download-qr/statusMessage.ts",
+        "src/features/download-qr/statusMessage.test.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t03-ui-status-message.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Додати браузерний адаптер `saveBlob` і `rasterizePng` з межею 5 с",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-03",
+        "AC-06"
+      ],
+      "dod": "`src/features/download-qr/browserDownload.test.ts` проходить у jsdom: `saveBlob` натискає `a[download]` з blob-адресою, прибирає його й звільняє адресу через 40 с; `rasterizePng` вирішується `png-timeout` через 5 с без винятку",
+      "files_hint": [
+        "src/features/download-qr/browserDownload.ts",
+        "src/features/download-qr/browserDownload.test.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t04-infra-browser-download.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Збудувати `DownloadActions`: кнопки, `aria-disabled`, рядок стану й завантаження SVG",
+      "layer": "ui",
+      "deps": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "`src/features/download-qr/DownloadActions.test.tsx` проходить: `aria-disabled` + опис-причина й жодного `saveBlob` у `demo`/`stale`/`none`; у `current` «Download SVG» викликає `saveBlob(…, 'qr-code.svg')`, показує й один раз озвучує «SVG download started.»",
+      "files_hint": [
+        "src/features/download-qr/DownloadActions.tsx",
+        "src/features/download-qr/DownloadActions.module.css",
+        "src/features/download-qr/DownloadActions.test.tsx",
+        "src/features/download-qr/index.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t05-ui-download-actions-svg.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Додати в `DownloadActions` підготовку PNG зі знімком коду, межею 5 с і токеном покоління",
+      "layer": "ui",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-03",
+        "AC-05",
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "`src/features/download-qr/DownloadActions.test.tsx` проходить: подвійне натискання під час `preparing` викликає адаптер раз; `ok` → `saveBlob(…, 'qr-code.png')`; `png-failed`/`png-timeout` → пояснення без файлу; гонка `current → stale` → причина в рядку й одне озвучення результату",
+      "files_hint": [
+        "src/features/download-qr/DownloadActions.tsx",
+        "src/features/download-qr/DownloadActions.module.css",
+        "src/features/download-qr/DownloadActions.test.tsx"
+      ],
+      "file": "docs/features/download-qr/tasks/t06-ui-download-actions-png.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Підключити `DownloadActions` в `App` під прев'ю й переписати page-wide перевірку AC-08 кроку 2",
+      "layer": "wiring",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-07"
+      ],
+      "dod": "`src/app/App.test.tsx` проходить (кнопки недоступні з причиною на старті, доступні після введення, підтвердження після SVG) і `e2e/a11y-layout.spec.ts` зелений з переписаною перевіркою AC-08 кроку 2",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "e2e/a11y-layout.spec.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t07-wiring-app.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "e2e: завантажені SVG і PNG збігаються з прев'ю, чіткі й декодуються (5 зразків × 2 формати, гонка AC-05)",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-05",
+        "AC-07"
+      ],
+      "dod": "`e2e/download.spec.ts` зелений проти production-збірки: SVG і PNG мають 0 розбіжних модулів із прев'ю, PNG ≥ 1024 px з цілим масштабом і без проміжних відтінків, 5 зразків × 2 формати декодуються, гонка AC-05 дає «Привіт 👋 »",
+      "files_hint": [
+        "e2e/download.spec.ts",
+        "e2e/support/download.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t08-e2e-download-files.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "e2e: збій і тайм-аут PNG, клавіатура, одне озвучення й пріоритет рядка",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "`e2e/download-states.spec.ts` зелений: `png-failed` і `png-timeout` дають пояснення й 0 подій download, подвійний Enter під час підготовки — один файл, кожен результат озвучено рівно раз, пріоритет рядка AC-09",
+      "files_hint": [
+        "e2e/download-states.spec.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t09-e2e-png-failure-keyboard.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "e2e: приватність завантаження — ім'я, blob-адреса, вміст файлів, 0 мережевих запитів і 0 порушень CSP",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "`e2e/download-privacy.spec.ts` зелений: імена `qr-code.svg`/`qr-code.png`, `blob:`-адреса без вмісту, SVG без вмісту, PNG без текстових чанків, 0 мережевих запитів і 0 порушень CSP",
+      "files_hint": [
+        "e2e/download-privacy.spec.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t10-e2e-privacy.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "e2e: axe у чотирьох станах і під час підготовки PNG, CLS = 0 при зміні стану дій",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-08"
+      ],
+      "dod": "`e2e/download-a11y.spec.ts` зелений: axe 0 serious/critical у 7 станах, кнопки видимі й `aria-disabled` з причиною в неактуальних станах, CLS = 0 на 375 px і 1280 px",
+      "files_hint": [
+        "e2e/download-a11y.spec.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t11-e2e-a11y-layout.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "e2e: p95 часу до передачі файлу — PNG ≤ 1 с, SVG ≤ 200 мс при 4× CPU",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "`e2e/download-latency.spec.ts` зелений у проєкті `latency`: p95 передачі PNG ≤ 1 с і SVG ≤ 200 мс для 503 байт при 4× CPU, 20 натискань",
+      "files_hint": [
+        "e2e/download-latency.spec.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t12-e2e-latency.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Зареєструвати `DownloadActions` у дизайн-каноні й замінити `disabled` на `aria-disabled` у конвенціях",
+      "layer": "docs",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-08"
+      ],
+      "dod": "`docs/design-system.md` реєструє `DownloadActions` і описує `aria-disabled` у порядку Tab замість `disabled` для дій завантаження; `screens.md` позначає компонент зареєстрованим; `pnpm format:check` зелений",
+      "files_hint": [
+        "docs/design-system.md",
+        "docs/features/download-qr/screens.md",
+        "docs/features/live-qr-preview/test-plan.md"
+      ],
+      "file": "docs/features/download-qr/tasks/t13-docs-design-system.md",
+      "status": "todo"
+    }
+  ]
+}

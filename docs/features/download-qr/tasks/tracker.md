@@ -1,0 +1,25 @@
+# Tracker — download-qr
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every
+> subagent it runs (and commits them with the task), so this table shows where the run is right now.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | `exportScale`, `EXPORT_MIN_SIDE`, `EXPORT_FILE_NAMES` у `src/core/export` | domain | Fedichkin Denis | S | — | todo | — |
+| T2 | `renderSvg(code, style, options?)` з розміром у пікселях | domain | Fedichkin Denis | S | — | todo | — |
+| T3 | Чиста функція `statusMessage` | ui | Fedichkin Denis | S | — | todo | — |
+| T4 | Браузерний адаптер `saveBlob` і `rasterizePng` | infra | Fedichkin Denis | M | — | todo | — |
+| T5 | `DownloadActions`: кнопки, `aria-disabled`, рядок, SVG | ui | Fedichkin Denis | M | T1, T2, T3, T4 | todo | — |
+| T6 | `DownloadActions`: підготовка PNG | ui | Fedichkin Denis | M | T5 | todo | — |
+| T7 | Проводка `App` + перепис AC-08 кроку 2 | wiring | Fedichkin Denis | S | T6 | todo | — |
+| T8 | e2e: файли = прев'ю, чіткість, декодування | tests | Fedichkin Denis | M | T7 | todo | — |
+| T9 | e2e: збій PNG, клавіатура, озвучення | tests | Fedichkin Denis | M | T8 | todo | — |
+| T10 | e2e: приватність | tests | Fedichkin Denis | S | T8 | todo | — |
+| T11 | e2e: axe і CLS | tests | Fedichkin Denis | S | T7 | todo | — |
+| T12 | e2e: затримка | tests | Fedichkin Denis | S | T8 | todo | — |
+| T13 | Оновити дизайн-канон | docs | Fedichkin Denis | S | T7 | todo | — |
+
+**Total:** 13 tasks, ~6 person-days (S ≈ 0.25–0.5 дня, M ≈ 0.5–1 день).
