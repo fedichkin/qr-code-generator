@@ -248,6 +248,74 @@
       ],
       "file": "docs/features/download-qr/tasks/t13-docs-design-system.md",
       "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "e2e гонки AC-05: `holdPng` / `releasePng` замість фіксованої затримки 1 с",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-09"
+      ],
+      "dod": "`e2e/download.spec.ts` AC-05 утримує PNG керованим промісом, змінює поле під час утримання й відпускає; фіксованих `setTimeout` немає; тест зелений",
+      "files_hint": [
+        "e2e/download.spec.ts",
+        "e2e/download-states.spec.ts",
+        "e2e/support/download.ts"
+      ],
+      "file": "docs/features/download-qr/tasks/t14-e2e-ac05-held-png.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "`downloadPng`: try/catch/finally, щоб неочікуваний виняток не блокував дії",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Компонентний тест: `rasterizePng` кидає виняток (синхронно або rejection) і `saveBlob` кидає виняток → рядок `png-failed`, обидві дії знову доступні, необробленого rejection немає; `setPreparing(false)` у `finally` з перевіркою токена",
+      "files_hint": [
+        "src/features/download-qr/DownloadActions.tsx",
+        "src/features/download-qr/DownloadActions.test.tsx"
+      ],
+      "file": "docs/features/download-qr/tasks/t15-ui-png-try-finally.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Перейменувати тест «does nothing in demo, stale or none» на «does nothing in demo»",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Назва тесту в `DownloadActions.test.tsx` відповідає тому, що він перевіряє (лише `demo`); `pnpm test` зелений",
+      "files_hint": [
+        "src/features/download-qr/DownloadActions.test.tsx"
+      ],
+      "file": "docs/features/download-qr/tasks/t16-rename-demo-test.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Узгодити документи: live-qr-preview screens/test-plan і OQ3 у spec",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-04",
+        "AC-08"
+      ],
+      "dod": "`live-qr-preview/screens.md:77` має примітку кроку 3; `live-qr-preview/test-plan.md:61` посилається на `src/features/qr-preview/QrPreview.test.tsx`; spec §8 OQ3 — `[x]` з **Resolved** і посиланнями на screens.md і design-system.md; речення в spec §1 оновлене; `pnpm format:check` зелений",
+      "files_hint": [
+        "docs/features/live-qr-preview/screens.md",
+        "docs/features/live-qr-preview/test-plan.md",
+        "docs/features/download-qr/spec.md"
+      ],
+      "file": "docs/features/download-qr/tasks/t17-docs-sync-step3.md",
+      "status": "todo"
     }
   ]
 }
