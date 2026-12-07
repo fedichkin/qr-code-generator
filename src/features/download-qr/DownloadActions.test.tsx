@@ -191,6 +191,33 @@ describe('DownloadActions when the code is current', () => {
     expect(saveBlob).toHaveBeenCalledTimes(2);
   });
 
+  it('lets a result within 50 ms replace the one not yet announced (screens.md)', async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = renderActions(current());
+      const region = liveRegion(container);
+      const texts = recordAnnouncements(region);
+
+      // Each async act flushes the MutationObserver, so every write is recorded on its own.
+      const step = (run: () => void) => act(async () => run());
+
+      await step(() => svgButton().click());
+      await step(() => vi.advanceTimersByTime(49));
+      expect(region).toBeEmptyDOMElement();
+      await step(() => svgButton().click());
+      // The first result's slot (50 ms after its click) passes without a word.
+      await step(() => vi.advanceTimersByTime(1));
+      expect(region).toBeEmptyDOMElement();
+      await step(() => vi.advanceTimersByTime(49));
+
+      expect(saveBlob).toHaveBeenCalledTimes(2);
+      expect(region).toHaveTextContent(SVG_SENT);
+      expect(texts).toEqual([SVG_SENT]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('clears the confirmation when the code changes but stays current', async () => {
     const user = userEvent.setup();
     const { rerenderWith } = renderActions(current());

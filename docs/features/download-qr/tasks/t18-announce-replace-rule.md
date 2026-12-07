@@ -9,8 +9,8 @@ files_hint: ["src/features/download-qr/DownloadActions.test.tsx", "docs/features
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-07 R2-1"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T18 — Записати й закріпити тестом правило: новіший результат замінює ще не озвучений
