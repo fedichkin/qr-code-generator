@@ -64,7 +64,7 @@
         "src/features/download-qr/browserDownload.test.ts"
       ],
       "file": "docs/features/download-qr/tasks/t04-infra-browser-download.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

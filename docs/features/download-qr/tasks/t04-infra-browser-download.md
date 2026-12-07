@@ -9,8 +9,8 @@ files_hint: ["src/features/download-qr/browserDownload.ts", "src/features/downlo
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Додати браузерний адаптер `saveBlob` і `rasterizePng` з межею 5 с
