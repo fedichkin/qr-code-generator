@@ -15,7 +15,7 @@
 | T5 | `DownloadActions`: кнопки, `aria-disabled`, рядок, SVG | ui | Fedichkin Denis | M | T1, T2, T3, T4 | done | COMMIT |
 | T6 | `DownloadActions`: підготовка PNG | ui | Fedichkin Denis | M | T5 | done | COMMIT |
 | T7 | Проводка `App` + перепис AC-08 кроку 2 | wiring | Fedichkin Denis | S | T6 | done | COMMIT |
-| T8 | e2e: файли = прев'ю, чіткість, декодування | tests | Fedichkin Denis | M | T7 | todo | — |
+| T8 | e2e: файли = прев'ю, чіткість, декодування | tests | Fedichkin Denis | M | T7 | done | COMMIT |
 | T9 | e2e: збій PNG, клавіатура, озвучення | tests | Fedichkin Denis | M | T8 | todo | — |
 | T10 | e2e: приватність | tests | Fedichkin Denis | S | T8 | todo | — |
 | T11 | e2e: axe і CLS | tests | Fedichkin Denis | S | T7 | todo | — |

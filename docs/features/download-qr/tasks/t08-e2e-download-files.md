@@ -9,8 +9,8 @@ files_hint: ["e2e/download.spec.ts", "e2e/support/download.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — e2e: завантажені SVG і PNG збігаються з прев'ю, чіткі й декодуються

@@ -155,7 +155,7 @@
         "e2e/support/download.ts"
       ],
       "file": "docs/features/download-qr/tasks/t08-e2e-download-files.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
