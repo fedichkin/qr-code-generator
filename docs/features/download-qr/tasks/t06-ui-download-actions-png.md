@@ -9,8 +9,8 @@ files_hint: ["src/features/download-qr/DownloadActions.tsx", "src/features/downl
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Додати в `DownloadActions` підготовку PNG зі знімком коду, межею 5 с і токеном покоління

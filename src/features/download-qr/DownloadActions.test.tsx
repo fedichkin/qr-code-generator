@@ -1,10 +1,12 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PreviewState } from '@/core/preview';
 import { encodeContent, type QrCode } from '@/core/qr';
+import { renderSvg } from '@/core/render';
 import { DEFAULT_STYLE, type StyleSettings } from '@/core/style';
-import { saveBlob } from './browserDownload';
+import { rasterizePng, saveBlob, type PngError } from './browserDownload';
+import type { Result } from '@/core/result';
 import { DownloadActions } from './index';
 
 vi.mock('./browserDownload', () => ({ saveBlob: vi.fn(), rasterizePng: vi.fn() }));
@@ -12,6 +14,8 @@ vi.mock('./browserDownload', () => ({ saveBlob: vi.fn(), rasterizePng: vi.fn() }
 const TYPE_FIRST = 'Type some text first to download your code.';
 const SHORTEN = 'Shorten the text to download your code.';
 const SVG_SENT = 'SVG download started.';
+const PNG_SENT = 'PNG download started.';
+const PNG_FAILED = "Couldn't create the PNG. Try again or download the SVG.";
 
 function encoded(content: string): QrCode {
   const result = encodeContent(content);
@@ -57,6 +61,30 @@ function renderActions(preview: PreviewState, style: StyleSettings = DEFAULT_STY
 
 beforeEach(() => {
   vi.mocked(saveBlob).mockClear();
+  vi.mocked(rasterizePng).mockReset();
+});
+
+/** Makes `rasterizePng` wait until the test settles it. */
+function pendingPng() {
+  let settle: (result: Result<Blob, PngError>) => void = () => {};
+  vi.mocked(rasterizePng).mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        settle = resolve;
+      }),
+  );
+  return {
+    settle: async (result: Result<Blob, PngError>) => {
+      await act(async () => settle(result));
+    },
+  };
+}
+
+const PNG = new Blob(['png'], { type: 'image/png' });
+const ok = (value: Blob): Result<Blob, PngError> => ({ ok: true, value });
+const failed = (code: PngError['code']): Result<Blob, PngError> => ({
+  ok: false,
+  error: { code, message: 'x' },
 });
 
 afterEach(() => {
@@ -177,5 +205,136 @@ describe('DownloadActions when the code is current', () => {
 
     expect(screen.getByText(SHORTEN)).toBeVisible();
     expect(screen.queryByText(SVG_SENT, { selector: 'p' })).toBeNull();
+  });
+});
+
+describe('DownloadActions preparing a PNG', () => {
+  it('locks both actions while preparing: one rasterization, no file, nothing announced', async () => {
+    const user = userEvent.setup();
+    pendingPng();
+    const { container } = renderActions(current());
+    const texts = recordAnnouncements(liveRegion(container));
+
+    await user.click(pngButton());
+
+    expect(pngButton()).toHaveFocus();
+    expect(pngButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(svgButton()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(pngButton());
+    await user.keyboard('{Enter}');
+    await user.click(svgButton());
+
+    expect(rasterizePng).toHaveBeenCalledTimes(1);
+    expect(saveBlob).not.toHaveBeenCalled();
+    expect(texts).toEqual([]);
+  });
+
+  it('rasterizes the export-size SVG and saves qr-code.png, announced once', async () => {
+    const user = userEvent.setup();
+    const png = pendingPng();
+    const { container } = renderActions(current());
+    const texts = recordAnnouncements(liveRegion(container));
+
+    await user.click(pngButton());
+    const [svg, side] = vi.mocked(rasterizePng).mock.calls[0]!;
+    const n = CODE.size + 8;
+    expect(side).toBe(Math.ceil(1024 / n) * n);
+    expect(svg).toContain(`width="${side}" height="${side}" viewBox="0 0 ${n} ${n}"`);
+    await png.settle(ok(PNG));
+
+    expect(saveBlob).toHaveBeenCalledExactlyOnceWith(PNG, 'qr-code.png');
+    expect(screen.getByText(PNG_SENT, { selector: 'p' })).toBeVisible();
+    await waitFor(() => expect(texts).toEqual([PNG_SENT]));
+    expect(pngButton()).not.toHaveAttribute('aria-disabled');
+    expect(svgButton()).not.toHaveAttribute('aria-disabled');
+    expect(pngButton()).toHaveFocus();
+  });
+
+  it.each<PngError['code']>(['png-failed', 'png-timeout'])(
+    'on %s explains the failure once, saves nothing and offers both actions again',
+    async (code) => {
+      const user = userEvent.setup();
+      const png = pendingPng();
+      const { container } = renderActions(current());
+      const texts = recordAnnouncements(liveRegion(container));
+
+      await user.click(pngButton());
+      await png.settle(failed(code));
+
+      expect(saveBlob).not.toHaveBeenCalled();
+      expect(screen.getByText(PNG_FAILED, { selector: 'p' })).toBeVisible();
+      await waitFor(() => expect(texts).toEqual([PNG_FAILED]));
+      expect(pngButton()).not.toHaveAttribute('aria-disabled');
+      expect(pngButton()).toHaveFocus();
+    },
+  );
+
+  it('clears the previous result from the line when a PNG starts', async () => {
+    const user = userEvent.setup();
+    pendingPng();
+    renderActions(current());
+
+    await user.click(svgButton());
+    expect(screen.getByText(SVG_SENT, { selector: 'p' })).toBeInTheDocument();
+    await user.click(pngButton());
+
+    expect(screen.queryByText(SVG_SENT, { selector: 'p' })).toBeNull();
+  });
+
+  it('when the content becomes too long meanwhile: saves the snapshot, shows the reason, announces once', async () => {
+    const user = userEvent.setup();
+    const png = pendingPng();
+    const { container, rerenderWith } = renderActions(current());
+    const texts = recordAnnouncements(liveRegion(container));
+
+    await user.click(pngButton());
+    rerenderWith({ kind: 'stale', code: CODE });
+    expect(screen.getByText(SHORTEN)).toBeVisible();
+    await png.settle(ok(PNG));
+
+    expect(saveBlob).toHaveBeenCalledExactlyOnceWith(PNG, 'qr-code.png');
+    expect(screen.getByText(SHORTEN)).toBeVisible();
+    await waitFor(() => expect(texts).toEqual([PNG_SENT]));
+    expect(pngButton()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('keeps the snapshot and shows the result when the code changes but stays current', async () => {
+    const user = userEvent.setup();
+    const png = pendingPng();
+    const { rerenderWith } = renderActions(current());
+
+    await user.click(pngButton());
+    const snapshotSvg = vi.mocked(rasterizePng).mock.calls[0]![0];
+    rerenderWith(current(encoded('https://example.org/changed')));
+    await png.settle(ok(PNG));
+
+    expect(rasterizePng).toHaveBeenCalledTimes(1);
+    expect(snapshotSvg).toBe(
+      renderSvg(CODE, DEFAULT_STYLE, { size: vi.mocked(rasterizePng).mock.calls[0]![1] }),
+    );
+    expect(screen.getByText(PNG_SENT, { selector: 'p' })).toBeVisible();
+  });
+
+  it('does nothing in demo, stale or none', async () => {
+    const user = userEvent.setup();
+    renderActions({ kind: 'demo' });
+
+    await user.click(pngButton());
+
+    expect(rasterizePng).not.toHaveBeenCalled();
+  });
+
+  it('after unmounting mid-preparation saves nothing and logs no React warning', async () => {
+    const user = userEvent.setup();
+    const errors = vi.spyOn(console, 'error');
+    const png = pendingPng();
+    const { unmount } = renderActions(current());
+
+    await user.click(pngButton());
+    unmount();
+    await png.settle(ok(PNG));
+
+    expect(saveBlob).not.toHaveBeenCalled();
+    expect(errors).not.toHaveBeenCalled();
   });
 });

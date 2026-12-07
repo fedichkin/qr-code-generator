@@ -113,7 +113,7 @@
         "src/features/download-qr/DownloadActions.test.tsx"
       ],
       "file": "docs/features/download-qr/tasks/t06-ui-download-actions-png.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
