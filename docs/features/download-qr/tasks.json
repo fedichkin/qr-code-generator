@@ -174,7 +174,7 @@
         "e2e/download-states.spec.ts"
       ],
       "file": "docs/features/download-qr/tasks/t09-e2e-png-failure-keyboard.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

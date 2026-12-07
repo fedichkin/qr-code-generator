@@ -9,8 +9,8 @@ files_hint: ["e2e/download-states.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — e2e: збій і тайм-аут PNG, клавіатура, одне озвучення й пріоритет рядка
