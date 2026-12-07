@@ -24,6 +24,6 @@
 | T14 | e2e AC-05: керований PNG замість 1 с | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T15 | `downloadPng`: try/finally | ui | Fedichkin Denis | S | — | done | COMMIT |
 | T16 | Перейменувати тест demo | tests | Fedichkin Denis | S | — | done | COMMIT |
-| T17 | Узгодити документи кроку 2 і OQ3 | docs | Fedichkin Denis | S | — | todo | — |
+| T17 | Узгодити документи кроку 2 і OQ3 | docs | Fedichkin Denis | S | — | done | COMMIT |
 
 **Total:** 17 tasks (T14–T17 — follow-ups з review-2026-12-07), ~7 person-days (S ≈ 0.25–0.5 дня, M ≈ 0.5–1 день).

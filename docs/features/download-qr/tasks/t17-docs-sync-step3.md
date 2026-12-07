@@ -9,8 +9,8 @@ files_hint: ["docs/features/live-qr-preview/screens.md", "docs/features/live-qr-
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-07 F4"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — Узгодити документи: live-qr-preview screens/test-plan і OQ3 у spec

@@ -76,6 +76,10 @@ updated_at: "2026-12-05"
 - Стан прев'ю окремо не озвучується: його видно з `aria-label` (AC-11).
 - Жодної дії отримання коду (кнопки «Download», «Copy», посилання) на сторінці в жодному стані
   немає (AC-08). Кнопки завантаження з канону §Platform posture з'являться в кроці 3.
+  З кроку 3 (download-qr) під прев'ю є кнопки «Download SVG» / «Download PNG» (DownloadActions);
+  у станах `demo`, `stale` і `none` вони `aria-disabled` і не створюють файлу, тож AC-08 тепер
+  стосується лише прев'ю: усередині нього дій отримання коду немає (див.
+  [`download-qr/screens.md`](../download-qr/screens.md) SCR-01).
 - Фокус: на сторінці лише одне інтерактивне поле; кільце фокуса — глобальне (Focus ring).
 
 **Розкладка (canon §Platform posture, mobile-first):**
