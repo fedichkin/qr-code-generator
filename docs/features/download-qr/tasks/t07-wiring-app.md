@@ -9,8 +9,8 @@ files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/app/App.test.tsx"
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Підключити `DownloadActions` в `App` під прев'ю й переписати page-wide перевірку AC-08 кроку 2

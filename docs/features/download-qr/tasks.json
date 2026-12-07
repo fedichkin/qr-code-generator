@@ -134,7 +134,7 @@
         "e2e/a11y-layout.spec.ts"
       ],
       "file": "docs/features/download-qr/tasks/t07-wiring-app.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

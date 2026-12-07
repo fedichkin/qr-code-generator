@@ -70,13 +70,22 @@ for (const state of ['current', 'demo', 'stale', 'none'] as const) {
     ).toEqual([]);
   });
 
-  test(`AC-08: the ${state} state offers no action to take the code`, async ({ page }) => {
+  test(`AC-08: the ${state} state offers no action inside the preview and no file link on the page`, async ({
+    page,
+  }) => {
     await reach(page, state);
 
+    const preview = page.getByRole('img', { name: NAME[state], exact: true });
     for (const role of ['button', 'link', 'menuitem'] as const) {
-      await expect(page.getByRole(role)).toHaveCount(0);
+      await expect(preview.getByRole(role)).toHaveCount(0);
     }
     await expect(page.locator('[download], a[href]')).toHaveCount(0);
+    await expect(page.getByRole('button')).toHaveCount(2);
+    for (const name of ['Download SVG', 'Download PNG']) {
+      const button = page.getByRole('button', { name, exact: true });
+      if (state === 'current') await expect(button).not.toHaveAttribute('aria-disabled');
+      else await expect(button).toHaveAttribute('aria-disabled', 'true');
+    }
   });
 
   test(`AC-11: the preview has a text name in the ${state} state and the slot is a polite live region`, async ({
@@ -85,10 +94,8 @@ for (const state of ['current', 'demo', 'stale', 'none'] as const) {
     await reach(page, state);
 
     await expect(page.getByRole('img')).toHaveAccessibleName(NAME[state]);
-    await expect(field(page)).toHaveAttribute(
-      'aria-describedby',
-      (await page.locator('[aria-live="polite"]').getAttribute('id'))!,
-    );
+    const slotId = await field(page).getAttribute('aria-describedby');
+    await expect(page.locator(`[id="${slotId}"]`)).toHaveAttribute('aria-live', 'polite');
   });
 }
 
@@ -96,7 +103,7 @@ test('AC-11: the explanation text stays put between keystrokes while the content
   page,
 }) => {
   await reach(page, 'stale');
-  const slot = page.locator('[aria-live="polite"]');
+  const slot = page.locator(`[id="${await field(page).getAttribute('aria-describedby')}"]`);
   await expect(slot).toHaveText(TOO_LONG_TEXT);
   await slot.evaluate((element) => {
     const w = window as unknown as { __slotMutations: number };

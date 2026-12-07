@@ -11,7 +11,7 @@
   color: var(--color-text);
 }
 
-/* < 48rem: one column — field, explanation slot, then the centred preview. */
+/* < 48rem: one column — field, explanation slot, then the centred preview and the download actions. */
 .editor {
   display: flex;
   flex-direction: column;
@@ -21,10 +21,16 @@
 
 .preview {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
 }
 
-/* ≥ 48rem: field on the left, sticky preview on the right. */
+.actions {
+  width: min(100%, var(--preview-size-lg));
+}
+
+/* ≥ 48rem: field on the left; the preview and its actions stick together on the right. */
 @media (min-width: 48rem) {
   .editor {
     display: grid;
@@ -36,5 +42,9 @@
   .preview {
     position: sticky;
     top: var(--space-6);
+  }
+
+  .actions {
+    width: 100%;
   }
 }
