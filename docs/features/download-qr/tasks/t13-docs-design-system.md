@@ -9,8 +9,8 @@ files_hint: ["docs/design-system.md", "docs/features/download-qr/screens.md", "d
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T13 — Зареєструвати `DownloadActions` у дизайн-каноні й замінити `disabled` на `aria-disabled` у конвенціях
