@@ -21,7 +21,7 @@ updated_at: "2026-12-07"
 | 1 | Скелет проєкту — структура, тестова обв'язка, CI; збірка й порожній набір тестів проходять ([`_scaffold`](features/_scaffold/)) | `architecture-map.md` §Module inventory | S | spec'd |
 | 2 | Живий QR з тексту / посилання — поле введення + прев'ю, що перемальовується при кожній зміні (квадратні модулі) ([`live-qr-preview`](features/live-qr-preview/)) | `idea-brief.md` §1 Raw idea, §7 Recommendation | M | shipped |
 | 3 | Завантаження QR у SVG і PNG ([`download-qr`](features/download-qr/)) | `idea-brief.md` §1 Raw idea | S | shipped |
-| 4 | Кольори QR — колір модулів (і, можливо, фону — D1) (`qr-colors`) | `idea-brief.md` §1 Raw idea, §8 Open questions | S | idea |
+| 4 | Кольори QR — колір модулів і колір фону: зразки, довільний колір, «скинути» й «поміняти місцями»; однакові кольори не застосовуються ([`qr-colors`](features/qr-colors/)) | `idea-brief.md` §1 Raw idea, §8 Open questions | S | spec'd |
 | 5 | Форма крапок — вибір форми модулів (`dot-shape`) | `idea-brief.md` §1 Raw idea | S | idea |
 | 6 | Кутові «очі» — форма рамки + форма й колір зіниці (`eye-style`) | `idea-brief.md` §1 Raw idea, §5 Out of scope | S | idea |
 | 7 | М'яке попередження про читабельність — контраст / інверсія, завантаження не блокує (`readability-warning`) | `idea-brief.md` §6 Risks | S | idea |
@@ -42,12 +42,12 @@ updated_at: "2026-12-07"
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D1 | Чи налаштовується колір фону, чи лише колір модулів? | grilling | human | 4 |
 | D2 | Конкретний набір форм крапок, рамок і зіниць | grilling | human | 5, 6 |
 | D3 | Пороги «ризикованих налаштувань» (контраст, інверсія) — перевірити скануванням кількома телефонами | prototype | human | 7 |
 | D4 | Пріоритет мобільної версії (mobile-first / desktop-first / responsive) | grilling | human | 2 |
 | D5 | Встановити дизайн-канон теплої пастельної палітри (`/sdd:design-system`) перед першою UI-фічею | task | human | 2 |
 | D6 | Налаштувати GitHub remote для деплою на Pages | task | human | 1 |
+| D7 | Як колір зіниці взаємодіє з інваріантом «колір модулів ≠ колір фону» і з діями «скинути кольори» / «поміняти місцями» кроку 4 ([`qr-colors/spec.md`](features/qr-colors/spec.md) §8) | grilling | human | 6 |
 
 ## Decisions so far
 
@@ -56,6 +56,7 @@ updated_at: "2026-12-07"
 - Бібліотека матриці за адаптером + власний SVG-рендер → [`ADR-0002`](adr/0002-qr-rendering-own-svg-renderer.md)
 - Чисте ядро `src/core` + UI-фічі `src/features/*`, спільний стан у `src/app` → [`ADR-0003`](adr/0003-module-style-pure-core-feature-ui.md)
 - CI на GitHub Actions, деплой на GitHub Pages → [`ADR-0004`](adr/0004-ci-github-actions-deploy-github-pages.md)
+- D1 закрито: відвідувач налаштовує і колір модулів, і колір фону; однакові кольори не застосовуються → [`qr-colors/spec.md`](features/qr-colors/spec.md) §1
 - Хвиля 3 іде чотирма паралельними доріжками; тип стилю з усіма полями закладає крок 2 → рішення власника в сесії `roadmap` (цей файл, §Execution path)
 
 ## Dependency graph
