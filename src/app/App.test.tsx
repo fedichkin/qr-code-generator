@@ -2,7 +2,13 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_CONTENT_BYTES } from '@/core/qr';
+import { saveBlob } from '@/features/download-qr/browserDownload';
 import { App } from './App';
+
+vi.mock('@/features/download-qr/browserDownload', () => ({
+  saveBlob: vi.fn(),
+  rasterizePng: vi.fn(),
+}));
 
 const TOO_LONG_TEXT = 'Text is too long for a QR code. Shorten it to update the code.';
 
@@ -53,7 +59,11 @@ describe('App', () => {
       expect(seen.has(svg!)).toBe(false);
       seen.add(svg!);
     }
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    // No button redraws the code: the only buttons on the page are the download actions (step 3).
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Download SVG',
+      'Download PNG',
+    ]);
   });
 
   it('returns to the example code when everything is erased (AC-04)', async () => {
@@ -162,5 +172,72 @@ describe('App', () => {
       [...preview.querySelectorAll('svg *')].every((el) => ['rect', 'path'].includes(el.tagName)),
     ).toBe(true);
     expect((window as { __pwned?: number }).__pwned).toBeUndefined();
+  });
+});
+
+describe('App download actions', () => {
+  function downloadButtons() {
+    return [
+      screen.getByRole('button', { name: 'Download SVG' }),
+      screen.getByRole('button', { name: 'Download PNG' }),
+    ];
+  }
+
+  it('shows both actions unavailable with the type-first reason on opening (AC-04)', () => {
+    render(<App />);
+
+    for (const button of downloadButtons()) {
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).toHaveAccessibleDescription('Type some text first to download your code.');
+    }
+  });
+
+  it('offers the same buttons once the content fits (AC-04)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const [svgBefore] = downloadButtons();
+
+    await user.type(field(), 'https://example.com');
+
+    const [svg, png] = downloadButtons();
+    expect(svg).toBe(svgBefore);
+    expect(svg).not.toHaveAttribute('aria-disabled');
+    expect(png).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('gives the shorten reason after a too-long paste (AC-04)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(field());
+    await user.paste('a'.repeat(MAX_CONTENT_BYTES + 1));
+
+    for (const button of downloadButtons()) {
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).toHaveAccessibleDescription('Shorten the text to download your code.');
+    }
+  });
+
+  it('confirms an SVG download next to the buttons (AC-07)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(field(), 'https://example.com');
+    await user.click(screen.getByRole('button', { name: 'Download SVG' }));
+
+    expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'qr-code.svg');
+    expect(screen.getByText('SVG download started.', { selector: 'p' })).toBeVisible();
+  });
+
+  it('makes the actions unavailable again on a back/forward restore', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+
+    firePageshow(true);
+
+    for (const button of downloadButtons()) {
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+    }
   });
 });

@@ -69,7 +69,8 @@ test('AC-01: every typed character redraws the current code, with no button, rel
   await expect(field(page)).toHaveValue('https://ex.dev');
   await expect(preview(page, 'current')).not.toContainText(/Example|Outdated/);
   await expect(preview(page, 'current').locator('svg').locator('..')).toHaveCSS('opacity', '1');
-  await expect(page.getByRole('button')).toHaveCount(0);
+  // No button redraws the code: the only buttons are the download actions (download-qr).
+  await expect(page.getByRole('button')).toHaveText(['Download SVG', 'Download PNG']);
   expect(navigations).toBe(0);
 });
 
@@ -125,7 +126,7 @@ test('AC-05: content that stops fitting dims the last code as outdated, explains
   await field(page).fill('https://example.dev');
   const current = await svgOf(page, 'current');
   const box = await preview(page, 'current').boundingBox();
-  const slot = page.locator('[aria-live="polite"]');
+  const slot = page.locator(`[id="${await field(page).getAttribute('aria-describedby')}"]`);
   const slotBox = await slot.boundingBox();
 
   await field(page).fill(TOO_LONG);

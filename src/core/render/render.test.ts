@@ -136,3 +136,39 @@ describe('renderSvg', () => {
     expect([...paintedCells(pupil)].some((cell) => paintedCells(body).has(cell))).toBe(false);
   });
 });
+
+describe('renderSvg with a declared size (ADR-0003)', () => {
+  const code = fixture([
+    [true, false],
+    [true, true],
+  ]);
+  const unsized =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<rect width="10" height="10" fill="#ffffff"/>' +
+    '<path fill="#000000" d="M4 4h1v1h-1zM4 5h2v1h-2z"/>' +
+    '</svg>';
+
+  it('adds width and height in pixels and keeps the viewBox and the markup unchanged', () => {
+    expect(renderSvg(code, DEFAULT_STYLE, { size: 1040 })).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1040" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<rect width="10" height="10" fill="#ffffff"/>' +
+        '<path fill="#000000" d="M4 4h1v1h-1zM4 5h2v1h-2z"/>' +
+        '</svg>',
+    );
+  });
+
+  it('renders byte for byte as before without options or with empty options', () => {
+    expect(renderSvg(code, DEFAULT_STYLE)).toBe(unsized);
+    expect(renderSvg(code, DEFAULT_STYLE, {})).toBe(unsized);
+  });
+
+  it('keeps the same path data for a real code at its export size', () => {
+    const real = encoded('https://example.com');
+    const plain = renderSvg(real, DEFAULT_STYLE);
+    const n = real.size + 8;
+    const sized = renderSvg(real, DEFAULT_STYLE, { size: 1056 });
+
+    expect(sized).toContain(`width="1056" height="1056" viewBox="0 0 ${n} ${n}"`);
+    expect(sized.replace(' width="1056" height="1056"', '')).toBe(plain);
+  });
+});

@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-06"
+updated_at: "2026-12-07"
 ---
 
 # Roadmap — qr-code-generator
@@ -20,11 +20,11 @@ updated_at: "2026-12-06"
 |---|---|---|:---:|---|
 | 1 | Скелет проєкту — структура, тестова обв'язка, CI; збірка й порожній набір тестів проходять ([`_scaffold`](features/_scaffold/)) | `architecture-map.md` §Module inventory | S | spec'd |
 | 2 | Живий QR з тексту / посилання — поле введення + прев'ю, що перемальовується при кожній зміні (квадратні модулі) ([`live-qr-preview`](features/live-qr-preview/)) | `idea-brief.md` §1 Raw idea, §7 Recommendation | M | shipped |
-| 3 | Завантаження QR у SVG і PNG | `idea-brief.md` §1 Raw idea | S | idea |
-| 4 | Кольори QR — колір модулів (і, можливо, фону — D1) | `idea-brief.md` §1 Raw idea, §8 Open questions | S | idea |
-| 5 | Форма крапок — вибір форми модулів | `idea-brief.md` §1 Raw idea | S | idea |
-| 6 | Кутові «очі» — форма рамки + форма й колір зіниці | `idea-brief.md` §1 Raw idea, §5 Out of scope | S | idea |
-| 7 | М'яке попередження про читабельність — контраст / інверсія, завантаження не блокує | `idea-brief.md` §6 Risks | S | idea |
+| 3 | Завантаження QR у SVG і PNG ([`download-qr`](features/download-qr/)) | `idea-brief.md` §1 Raw idea | S | shipped |
+| 4 | Кольори QR — колір модулів (і, можливо, фону — D1) (`qr-colors`) | `idea-brief.md` §1 Raw idea, §8 Open questions | S | idea |
+| 5 | Форма крапок — вибір форми модулів (`dot-shape`) | `idea-brief.md` §1 Raw idea | S | idea |
+| 6 | Кутові «очі» — форма рамки + форма й колір зіниці (`eye-style`) | `idea-brief.md` §1 Raw idea, §5 Out of scope | S | idea |
+| 7 | М'яке попередження про читабельність — контраст / інверсія, завантаження не блокує (`readability-warning`) | `idea-brief.md` §6 Risks | S | idea |
 
 ## Not yet specified
 
@@ -85,3 +85,4 @@ flowchart LR
 | Step | Shipped | Link |
 |---|---|---|
 | 2 · Живий QR з тексту / посилання (`live-qr-preview`) | 2026-12-06 | [changelog](features/live-qr-preview/changelog.md) · [PR #1](https://github.com/fedichkin/qr-code-generator/pull/1) |
+| 3 · Завантаження QR у SVG і PNG (`download-qr`) | 2026-12-07 | [changelog](features/download-qr/changelog.md) · [PR #2](https://github.com/fedichkin/qr-code-generator/pull/2) |

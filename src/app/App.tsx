@@ -3,6 +3,7 @@ import { editorReducer, initialEditorState, isTooLong } from '@/core/preview';
 import { encodeContent } from '@/core/qr';
 import { renderSvg } from '@/core/render';
 import { ContentInput } from '@/features/content-input';
+import { DownloadActions } from '@/features/download-qr';
 import { QrPreview } from '@/features/qr-preview';
 import styles from './App.module.css';
 
@@ -49,6 +50,9 @@ export function App() {
         </div>
         <div className={styles.preview}>
           <QrPreview state={preview.kind} svg={svg} />
+          <div className={styles.actions}>
+            <DownloadActions preview={preview} style={style} />
+          </div>
         </div>
       </div>
     </main>
