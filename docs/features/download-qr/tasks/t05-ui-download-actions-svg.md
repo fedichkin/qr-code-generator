@@ -9,8 +9,8 @@ files_hint: ["src/features/download-qr/DownloadActions.tsx", "src/features/downl
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Збудувати `DownloadActions`: кнопки, `aria-disabled`, рядок стану й завантаження SVG

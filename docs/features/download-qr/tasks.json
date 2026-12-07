@@ -90,7 +90,7 @@
         "src/features/download-qr/index.ts"
       ],
       "file": "docs/features/download-qr/tasks/t05-ui-download-actions-svg.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

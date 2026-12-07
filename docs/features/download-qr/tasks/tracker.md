@@ -12,7 +12,7 @@
 | T2 | `renderSvg(code, style, options?)` з розміром у пікселях | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T3 | Чиста функція `statusMessage` | ui | Fedichkin Denis | S | — | done | COMMIT |
 | T4 | Браузерний адаптер `saveBlob` і `rasterizePng` | infra | Fedichkin Denis | M | — | done | COMMIT |
-| T5 | `DownloadActions`: кнопки, `aria-disabled`, рядок, SVG | ui | Fedichkin Denis | M | T1, T2, T3, T4 | todo | — |
+| T5 | `DownloadActions`: кнопки, `aria-disabled`, рядок, SVG | ui | Fedichkin Denis | M | T1, T2, T3, T4 | done | COMMIT |
 | T6 | `DownloadActions`: підготовка PNG | ui | Fedichkin Denis | M | T5 | todo | — |
 | T7 | Проводка `App` + перепис AC-08 кроку 2 | wiring | Fedichkin Denis | S | T6 | todo | — |
 | T8 | e2e: файли = прев'ю, чіткість, декодування | tests | Fedichkin Denis | M | T7 | todo | — |

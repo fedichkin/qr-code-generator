@@ -1,0 +1,70 @@
+/* Same box in every state: the status line reserves two lines, so nothing shifts (AC-04, CLS = 0). */
+.root {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.button {
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-on-accent);
+  background-color: var(--color-accent);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.button:hover:not([aria-disabled='true']) {
+  background-color: var(--color-accent-strong);
+}
+
+.button[aria-disabled='true'] {
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-border);
+  cursor: not-allowed;
+}
+
+.status {
+  min-height: calc(2 * var(--line-height-base) * var(--font-size-sm) + 2 * var(--space-2));
+  margin: 0;
+  padding: var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-base);
+  border-radius: var(--radius-sm);
+}
+
+/* A reason is not an error: muted text, no background. */
+.reason {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-error-text);
+  background-color: var(--color-error-bg);
+}
+
+.confirmation {
+  color: var(--color-text);
+}
+
+/* Read by screen readers, takes no room in the layout. */
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
