@@ -9,8 +9,8 @@ files_hint: ["src/features/download-qr/DownloadActions.test.tsx"]
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-07 F3"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T16 — Перейменувати тест «does nothing in demo, stale or none» на «does nothing in demo»

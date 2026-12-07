@@ -315,7 +315,7 @@ describe('DownloadActions preparing a PNG', () => {
     expect(screen.getByText(PNG_SENT, { selector: 'p' })).toBeVisible();
   });
 
-  it('does nothing in demo, stale or none', async () => {
+  it('does nothing in demo', async () => {
     const user = userEvent.setup();
     renderActions({ kind: 'demo' });
 

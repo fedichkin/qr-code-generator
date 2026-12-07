@@ -297,7 +297,7 @@
         "src/features/download-qr/DownloadActions.test.tsx"
       ],
       "file": "docs/features/download-qr/tasks/t16-rename-demo-test.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",
