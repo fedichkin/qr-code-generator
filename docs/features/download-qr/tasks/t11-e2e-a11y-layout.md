@@ -9,8 +9,8 @@ files_hint: ["e2e/download-a11y.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — e2e: axe у чотирьох станах і під час підготовки PNG, CLS = 0 при зміні стану дій
