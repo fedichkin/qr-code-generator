@@ -9,8 +9,8 @@ files_hint: ["e2e/download-privacy.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — e2e: приватність завантаження

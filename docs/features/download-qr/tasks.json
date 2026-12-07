@@ -191,7 +191,7 @@
         "e2e/download-privacy.spec.ts"
       ],
       "file": "docs/features/download-qr/tasks/t10-e2e-privacy.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
