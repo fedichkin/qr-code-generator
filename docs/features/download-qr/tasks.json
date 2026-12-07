@@ -316,6 +316,38 @@
       ],
       "file": "docs/features/download-qr/tasks/t17-docs-sync-step3.md",
       "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Записати й закріпити тестом правило: новіший результат замінює ще не озвучений",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "`screens.md` §Поведінка й доступність містить правило «результат, що прийшов раніше ніж за 50 мс після попереднього, замінює ще не озвучений текст»; компонентний тест із `vi.useFakeTimers()` у `DownloadActions.test.tsx` закріплює його (два результати за < 50 мс → одне озвучення, два файли); поведінку `announce()` не змінено; `pnpm test` зелений",
+      "files_hint": [
+        "src/features/download-qr/DownloadActions.test.tsx",
+        "docs/features/download-qr/screens.md"
+      ],
+      "file": "docs/features/download-qr/tasks/t18-announce-replace-rule.md",
+      "status": "todo"
+    },
+    {
+      "id": "T19",
+      "title": "live-qr-preview/screens.md: примітка кроку 3 до пункту про фокус",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Пункт «Фокус» у `docs/features/live-qr-preview/screens.md` має примітку кроку 3 у стилі примітки до AC-08 з посиланням на `download-qr/screens.md` SCR-01; `pnpm format:check` зелений",
+      "files_hint": [
+        "docs/features/live-qr-preview/screens.md"
+      ],
+      "file": "docs/features/download-qr/tasks/t19-docs-focus-step3.md",
+      "status": "todo"
     }
   ]
 }
