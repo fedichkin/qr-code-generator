@@ -9,7 +9,7 @@
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
 | T1 | `exportScale`, `EXPORT_MIN_SIDE`, `EXPORT_FILE_NAMES` у `src/core/export` | domain | Fedichkin Denis | S | — | done | COMMIT |
-| T2 | `renderSvg(code, style, options?)` з розміром у пікселях | domain | Fedichkin Denis | S | — | todo | — |
+| T2 | `renderSvg(code, style, options?)` з розміром у пікселях | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T3 | Чиста функція `statusMessage` | ui | Fedichkin Denis | S | — | todo | — |
 | T4 | Браузерний адаптер `saveBlob` і `rasterizePng` | infra | Fedichkin Denis | M | — | todo | — |
 | T5 | `DownloadActions`: кнопки, `aria-disabled`, рядок, SVG | ui | Fedichkin Denis | M | T1, T2, T3, T4 | todo | — |

@@ -37,7 +37,15 @@ function isPupil(code: QrCode, x: number, y: number): boolean {
   return centres.some(([cx, cy]) => Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
 }
 
-export function renderSvg(code: QrCode, style: StyleSettings): string {
+export interface RenderOptions {
+  /**
+   * Declared width and height in pixels, for a downloaded file (feature ADR-0003). Without it the
+   * SVG has only a `viewBox` and scales to its container, as the preview needs.
+   */
+  readonly size?: number;
+}
+
+export function renderSvg(code: QrCode, style: StyleSettings, options: RenderOptions = {}): string {
   const pupilColor: HexColor = style.eyePupilColor ?? style.moduleColor;
   const separatePupils = pupilColor !== style.moduleColor;
   const layerOf = (x: number, y: number): Layer =>
@@ -63,8 +71,10 @@ export function renderSvg(code: QrCode, style: StyleSettings): string {
   });
 
   const n = code.size + 2 * QUIET_ZONE;
+  const size =
+    options.size === undefined ? '' : ` width="${options.size}" height="${options.size}"`;
   let svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">` +
+    `<svg xmlns="http://www.w3.org/2000/svg"${size} viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">` +
     `<rect width="${n}" height="${n}" fill="${style.backgroundColor}"/>`;
   if (paths.body) svg += `<path fill="${style.moduleColor}" d="${paths.body}"/>`;
   if (paths.pupil) svg += `<path fill="${pupilColor}" d="${paths.pupil}"/>`;

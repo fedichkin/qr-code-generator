@@ -9,8 +9,8 @@ files_hint: ["src/core/render/"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Додати `renderSvg(code, style, options?)` з необов'язковим розміром у пікселях

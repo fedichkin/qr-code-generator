@@ -30,7 +30,7 @@
         "src/core/render/"
       ],
       "file": "docs/features/download-qr/tasks/t02-core-render-size.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

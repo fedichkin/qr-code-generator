@@ -1,1 +1,1 @@
-export { QUIET_ZONE, renderSvg } from './render';
+export { QUIET_ZONE, renderSvg, type RenderOptions } from './render';
