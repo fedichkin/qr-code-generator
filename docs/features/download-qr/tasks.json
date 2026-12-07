@@ -47,7 +47,7 @@
         "src/features/download-qr/statusMessage.test.ts"
       ],
       "file": "docs/features/download-qr/tasks/t03-ui-status-message.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

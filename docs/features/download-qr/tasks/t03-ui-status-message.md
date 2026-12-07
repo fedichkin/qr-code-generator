@@ -9,8 +9,8 @@ files_hint: ["src/features/download-qr/statusMessage.ts", "src/features/download
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Додати чисту функцію `statusMessage` з пріоритетом рядка під кнопками
