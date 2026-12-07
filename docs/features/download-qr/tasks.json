@@ -281,7 +281,7 @@
         "src/features/download-qr/DownloadActions.test.tsx"
       ],
       "file": "docs/features/download-qr/tasks/t15-ui-png-try-finally.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",

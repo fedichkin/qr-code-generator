@@ -9,8 +9,8 @@ files_hint: ["src/features/download-qr/DownloadActions.tsx", "src/features/downl
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-07 F2"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — `downloadPng`: try/catch/finally, щоб неочікуваний виняток не блокував дії

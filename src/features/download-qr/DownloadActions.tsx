@@ -82,12 +82,18 @@ export function DownloadActions({ preview, style }: DownloadActionsProps) {
     const token = ++generation.current;
     setShown(null);
     setPreparing(true);
-    const { side } = exportScale(code);
-    const png = await rasterizePng(renderSvg(code, style, { size: side }), side);
-    if (token !== generation.current) return;
-    if (png.ok) saveBlob(png.value, EXPORT_FILE_NAMES.png);
-    finish(png.ok ? 'png-sent' : png.error.code);
-    setPreparing(false);
+    try {
+      const { side } = exportScale(code);
+      const png = await rasterizePng(renderSvg(code, style, { size: side }), side);
+      if (token !== generation.current) return;
+      if (png.ok) saveBlob(png.value, EXPORT_FILE_NAMES.png);
+      finish(png.ok ? 'png-sent' : png.error.code);
+    } catch {
+      // Any unexpected throw is a failed PNG, so the actions come back (AC-03).
+      if (token === generation.current) finish('png-failed');
+    } finally {
+      if (token === generation.current) setPreparing(false);
+    }
   }
 
   return (

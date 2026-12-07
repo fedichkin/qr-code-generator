@@ -80,6 +80,23 @@ function pendingPng() {
   };
 }
 
+/** Records unhandled promise rejections (Vitest runs on Node; the test tsconfig has no Node types). */
+function watchUnhandledRejections() {
+  type Listener = (reason: unknown) => void;
+  const { process } = globalThis as unknown as {
+    process: { on(e: string, f: Listener): void; off(e: string, f: Listener): void };
+  };
+  const reasons: unknown[] = [];
+  const listener: Listener = (reason) => reasons.push(reason);
+  process.on('unhandledRejection', listener);
+  return {
+    stop: () => {
+      process.off('unhandledRejection', listener);
+      return reasons;
+    },
+  };
+}
+
 const PNG = new Blob(['png'], { type: 'image/png' });
 const ok = (value: Blob): Result<Blob, PngError> => ({ ok: true, value });
 const failed = (code: PngError['code']): Result<Blob, PngError> => ({
@@ -268,6 +285,63 @@ describe('DownloadActions preparing a PNG', () => {
       expect(pngButton()).toHaveFocus();
     },
   );
+
+  it.each([
+    [
+      'rasterizePng throws',
+      () =>
+        vi.mocked(rasterizePng).mockImplementation(() => {
+          throw new Error('boom');
+        }),
+    ],
+    ['rasterizePng rejects', () => vi.mocked(rasterizePng).mockRejectedValue(new Error('boom'))],
+    [
+      'saveBlob throws',
+      () => {
+        vi.mocked(rasterizePng).mockResolvedValue(ok(PNG));
+        vi.mocked(saveBlob).mockImplementationOnce(() => {
+          throw new Error('boom');
+        });
+      },
+    ],
+  ])('when %s: reports png-failed once and offers both actions again', async (_, arrange) => {
+    const user = userEvent.setup();
+    const unhandled = watchUnhandledRejections();
+    arrange();
+    const { container } = renderActions(current());
+    const texts = recordAnnouncements(liveRegion(container));
+
+    await user.click(pngButton());
+
+    expect(await screen.findByText(PNG_FAILED, { selector: 'p' })).toBeVisible();
+    await waitFor(() => expect(texts).toEqual([PNG_FAILED]));
+    expect(pngButton()).not.toHaveAttribute('aria-disabled');
+    expect(svgButton()).not.toHaveAttribute('aria-disabled');
+    expect(unhandled.stop()).toEqual([]);
+  });
+
+  it('after unmounting mid-preparation swallows a late failure without a warning', async () => {
+    const user = userEvent.setup();
+    const errors = vi.spyOn(console, 'error');
+    const unhandled = watchUnhandledRejections();
+    let rejectLate: (e: Error) => void = () => {};
+    vi.mocked(rasterizePng).mockImplementation(
+      () =>
+        new Promise((_, reject) => {
+          rejectLate = reject;
+        }),
+    );
+    const { unmount } = renderActions(current());
+
+    await user.click(pngButton());
+    unmount();
+    await act(async () => rejectLate(new Error('late')));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(unhandled.stop()).toEqual([]);
+    expect(errors).not.toHaveBeenCalled();
+    expect(saveBlob).not.toHaveBeenCalled();
+  });
 
   it('clears the previous result from the line when a PNG starts', async () => {
     const user = userEvent.setup();
