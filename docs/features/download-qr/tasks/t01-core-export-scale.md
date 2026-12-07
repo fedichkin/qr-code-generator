@@ -9,8 +9,8 @@ files_hint: ["src/core/export/"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Додати `exportScale`, `EXPORT_MIN_SIDE` і `EXPORT_FILE_NAMES` у `src/core/export`

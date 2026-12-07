@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | `exportScale`, `EXPORT_MIN_SIDE`, `EXPORT_FILE_NAMES` у `src/core/export` | domain | Fedichkin Denis | S | — | todo | — |
+| T1 | `exportScale`, `EXPORT_MIN_SIDE`, `EXPORT_FILE_NAMES` у `src/core/export` | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T2 | `renderSvg(code, style, options?)` з розміром у пікселях | domain | Fedichkin Denis | S | — | todo | — |
 | T3 | Чиста функція `statusMessage` | ui | Fedichkin Denis | S | — | todo | — |
 | T4 | Браузерний адаптер `saveBlob` і `rasterizePng` | infra | Fedichkin Denis | M | — | todo | — |

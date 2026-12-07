@@ -15,7 +15,7 @@
         "src/core/export/"
       ],
       "file": "docs/features/download-qr/tasks/t01-core-export-scale.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
