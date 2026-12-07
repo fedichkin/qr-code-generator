@@ -4,10 +4,12 @@ import { MAX_CONTENT_BYTES, TOO_LONG } from './support/content';
 import {
   decodePng,
   download,
+  holdPng,
   moduleMatrix,
   pixelColours,
   previewMarkup,
   rasterizeSvg,
+  releasePng,
   statusLine,
   svgMatrix,
 } from './support/download';
@@ -126,13 +128,8 @@ test.describe('AC-05: the PNG encodes the content as it was at the click', () =>
   const CONTENT = 'Привіт 👋 ';
 
   test.beforeEach(async ({ page }) => {
-    // Hold every PNG for ~1 s (well inside the 5 s deadline) so the content can change meanwhile.
-    await page.addInitScript(() => {
-      const toBlob = HTMLCanvasElement.prototype.toBlob;
-      HTMLCanvasElement.prototype.toBlob = function (...args) {
-        setTimeout(() => toBlob.apply(this, args), 1000);
-      };
-    });
+    // Hold every PNG until the content has changed, so the race does not depend on timing.
+    await holdPng(page);
     await page.goto('./');
     await showCurrent(page, CONTENT);
   });
@@ -148,6 +145,8 @@ test.describe('AC-05: the PNG encodes the content as it was at the click', () =>
         'true',
       );
       await field(page).fill(next);
+      await expect(field(page)).toHaveValue(next);
+      await releasePng(page);
 
       const { bytes } = await pending;
 

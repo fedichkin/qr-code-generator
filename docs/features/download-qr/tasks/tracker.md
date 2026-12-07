@@ -21,7 +21,7 @@
 | T11 | e2e: axe і CLS | tests | Fedichkin Denis | S | T7 | done | COMMIT |
 | T12 | e2e: затримка | tests | Fedichkin Denis | S | T8 | done | COMMIT |
 | T13 | Оновити дизайн-канон | docs | Fedichkin Denis | S | T7 | done | COMMIT |
-| T14 | e2e AC-05: керований PNG замість 1 с | tests | Fedichkin Denis | S | — | todo | — |
+| T14 | e2e AC-05: керований PNG замість 1 с | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T15 | `downloadPng`: try/finally | ui | Fedichkin Denis | S | — | done | COMMIT |
 | T16 | Перейменувати тест demo | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T17 | Узгодити документи кроку 2 і OQ3 | docs | Fedichkin Denis | S | — | todo | — |

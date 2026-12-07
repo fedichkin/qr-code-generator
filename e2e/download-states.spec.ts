@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { TOO_LONG } from './support/content';
-import { statusLine } from './support/download';
+import { heldPngs, holdPng, releasePng, statusLine } from './support/download';
 
 /*
  * spec §5 AC-03, AC-08, AC-09 (screens.md SCR-01 states error · png-failed, loading · preparing).
@@ -13,7 +13,7 @@ const TYPE_FIRST = 'Type some text first to download your code.';
 const SHORTEN = 'Shorten the text to download your code.';
 const CONTENT = 'https://example.com';
 
-type TestWindow = Window & { __held: (() => void)[]; __regionTexts: string[] };
+type TestWindow = Window & { __regionTexts: string[] };
 
 function field(page: Page) {
   return page.getByRole('textbox', { name: 'Text or link' });
@@ -25,25 +25,6 @@ function button(page: Page, format: 'SVG' | 'PNG') {
 
 function preview(page: Page) {
   return page.getByRole('img', { name: 'QR code for your text', exact: true });
-}
-
-/** Every `toBlob` waits until the test releases it with `releasePng`. */
-async function holdPng(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as unknown as TestWindow;
-    w.__held = [];
-    const toBlob = HTMLCanvasElement.prototype.toBlob;
-    HTMLCanvasElement.prototype.toBlob = function (...args) {
-      w.__held.push(() => toBlob.apply(this, args));
-    };
-  });
-}
-
-async function releasePng(page: Page) {
-  await expect
-    .poll(() => page.evaluate(() => (window as unknown as TestWindow).__held.length))
-    .toBe(1);
-  await page.evaluate(() => (window as unknown as TestWindow).__held.shift()!());
 }
 
 /** Counts the browser's download events from now on. */
@@ -118,9 +99,7 @@ test('AC-03 png-timeout: explains the failure at 5 s and discards a PNG that com
   const announced = await recordAnnouncements(page);
 
   await button(page, 'PNG').click();
-  await expect
-    .poll(() => page.evaluate(() => (window as unknown as TestWindow).__held.length))
-    .toBe(1);
+  await expect.poll(() => heldPngs(page)).toBe(1);
   await expect(button(page, 'PNG')).toHaveAttribute('aria-disabled', 'true');
   // `clock.install` lets time flow, so the exact 4 999 / 5 000 ms edge is left to the unit test
   // (browserDownload.test.ts); here the deadline is simply reached.
@@ -152,6 +131,8 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   const svg = page.waitForEvent('download');
   await page.keyboard.press('Enter');
   await svg;
+  // A newer result replaces an announcement still pending, so let the SVG one land first.
+  await expect.poll(announced).toEqual(['SVG download started.']);
 
   await page.keyboard.press('Tab');
   await expect(button(page, 'PNG')).toBeFocused();
@@ -174,7 +155,7 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   await expect(await statusLine(page)).toHaveText('PNG download started.');
   await expect.poll(announced).toEqual(['SVG download started.', 'PNG download started.']);
   expect(downloads).toEqual(['qr-code.svg', 'qr-code.png']);
-  expect(await page.evaluate(() => (window as unknown as TestWindow).__held.length)).toBe(0);
+  expect(await heldPngs(page)).toBe(0);
 });
 
 test('AC-08 unavailable: Tab reaches both actions with their reason, and no press does anything', async ({

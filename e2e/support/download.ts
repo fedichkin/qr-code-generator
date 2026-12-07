@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { readFile } from 'node:fs/promises';
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
 
@@ -12,6 +12,31 @@ export async function download(page: Page, format: Format, how: 'click' | 'tap' 
   const [event] = await Promise.all([page.waitForEvent('download'), button[how]()]);
   const path = await event.path();
   return { download: event, bytes: await readFile(path) };
+}
+
+type HeldWindow = Window & { __held: (() => void)[] };
+
+/** Every `toBlob` from the next navigation on waits until the test releases it with `releasePng`. */
+export async function holdPng(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as HeldWindow;
+    w.__held = [];
+    const toBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (...args) {
+      w.__held.push(() => toBlob.apply(this, args));
+    };
+  });
+}
+
+/** How many PNGs are being held right now. */
+export function heldPngs(page: Page) {
+  return page.evaluate(() => (window as unknown as HeldWindow).__held.length);
+}
+
+/** Waits until exactly one PNG is held, then lets it finish. */
+export async function releasePng(page: Page) {
+  await expect.poll(() => heldPngs(page)).toBe(1);
+  await page.evaluate(() => (window as unknown as HeldWindow).__held.shift()!());
 }
 
 /** Decoded text and raw bytes of the code in a PNG image, or null when none is found. */

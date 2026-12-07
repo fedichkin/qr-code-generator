@@ -265,7 +265,7 @@
         "e2e/support/download.ts"
       ],
       "file": "docs/features/download-qr/tasks/t14-e2e-ac05-held-png.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

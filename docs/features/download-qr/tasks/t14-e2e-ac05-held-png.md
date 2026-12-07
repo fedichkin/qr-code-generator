@@ -9,8 +9,8 @@ files_hint: ["e2e/download.spec.ts", "e2e/download-states.spec.ts", "e2e/support
 owner: "Fedichkin Denis"
 estimate: "S"
 origin: "review-2026-12-07 F1"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T14 — e2e гонки AC-05: `holdPng` / `releasePng` замість фіксованої затримки 1 с
