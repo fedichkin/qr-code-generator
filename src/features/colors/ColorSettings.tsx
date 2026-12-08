@@ -5,6 +5,8 @@ import {
   SAME_COLORS,
   applyColor,
   parseHexColor,
+  resetColors,
+  swapColors,
   type ColorTarget,
 } from '@/core/colors';
 import type { HexColor, StyleSettings } from '@/core/style';
@@ -59,8 +61,13 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   });
 
   /** Applies `color` to `target`; returns the new style, or `null` when it was refused. */
-  function tryApply(target: ColorTarget, color: HexColor, source: Source): StyleSettings | null {
-    const result = applyColor(style, target, color);
+  function tryApply(
+    target: ColorTarget,
+    color: HexColor,
+    source: Source,
+    base: StyleSettings = style,
+  ): StyleSettings | null {
+    const result = applyColor(base, target, color);
     if (!result.ok) {
       setFields((current) => {
         const own = current[target];
@@ -80,12 +87,12 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
       }
       return next;
     });
-    if (result.value[COLOR[target]] !== style[COLOR[target]]) onStyleChange(result.value);
+    if (result.value[COLOR[target]] !== base[COLOR[target]]) onStyleChange(result.value);
     return result.value;
   }
 
   /** Finishes typing in `target` (Enter, blur, outside pointerdown). Idempotent. */
-  function commitDraft(target: ColorTarget): StyleSettings | null {
+  function commitDraft(target: ColorTarget, base: StyleSettings = style): StyleSettings | null {
     const { draft, settled } = fields[target];
     if (draft === null || settled) return null;
     if (draft.trim() === '') {
@@ -104,7 +111,22 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
       }));
       return null;
     }
-    return tryApply(target, parsed.value, 'typed');
+    return tryApply(target, parsed.value, 'typed', base);
+  }
+
+  /**
+   * Reset / Swap: a valid typed code is applied first, as leaving the field (AC-02, ADR-0002) —
+   * the `style` prop is still the old one inside this handler, so the committed style is the base.
+   * Then all unapplied text and explanations go.
+   */
+  function act(action: (style: StyleSettings) => StyleSettings) {
+    let base = style;
+    for (const target of TARGETS) base = commitDraft(target, base) ?? base;
+    onStyleChange(action(base));
+    setFields((current) => ({
+      module: { ...CLEAN, messageKey: current.module.messageKey },
+      background: { ...CLEAN, messageKey: current.background.messageKey },
+    }));
   }
 
   /** A drag in the system picker: a matching color is skipped silently (AC-05). */
@@ -146,6 +168,14 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
             onCommit={() => commitDraft(target)}
           />
         ))}
+      </div>
+      <div className={styles.actions}>
+        <button type="button" className={styles.button} onClick={() => act(resetColors)}>
+          Reset colors
+        </button>
+        <button type="button" className={styles.button} onClick={() => act(swapColors)}>
+          Swap colors
+        </button>
       </div>
     </section>
   );

@@ -268,3 +268,105 @@ describe('ColorSettings', () => {
     expect(onStyleChange).not.toHaveBeenCalled();
   });
 });
+
+describe('ColorSettings actions', () => {
+  const button = (name: 'Reset colors' | 'Swap colors') => screen.getByRole('button', { name });
+
+  it('offers Reset colors and Swap colors after the two groups, in Tab order', () => {
+    setup();
+    const background = screen.getByRole('group', { name: 'Background color' });
+    for (const name of ['Reset colors', 'Swap colors'] as const) {
+      expect(button(name)).toHaveAttribute('type', 'button');
+      expect(
+        background.compareDocumentPosition(button(name)) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+  });
+
+  it('resets to black on white and discards "orange" and its explanation (AC-06)', async () => {
+    const user = setup('#2a1e16', '#fcd5b5');
+    await typeAndEnter(user, 'background', 'orange');
+    await user.click(button('Reset colors'));
+    expect(lastStyle()).toMatchObject({ moduleColor: '#000000', backgroundColor: '#ffffff' });
+    expect(field('module')).toHaveValue('#000000');
+    expect(field('background')).toHaveValue('#ffffff');
+    expect(slot('background')).toHaveTextContent('');
+    expect(checkedNames('module')).toEqual(['#000000']);
+    expect(checkedNames('background')).toEqual(['#ffffff']);
+  });
+
+  it('on standard colors still discards text and explanations and adds none (AC-06)', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', 'orange');
+    await user.click(button('Reset colors'));
+    expect(field('module')).toHaveValue('#000000');
+    expect(field('background')).toHaveValue('#ffffff');
+    expect(slot('module')).toHaveTextContent('');
+    expect(slot('background')).toHaveTextContent('');
+    expect(field('module')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('swaps the applied colors and back again (AC-07)', async () => {
+    const user = setup('#2a1e16', '#fcd5b5');
+    await user.click(button('Swap colors'));
+    expect(lastStyle()).toMatchObject({ moduleColor: '#fcd5b5', backgroundColor: '#2a1e16' });
+    expect(field('module')).toHaveValue('#fcd5b5');
+    expect(field('background')).toHaveValue('#2a1e16');
+    expect(checkedNames('module')).toEqual([]);
+    expect(checkedNames('background')).toEqual([]);
+    await user.click(button('Swap colors'));
+    expect(lastStyle()).toMatchObject({ moduleColor: '#2a1e16', backgroundColor: '#fcd5b5' });
+  });
+
+  it('first applies a typed valid code on pointerdown, then swaps — without blur (ADR-0002)', async () => {
+    const user = setup('#000000', '#ffffff');
+    await user.clear(field('module'));
+    await user.type(field('module'), '#7a1f2b');
+    expect(field('module')).toHaveFocus();
+
+    fireEvent.pointerDown(button('Swap colors'));
+    fireEvent.click(button('Swap colors'));
+
+    expect(lastStyle()).toMatchObject({ moduleColor: '#ffffff', backgroundColor: '#7a1f2b' });
+    expect(field('module')).toHaveValue('#ffffff');
+    expect(field('background')).toHaveValue('#7a1f2b');
+  });
+
+  it('first applies a typed valid code even on a bare click, then resets', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await user.clear(field('background'));
+    await user.type(field('background'), '#fcd5b5');
+    fireEvent.click(button('Reset colors'));
+    expect(onStyleChange.mock.calls.map(([s]) => s.backgroundColor)).toEqual([
+      '#fcd5b5',
+      '#ffffff',
+    ]);
+    expect(lastStyle()).toMatchObject({ moduleColor: '#000000', backgroundColor: '#ffffff' });
+  });
+
+  it('swaps the previous pair when the typed code is refused, and discards text and explanation', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await user.clear(field('background'));
+    await user.type(field('background'), '#2a1e16');
+
+    fireEvent.pointerDown(button('Swap colors'));
+    fireEvent.click(button('Swap colors'));
+
+    expect(lastStyle()).toMatchObject({ moduleColor: '#ffffff', backgroundColor: '#2a1e16' });
+    expect(field('background')).toHaveValue('#2a1e16');
+    expect(slot('background')).toHaveTextContent('');
+    expect(field('module')).toHaveValue('#ffffff');
+  });
+
+  it('keeps focus on the button and works from the keyboard', async () => {
+    const user = setup('#2a1e16', '#fcd5b5');
+    button('Swap colors').focus();
+    await user.keyboard('{Enter}');
+    expect(button('Swap colors')).toHaveFocus();
+    expect(lastStyle()).toMatchObject({ moduleColor: '#fcd5b5', backgroundColor: '#2a1e16' });
+    button('Reset colors').focus();
+    await user.keyboard(' ');
+    expect(button('Reset colors')).toHaveFocus();
+    expect(lastStyle()).toMatchObject({ moduleColor: '#000000', backgroundColor: '#ffffff' });
+  });
+});

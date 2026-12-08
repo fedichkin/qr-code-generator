@@ -198,7 +198,7 @@
         "src/features/colors/ColorSettings.test.tsx"
       ],
       "file": "docs/features/qr-colors/tasks/t10-ui-reset-swap-actions.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
