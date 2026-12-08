@@ -59,6 +59,17 @@ async function previewFills(page: Page) {
     .evaluateAll((elements) => elements.map((el) => el.getAttribute('fill')));
 }
 
+/** The preview's area of the page shell (`grid-area: preview`): its position and its box. */
+async function previewArea(page: Page) {
+  return preview(page).evaluate((img) => {
+    let node: Element | null = img;
+    while (node && getComputedStyle(node).gridRowStart !== 'preview') node = node.parentElement;
+    if (!node) throw new Error('no element with grid-area: preview');
+    const { top, bottom, left, right } = node.getBoundingClientRect();
+    return { position: getComputedStyle(node).position, top, bottom, left, right };
+  });
+}
+
 async function typeColour(page: Page, name: Group, code: string) {
   await hexField(page, name).fill(code);
   await hexField(page, name).press('Enter');
@@ -102,6 +113,28 @@ for (const viewport of [
       }
       // The taps did apply: the last action swapped the standard pair (Reset came just before).
       expect(await previewFills(page)).toEqual(['#000000', '#ffffff']);
+    });
+
+    test('the preview stops being sticky while a hex field has focus, and sticks again after', async ({
+      page,
+    }) => {
+      await showCurrent(page);
+      await contentField(page).blur();
+      expect((await previewArea(page)).position).toBe('sticky');
+
+      for (const name of ['Module color', 'Background color'] as const) {
+        await hexField(page, name).focus();
+        expect((await previewArea(page)).position, `${name}: focused`).toBe('static');
+        await hexField(page, name).blur();
+        await page.evaluate(() => window.scrollTo(0, document.scrollingElement!.scrollHeight));
+
+        const area = await previewArea(page);
+        expect(area.position, `${name}: after blur`).toBe('sticky');
+        expect(area.top, `${name}: top`).toBeGreaterThanOrEqual(0);
+        expect(area.left, `${name}: left`).toBeGreaterThanOrEqual(0);
+        expect(area.bottom, `${name}: bottom`).toBeLessThanOrEqual(viewport.height);
+        expect(area.right, `${name}: right`).toBeLessThanOrEqual(viewport.width);
+      }
     });
 
     test('the hex field does not zoom the page and has no autocorrection', async ({ page }) => {

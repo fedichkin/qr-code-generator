@@ -8,8 +8,8 @@ files_hint: ["e2e/colors-a11y.spec.ts"]
 source: "_review/review-2026-12-08.md F6"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R6 — e2e: стан `focus · hex-field (phone)`
