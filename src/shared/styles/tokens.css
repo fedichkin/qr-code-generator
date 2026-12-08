@@ -9,6 +9,7 @@
   --color-surface: #fffdfa;
   --color-surface-muted: #f7ede3;
   --color-border: #ead9c8;
+  --color-swatch-border: #8a7565; /* ≥ 3:1 to bg / surface / surface-muted (WCAG 1.4.11) */
 
   /* color — text */
   --color-text: #3d322b;

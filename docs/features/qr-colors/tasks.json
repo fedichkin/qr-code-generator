@@ -92,7 +92,7 @@
         "src/test/contrast.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t05-ui-swatch-border-token.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

@@ -9,8 +9,8 @@ files_hint: ["src/shared/styles/tokens.css", "src/shared/styles/tokens.test.ts",
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
