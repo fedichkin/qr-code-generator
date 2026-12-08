@@ -255,7 +255,7 @@
         "e2e/colors-download.spec.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t13-tests-e2e-exact-file-colours.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
