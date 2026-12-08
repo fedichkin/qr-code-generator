@@ -13,7 +13,9 @@ export const COMMITS_DRAFTS_ITSELF = 'data-commits-drafts-itself';
  * Listens on `document` in the capture phase, and only while `active` (the field is dirty).
  *
  * Returns `isOwnCommitPressed`: true from a `pointerdown` inside a {@link COMMITS_DRAFTS_ITSELF}
- * element until the pointer is released — the field's `blur` in that window must not commit either.
+ * element until its `click` (or `pointercancel`) — the field's `blur` in that window must not commit
+ * either. Not until `pointerup`: a tap moves focus only after `pointerup`, with the compatibility
+ * `mousedown`, so the field blurs between `pointerup` and `click` (ADR-0002).
  */
 export function useCommitOnOutsidePointer(
   ref: RefObject<HTMLElement | null>,
@@ -30,6 +32,7 @@ export function useCommitOnOutsidePointer(
     if (!active) return;
     const down = (event: PointerEvent) => {
       const target = event.target;
+      ownCommitPressed.current = false;
       if (target instanceof Node && ref.current?.contains(target)) return;
       if (target instanceof Element && target.closest(`[${COMMITS_DRAFTS_ITSELF}]`)) {
         ownCommitPressed.current = true;
@@ -42,11 +45,11 @@ export function useCommitOnOutsidePointer(
     };
     const options = { capture: true };
     document.addEventListener('pointerdown', down, options);
-    document.addEventListener('pointerup', release, options);
+    document.addEventListener('click', release, options);
     document.addEventListener('pointercancel', release, options);
     return () => {
       document.removeEventListener('pointerdown', down, options);
-      document.removeEventListener('pointerup', release, options);
+      document.removeEventListener('click', release, options);
       document.removeEventListener('pointercancel', release, options);
       ownCommitPressed.current = false;
     };

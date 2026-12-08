@@ -59,8 +59,8 @@ describe('useCommitOnOutsidePointer', () => {
     actions.remove();
   });
 
-  it('reports a press inside a self-committing element until the pointer is released', () => {
-    const { result } = setup(true);
+  it('reports a press inside a self-committing element until its click — a tap blurs after pointerup', () => {
+    const { result, onCommit } = setup(true);
     const actions = document.createElement('div');
     actions.setAttribute(COMMITS_DRAFTS_ITSELF, '');
     document.body.append(actions);
@@ -69,7 +69,10 @@ describe('useCommitOnOutsidePointer', () => {
     fireEvent.pointerDown(actions);
     expect(result.current()).toBe(true);
     fireEvent.pointerUp(actions);
+    expect(result.current()).toBe(true);
+    fireEvent.click(actions);
     expect(result.current()).toBe(false);
+    expect(onCommit).not.toHaveBeenCalled();
     fireEvent.pointerDown(actions);
     fireEvent.pointerCancel(actions);
     expect(result.current()).toBe(false);

@@ -443,6 +443,36 @@ describe('ColorSettings actions', () => {
     expect(slot('module')).toHaveTextContent('');
   });
 
+  it.each([
+    ['Reset colors', 'module', 'orang'],
+    ['Swap colors', 'module', 'orang'],
+    ['Reset colors', 'background', '#000000'],
+    ['Swap colors', 'background', '#000000'],
+  ] as const)(
+    'a tap on %s with a %s draft "%s" never shows an explanation — blur comes after pointerup (AC-06)',
+    async (name, target, text) => {
+      const user = setup();
+      await user.clear(field(target));
+      await user.type(field(target), text);
+      // Mutation records keep text that was added and removed again between two checks.
+      const records: MutationRecord[] = [];
+      const observer = new MutationObserver((batch) => records.push(...batch));
+      for (const t of ['module', 'background'] as const) {
+        observer.observe(slot(t), { childList: true, subtree: true, characterData: true });
+      }
+
+      await user.pointer({ keys: '[TouchA]', target: button(name) });
+      records.push(...observer.takeRecords());
+      observer.disconnect();
+      const seen = records
+        .flatMap((record) => [...record.addedNodes].map((node) => node.textContent ?? ''))
+        .filter((content) => content !== '');
+
+      expect(seen).toEqual([]);
+      expect(field(target)).not.toHaveFocus();
+    },
+  );
+
   it('still finishes typing when Tab moves focus from the field to the actions (AC-04)', async () => {
     const user = setup();
     await user.clear(field('background'));
