@@ -14,7 +14,7 @@
 | T4 | PNG canvas у sRGB | infra | Fedichkin Denis | S | — | done | COMMIT |
 | T5 | Токен `--color-swatch-border` | ui | Fedichkin Denis | S | — | done | COMMIT |
 | T6 | Оболонка з областями й sticky-прев'ю | ui | Fedichkin Denis | M | — | done | COMMIT |
-| T7 | Хук `useCommitOnOutsidePointer` | ui | Fedichkin Denis | S | — | todo | — |
+| T7 | Хук `useCommitOnOutsidePointer` | ui | Fedichkin Denis | S | — | done | COMMIT |
 | T8 | `ColorField` | ui | Fedichkin Denis | M | T3, T5, T7 | todo | — |
 | T9 | `ColorSettings`: застосування й пояснення | ui | Fedichkin Denis | M | T1, T2, T8 | todo | — |
 | T10 | «Reset colors» і «Swap colors» | ui | Fedichkin Denis | S | T9 | todo | — |

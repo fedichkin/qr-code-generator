@@ -127,7 +127,7 @@
         "src/features/colors/useCommitOnOutsidePointer.test.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t07-ui-commit-on-outside-pointer.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
