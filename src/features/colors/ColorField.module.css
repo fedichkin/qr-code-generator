@@ -1,7 +1,6 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -11,6 +10,7 @@
 .legend {
   margin-bottom: var(--space-2);
   padding: 0;
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
   color: var(--color-text);
 }
@@ -19,6 +19,7 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, var(--space-7)));
   gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .cell {
@@ -60,6 +61,12 @@
   border-radius: var(--radius-pill);
 }
 
+@media (hover: hover) {
+  .radio:hover:not(:checked) + .swatch {
+    border-color: var(--color-text-muted);
+  }
+}
+
 .radio:checked + .swatch {
   border: 3px solid var(--color-text);
 }
@@ -85,7 +92,7 @@
   height: var(--space-7);
   padding: 0;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-swatch-border);
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
@@ -100,14 +107,14 @@
 
 .label {
   font-size: var(--font-size-sm);
-  color: var(--color-text);
+  color: var(--color-text-muted);
 }
 
 /* 16 px so iOS does not zoom the page on focus (AC-09). */
 .field {
   width: 100%;
   height: var(--space-7);
-  padding: 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-md);
   color: var(--color-text);
@@ -123,8 +130,8 @@
 /* Height reserved for two lines whether or not it holds text: its appearance shifts nothing. */
 .slot {
   min-height: calc(2 * var(--line-height-base) * var(--font-size-sm) + 2 * var(--space-2));
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-base);
   border-radius: var(--radius-sm);
