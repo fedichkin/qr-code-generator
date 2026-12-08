@@ -546,13 +546,17 @@ describe('ColorSettings actions', () => {
       await user.clear(field('module'));
       await user.type(field('module'), '#7a1f2b');
 
+      await user.pointer({ keys: '[MouseLeft>]', target: button('Reset colors') });
+      // Only the release: the commit must come from pointerup itself, before any click.
+      fireEvent.pointerUp(releaseTarget());
+      expect(lastStyle()).toMatchObject({ moduleColor: '#7a1f2b', backgroundColor: '#ffffff' });
+      expect(field('module')).toHaveValue('#7a1f2b');
+
       await user.pointer([
-        { keys: '[MouseLeft>]', target: button('Reset colors') },
         { target: releaseTarget() },
         { keys: '[/MouseLeft]', target: releaseTarget() },
       ]);
-
-      expect(lastStyle()).toMatchObject({ moduleColor: '#7a1f2b', backgroundColor: '#ffffff' });
+      expect(onStyleChange).toHaveBeenCalledTimes(1);
       expect(field('module')).toHaveValue('#7a1f2b');
     },
   );

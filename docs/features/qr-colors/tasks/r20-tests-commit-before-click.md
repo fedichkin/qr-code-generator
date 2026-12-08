@@ -8,8 +8,8 @@ files_hint: ["src/features/colors/useCommitOnOutsidePointer.test.ts", "src/featu
 source: "_review/review-2026-12-08-r4.md R4-G2"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # R20 — Тести «натискання без `click`» перевіряють коміт до завершального `click`

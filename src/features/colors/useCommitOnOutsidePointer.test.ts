@@ -94,10 +94,12 @@ describe('useCommitOnOutsidePointer', () => {
 
     fireEvent.pointerDown(own);
     finish(own);
-    fireEvent.click(document.body);
-
+    // The commit comes from the ending itself, not from any click after it ...
     expect(onCommit).toHaveBeenCalledTimes(1);
     expect(result.current()).toBe(false);
+    // ... and a later click does not commit the same draft again.
+    fireEvent.click(document.body);
+    expect(onCommit).toHaveBeenCalledTimes(1);
     own.remove();
   });
 
