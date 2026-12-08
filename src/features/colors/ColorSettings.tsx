@@ -131,7 +131,11 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   function act(action: (style: StyleSettings) => StyleSettings) {
     let base = style;
     for (const target of TARGETS) base = commitDraft(target, base) ?? base;
-    onStyleChange(action(base));
+    const next = action(base);
+    // An unchanged pair is not a change: it must not clear the download status line (F8).
+    if (TARGETS.some((target) => next[COLOR[target]] !== base[COLOR[target]])) {
+      onStyleChange(next);
+    }
     setFields((current) => ({
       module: { ...CLEAN, messageKey: current.module.messageKey },
       background: { ...CLEAN, messageKey: current.background.messageKey },

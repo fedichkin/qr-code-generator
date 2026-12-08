@@ -352,6 +352,18 @@ describe('App colors (qr-colors)', () => {
     expect(hexField('Background color')).toHaveValue('orange');
   });
 
+  it('keeps the download status line on Reset colors when the pair is already standard (AC-06)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(screen.getByRole('button', { name: 'Download SVG' }));
+    expect(screen.getByText('SVG download started.', { selector: 'p' })).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Reset colors' }));
+
+    expect(screen.getByText('SVG download started.', { selector: 'p' })).toBeVisible();
+  });
+
   it('keeps the colors but clears the content on a back/forward restore (AC-11)', async () => {
     const user = userEvent.setup();
     render(<App />);

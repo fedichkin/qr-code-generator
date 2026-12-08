@@ -341,6 +341,21 @@ describe('ColorSettings actions', () => {
     expect(field('module')).not.toHaveAttribute('aria-invalid');
   });
 
+  it('does not hand up an unchanged pair on Reset colors (AC-06)', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', 'orange');
+    await user.click(button('Reset colors'));
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it('resets after a typed code was applied first, even when the original pair was standard', async () => {
+    const user = setup();
+    await user.clear(field('module'));
+    await user.type(field('module'), '#7a1f2b');
+    fireEvent.click(button('Reset colors'));
+    expect(onStyleChange.mock.calls.map(([s]) => s.moduleColor)).toEqual(['#7a1f2b', '#000000']);
+  });
+
   it('swaps the applied colors and back again (AC-07)', async () => {
     const user = setup('#2a1e16', '#fcd5b5');
     await user.click(button('Swap colors'));
