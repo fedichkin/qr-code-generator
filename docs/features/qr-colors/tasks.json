@@ -75,7 +75,7 @@
         "src/features/download-qr/browserDownload.test.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t04-infra-png-srgb.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
