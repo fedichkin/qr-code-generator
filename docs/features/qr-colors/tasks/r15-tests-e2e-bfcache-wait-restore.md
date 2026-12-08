@@ -8,8 +8,8 @@ files_hint: ["e2e/colors-bfcache.spec.ts"]
 source: "_review/review-2026-12-08-r2.md R-G6"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R15 — e2e bfcache чекає саме на відновлення

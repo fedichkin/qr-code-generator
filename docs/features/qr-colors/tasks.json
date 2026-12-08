@@ -629,7 +629,7 @@
       ],
       "file": "docs/features/qr-colors/tasks/r15-tests-e2e-bfcache-wait-restore.md",
       "source": "_review/review-2026-12-08-r2.md R-G6",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

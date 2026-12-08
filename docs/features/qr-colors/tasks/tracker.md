@@ -40,6 +40,6 @@
 | R12 | e2e: Назад без bfcache показує стандартні кольори (R-G3) | tests | Fedichkin Denis | S | — | done | COMMIT |
 | R13 | Канон описує, як Reset/Swap завершують введення (R-G4) | docs | Fedichkin Denis | S | R11 | todo | — |
 | R14 | Повторний вибір позначеного зразка не прибирає `same-colors` у другому полі (R-G5) | ui | Fedichkin Denis | S | R11 | done | COMMIT |
-| R15 | e2e bfcache чекає саме на відновлення (R-G6) | tests | Fedichkin Denis | S | R12 | todo | — |
+| R15 | e2e bfcache чекає саме на відновлення (R-G6) | tests | Fedichkin Denis | S | R12 | done | COMMIT |
 
 **Total:** 33 tasks (18 + 9 review follow-ups R1–R9 + 6 from round 2, R10–R15), ~16 person-days (S ≈ 0.4, M ≈ 0.8).

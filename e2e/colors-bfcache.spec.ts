@@ -46,8 +46,14 @@ test('Back from another page restores from the bfcache: the content is gone, the
   page,
 }) => {
   await page.addInitScript(() => {
+    const flag = window as unknown as { __restored?: boolean };
     addEventListener('pageshow', (event) => {
-      (window as unknown as { __restored: boolean }).__restored = event.persisted;
+      flag.__restored = event.persisted;
+    });
+    // A restore brings back this same heap, with `false` from the first load: clear it on leaving,
+    // so the wait below ends only at the restore's own pageshow (review R-G6).
+    addEventListener('pagehide', () => {
+      delete flag.__restored;
     });
   });
   await page.goto('./');
