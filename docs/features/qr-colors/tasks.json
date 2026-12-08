@@ -273,7 +273,7 @@
         "e2e/colors-flows.spec.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t14-tests-e2e-commit-and-picker.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

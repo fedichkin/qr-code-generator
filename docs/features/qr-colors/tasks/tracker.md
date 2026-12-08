@@ -21,7 +21,7 @@
 | T11 | Підключити `ColorSettings` в `App` | wiring | Fedichkin Denis | S | T6, T10 | done | COMMIT |
 | T12 | Харнес: модулі за відомими кольорами | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T13 | e2e: точні кольори у файлах | tests | Fedichkin Denis | M | T4, T11, T12 | done | COMMIT |
-| T14 | e2e: завершення введення й вибір кольору | tests | Fedichkin Denis | M | T11 | todo | — |
+| T14 | e2e: завершення введення й вибір кольору | tests | Fedichkin Denis | M | T11 | done | COMMIT |
 | T15 | e2e: телефон, клавіатура, axe, CLS | tests | Fedichkin Denis | M | T11 | todo | — |
 | T16 | e2e: приватність і CSP | tests | Fedichkin Denis | S | T11 | todo | — |
 | T17 | e2e: затримка | tests | Fedichkin Denis | M | T11 | todo | — |
