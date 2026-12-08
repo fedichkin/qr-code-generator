@@ -30,7 +30,7 @@
 | R2 | Явний Enter застосовує дійсний, але раніше відхилений код (F2) | ui | Fedichkin Denis | S | R1 | done | COMMIT |
 | R3 | `pointerdown` на «Reset colors» / «Swap colors» не показує пояснення (F3) | ui | Fedichkin Denis | S | R2 | done | COMMIT |
 | R4 | e2e: PNG під поясненням AC-05 несе останню застосовану пару (F4) | tests | Fedichkin Denis | S | — | done | COMMIT |
-| R5 | e2e: PNG без вбудованого колірного профілю (F5) | tests | Fedichkin Denis | S | — | todo | — |
+| R5 | e2e: PNG без вбудованого колірного профілю (F5) | tests | Fedichkin Denis | S | — | done | COMMIT |
 | R6 | e2e: стан `focus · hex-field (phone)` (F6) | tests | Fedichkin Denis | S | — | todo | — |
 | R7 | e2e: шлях bfcache в AC-11 виконується (F7) | tests | Fedichkin Denis | S | — | todo | — |
 | R8 | «Reset colors» на незміненій парі не стирає рядок стану завантаження (F8) | ui | Fedichkin Denis | S | R3 | done | COMMIT |

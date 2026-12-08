@@ -101,6 +101,23 @@ function distance(a: number[], b: number[]): number {
   return Math.hypot(...a.map((v, i) => v - b[i]!));
 }
 
+/**
+ * The chunk types of a PNG file, in order. `pngjs` ignores colour-profile chunks (`iCCP`, `gAMA`,
+ * `cHRM`) when decoding, so whether the file carries one is checked on the raw chunk list.
+ */
+export function pngChunks(bytes: Buffer): string[] {
+  const types: string[] = [];
+  for (let offset = 8; offset + 8 <= bytes.length;) {
+    const length = bytes.readUInt32BE(offset);
+    types.push(bytes.toString('latin1', offset + 4, offset + 8));
+    offset += 12 + length;
+  }
+  return types;
+}
+
+/** Colour-profile chunks a viewer may apply, shifting the colours away from the applied pair. */
+export const COLOUR_PROFILE_CHUNKS = ['iCCP', 'gAMA', 'cHRM'] as const;
+
 /** Every distinct pixel colour of a PNG as #rrggbbaa. */
 export function pixelColours(bytes: Buffer): Set<string> {
   const png = PNG.sync.read(bytes);

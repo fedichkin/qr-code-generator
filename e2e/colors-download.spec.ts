@@ -2,10 +2,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 import {
+  COLOUR_PROFILE_CHUNKS,
   decodePng,
   download,
   moduleMatrix,
   pixelColours,
+  pngChunks,
   previewMarkup,
   rasterizeSvg,
   svgMatrix,
@@ -75,6 +77,8 @@ test('AC-08: both files carry exactly the applied pair, quiet zone included, and
   );
   expect(cornerPixel(png)).toBe(pair.background);
   expect(decodePng(png)?.text).toBe(CONTENT);
+  expect(pngChunks(png)).toContain('IDAT');
+  for (const chunk of COLOUR_PROFILE_CHUNKS) expect(pngChunks(png)).not.toContain(chunk);
 });
 
 for (const [name, pair, swap] of [
@@ -102,6 +106,7 @@ for (const [name, pair, swap] of [
       [`${pair.module}ff`, `${pair.background}ff`].sort(),
     );
     expect(moduleMatrix(png, preview.modules, pair)).toEqual(preview.matrix);
+    for (const chunk of COLOUR_PROFILE_CHUNKS) expect(pngChunks(png)).not.toContain(chunk);
   });
 }
 

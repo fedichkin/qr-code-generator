@@ -8,8 +8,8 @@ files_hint: ["e2e/colors-download.spec.ts", "e2e/support/download.ts"]
 source: "_review/review-2026-12-08.md F5"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R5 — e2e: PNG без вбудованого колірного профілю
