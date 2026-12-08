@@ -78,7 +78,7 @@ flowchart LR
 |:---:|---|---|---|
 | 1 | 1 | увесь репозиторій (new) — скелет | 2 |
 | 2 | 2 | `src/core/` (new) + `src/features/` введення й прев'ю (new) + `src/app/` (new) | 3, 4, 5, 6 |
-| 3 | 3 ∥ 4 ∥ 5 ∥ 6 | 3: `src/features/export/` + `src/core/export/` (new) · 4: `src/features/colors/` + `src/core/colors/` (new) · 5: `src/features/dot-shape/` + `src/core/dots/` (new) · 6: `src/features/eye-style/` + `src/core/eyes/` (new) — теки не перетинаються; спільна точка лише підключення в `src/app/App.tsx` і тип стилю, який крок 2 закладає з усіма полями (дрібний передбачуваний конфлікт, прийнято) | 7 |
+| 3 | 3 ∥ 4 ∥ 5 ∥ 6 | 3: `src/features/export/` + `src/core/export/` (new) · 4: `src/features/colors/` + `src/core/colors/` (new) + оболонка `src/app/App.tsx` / `App.module.css` (іменовані області й sticky-прев'ю на телефоні, `qr-colors` ADR-0003 — кроки 5 і 6 додають свої налаштування в область `settings`) + `colorSpace: 'srgb'` у `src/features/download-qr/browserDownload.ts` · 5: `src/features/dot-shape/` + `src/core/dots/` (new) · 6: `src/features/eye-style/` + `src/core/eyes/` (new) — теки не перетинаються; спільна точка лише підключення в `src/app/App.tsx` і тип стилю, який крок 2 закладає з усіма полями (дрібний передбачуваний конфлікт, прийнято) | 7 |
 | 4 | 7 | `src/core/readability/` (new) + показ попередження біля прев'ю (new) | — |
 
 ## Shipped
