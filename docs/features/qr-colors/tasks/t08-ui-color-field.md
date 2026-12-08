@@ -9,8 +9,8 @@ files_hint: ["src/features/colors/ColorField.tsx", "src/features/colors/ColorFie
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
