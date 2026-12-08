@@ -1,0 +1,152 @@
+import { useId, useState } from 'react';
+import {
+  BACKGROUND_SWATCHES,
+  MODULE_SWATCHES,
+  SAME_COLORS,
+  applyColor,
+  parseHexColor,
+  type ColorTarget,
+} from '@/core/colors';
+import type { HexColor, StyleSettings } from '@/core/style';
+import { ColorField } from './ColorField';
+import styles from './ColorSettings.module.css';
+import type { ColorMessage } from './messages';
+
+export interface ColorSettingsProps {
+  readonly style: StyleSettings;
+  /** Only ever called with a style made by `applyColor` / `swapColors` / `resetColors` (ADR-0001). */
+  readonly onStyleChange: (style: StyleSettings) => void;
+}
+
+interface FieldState {
+  /** Unapplied hex text; `null` → the field shows the applied color. */
+  readonly draft: string | null;
+  /** The draft was already committed and refused: committing it again does nothing. */
+  readonly settled: boolean;
+  readonly message: ColorMessage | null;
+  /** Bumped with every message, so a repeated identical refusal is announced again. */
+  readonly messageKey: number;
+}
+
+type Fields = Readonly<Record<ColorTarget, FieldState>>;
+type Source = 'typed' | 'swatch' | 'picker';
+
+const CLEAN: FieldState = { draft: null, settled: false, message: null, messageKey: 0 };
+const TARGETS: readonly ColorTarget[] = ['module', 'background'];
+const COLOR = { module: 'moduleColor', background: 'backgroundColor' } as const;
+
+const GROUP = {
+  module: { legend: 'Module color', pickerLabel: 'Pick module color', swatches: MODULE_SWATCHES },
+  background: {
+    legend: 'Background color',
+    pickerLabel: 'Pick background color',
+    swatches: BACKGROUND_SWATCHES,
+  },
+} as const;
+
+/**
+ * The Colors block (screens.md SCR-01): two color fields and the local state of their unapplied
+ * text and explanations. Every attempt goes through core, so only a valid style goes up.
+ */
+export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
+  const headingId = useId();
+  const [fields, setFields] = useState<Fields>({ module: CLEAN, background: CLEAN });
+
+  const withMessage = (state: FieldState, message: ColorMessage): FieldState => ({
+    ...state,
+    message,
+    messageKey: state.messageKey + 1,
+  });
+
+  /** Applies `color` to `target`; returns the new style, or `null` when it was refused. */
+  function tryApply(target: ColorTarget, color: HexColor, source: Source): StyleSettings | null {
+    const result = applyColor(style, target, color);
+    if (!result.ok) {
+      setFields((current) => {
+        const own = current[target];
+        // A swatch or the picker discards typed text and its format explanation (one-slot rule).
+        const base =
+          source === 'typed' ? { ...own, settled: true } : { ...own, draft: null, settled: false };
+        return { ...current, [target]: withMessage(base, SAME_COLORS) };
+      });
+      return null;
+    }
+    // Success: the pair explanation goes in both fields; this field's text and explanation too.
+    setFields((current) => {
+      const next = { ...current };
+      for (const t of TARGETS) {
+        if (t === target) next[t] = { ...CLEAN, messageKey: current[t].messageKey };
+        else if (current[t].message === SAME_COLORS) next[t] = { ...current[t], message: null };
+      }
+      return next;
+    });
+    if (result.value[COLOR[target]] !== style[COLOR[target]]) onStyleChange(result.value);
+    return result.value;
+  }
+
+  /** Finishes typing in `target` (Enter, blur, outside pointerdown). Idempotent. */
+  function commitDraft(target: ColorTarget): StyleSettings | null {
+    const { draft, settled } = fields[target];
+    if (draft === null || settled) return null;
+    if (draft.trim() === '') {
+      setFields((current) => {
+        const own = current[target];
+        const message = own.message === SAME_COLORS ? own.message : null;
+        return { ...current, [target]: { ...own, draft: null, settled: false, message } };
+      });
+      return null;
+    }
+    const parsed = parseHexColor(draft);
+    if (!parsed.ok) {
+      setFields((current) => ({
+        ...current,
+        [target]: withMessage({ ...current[target], settled: true }, 'invalid-hex'),
+      }));
+      return null;
+    }
+    return tryApply(target, parsed.value, 'typed');
+  }
+
+  /** A drag in the system picker: a matching color is skipped silently (AC-05). */
+  function pickerInput(target: ColorTarget, value: string) {
+    const parsed = parseHexColor(value);
+    if (parsed.ok && applyColor(style, target, parsed.value).ok) {
+      tryApply(target, parsed.value, 'picker');
+    }
+  }
+
+  function pickerChange(target: ColorTarget, value: string) {
+    const parsed = parseHexColor(value);
+    if (parsed.ok) tryApply(target, parsed.value, 'picker');
+  }
+
+  return (
+    <section className={styles.root} aria-labelledby={headingId}>
+      <h2 id={headingId} className={styles.title}>
+        Colors
+      </h2>
+      <div className={styles.groups}>
+        {TARGETS.map((target) => (
+          <ColorField
+            key={target}
+            {...GROUP[target]}
+            applied={style[COLOR[target]]}
+            draft={fields[target].draft}
+            message={fields[target].message}
+            messageKey={fields[target].messageKey}
+            onSwatch={(color) => tryApply(target, color, 'swatch')}
+            onPickerInput={(value) => pickerInput(target, value)}
+            onPickerChange={(value) => pickerChange(target, value)}
+            onDraftChange={(text) =>
+              setFields((current) => ({
+                ...current,
+                [target]: { ...current[target], draft: text, settled: false },
+              }))
+            }
+            onCommit={() => commitDraft(target)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}

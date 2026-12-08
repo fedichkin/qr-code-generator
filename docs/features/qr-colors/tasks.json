@@ -178,7 +178,7 @@
         "src/features/colors/index.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t09-ui-color-settings-apply.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

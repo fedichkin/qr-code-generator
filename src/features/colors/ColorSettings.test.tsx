@@ -1,0 +1,270 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_STYLE, type HexColor, type StyleSettings } from '@/core/style';
+import { ColorSettings } from './index';
+
+const FORMAT = 'Enter 3 or 6 hex digits, with or without #, like #ff6633.';
+const SAME = 'Module and background colors must be different.';
+const GROUP = { module: 'Module color', background: 'Background color' } as const;
+type Target = keyof typeof GROUP;
+
+const onStyleChange = vi.fn<(style: StyleSettings) => void>();
+
+afterEach(() => {
+  // The invariant holds for every style the feature ever hands up (ADR-0001).
+  for (const [style] of onStyleChange.mock.calls) {
+    expect(style.moduleColor.toLowerCase()).not.toBe(style.backgroundColor.toLowerCase());
+  }
+  onStyleChange.mockReset();
+});
+
+function Harness({ initial }: { initial: StyleSettings }) {
+  const [style, setStyle] = useState(initial);
+  return (
+    <ColorSettings
+      style={style}
+      onStyleChange={(next) => {
+        onStyleChange(next);
+        setStyle(next);
+      }}
+    />
+  );
+}
+
+function setup(moduleColor = '#000000', backgroundColor = '#ffffff') {
+  render(
+    <Harness
+      initial={{
+        ...DEFAULT_STYLE,
+        moduleColor: moduleColor as HexColor,
+        backgroundColor: backgroundColor as HexColor,
+      }}
+    />,
+  );
+  return userEvent.setup();
+}
+
+const group = (target: Target) => within(screen.getByRole('group', { name: GROUP[target] }));
+const field = (target: Target) =>
+  group(target).getByRole<HTMLInputElement>('textbox', { name: 'Hex code' });
+const slot = (target: Target) =>
+  document.getElementById(field(target).getAttribute('aria-describedby')!)!;
+const picker = (target: Target) =>
+  group(target).getByLabelText<HTMLInputElement>(`Pick ${target} color`);
+const radio = (target: Target, name: string) => group(target).getByRole('radio', { name });
+const checkedNames = (target: Target) =>
+  group(target)
+    .getAllByRole<HTMLInputElement>('radio')
+    .filter((r) => r.checked)
+    .map((r) => r.value);
+const lastStyle = () => onStyleChange.mock.lastCall?.[0];
+
+async function typeAndEnter(
+  user: ReturnType<typeof userEvent.setup>,
+  target: Target,
+  text: string,
+) {
+  await user.clear(field(target));
+  if (text) await user.type(field(target), text);
+  await user.keyboard('{Enter}');
+}
+
+describe('ColorSettings', () => {
+  it('renders a Colors section with the two color groups', () => {
+    setup();
+    const section = screen.getByRole('region', { name: 'Colors' });
+    expect(within(section).getByRole('heading', { level: 2, name: 'Colors' })).toBeInTheDocument();
+    const groups = within(section).getAllByRole('group');
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toHaveAccessibleName('Module color');
+    expect(groups[1]).toHaveAccessibleName('Background color');
+    expect(checkedNames('module')).toEqual(['#000000']);
+    expect(checkedNames('background')).toEqual(['#ffffff']);
+  });
+
+  it('applies a module swatch and shows its code (AC-01)', async () => {
+    const user = setup();
+    await user.click(radio('module', 'Espresso #2a1e16'));
+    expect(lastStyle()).toMatchObject({ moduleColor: '#2a1e16', backgroundColor: '#ffffff' });
+    expect(field('module')).toHaveValue('#2a1e16');
+    expect(checkedNames('module')).toEqual(['#2a1e16']);
+  });
+
+  it('applies a background swatch without touching the module color (AC-03)', async () => {
+    const user = setup();
+    await user.click(radio('background', 'Peach #fde8d7'));
+    expect(lastStyle()).toMatchObject({ moduleColor: '#000000', backgroundColor: '#fde8d7' });
+  });
+
+  it('applies "FF6B35" + Enter as #ff6b35 and checks no swatch (AC-02)', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', 'FF6B35');
+    expect(lastStyle()?.moduleColor).toBe('#ff6b35');
+    expect(field('module')).toHaveValue('#ff6b35');
+    expect(checkedNames('module')).toEqual([]);
+  });
+
+  it('applies "#f63" as #ff6633 (AC-02)', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', '#f63');
+    expect(field('module')).toHaveValue('#ff6633');
+  });
+
+  it('applies " #ff6b35 " on blur, without the whitespace (AC-02)', async () => {
+    const user = setup();
+    await user.clear(field('module'));
+    await user.type(field('module'), ' #ff6b35 ');
+    expect(onStyleChange).not.toHaveBeenCalled();
+    await user.tab();
+    expect(lastStyle()?.moduleColor).toBe('#ff6b35');
+    expect(field('module')).toHaveValue('#ff6b35');
+  });
+
+  it('checks the matching swatch for a typed color that is a swatch (AC-02)', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', '#7A1F2B');
+    expect(checkedNames('module')).toEqual(['#7a1f2b']);
+  });
+
+  it('shows no explanation while typing (AC-04)', async () => {
+    const user = setup();
+    await user.clear(field('module'));
+    await user.type(field('module'), 'oran');
+    expect(slot('module')).toHaveTextContent('');
+    expect(field('module')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('explains "orange" + Enter, keeps the text and does not apply it (AC-04)', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', 'orange');
+    expect(slot('module')).toHaveTextContent(FORMAT);
+    expect(field('module')).toHaveValue('orange');
+    expect(field('module')).toHaveAttribute('aria-invalid', 'true');
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it.each(['#ff6b35ff', 'rgb(255, 107, 53)', '#ff6b3'])(
+    'explains %j as a format error (AC-04)',
+    async (text) => {
+      const user = setup();
+      await typeAndEnter(user, 'background', text);
+      expect(slot('background')).toHaveTextContent(FORMAT);
+      expect(onStyleChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it('returns a blank field to the applied code and clears the format explanation', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', 'orange');
+    await user.clear(field('module'));
+    await user.type(field('module'), '   ');
+    await user.keyboard('{Enter}');
+    expect(field('module')).toHaveValue('#000000');
+    expect(slot('module')).toHaveTextContent('');
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps same-colors when a blank field is committed (the pair did not change)', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await user.click(radio('background', 'White #ffffff'));
+    await typeAndEnter(user, 'background', '#2a1e16');
+    expect(slot('background')).toHaveTextContent(SAME);
+    await user.clear(field('background'));
+    await user.type(field('background'), '  ');
+    await user.keyboard('{Enter}');
+    expect(field('background')).toHaveValue('#ffffff');
+    expect(slot('background')).toHaveTextContent(SAME);
+  });
+
+  it('discards "orange" and its explanation when a module swatch is chosen', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', 'orange');
+    await user.click(radio('module', 'Plum #4b2a4f'));
+    expect(field('module')).toHaveValue('#4b2a4f');
+    expect(slot('module')).toHaveTextContent('');
+    expect(field('module')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('refuses a typed background equal to the modules in other case, keeping the text (AC-05)', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await typeAndEnter(user, 'background', '#2A1E16');
+    expect(slot('background')).toHaveTextContent(SAME);
+    expect(field('background')).toHaveValue('#2A1E16');
+    expect(field('background')).not.toHaveAttribute('aria-invalid');
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it('refuses a background swatch equal to the modules, keeping checked on the applied one (AC-05)', async () => {
+    const user = setup('#fff6dc', '#fde8d7');
+    await user.click(radio('background', 'Cream #fff6dc'));
+    expect(slot('background')).toHaveTextContent(SAME);
+    expect(checkedNames('background')).toEqual(['#fde8d7']);
+    expect(field('background')).toHaveValue('#fde8d7');
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it('discards typed text when a refused swatch caused the refusal (one-slot rule)', async () => {
+    const user = setup('#fff6dc', '#ffffff');
+    await typeAndEnter(user, 'background', 'orange');
+    await user.click(radio('background', 'Cream #fff6dc'));
+    expect(slot('background')).toHaveTextContent(SAME);
+    expect(field('background')).toHaveValue('#ffffff');
+  });
+
+  it('skips a matching picker drag silently and applies the next color (AC-05)', () => {
+    setup('#2a1e16', '#ffffff');
+    fireEvent.input(picker('background'), { target: { value: '#2a1e16' } });
+    expect(onStyleChange).not.toHaveBeenCalled();
+    expect(slot('background')).toHaveTextContent('');
+    fireEvent.input(picker('background'), { target: { value: '#2a1e17' } });
+    expect(lastStyle()?.backgroundColor).toBe('#2a1e17');
+    expect(field('background')).toHaveValue('#2a1e17');
+  });
+
+  it('explains a picker pick finished on the matching color and returns the picker (AC-05)', () => {
+    setup('#2a1e16', '#ffffff');
+    fireEvent.input(picker('background'), { target: { value: '#2a1e16' } });
+    fireEvent.change(picker('background'), { target: { value: '#2a1e16' } });
+    expect(slot('background')).toHaveTextContent(SAME);
+    expect(picker('background').value).toBe('#ffffff');
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it('clears same-colors in both fields after any successful change, without applying the refused color', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await typeAndEnter(user, 'background', '#2a1e16');
+    expect(slot('background')).toHaveTextContent(SAME);
+    await user.click(radio('module', 'Olive #4a5a1c'));
+    expect(slot('background')).toHaveTextContent('');
+    expect(lastStyle()).toMatchObject({ moduleColor: '#4a5a1c', backgroundColor: '#ffffff' });
+  });
+
+  it('keeps a format explanation in the other field after a successful change', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', 'orange');
+    await user.click(radio('background', 'Sage #e3eedb'));
+    expect(slot('module')).toHaveTextContent(FORMAT);
+    expect(field('module')).toHaveValue('orange');
+  });
+
+  it('announces the same refusal again by replacing the slot text', async () => {
+    const user = setup('#fff6dc', '#ffffff');
+    await user.click(radio('background', 'Cream #fff6dc'));
+    const first = slot('background').firstElementChild;
+    expect(first).toHaveTextContent(SAME);
+    await user.click(radio('background', 'Cream #fff6dc'));
+    expect(slot('background').firstElementChild).not.toBe(first);
+    expect(slot('background')).toHaveTextContent(SAME);
+  });
+
+  it('does nothing on a second commit of the same text (Enter, then blur)', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await typeAndEnter(user, 'background', '#2a1e16');
+    const first = slot('background').firstElementChild;
+    await user.tab();
+    expect(slot('background').firstElementChild).toBe(first);
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+});
