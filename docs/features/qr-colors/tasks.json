@@ -17,7 +17,7 @@
         "src/core/colors/index.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t01-core-parse-hex-color.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

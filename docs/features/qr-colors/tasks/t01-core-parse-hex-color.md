@@ -9,8 +9,8 @@ files_hint: ["src/core/colors/hex.ts", "src/core/colors/hex.test.ts", "src/core/
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

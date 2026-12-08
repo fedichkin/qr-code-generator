@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | `parseHexColor` у `src/core/colors` | domain | Fedichkin Denis | S | — | todo | — |
+| T1 | `parseHexColor` у `src/core/colors` | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T2 | `applyColor`, `swapColors`, `resetColors` | domain | Fedichkin Denis | S | T1 | todo | — |
 | T3 | Зразки й `matchingSwatch` | domain | Fedichkin Denis | S | T1, T5 | todo | — |
 | T4 | PNG canvas у sRGB | infra | Fedichkin Denis | S | — | todo | — |
