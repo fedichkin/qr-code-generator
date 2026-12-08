@@ -71,6 +71,29 @@ async function typeAndEnter(
   await user.keyboard('{Enter}');
 }
 
+const cleanups: Array<() => void> = [];
+
+// Mutation records keep text that was added and removed again between two checks.
+function watchSlots() {
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((batch) => records.push(...batch));
+  for (const t of ['module', 'background'] as const) {
+    observer.observe(slot(t), { childList: true, subtree: true, characterData: true });
+  }
+  cleanups.push(() => {
+    records.push(...observer.takeRecords());
+    observer.disconnect();
+  });
+  return records;
+}
+
+function seenText(records: MutationRecord[]) {
+  for (const flush of cleanups.splice(0)) flush();
+  return records
+    .flatMap((record) => [...record.addedNodes].map((node) => node.textContent ?? ''))
+    .filter((content) => content !== '');
+}
+
 describe('ColorSettings', () => {
   it('renders a Colors section with the two color groups', () => {
     setup();
@@ -457,31 +480,48 @@ describe('ColorSettings actions', () => {
 
   it.each([
     ['Reset colors', 'module', 'orang'],
-    ['Swap colors', 'module', 'orang'],
     ['Reset colors', 'background', '#000000'],
-    ['Swap colors', 'background', '#000000'],
   ] as const)(
-    'a tap on %s with a %s draft "%s" never shows an explanation — blur comes after pointerup (AC-06)',
+    'a tap on %s with a %s draft "%s" resets to the standard pair and never shows an explanation — blur comes after pointerup (AC-06)',
     async (name, target, text) => {
       const user = setup();
       await user.clear(field(target));
       await user.type(field(target), text);
-      // Mutation records keep text that was added and removed again between two checks.
-      const records: MutationRecord[] = [];
-      const observer = new MutationObserver((batch) => records.push(...batch));
-      for (const t of ['module', 'background'] as const) {
-        observer.observe(slot(t), { childList: true, subtree: true, characterData: true });
-      }
+      const records = watchSlots();
 
       await user.pointer({ keys: '[TouchA]', target: button(name) });
-      records.push(...observer.takeRecords());
-      observer.disconnect();
-      const seen = records
-        .flatMap((record) => [...record.addedNodes].map((node) => node.textContent ?? ''))
-        .filter((content) => content !== '');
 
-      expect(seen).toEqual([]);
+      expect(seenText(records)).toEqual([]);
       expect(field(target)).not.toHaveFocus();
+      // The action itself happened: the draft is gone and the standard pair is shown and checked.
+      expect(field('module')).toHaveValue('#000000');
+      expect(field('background')).toHaveValue('#ffffff');
+      expect(checkedNames('module')).toEqual(['#000000']);
+      expect(checkedNames('background')).toEqual(['#ffffff']);
+      // The pair was already standard, so nothing changed and nothing is handed up.
+      expect(onStyleChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['module', 'orang'],
+    ['background', '#000000'],
+  ] as const)(
+    'a tap on Swap colors with a %s draft "%s" swaps the pair and never shows an explanation — blur comes after pointerup (AC-06, AC-07)',
+    async (target, text) => {
+      const user = setup();
+      await user.clear(field(target));
+      await user.type(field(target), text);
+      const records = watchSlots();
+
+      await user.pointer({ keys: '[TouchA]', target: button('Swap colors') });
+
+      expect(seenText(records)).toEqual([]);
+      expect(field(target)).not.toHaveFocus();
+      // The action itself happened: the refused/invalid draft is dropped, the applied pair swaps.
+      expect(lastStyle()).toMatchObject({ moduleColor: '#ffffff', backgroundColor: '#000000' });
+      expect(field('module')).toHaveValue('#ffffff');
+      expect(field('background')).toHaveValue('#000000');
     },
   );
 

@@ -8,8 +8,8 @@ files_hint: ["src/features/colors/ColorSettings.test.tsx"]
 source: "_review/review-2026-12-08-r3.md R3-G2"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # R17 — Тести дотику на Reset/Swap перевіряють, що дія відбулася

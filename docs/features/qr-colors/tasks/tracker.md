@@ -42,7 +42,7 @@
 | R14 | Повторний вибір позначеного зразка не прибирає `same-colors` у другому полі (R-G5) | ui | Fedichkin Denis | S | R11 | done | COMMIT |
 | R15 | e2e bfcache чекає саме на відновлення (R-G6) | tests | Fedichkin Denis | S | R12 | done | COMMIT |
 | R16 | Натискання на Reset/Swap без `click` не залишає «завислий» прапорець (R3-G1) | ui | Fedichkin Denis | S | R15 | done | COMMIT |
-| R17 | Тести дотику на Reset/Swap перевіряють, що дія відбулася (R3-G2) | tests | Fedichkin Denis | S | R16 | todo | — |
+| R17 | Тести дотику на Reset/Swap перевіряють, що дія відбулася (R3-G2) | tests | Fedichkin Denis | S | R16 | done | COMMIT |
 | R18 | sad §8 і JSDoc hook-а описують остаточний механізм (R3-G3) | docs | Fedichkin Denis | S | R16 | todo | — |
 
 **Total:** 36 tasks (18 + 9 review follow-ups R1–R9 + 6 from round 2, R10–R15 + 3 from round 3, R16–R18), ~17 person-days (S ≈ 0.4, M ≈ 0.8).
