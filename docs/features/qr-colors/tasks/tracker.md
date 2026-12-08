@@ -26,7 +26,7 @@
 | T16 | e2e: приватність і CSP | tests | Fedichkin Denis | S | T11 | done | COMMIT |
 | T17 | e2e: затримка | tests | Fedichkin Denis | M | T11 | done | COMMIT |
 | T18 | Канон: ColorSettings, ColorField, App shell | docs | Fedichkin Denis | S | T11 | done | COMMIT |
-| R1 | Повторний вибір позначеного зразка прибирає набраний текст і пояснення (F1) | ui | Fedichkin Denis | S | — | todo | — |
+| R1 | Повторний вибір позначеного зразка прибирає набраний текст і пояснення (F1) | ui | Fedichkin Denis | S | — | done | COMMIT |
 | R2 | Явний Enter застосовує дійсний, але раніше відхилений код (F2) | ui | Fedichkin Denis | S | R1 | todo | — |
 | R3 | `pointerdown` на «Reset colors» / «Swap colors» не показує пояснення (F3) | ui | Fedichkin Denis | S | R2 | todo | — |
 | R4 | e2e: PNG під поясненням AC-05 несе останню застосовану пару (F4) | tests | Fedichkin Denis | S | — | todo | — |

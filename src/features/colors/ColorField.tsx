@@ -77,6 +77,7 @@ export function ColorField({
       <div className={styles.swatches}>
         {swatches.map((swatch) => {
           const id = `${name}-${swatch.color.slice(1)}`;
+          const isChecked = checked?.color === swatch.color;
           return (
             <div key={swatch.color} className={styles.cell}>
               <input
@@ -85,8 +86,11 @@ export function ColorField({
                 type="radio"
                 name={name}
                 value={swatch.color}
-                checked={checked?.color === swatch.color}
+                checked={isChecked}
                 onChange={() => onSwatch(swatch.color)}
+                // A checked radio fires no `change`: choosing it again still discards typed text
+                // and its explanation (AC-04). An unchecked one is handled by `onChange` alone.
+                onClick={isChecked ? () => onSwatch(swatch.color) : undefined}
               />
               <label
                 htmlFor={id}

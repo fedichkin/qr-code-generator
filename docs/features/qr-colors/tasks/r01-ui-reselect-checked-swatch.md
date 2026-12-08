@@ -8,8 +8,8 @@ files_hint: ["src/features/colors/ColorField.tsx", "src/features/colors/ColorSet
 source: "_review/review-2026-12-08.md F1"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R1 — Повторний вибір позначеного зразка прибирає набраний текст і пояснення

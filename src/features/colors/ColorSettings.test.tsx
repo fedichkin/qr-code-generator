@@ -187,6 +187,17 @@ describe('ColorSettings', () => {
     expect(field('module')).not.toHaveAttribute('aria-invalid');
   });
 
+  it('discards "orange" and its explanation when the already checked swatch is chosen again (AC-04)', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'module', 'orange');
+    expect(checkedNames('module')).toEqual(['#000000']);
+    await user.click(radio('module', 'Black #000000'));
+    expect(field('module')).toHaveValue('#000000');
+    expect(slot('module')).toHaveTextContent('');
+    expect(field('module')).not.toHaveAttribute('aria-invalid');
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
   it('refuses a typed background equal to the modules in other case, keeping the text (AC-05)', async () => {
     const user = setup('#2a1e16', '#ffffff');
     await typeAndEnter(user, 'background', '#2A1E16');
