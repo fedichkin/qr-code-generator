@@ -479,10 +479,35 @@ describe('ColorSettings actions', () => {
   });
 
   it.each([
+    ['module', 'orang'],
+    ['background', '#2a1e16'],
+  ] as const)(
+    'a tap on Reset colors with a %s draft "%s" resets a custom pair to the standard one and never shows an explanation — blur comes after pointerup (AC-06)',
+    async (target, text) => {
+      const user = setup('#2a1e16', '#fcd5b5');
+      await user.clear(field(target));
+      await user.type(field(target), text);
+      const records = watchSlots();
+
+      await user.pointer({ keys: '[TouchA]', target: button('Reset colors') });
+
+      expect(seenText(records)).toEqual([]);
+      expect(field(target)).not.toHaveFocus();
+      // The reset itself happened: the standard pair is handed up, shown and checked.
+      expect(onStyleChange).toHaveBeenCalled();
+      expect(lastStyle()).toMatchObject({ moduleColor: '#000000', backgroundColor: '#ffffff' });
+      expect(field('module')).toHaveValue('#000000');
+      expect(field('background')).toHaveValue('#ffffff');
+      expect(checkedNames('module')).toEqual(['#000000']);
+      expect(checkedNames('background')).toEqual(['#ffffff']);
+    },
+  );
+
+  it.each([
     ['Reset colors', 'module', 'orang'],
     ['Reset colors', 'background', '#000000'],
   ] as const)(
-    'a tap on %s with a %s draft "%s" resets to the standard pair and never shows an explanation — blur comes after pointerup (AC-06)',
+    'a tap on %s with a %s draft "%s" on the standard pair drops the draft and never shows an explanation — blur comes after pointerup (AC-06)',
     async (name, target, text) => {
       const user = setup();
       await user.clear(field(target));

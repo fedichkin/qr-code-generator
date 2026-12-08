@@ -46,6 +46,6 @@
 | R18 | sad §8 і JSDoc hook-а описують остаточний механізм (R3-G3) | docs | Fedichkin Denis | S | R16 | done | COMMIT |
 | R19 | Ctrl+клік на Reset/Swap не залишає незастосований код (R4-G1) | ui | Fedichkin Denis | S | R18 | done | COMMIT |
 | R20 | Тести «натискання без `click`» перевіряють коміт до завершального `click` (R4-G2) | tests | Fedichkin Denis | S | R19 | done | COMMIT |
-| R21 | Тести дотику на Reset доводять, що скидання відбулося (R4-G3) | tests | Fedichkin Denis | S | R19 | todo | — |
+| R21 | Тести дотику на Reset доводять, що скидання відбулося (R4-G3) | tests | Fedichkin Denis | S | R19 | done | COMMIT |
 
 **Total:** 39 tasks (18 + 9 review follow-ups R1–R9 + 6 from round 2, R10–R15 + 3 from round 3, R16–R18 + 3 from round 4, R19–R21), ~18 person-days (S ≈ 0.4, M ≈ 0.8).

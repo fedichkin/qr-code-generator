@@ -8,8 +8,8 @@ files_hint: ["src/features/colors/ColorSettings.test.tsx"]
 source: "_review/review-2026-12-08-r4.md R4-G3"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # R21 — Тести дотику на Reset доводять, що скидання відбулося
