@@ -1,0 +1,789 @@
+{
+  "slug": "qr-colors",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Створити модуль `src/core/colors` з `parseHexColor` (код `invalid-hex`)",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-04"
+      ],
+      "dod": "Юніт-тести `parseHexColor` проходять для всіх записів AC-02, AC-04, пробільних і ін'єкційних рядків; функція не кидає винятків.",
+      "files_hint": [
+        "src/core/colors/hex.ts",
+        "src/core/colors/hex.test.ts",
+        "src/core/colors/index.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t01-core-parse-hex-color.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Додати `applyColor` (код `same-colors`), `swapColors` і `resetColors` у `src/core/colors`",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Юніт-тести `applyColor` (`same-colors` без урахування регістру), `swapColors` і `resetColors` проходять, вхідний стиль не мутується.",
+      "files_hint": [
+        "src/core/colors/pair.ts",
+        "src/core/colors/pair.test.ts",
+        "src/core/colors/index.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t02-core-apply-swap-reset.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Додати набори зразків `MODULE_SWATCHES` / `BACKGROUND_SWATCHES` і `matchingSwatch` у `src/core/colors`",
+      "layer": "domain",
+      "deps": [
+        "T1",
+        "T5"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "Юніт-тести зразків проходять: перший зразок = стандарт, кожна пара «зразок + стандарт» ≥ 4.5:1, `matchingSwatch` шукає лише у своїй групі.",
+      "files_hint": [
+        "src/core/colors/swatches.ts",
+        "src/core/colors/swatches.test.ts",
+        "src/core/colors/index.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t03-core-swatches.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Растеризувати PNG на canvas із `colorSpace: 'srgb'` у `browserDownload.ts`",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Тест `browserDownload` підтверджує `getContext('2d', { colorSpace: 'srgb' })`; наявні тести кроку 3 зелені.",
+      "files_hint": [
+        "src/features/download-qr/browserDownload.ts",
+        "src/features/download-qr/browserDownload.test.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t04-infra-png-srgb.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Додати токен `--color-swatch-border` і перевірку контрасту токенів поверхні",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`tokens.test.ts` підтверджує ≥ 3:1 для `--color-swatch-border` проти `--color-bg`, `--color-surface`, `--color-surface-muted`.",
+      "files_hint": [
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/test/contrast.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t05-ui-swatch-border-token.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Перевести оболонку `App` на іменовані області й sticky-прев'ю на телефоні",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "Тест порядку DOM в `App.test.tsx` проходить, а e2e axe і CLS кроків 2–3 зелені на новій оболонці з областями.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "e2e/a11y-layout.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t06-ui-app-shell-sticky-preview.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Хук `useCommitOnOutsidePointer`: завершувати введення на `pointerdown` поза полем",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "Тести хука проходять: `pointerdown` поза полем викликає `onCommit` до `click`, у полі — ні, слухач знято при неактивності й розмонтуванні.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t07-ui-commit-on-outside-pointer.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Компонент `ColorField`: група зразків, системний вибір кольору, поле hex-коду, слот пояснення",
+      "layer": "ui",
+      "deps": [
+        "T3",
+        "T5",
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "Компонентні тести `ColorField` проходять: група радіо з назвами, `checked` за застосованим кольором, атрибути поля, завершення введення, слот з `aria-live` і `aria-invalid` лише для формату.",
+      "files_hint": [
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorField.module.css",
+        "src/features/colors/ColorField.test.tsx",
+        "src/features/colors/messages.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t08-ui-color-field.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "`ColorSettings`: стан незастосованого тексту й пояснень, застосування через ядро",
+      "layer": "ui",
+      "deps": [
+        "T1",
+        "T2",
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-05"
+      ],
+      "dod": "Компонентні тести `ColorSettings` проходять для кожного рядка Edge cases (правило одного слота, мовчазний збіг на `input`, пояснення на `change`), і `onStyleChange` ніколи не отримує однакових кольорів.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.module.css",
+        "src/features/colors/ColorSettings.test.tsx",
+        "src/features/colors/index.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t09-ui-color-settings-apply.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "Дії «Reset colors» і «Swap colors» у `ColorSettings` зі «спершу застосувати, потім дія»",
+      "layer": "ui",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Компонентні тести «Reset colors» і «Swap colors» проходять, зокрема `pointerdown` + `click` без `blur`, що спершу застосовує набраний код.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.module.css",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/t10-ui-reset-swap-actions.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Підключити `ColorSettings` в область `settings` `App` з диспатчем `styleChanged`",
+      "layer": "wiring",
+      "deps": [
+        "T6",
+        "T10"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-08",
+        "AC-11"
+      ],
+      "dod": "Інтеграційні тести `App.test.tsx` проходять: зразки перефарбовують прев'ю (і демо-код), набраний код застосовується до «Download SVG», bfcache зберігає кольори, новий монтаж дає чорне на білому.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/t11-wiring-app-color-settings.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "e2e-харнес: розпізнавати модулі за відомими кольорами замість порогу яскравості",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "`e2e/download.spec.ts` зелений з класифікатором модулів за відомими кольорами замість порогу 128.",
+      "files_hint": [
+        "e2e/support/download.ts",
+        "e2e/download.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t12-tests-e2e-known-colour-matrix.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "e2e: SVG і PNG несуть рівно застосовану пару для стандартної, пастельної й інверсної пар",
+      "layer": "tests",
+      "deps": [
+        "T4",
+        "T11",
+        "T12"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "`e2e/colors-download.spec.ts` зелений: SVG рівно 2 кольори, PNG 0 сторонніх пікселів, поле тиші = фон, 0 розбіжних модулів для стандартної, пастельної й інверсної пар.",
+      "files_hint": [
+        "e2e/colors-download.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t13-tests-e2e-exact-file-colours.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "e2e: завершення введення перед завантаженням і синтетичні події системного вибору кольору",
+      "layer": "tests",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-05"
+      ],
+      "dod": "`e2e/colors-flows.spec.ts` зелений: hex-записи AC-02, PNG з набраним кольором після кліку й дотику без Enter, мовчазний збіг на `input` і пояснення на `change`.",
+      "files_hint": [
+        "e2e/colors-flows.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t14-tests-e2e-commit-and-picker.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "e2e: прев'ю видно на телефоні, клавіатура в групі зразків, axe і CLS",
+      "layer": "tests",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "`e2e/colors-a11y.spec.ts` зелений: прев'ю в межах 360×640 і 390×844 після кожного тапу, клавіатурні сценарії AC-10, axe 0 serious/critical, CLS = 0.",
+      "files_hint": [
+        "e2e/colors-a11y.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t15-tests-e2e-phone-keyboard-a11y.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "e2e: кольори не зберігаються й не йдуть у мережу, CSP без порушень",
+      "layer": "tests",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`e2e/colors-privacy.spec.ts` зелений: 0 запитів і 0 порушень CSP під час зміни кольорів, перезавантаження дає чорне на білому, bfcache зберігає кольори.",
+      "files_hint": [
+        "e2e/colors-privacy.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t16-tests-e2e-privacy-csp.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "e2e: затримка оновлення прев'ю при виборі кольору й перетягуванні при 4× сповільненні CPU",
+      "layer": "tests",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "`e2e/colors-latency.spec.ts` у проєкті `latency` зелений: p95 ≤ 100 мс для зразків, hex-коду й найновішого кольору перетягування, 0 довгих задач > 100 мс.",
+      "files_hint": [
+        "e2e/colors-latency.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t17-tests-e2e-colour-latency.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Зареєструвати `ColorSettings` і `ColorField` у дизайн-каноні й оновити рядок App shell",
+      "layer": "docs",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "`docs/design-system.md` містить рядки ColorSettings і ColorField з дійсними `file:line` і оновлений App shell; `screens.md` позначає обидва як зареєстровані.",
+      "files_hint": [
+        "docs/design-system.md",
+        "docs/features/qr-colors/screens.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/t18-docs-register-components.md",
+      "status": "done"
+    },
+    {
+      "id": "R1",
+      "title": "Повторний вибір позначеного зразка прибирає набраний текст і пояснення",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-04"
+      ],
+      "dod": "Компонентний тест «`orange` + Enter → клік по позначеному Black → поле `#000000`, слот порожній» проходить.",
+      "files_hint": [
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r01-ui-reselect-checked-swatch.md",
+      "source": "_review/review-2026-12-08.md F1",
+      "status": "done"
+    },
+    {
+      "id": "R2",
+      "title": "Явний Enter застосовує дійсний, але раніше відхилений код",
+      "layer": "ui",
+      "deps": [
+        "R1"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-05"
+      ],
+      "dod": "Тест «зміна другого кольору → Enter у полі з відхиленим текстом → колір застосовано» проходить; blur і pointerdown такий текст і далі ігнорують.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r02-ui-explicit-enter-retries.md",
+      "source": "_review/review-2026-12-08.md F2",
+      "status": "done"
+    },
+    {
+      "id": "R3",
+      "title": "`pointerdown` на «Reset colors» / «Swap colors» не показує пояснення",
+      "layer": "ui",
+      "deps": [
+        "R2"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-10"
+      ],
+      "dod": "Тест «після `pointerDown` на Reset і до `click` слот порожній» проходить.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r03-ui-actions-skip-outside-commit.md",
+      "source": "_review/review-2026-12-08.md F3",
+      "status": "done"
+    },
+    {
+      "id": "R4",
+      "title": "e2e: PNG під поясненням AC-05 несе останню застосовану пару",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Тест `colors-flows.spec.ts` під поясненням AC-05 перевіряє і SVG, і PNG.",
+      "files_hint": [
+        "e2e/colors-flows.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r04-tests-e2e-png-under-same-colors.md",
+      "source": "_review/review-2026-12-08.md F4",
+      "status": "done"
+    },
+    {
+      "id": "R5",
+      "title": "e2e: PNG без вбудованого колірного профілю",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Тести PNG у `colors-download.spec.ts` перевіряють відсутність чанків `iCCP`, `gAMA`, `cHRM`.",
+      "files_hint": [
+        "e2e/colors-download.spec.ts",
+        "e2e/support/download.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r05-tests-e2e-png-no-colour-profile.md",
+      "source": "_review/review-2026-12-08.md F5",
+      "status": "done"
+    },
+    {
+      "id": "R6",
+      "title": "e2e: стан `focus · hex-field (phone)`",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "e2e на 360×640: фокус у полі hex-коду → `.preview` `static`; blur → `sticky`, прев'ю в межах в'юпорта.",
+      "files_hint": [
+        "e2e/colors-a11y.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r06-tests-e2e-phone-hex-focus.md",
+      "source": "_review/review-2026-12-08.md F6",
+      "status": "done"
+    },
+    {
+      "id": "R7",
+      "title": "e2e: шлях bfcache в AC-11 виконується",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "Тест вмикає bfcache і безумовно перевіряє `restored === true`.",
+      "files_hint": [
+        "e2e/colors-privacy.spec.ts",
+        "e2e/colors-bfcache.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r07-tests-e2e-bfcache-enabled.md",
+      "source": "_review/review-2026-12-08.md F7",
+      "status": "done"
+    },
+    {
+      "id": "R8",
+      "title": "«Reset colors» на незміненій парі не стирає рядок стану завантаження",
+      "layer": "ui",
+      "deps": [
+        "R3"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "`act` шле `onStyleChange` лише при зміні пари; тест рядка стану завантаження проходить.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r08-ui-unchanged-pair-not-sent.md",
+      "source": "_review/review-2026-12-08.md F8",
+      "status": "done"
+    },
+    {
+      "id": "R9",
+      "title": "На телефоні sticky-прев'ю не закриває елемент у фокусі",
+      "layer": "tests",
+      "deps": [
+        "R6"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "e2e Shift+Tab на 360×640: фокусований елемент не перетинається з `.preview`; за потреби `scroll-padding-top`.",
+      "files_hint": [
+        "e2e/colors-a11y.spec.ts",
+        "src/app/App.module.css"
+      ],
+      "file": "docs/features/qr-colors/tasks/r09-tests-e2e-phone-focus-not-obscured.md",
+      "source": "_review/review-2026-12-08.md F9",
+      "status": "done"
+    },
+    {
+      "id": "R10",
+      "title": "Дотик по Reset/Swap не показує пояснення",
+      "layer": "ui",
+      "deps": [
+        "R9"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07",
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "Прапорець «кнопка сама завершує введення» живе до `click`, `pointercancel` або наступного `pointerdown`, а не до `pointerup`; тест `[TouchA]` на Reset і Swap: слот жодного разу не отримує тексту.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r10-ui-touch-actions-no-flash.md",
+      "source": "_review/review-2026-12-08-r2.md R-G1",
+      "status": "done"
+    },
+    {
+      "id": "R11",
+      "title": "Клік у проміжок блоку дій або відпускання поза кнопкою застосовує набраний код",
+      "layer": "ui",
+      "deps": [
+        "R10"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "Маркер на кнопках, а не на контейнері; якщо `click` по позначеній кнопці не прийшов, введення завершується; тести «клік у проміжок» і «натиснув і відпустив поза кнопкою» застосовують `#7a1f2b`.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r11-ui-missed-press-commits.md",
+      "source": "_review/review-2026-12-08-r2.md R-G2",
+      "status": "done"
+    },
+    {
+      "id": "R12",
+      "title": "e2e: Назад без bfcache показує стандартні кольори",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "У стандартному Chromium Back → безумовно `__restored === false` → `expectStandardColours`.",
+      "files_hint": [
+        "e2e/colors-privacy.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r12-tests-e2e-back-fresh-load.md",
+      "source": "_review/review-2026-12-08-r2.md R-G3",
+      "status": "done"
+    },
+    {
+      "id": "R13",
+      "title": "Канон описує, як Reset/Swap завершують введення",
+      "layer": "docs",
+      "deps": [
+        "R11"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "ADR-0002 (Правила), screens.md `editing · draft` і `success · reset`, sad.md Flow 4 описують механізм R10/R11.",
+      "files_hint": [
+        "docs/features/qr-colors/adr/0002-commit-hex-draft-on-blur-and-outside-pointerdown.md",
+        "docs/features/qr-colors/screens.md",
+        "docs/features/qr-colors/sad.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/r13-docs-actions-commit-mechanism.md",
+      "source": "_review/review-2026-12-08-r2.md R-G4",
+      "status": "done"
+    },
+    {
+      "id": "R14",
+      "title": "Повторний вибір позначеного зразка не прибирає `same-colors` у другому полі",
+      "layer": "ui",
+      "deps": [
+        "R11"
+      ],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "`SAME_COLORS` в іншому полі зникає лише за справжньої зміни кольору; компонентний тест.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r14-ui-same-colors-kept-on-no-change.md",
+      "source": "_review/review-2026-12-08-r2.md R-G5",
+      "status": "done"
+    },
+    {
+      "id": "R15",
+      "title": "e2e bfcache чекає саме на відновлення",
+      "layer": "tests",
+      "deps": [
+        "R12"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "init-скрипт скидає `__restored` на `pagehide`, тож очікування закінчується лише після `pageshow` відновлення.",
+      "files_hint": [
+        "e2e/colors-bfcache.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r15-tests-e2e-bfcache-wait-restore.md",
+      "source": "_review/review-2026-12-08-r2.md R-G6",
+      "status": "done"
+    },
+    {
+      "id": "R16",
+      "title": "Натискання на Reset/Swap без `click` не залишає «завислий» прапорець",
+      "layer": "ui",
+      "deps": [
+        "R15"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-04"
+      ],
+      "dod": "Завершення введення відкладається лише для натискання основною кнопкою (`event.button === 0`; jsdom за замовчуванням дає `isPrimary: false`, тож `isPrimary` не перевіряється); інша кнопка вказівника завершує введення одразу; `keydown` усередині поля лише скидає `pressed` і не завершує введення. Тести hook-а: `[MouseRight]` на Reset завершує введення; `pointerDown`+`pointerUp` на кнопці без `click`, потім `keyDown` у полі — `onCommit` не викликано. Компонентний тест: `#7a1` → натискання без `click` → «f» дає `#7a1f` без пояснення.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r16-ui-non-primary-press-no-stuck-flag.md",
+      "source": "_review/review-2026-12-08-r3.md R3-G1",
+      "status": "done"
+    },
+    {
+      "id": "R17",
+      "title": "Тести дотику на Reset/Swap перевіряють, що дія відбулася",
+      "layer": "tests",
+      "deps": [
+        "R16"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Після `[TouchA]` на Reset поле показує стандартну пару (`#000000`/`#ffffff`), після `[TouchA]` на Swap — переставлену пару; `onStyleChange` викликано.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r17-tests-touch-actions-act.md",
+      "source": "_review/review-2026-12-08-r3.md R3-G2",
+      "status": "done"
+    },
+    {
+      "id": "R18",
+      "title": "sad §8 і JSDoc hook-а описують остаточний механізм",
+      "layer": "docs",
+      "deps": [
+        "R16"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "`sad.md` §8 «Events» перелічує слухачі hook-а на `document` (capture, лише поки поле «брудне»); JSDoc `useCommitOnOutsidePointer` не каже, що `pointerdown` завершує введення перед Reset/Swap, і згадує правило основного натискання.",
+      "files_hint": [
+        "docs/features/qr-colors/sad.md",
+        "src/features/colors/useCommitOnOutsidePointer.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r18-docs-hook-listeners.md",
+      "source": "_review/review-2026-12-08-r3.md R3-G3",
+      "status": "done"
+    },
+    {
+      "id": "R19",
+      "title": "Ctrl+клік на Reset/Swap не залишає незастосований код",
+      "layer": "ui",
+      "deps": [
+        "R18"
+      ],
+      "acs": [
+        "AC-02"
+      ],
+      "dod": "Hook слухає `contextmenu` у capture-фазі, поки поле «брудне» (симетричні add/remove): якщо фокус ще в полі — лише скидає `pressed`; якщо фокус пішов з поля — завершує введення. Тест hook-а: `pointerDown(own)` → фокус на кнопку → `contextMenu(own)` → `onCommit` один раз; `contextMenu` з фокусом у полі не викликає `onCommit`. Компонентний тест: `#7a1f2b` → основне натискання на Reset + `contextmenu` без `click` → застосовано `#7a1f2b`. ADR-0002, sad §8 і JSDoc перелічують `contextmenu` і не стверджують, що основне натискання завжди дає `click`.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorSettings.test.tsx",
+        "docs/features/qr-colors/adr/0002-commit-hex-draft-on-blur-and-outside-pointerdown.md",
+        "docs/features/qr-colors/sad.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/r19-ui-ctrl-click-contextmenu.md",
+      "source": "_review/review-2026-12-08-r4.md R4-G1",
+      "status": "done"
+    },
+    {
+      "id": "R20",
+      "title": "Тести «натискання без `click`» перевіряють коміт до завершального `click`",
+      "layer": "tests",
+      "deps": [
+        "R19"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "У тестах hook-а для «відпущено поза кнопкою», «скасовано», «далі клавіша поза полем» `onCommit` перевіряється (`toHaveBeenCalledTimes(1)`) одразу після завершення натискання, до будь-якого іншого `click`; після `click` — що коміт не повторився. Компонентний тест «released outside» перевіряє застосування до `click`. Мутації «прибрати `missed()` у `keydown`» і «`up` → no-op» дають червоні тести.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r20-tests-commit-before-click.md",
+      "source": "_review/review-2026-12-08-r4.md R4-G2",
+      "status": "done"
+    },
+    {
+      "id": "R21",
+      "title": "Тести дотику на Reset доводять, що скидання відбулося",
+      "layer": "tests",
+      "deps": [
+        "R19"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "Тести `[TouchA]` на Reset стартують з `#2a1e16`/`#fcd5b5` і після дотику перевіряють `lastStyle()` = `#000000`/`#ffffff` та виклик `onStyleChange`; випадок «вже стандартна пара» лишається окремим тестом. Мутація `onClick={() => act((s) => s)}` для Reset дає червоний тест.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r21-tests-touch-reset-resets.md",
+      "source": "_review/review-2026-12-08-r4.md R4-G3",
+      "status": "done"
+    },
+    {
+      "id": "R22",
+      "title": "Роадмап не каже «shipped» раніше за гейт рев'ю",
+      "layer": "docs",
+      "deps": [
+        "R21"
+      ],
+      "acs": [],
+      "dod": "Крок 4 у `docs/roadmap.md` має статус `building`, рядка `4 · Кольори QR` у §Shipped немає; після `PASS` `/sdd:ship qr-colors` повертає його з посиланням на PR.",
+      "files_hint": [
+        "docs/roadmap.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/r22-docs-roadmap-not-shipped.md",
+      "source": "_review/review-2026-12-08-r5.md R5-G1",
+      "status": "done"
+    },
+    {
+      "id": "R23",
+      "title": "Changelog фіксує ручний прогін у 5 браузерах і статус KPI",
+      "layer": "docs",
+      "deps": [
+        "R21"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "У «Відкладено на людину» `changelog.md` є прогін у 5 браузерах (Chrome і Firefox на десктопі, Safari macOS, Safari iOS, Chrome Android) з аналізом сирих пікселів ручних файлів, Safari macOS з «Press Tab to highlight each item» і sticky-прев'ю поруч з екранною клавіатурою; біля AC-08 — застереження «автоматично в Chromium; ручна частина в 5 браузерах — нижче»; є рядок статусу KPI: сканування 0/8, браузери 0/5 — не досягнуто на момент ship, відкладено на людину.",
+      "files_hint": [
+        "docs/features/qr-colors/changelog.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/r23-docs-changelog-manual-runs.md",
+      "source": "_review/review-2026-12-08-r5.md R5-G2",
+      "status": "done"
+    }
+  ]
+}

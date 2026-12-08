@@ -125,6 +125,19 @@ describe('rasterizePng', () => {
     });
   });
 
+  it('draws on an sRGB canvas so PNG pixels match the applied colors (qr-colors sad §11 R2)', async () => {
+    const images = controlledImage();
+    stubCanvas((callback) => callback(new Blob(['png'], { type: 'image/png' })));
+
+    const pending = rasterizePng('<svg/>', 1044);
+    images[0]!.dispatchEvent(new Event('load'));
+
+    expect((await pending).ok).toBe(true);
+    expect(HTMLCanvasElement.prototype.getContext).toHaveBeenCalledWith('2d', {
+      colorSpace: 'srgb',
+    });
+  });
+
   it('turns a SecurityError from a tainted canvas into png-failed', async () => {
     const images = controlledImage();
     stubCanvas(() => {

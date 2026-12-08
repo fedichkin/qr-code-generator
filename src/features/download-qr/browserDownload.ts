@@ -61,7 +61,9 @@ export function rasterizePng(
         const canvas = document.createElement('canvas');
         canvas.width = side;
         canvas.height = side;
-        const context = canvas.getContext('2d');
+        // sRGB so PNG pixels are exactly the applied colors in every browser (qr-colors spec §6,
+        // sad §11 R2); a browser without `colorSpace` ignores the key and is sRGB by default.
+        const context = canvas.getContext('2d', { colorSpace: 'srgb' });
         if (!context) {
           settle(err(PNG_FAILED));
           return;

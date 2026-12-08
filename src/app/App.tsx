@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer } from 'react';
 import { editorReducer, initialEditorState, isTooLong } from '@/core/preview';
 import { encodeContent } from '@/core/qr';
 import { renderSvg } from '@/core/render';
+import { ColorSettings } from '@/features/colors';
 import { ContentInput } from '@/features/content-input';
 import { DownloadActions } from '@/features/download-qr';
 import { QrPreview } from '@/features/qr-preview';
@@ -40,6 +41,7 @@ export function App() {
   return (
     <main className={styles.app}>
       <h1 className={styles.title}>QR Code Generator</h1>
+      {/* DOM order = phone order (qr-colors ADR-0003): input → preview → settings → actions. */}
       <div className={styles.editor}>
         <div className={styles.input}>
           <ContentInput
@@ -50,9 +52,15 @@ export function App() {
         </div>
         <div className={styles.preview}>
           <QrPreview state={preview.kind} svg={svg} />
-          <div className={styles.actions}>
-            <DownloadActions preview={preview} style={style} />
-          </div>
+        </div>
+        <div className={styles.settings}>
+          <ColorSettings
+            style={style}
+            onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
+          />
+        </div>
+        <div className={styles.actions}>
+          <DownloadActions preview={preview} style={style} />
         </div>
       </div>
     </main>

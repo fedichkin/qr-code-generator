@@ -63,20 +63,60 @@ export async function rasterizeSvg(page: Page, svg: string): Promise<Buffer> {
   }
 }
 
-/** Dark (true) / light modules of an n×n image, sampled at the centre of every module. */
-export function moduleMatrix(bytes: Buffer, modules: number): boolean[][] {
+export interface ColourPair {
+  readonly module: string;
+  readonly background: string;
+}
+
+/**
+ * Module (true) / background cells of an n×n image, sampled at the centre of every module. A
+ * pixel is a module when it is nearer (RGB distance) to the applied module colour than to the
+ * background colour — not by brightness, which fails on inversions and pastels (qr-colors spec §6,
+ * sad §11 R6).
+ */
+export function moduleMatrix(
+  bytes: Buffer,
+  modules: number,
+  colours: ColourPair = { module: '#000000', background: '#ffffff' },
+): boolean[][] {
   const png = PNG.sync.read(bytes);
   const scale = png.width / modules;
+  const module = rgb(colours.module);
+  const background = rgb(colours.background);
   return Array.from({ length: modules }, (_, row) =>
     Array.from({ length: modules }, (_, column) => {
       const x = Math.floor((column + 0.5) * scale);
       const y = Math.floor((row + 0.5) * scale);
-      const i = (y * png.width + x) * 4;
-      const luminance = (png.data[i]! + png.data[i + 1]! + png.data[i + 2]!) / 3;
-      return luminance < 128;
+      const pixel = [...png.data.subarray((y * png.width + x) * 4, (y * png.width + x) * 4 + 3)];
+      return distance(pixel, module) < distance(pixel, background);
     }),
   );
 }
+
+function rgb(hex: string): number[] {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
+
+function distance(a: number[], b: number[]): number {
+  return Math.hypot(...a.map((v, i) => v - b[i]!));
+}
+
+/**
+ * The chunk types of a PNG file, in order. `pngjs` ignores colour-profile chunks (`iCCP`, `gAMA`,
+ * `cHRM`) when decoding, so whether the file carries one is checked on the raw chunk list.
+ */
+export function pngChunks(bytes: Buffer): string[] {
+  const types: string[] = [];
+  for (let offset = 8; offset + 8 <= bytes.length;) {
+    const length = bytes.readUInt32BE(offset);
+    types.push(bytes.toString('latin1', offset + 4, offset + 8));
+    offset += 12 + length;
+  }
+  return types;
+}
+
+/** Colour-profile chunks a viewer may apply, shifting the colours away from the applied pair. */
+export const COLOUR_PROFILE_CHUNKS = ['iCCP', 'gAMA', 'cHRM'] as const;
 
 /** Every distinct pixel colour of a PNG as #rrggbbaa. */
 export function pixelColours(bytes: Buffer): Set<string> {

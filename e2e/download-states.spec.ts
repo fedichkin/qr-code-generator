@@ -125,7 +125,9 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   const downloads = countDownloads(page);
   const announced = await recordAnnouncements(page);
 
-  await field(page).focus();
+  // Since qr-colors the Colors block sits between the field and the actions; its last control
+  // is «Swap colors».
+  await page.getByRole('button', { name: 'Swap colors' }).focus();
   await page.keyboard.press('Tab');
   await expect(button(page, 'SVG')).toBeFocused();
   const svg = page.waitForEvent('download');
@@ -165,7 +167,7 @@ test('AC-08 unavailable: Tab reaches both actions with their reason, and no pres
   const downloads = countDownloads(page);
   const announced = await recordAnnouncements(page);
 
-  await field(page).focus();
+  await page.getByRole('button', { name: 'Swap colors' }).focus();
   for (const format of ['SVG', 'PNG'] as const) {
     await page.keyboard.press('Tab');
     await expect(button(page, format)).toBeFocused();

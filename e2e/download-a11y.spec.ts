@@ -133,12 +133,17 @@ for (const [layout, viewport] of [
 
     test('CLS = 0 while the actions change state', async ({ page }) => {
       await reach(page, 'demo');
-      const boxes = async () =>
-        JSON.stringify([
+      // Page coordinates: on a phone the page is taller than the viewport since qr-colors, and a
+      // click may scroll it — a scroll is not a layout shift.
+      const boxes = async () => {
+        const scrollY = await page.evaluate(() => window.scrollY);
+        const boxesInViewport = [
           await button(page, 'SVG').boundingBox(),
           await button(page, 'PNG').boundingBox(),
           await (await statusLine(page)).boundingBox(),
-        ]);
+        ];
+        return JSON.stringify(boxesInViewport.map((box) => box && { ...box, y: box.y + scrollY }));
+      };
       const initial = await boxes();
       await startClsRecording(page);
       const check = async (step: string) => expect(await boxes(), step).toBe(initial);
