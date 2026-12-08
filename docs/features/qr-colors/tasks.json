@@ -510,6 +510,126 @@
       "file": "docs/features/qr-colors/tasks/r09-tests-e2e-phone-focus-not-obscured.md",
       "source": "_review/review-2026-12-08.md F9",
       "status": "done"
+    },
+    {
+      "id": "R10",
+      "title": "Дотик по Reset/Swap не показує пояснення",
+      "layer": "ui",
+      "deps": [
+        "R9"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07",
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "Прапорець «кнопка сама завершує введення» живе до `click`, `pointercancel` або наступного `pointerdown`, а не до `pointerup`; тест `[TouchA]` на Reset і Swap: слот жодного разу не отримує тексту.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r10-ui-touch-actions-no-flash.md",
+      "source": "_review/review-2026-12-08-r2.md R-G1",
+      "status": "todo"
+    },
+    {
+      "id": "R11",
+      "title": "Клік у проміжок блоку дій або відпускання поза кнопкою застосовує набраний код",
+      "layer": "ui",
+      "deps": [
+        "R10"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "Маркер на кнопках, а не на контейнері; якщо `click` по позначеній кнопці не прийшов, введення завершується; тести «клік у проміжок» і «натиснув і відпустив поза кнопкою» застосовують `#7a1f2b`.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r11-ui-missed-press-commits.md",
+      "source": "_review/review-2026-12-08-r2.md R-G2",
+      "status": "todo"
+    },
+    {
+      "id": "R12",
+      "title": "e2e: Назад без bfcache показує стандартні кольори",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "У стандартному Chromium Back → безумовно `__restored === false` → `expectStandardColours`.",
+      "files_hint": [
+        "e2e/colors-privacy.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r12-tests-e2e-back-fresh-load.md",
+      "source": "_review/review-2026-12-08-r2.md R-G3",
+      "status": "todo"
+    },
+    {
+      "id": "R13",
+      "title": "Канон описує, як Reset/Swap завершують введення",
+      "layer": "docs",
+      "deps": [
+        "R11"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "ADR-0002 (Правила), screens.md `editing · draft` і `success · reset`, sad.md Flow 4 описують механізм R10/R11.",
+      "files_hint": [
+        "docs/features/qr-colors/adr/0002-commit-hex-draft-on-blur-and-outside-pointerdown.md",
+        "docs/features/qr-colors/screens.md",
+        "docs/features/qr-colors/sad.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/r13-docs-actions-commit-mechanism.md",
+      "source": "_review/review-2026-12-08-r2.md R-G4",
+      "status": "todo"
+    },
+    {
+      "id": "R14",
+      "title": "Повторний вибір позначеного зразка не прибирає `same-colors` у другому полі",
+      "layer": "ui",
+      "deps": [
+        "R11"
+      ],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "`SAME_COLORS` в іншому полі зникає лише за справжньої зміни кольору; компонентний тест.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r14-ui-same-colors-kept-on-no-change.md",
+      "source": "_review/review-2026-12-08-r2.md R-G5",
+      "status": "todo"
+    },
+    {
+      "id": "R15",
+      "title": "e2e bfcache чекає саме на відновлення",
+      "layer": "tests",
+      "deps": [
+        "R12"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "init-скрипт скидає `__restored` на `pagehide`, тож очікування закінчується лише після `pageshow` відновлення.",
+      "files_hint": [
+        "e2e/colors-bfcache.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r15-tests-e2e-bfcache-wait-restore.md",
+      "source": "_review/review-2026-12-08-r2.md R-G6",
+      "status": "todo"
     }
   ]
 }
