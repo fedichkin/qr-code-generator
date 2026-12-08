@@ -291,7 +291,7 @@
         "e2e/colors-a11y.spec.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t15-tests-e2e-phone-keyboard-a11y.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",
