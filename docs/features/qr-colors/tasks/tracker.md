@@ -1,0 +1,30 @@
+# Tracker — qr-colors
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every
+> subagent it runs (and commits them with the task), so this table shows where the run is right now.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | `parseHexColor` у `src/core/colors` | domain | Fedichkin Denis | S | — | todo | — |
+| T2 | `applyColor`, `swapColors`, `resetColors` | domain | Fedichkin Denis | S | T1 | todo | — |
+| T3 | Зразки й `matchingSwatch` | domain | Fedichkin Denis | S | T1, T5 | todo | — |
+| T4 | PNG canvas у sRGB | infra | Fedichkin Denis | S | — | todo | — |
+| T5 | Токен `--color-swatch-border` | ui | Fedichkin Denis | S | — | todo | — |
+| T6 | Оболонка з областями й sticky-прев'ю | ui | Fedichkin Denis | M | — | todo | — |
+| T7 | Хук `useCommitOnOutsidePointer` | ui | Fedichkin Denis | S | — | todo | — |
+| T8 | `ColorField` | ui | Fedichkin Denis | M | T3, T5, T7 | todo | — |
+| T9 | `ColorSettings`: застосування й пояснення | ui | Fedichkin Denis | M | T1, T2, T8 | todo | — |
+| T10 | «Reset colors» і «Swap colors» | ui | Fedichkin Denis | S | T9 | todo | — |
+| T11 | Підключити `ColorSettings` в `App` | wiring | Fedichkin Denis | S | T6, T10 | todo | — |
+| T12 | Харнес: модулі за відомими кольорами | tests | Fedichkin Denis | S | — | todo | — |
+| T13 | e2e: точні кольори у файлах | tests | Fedichkin Denis | M | T4, T11, T12 | todo | — |
+| T14 | e2e: завершення введення й вибір кольору | tests | Fedichkin Denis | M | T11 | todo | — |
+| T15 | e2e: телефон, клавіатура, axe, CLS | tests | Fedichkin Denis | M | T11 | todo | — |
+| T16 | e2e: приватність і CSP | tests | Fedichkin Denis | S | T11 | todo | — |
+| T17 | e2e: затримка | tests | Fedichkin Denis | M | T11 | todo | — |
+| T18 | Канон: ColorSettings, ColorField, App shell | docs | Fedichkin Denis | S | T11 | todo | — |
+
+**Total:** 18 tasks, ~10 person-days (S ≈ 0.4, M ≈ 0.8).

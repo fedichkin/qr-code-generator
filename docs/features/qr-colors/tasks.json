@@ -1,0 +1,351 @@
+{
+  "slug": "qr-colors",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Створити модуль `src/core/colors` з `parseHexColor` (код `invalid-hex`)",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-04"
+      ],
+      "dod": "Юніт-тести `parseHexColor` проходять для всіх записів AC-02, AC-04, пробільних і ін'єкційних рядків; функція не кидає винятків.",
+      "files_hint": [
+        "src/core/colors/hex.ts",
+        "src/core/colors/hex.test.ts",
+        "src/core/colors/index.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t01-core-parse-hex-color.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Додати `applyColor` (код `same-colors`), `swapColors` і `resetColors` у `src/core/colors`",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Юніт-тести `applyColor` (`same-colors` без урахування регістру), `swapColors` і `resetColors` проходять, вхідний стиль не мутується.",
+      "files_hint": [
+        "src/core/colors/pair.ts",
+        "src/core/colors/pair.test.ts",
+        "src/core/colors/index.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t02-core-apply-swap-reset.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Додати набори зразків `MODULE_SWATCHES` / `BACKGROUND_SWATCHES` і `matchingSwatch` у `src/core/colors`",
+      "layer": "domain",
+      "deps": [
+        "T1",
+        "T5"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "Юніт-тести зразків проходять: перший зразок = стандарт, кожна пара «зразок + стандарт» ≥ 4.5:1, `matchingSwatch` шукає лише у своїй групі.",
+      "files_hint": [
+        "src/core/colors/swatches.ts",
+        "src/core/colors/swatches.test.ts",
+        "src/core/colors/index.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t03-core-swatches.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Растеризувати PNG на canvas із `colorSpace: 'srgb'` у `browserDownload.ts`",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Тест `browserDownload` підтверджує `getContext('2d', { colorSpace: 'srgb' })`; наявні тести кроку 3 зелені.",
+      "files_hint": [
+        "src/features/download-qr/browserDownload.ts",
+        "src/features/download-qr/browserDownload.test.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t04-infra-png-srgb.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Додати токен `--color-swatch-border` і перевірку контрасту токенів поверхні",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`tokens.test.ts` підтверджує ≥ 3:1 для `--color-swatch-border` проти `--color-bg`, `--color-surface`, `--color-surface-muted`.",
+      "files_hint": [
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/test/contrast.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t05-ui-swatch-border-token.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Перевести оболонку `App` на іменовані області й sticky-прев'ю на телефоні",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "Тест порядку DOM в `App.test.tsx` проходить, а e2e axe і CLS кроків 2–3 зелені на новій оболонці з областями.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "e2e/a11y-layout.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t06-ui-app-shell-sticky-preview.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Хук `useCommitOnOutsidePointer`: завершувати введення на `pointerdown` поза полем",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "Тести хука проходять: `pointerdown` поза полем викликає `onCommit` до `click`, у полі — ні, слухач знято при неактивності й розмонтуванні.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t07-ui-commit-on-outside-pointer.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Компонент `ColorField`: група зразків, системний вибір кольору, поле hex-коду, слот пояснення",
+      "layer": "ui",
+      "deps": [
+        "T3",
+        "T5",
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "Компонентні тести `ColorField` проходять: група радіо з назвами, `checked` за застосованим кольором, атрибути поля, завершення введення, слот з `aria-live` і `aria-invalid` лише для формату.",
+      "files_hint": [
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorField.module.css",
+        "src/features/colors/ColorField.test.tsx",
+        "src/features/colors/messages.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t08-ui-color-field.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "`ColorSettings`: стан незастосованого тексту й пояснень, застосування через ядро",
+      "layer": "ui",
+      "deps": [
+        "T1",
+        "T2",
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-05"
+      ],
+      "dod": "Компонентні тести `ColorSettings` проходять для кожного рядка Edge cases (правило одного слота, мовчазний збіг на `input`, пояснення на `change`), і `onStyleChange` ніколи не отримує однакових кольорів.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.module.css",
+        "src/features/colors/ColorSettings.test.tsx",
+        "src/features/colors/index.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t09-ui-color-settings-apply.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Дії «Reset colors» і «Swap colors» у `ColorSettings` зі «спершу застосувати, потім дія»",
+      "layer": "ui",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Компонентні тести «Reset colors» і «Swap colors» проходять, зокрема `pointerdown` + `click` без `blur`, що спершу застосовує набраний код.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.module.css",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/t10-ui-reset-swap-actions.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Підключити `ColorSettings` в область `settings` `App` з диспатчем `styleChanged`",
+      "layer": "wiring",
+      "deps": [
+        "T6",
+        "T10"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-08",
+        "AC-11"
+      ],
+      "dod": "Інтеграційні тести `App.test.tsx` проходять: зразки перефарбовують прев'ю (і демо-код), набраний код застосовується до «Download SVG», bfcache зберігає кольори, новий монтаж дає чорне на білому.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/t11-wiring-app-color-settings.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "e2e-харнес: розпізнавати модулі за відомими кольорами замість порогу яскравості",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "`e2e/download.spec.ts` зелений з класифікатором модулів за відомими кольорами замість порогу 128.",
+      "files_hint": [
+        "e2e/support/download.ts",
+        "e2e/download.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t12-tests-e2e-known-colour-matrix.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "e2e: SVG і PNG несуть рівно застосовану пару для стандартної, пастельної й інверсної пар",
+      "layer": "tests",
+      "deps": [
+        "T4",
+        "T11",
+        "T12"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "`e2e/colors-download.spec.ts` зелений: SVG рівно 2 кольори, PNG 0 сторонніх пікселів, поле тиші = фон, 0 розбіжних модулів для стандартної, пастельної й інверсної пар.",
+      "files_hint": [
+        "e2e/colors-download.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t13-tests-e2e-exact-file-colours.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "e2e: завершення введення перед завантаженням і синтетичні події системного вибору кольору",
+      "layer": "tests",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-05"
+      ],
+      "dod": "`e2e/colors-flows.spec.ts` зелений: hex-записи AC-02, PNG з набраним кольором після кліку й дотику без Enter, мовчазний збіг на `input` і пояснення на `change`.",
+      "files_hint": [
+        "e2e/colors-flows.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t14-tests-e2e-commit-and-picker.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "e2e: прев'ю видно на телефоні, клавіатура в групі зразків, axe і CLS",
+      "layer": "tests",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "`e2e/colors-a11y.spec.ts` зелений: прев'ю в межах 360×640 і 390×844 після кожного тапу, клавіатурні сценарії AC-10, axe 0 serious/critical, CLS = 0.",
+      "files_hint": [
+        "e2e/colors-a11y.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t15-tests-e2e-phone-keyboard-a11y.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "e2e: кольори не зберігаються й не йдуть у мережу, CSP без порушень",
+      "layer": "tests",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`e2e/colors-privacy.spec.ts` зелений: 0 запитів і 0 порушень CSP під час зміни кольорів, перезавантаження дає чорне на білому, bfcache зберігає кольори.",
+      "files_hint": [
+        "e2e/colors-privacy.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t16-tests-e2e-privacy-csp.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "e2e: затримка оновлення прев'ю при виборі кольору й перетягуванні при 4× сповільненні CPU",
+      "layer": "tests",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "`e2e/colors-latency.spec.ts` у проєкті `latency` зелений: p95 ≤ 100 мс для зразків, hex-коду й найновішого кольору перетягування, 0 довгих задач > 100 мс.",
+      "files_hint": [
+        "e2e/colors-latency.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/t17-tests-e2e-colour-latency.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Зареєструвати `ColorSettings` і `ColorField` у дизайн-каноні й оновити рядок App shell",
+      "layer": "docs",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "`docs/design-system.md` містить рядки ColorSettings і ColorField з дійсними `file:line` і оновлений App shell; `screens.md` позначає обидва як зареєстровані.",
+      "files_hint": [
+        "docs/design-system.md",
+        "docs/features/qr-colors/screens.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/t18-docs-register-components.md",
+      "status": "todo"
+    }
+  ]
+}
