@@ -42,6 +42,14 @@
   background-color: var(--color-bg);
 }
 
+/*
+ * Keyboard focus must not land under the sticky preview (WCAG 2.2 SC 2.4.11, review F9): scrolling
+ * to a focused control keeps clear of the preview square, its padding and a small gap.
+ */
+:global(html) {
+  scroll-padding-top: calc(var(--preview-size-sm) + 3 * var(--space-2));
+}
+
 /* Over the on-screen keyboard the focused hex field must stay visible, not the preview. */
 .editor:has(input[type='text']:focus) .preview {
   position: static;
@@ -73,6 +81,11 @@
     column-gap: var(--space-6);
     row-gap: var(--space-5);
     align-items: start;
+  }
+
+  /* The preview is beside the settings, not above them: nothing to keep clear of. */
+  :global(html) {
+    scroll-padding-top: auto;
   }
 
   .preview,

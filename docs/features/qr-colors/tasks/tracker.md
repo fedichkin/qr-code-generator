@@ -34,6 +34,6 @@
 | R6 | e2e: стан `focus · hex-field (phone)` (F6) | tests | Fedichkin Denis | S | — | done | COMMIT |
 | R7 | e2e: шлях bfcache в AC-11 виконується (F7) | tests | Fedichkin Denis | S | — | todo | — |
 | R8 | «Reset colors» на незміненій парі не стирає рядок стану завантаження (F8) | ui | Fedichkin Denis | S | R3 | done | COMMIT |
-| R9 | На телефоні sticky-прев'ю не закриває елемент у фокусі (F9) | tests | Fedichkin Denis | S | R6 | todo | — |
+| R9 | На телефоні sticky-прев'ю не закриває елемент у фокусі (F9) | tests | Fedichkin Denis | S | R6 | done | COMMIT |
 
 **Total:** 27 tasks (18 + 9 review follow-ups R1–R9), ~13.6 person-days (S ≈ 0.4, M ≈ 0.8).

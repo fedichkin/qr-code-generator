@@ -8,8 +8,8 @@ files_hint: ["e2e/colors-a11y.spec.ts", "src/app/App.module.css"]
 source: "_review/review-2026-12-08.md F9"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R9 — На телефоні sticky-прев'ю не закриває елемент у фокусі

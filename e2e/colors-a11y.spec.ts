@@ -152,6 +152,53 @@ for (const viewport of [
   });
 }
 
+test.describe('AC-10: keyboard on a phone-width screen (360×640)', () => {
+  test.use({ viewport: { width: 360, height: 640 } });
+
+  test('Shift+Tab back from the last control never leaves focus under the sticky preview (WCAG 2.4.11)', async ({
+    page,
+  }) => {
+    await showCurrent(page);
+    await page.getByRole('button', { name: 'Download PNG', exact: true }).focus();
+
+    const seen: string[] = [];
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Shift+Tab');
+      const focused = await page.evaluate(() => {
+        const element = document.activeElement as HTMLElement;
+        const img = document.querySelector('[role="img"]');
+        let area: Element | null = img;
+        while (area && getComputedStyle(area).gridRowStart !== 'preview') area = area.parentElement;
+        const box = element.getBoundingClientRect();
+        const preview = area!.getBoundingClientRect();
+        return {
+          name:
+            element.getAttribute('aria-label') ??
+            element.getAttribute('value') ??
+            element.textContent?.trim() ??
+            element.tagName,
+          afterPreview: !!(
+            area!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING
+          ),
+          sticky: getComputedStyle(area!).position === 'sticky',
+          box: { top: box.top, bottom: box.bottom },
+          preview: { top: preview.top, bottom: preview.bottom },
+        };
+      });
+      if (!focused.afterPreview) break;
+      seen.push(focused.name);
+      if (!focused.sticky) continue;
+      expect(focused.box.top, `${focused.name}: below the preview`).toBeGreaterThanOrEqual(
+        focused.preview.bottom,
+      );
+      expect(focused.box.bottom, `${focused.name}: on screen`).toBeLessThanOrEqual(640);
+    }
+    // The walk really went through the colour settings up to the first module swatch.
+    expect(seen).toContain('Reset colors');
+    expect(seen).toContain('#000000');
+  });
+});
+
 test.describe('AC-10: keyboard and screen reader', () => {
   test('Tab enters the module group on the checked swatch; arrows choose and redraw', async ({
     page,
