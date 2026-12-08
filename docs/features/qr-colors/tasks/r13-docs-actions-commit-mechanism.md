@@ -8,8 +8,8 @@ files_hint: ["docs/features/qr-colors/adr/0002-commit-hex-draft-on-blur-and-outs
 source: "_review/review-2026-12-08-r2.md R-G4"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R13 — Канон описує, як Reset/Swap завершують введення
