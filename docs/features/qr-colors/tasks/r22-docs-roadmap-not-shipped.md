@@ -8,8 +8,8 @@ files_hint: ["docs/roadmap.md"]
 source: "_review/review-2026-12-08-r5.md R5-G1"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R22 — Роадмап не каже «shipped» раніше за гейт рев'ю
