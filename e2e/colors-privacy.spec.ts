@@ -3,8 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 /*
  * qr-colors spec §5 AC-11 + sad §8 «Приватність і сховище»: colors are never stored or sent,
- * changing them raises no CSP violation and a reload is black on white. The back/forward restore
- * is in `colors-bfcache.spec.ts`, which needs its own browser launch. Against the production build.
+ * changing them raises no CSP violation, a reload is black on white, and Back without the bfcache
+ * loads the page anew black on white. The bfcache restore is in `colors-bfcache.spec.ts`, which
+ * needs its own browser launch. Against the production build.
  */
 
 type Group = 'Module color' | 'Background color';
@@ -102,4 +103,28 @@ test('a reload, and a new page in the same browser, start black on white', async
   const second = await page.context().newPage();
   await second.goto('./');
   await expectStandardColours(second);
+});
+
+test('Back to a page the browser loads anew shows black on white, not the colors it could refill (AC-11)', async ({
+  page,
+}) => {
+  // Playwright's Chromium runs with the bfcache off, so Back always loads the page anew here.
+  await page.addInitScript(() => {
+    addEventListener('pageshow', (event) => {
+      (window as unknown as { __restored: boolean }).__restored = event.persisted;
+    });
+  });
+  await page.goto('./');
+  const stylesheet = await page.locator('link[rel="stylesheet"]').getAttribute('href');
+  await contentField(page).fill('https://example.com');
+  await changeColours(page);
+
+  await page.goto(new URL(stylesheet!, page.url()).href);
+  await page.goBack();
+
+  expect(await page.evaluate(() => (window as unknown as { __restored: boolean }).__restored)).toBe(
+    false,
+  );
+  await expect(contentField(page)).toHaveValue('');
+  await expectStandardColours(page);
 });

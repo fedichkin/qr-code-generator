@@ -8,8 +8,8 @@ files_hint: ["e2e/colors-privacy.spec.ts"]
 source: "_review/review-2026-12-08-r2.md R-G3"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R12 — e2e: Назад без bfcache показує стандартні кольори
