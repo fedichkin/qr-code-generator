@@ -8,8 +8,8 @@ files_hint: ["docs/features/qr-colors/changelog.md"]
 source: "_review/review-2026-12-08-r5.md R5-G2"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R23 — Changelog фіксує ручний прогін у 5 браузерах і статус KPI

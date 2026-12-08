@@ -48,6 +48,6 @@
 | R20 | Тести «натискання без `click`» перевіряють коміт до завершального `click` (R4-G2) | tests | Fedichkin Denis | S | R19 | done | COMMIT |
 | R21 | Тести дотику на Reset доводять, що скидання відбулося (R4-G3) | tests | Fedichkin Denis | S | R19 | done | COMMIT |
 | R22 | Роадмап не каже «shipped» раніше за гейт рев'ю (R5-G1) | docs | Fedichkin Denis | S | R21 | done | COMMIT |
-| R23 | Changelog фіксує ручний прогін у 5 браузерах і статус KPI (R5-G2) | docs | Fedichkin Denis | S | R21 | todo | — |
+| R23 | Changelog фіксує ручний прогін у 5 браузерах і статус KPI (R5-G2) | docs | Fedichkin Denis | S | R21 | done | COMMIT |
 
 **Total:** 41 tasks (18 + 9 review follow-ups R1–R9 + 6 from round 2, R10–R15 + 3 from round 3, R16–R18 + 3 from round 4, R19–R21 + 2 from round 5, R22–R23), ~19 person-days (S ≈ 0.4, M ≈ 0.8).
