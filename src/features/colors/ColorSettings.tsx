@@ -91,10 +91,18 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
     return result.value;
   }
 
-  /** Finishes typing in `target` (Enter, blur, outside pointerdown). Idempotent. */
-  function commitDraft(target: ColorTarget, base: StyleSettings = style): StyleSettings | null {
+  /**
+   * Finishes typing in `target` (Enter, blur, outside pointerdown). Idempotent for blur and
+   * pointerdown; an `explicit` Enter retries a refused text — the other color may have changed
+   * since (AC-02), and AC-05 only forbids applying it on its own.
+   */
+  function commitDraft(
+    target: ColorTarget,
+    base: StyleSettings = style,
+    explicit = false,
+  ): StyleSettings | null {
     const { draft, settled } = fields[target];
-    if (draft === null || settled) return null;
+    if (draft === null || (settled && !explicit)) return null;
     if (draft.trim() === '') {
       setFields((current) => {
         const own = current[target];
@@ -165,7 +173,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
                 [target]: { ...current[target], draft: text, settled: false },
               }))
             }
-            onCommit={() => commitDraft(target)}
+            onCommit={(explicit) => commitDraft(target, style, explicit)}
           />
         ))}
       </div>

@@ -8,8 +8,8 @@ files_hint: ["src/features/colors/ColorSettings.tsx", "src/features/colors/Color
 source: "_review/review-2026-12-08.md F2"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R2 — Явний Enter застосовує дійсний, але раніше відхилений код

@@ -252,6 +252,30 @@ describe('ColorSettings', () => {
     expect(lastStyle()).toMatchObject({ moduleColor: '#4a5a1c', backgroundColor: '#ffffff' });
   });
 
+  it('applies a once-refused valid code on an explicit Enter after the other color changed (AC-02)', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await typeAndEnter(user, 'background', '#2a1e16');
+    await user.click(radio('module', 'Olive #4a5a1c'));
+    expect(field('background')).toHaveValue('#2a1e16');
+    expect(slot('background')).toHaveTextContent('');
+
+    await user.click(field('background'));
+    await user.keyboard('{Enter}');
+
+    expect(lastStyle()).toMatchObject({ moduleColor: '#4a5a1c', backgroundColor: '#2a1e16' });
+    expect(slot('background')).toHaveTextContent('');
+  });
+
+  it('does not apply a once-refused code on blur alone (AC-05)', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await typeAndEnter(user, 'background', '#2a1e16');
+    await user.click(radio('module', 'Olive #4a5a1c'));
+    await user.click(field('background'));
+    await user.tab();
+    expect(lastStyle()?.backgroundColor).toBe('#ffffff');
+    expect(field('background')).toHaveValue('#2a1e16');
+  });
+
   it('keeps a format explanation in the other field after a successful change', async () => {
     const user = setup();
     await typeAndEnter(user, 'module', 'orange');

@@ -19,7 +19,8 @@ export interface ColorFieldProps {
   readonly onPickerInput: (value: string) => void;
   readonly onPickerChange: (value: string) => void;
   readonly onDraftChange: (text: string) => void;
-  readonly onCommit: () => void;
+  /** Finishes typing; `explicit` is an Enter, which retries a text that was refused before. */
+  readonly onCommit: (explicit?: boolean) => void;
 }
 
 /**
@@ -48,7 +49,7 @@ export function ColorField({
   const pickerRef = useRef<HTMLInputElement>(null);
   const checked = matchingSwatch(swatches, applied);
 
-  useCommitOnOutsidePointer(fieldRef, draft !== null, onCommit);
+  useCommitOnOutsidePointer(fieldRef, draft !== null, () => onCommit());
 
   // The picker is uncontrolled (sad §11 R5): a silently skipped color mid-drag must not fight the
   // native panel. After every render it shows the applied color — also after a refused `change`.
@@ -138,10 +139,10 @@ export function ColorField({
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.preventDefault();
-                onCommit();
+                onCommit(true);
               }
             }}
-            onBlur={onCommit}
+            onBlur={() => onCommit()}
           />
         </div>
       </div>
