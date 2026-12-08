@@ -690,6 +690,66 @@
       "file": "docs/features/qr-colors/tasks/r18-docs-hook-listeners.md",
       "source": "_review/review-2026-12-08-r3.md R3-G3",
       "status": "done"
+    },
+    {
+      "id": "R19",
+      "title": "Ctrl+клік на Reset/Swap не залишає незастосований код",
+      "layer": "ui",
+      "deps": [
+        "R18"
+      ],
+      "acs": [
+        "AC-02"
+      ],
+      "dod": "Hook слухає `contextmenu` у capture-фазі, поки поле «брудне» (симетричні add/remove): якщо фокус ще в полі — лише скидає `pressed`; якщо фокус пішов з поля — завершує введення. Тест hook-а: `pointerDown(own)` → фокус на кнопку → `contextMenu(own)` → `onCommit` один раз; `contextMenu` з фокусом у полі не викликає `onCommit`. Компонентний тест: `#7a1f2b` → основне натискання на Reset + `contextmenu` без `click` → застосовано `#7a1f2b`. ADR-0002, sad §8 і JSDoc перелічують `contextmenu` і не стверджують, що основне натискання завжди дає `click`.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorSettings.test.tsx",
+        "docs/features/qr-colors/adr/0002-commit-hex-draft-on-blur-and-outside-pointerdown.md",
+        "docs/features/qr-colors/sad.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/r19-ui-ctrl-click-contextmenu.md",
+      "source": "_review/review-2026-12-08-r4.md R4-G1",
+      "status": "todo"
+    },
+    {
+      "id": "R20",
+      "title": "Тести «натискання без `click`» перевіряють коміт до завершального `click`",
+      "layer": "tests",
+      "deps": [
+        "R19"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "У тестах hook-а для «відпущено поза кнопкою», «скасовано», «далі клавіша поза полем» `onCommit` перевіряється (`toHaveBeenCalledTimes(1)`) одразу після завершення натискання, до будь-якого іншого `click`; після `click` — що коміт не повторився. Компонентний тест «released outside» перевіряє застосування до `click`. Мутації «прибрати `missed()` у `keydown`» і «`up` → no-op» дають червоні тести.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r20-tests-commit-before-click.md",
+      "source": "_review/review-2026-12-08-r4.md R4-G2",
+      "status": "todo"
+    },
+    {
+      "id": "R21",
+      "title": "Тести дотику на Reset доводять, що скидання відбулося",
+      "layer": "tests",
+      "deps": [
+        "R19"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "Тести `[TouchA]` на Reset стартують з `#2a1e16`/`#fcd5b5` і після дотику перевіряють `lastStyle()` = `#000000`/`#ffffff` та виклик `onStyleChange`; випадок «вже стандартна пара» лишається окремим тестом. Мутація `onClick={() => act((s) => s)}` для Reset дає червоний тест.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r21-tests-touch-reset-resets.md",
+      "source": "_review/review-2026-12-08-r4.md R4-G3",
+      "status": "todo"
     }
   ]
 }
