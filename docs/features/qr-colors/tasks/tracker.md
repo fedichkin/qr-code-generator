@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | T1 | `parseHexColor` у `src/core/colors` | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T2 | `applyColor`, `swapColors`, `resetColors` | domain | Fedichkin Denis | S | T1 | done | COMMIT |
-| T3 | Зразки й `matchingSwatch` | domain | Fedichkin Denis | S | T1, T5 | todo | — |
+| T3 | Зразки й `matchingSwatch` | domain | Fedichkin Denis | S | T1, T5 | done | COMMIT |
 | T4 | PNG canvas у sRGB | infra | Fedichkin Denis | S | — | todo | — |
 | T5 | Токен `--color-swatch-border` | ui | Fedichkin Denis | S | — | done | COMMIT |
 | T6 | Оболонка з областями й sticky-прев'ю | ui | Fedichkin Denis | M | — | todo | — |

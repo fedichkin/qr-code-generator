@@ -59,7 +59,7 @@
         "src/core/colors/index.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t03-core-swatches.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
