@@ -11,40 +11,83 @@
   color: var(--color-text);
 }
 
-/* < 48rem: one column — field, explanation slot, then the centred preview and the download actions. */
+/*
+ * Named areas (qr-colors ADR-0003). < 48rem: one column in DOM order; only the preview square is
+ * sticky, on the page background, so every swatch tap shows its result (AC-09).
+ */
 .editor {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'input'
+    'preview'
+    'settings'
+    'actions';
   gap: var(--space-4);
   margin-top: var(--space-5);
 }
 
+.input {
+  grid-area: input;
+}
+
 .preview {
+  grid-area: preview;
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
+  justify-content: center;
+  padding-block: var(--space-2);
+  background-color: var(--color-bg);
+}
+
+/* Over the on-screen keyboard the focused hex field must stay visible, not the preview. */
+.editor:has(input[type='text']:focus) .preview {
+  position: static;
+}
+
+.settings {
+  grid-area: settings;
+  min-width: 0;
 }
 
 .actions {
+  grid-area: actions;
+  justify-self: center;
   width: min(100%, var(--preview-size-lg));
 }
 
-/* ≥ 48rem: field on the left; the preview and its actions stick together on the right. */
+/*
+ * ≥ 48rem: input over settings on the left; the preview and its actions on the right, sticky
+ * together as in step 3. Both share the right column's area: the actions sit one preview square
+ * (plus a gap) below its top, so the column spans both rows without pushing the settings down.
+ */
 @media (min-width: 48rem) {
   .editor {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) var(--preview-size-lg);
-    gap: var(--space-6);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'input preview'
+      'settings preview';
+    column-gap: var(--space-6);
+    row-gap: var(--space-5);
     align-items: start;
   }
 
-  .preview {
+  .preview,
+  .editor:has(input[type='text']:focus) .preview {
     position: sticky;
     top: var(--space-6);
+    padding-block: 0;
+    background-color: transparent;
   }
 
   .actions {
+    grid-area: preview;
+    position: sticky;
+    top: calc(var(--space-6) + var(--preview-size-lg) + var(--space-4));
     width: 100%;
+    margin-top: calc(var(--preview-size-lg) + var(--space-4));
   }
 }

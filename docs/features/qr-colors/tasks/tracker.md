@@ -13,7 +13,7 @@
 | T3 | Зразки й `matchingSwatch` | domain | Fedichkin Denis | S | T1, T5 | done | COMMIT |
 | T4 | PNG canvas у sRGB | infra | Fedichkin Denis | S | — | done | COMMIT |
 | T5 | Токен `--color-swatch-border` | ui | Fedichkin Denis | S | — | done | COMMIT |
-| T6 | Оболонка з областями й sticky-прев'ю | ui | Fedichkin Denis | M | — | todo | — |
+| T6 | Оболонка з областями й sticky-прев'ю | ui | Fedichkin Denis | M | — | done | COMMIT |
 | T7 | Хук `useCommitOnOutsidePointer` | ui | Fedichkin Denis | S | — | todo | — |
 | T8 | `ColorField` | ui | Fedichkin Denis | M | T3, T5, T7 | todo | — |
 | T9 | `ColorSettings`: застосування й пояснення | ui | Fedichkin Denis | M | T1, T2, T8 | todo | — |

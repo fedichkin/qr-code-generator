@@ -110,7 +110,7 @@
         "e2e/a11y-layout.spec.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t06-ui-app-shell-sticky-preview.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

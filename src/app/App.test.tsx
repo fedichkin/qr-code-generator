@@ -39,6 +39,26 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
+  it('keeps the phone order in the DOM: field → preview → settings → download (qr-colors ADR-0003)', () => {
+    const { container } = render(<App />);
+    const settings = container.querySelector('.settings');
+    expect(settings).not.toBeNull();
+
+    const order = [
+      field(),
+      screen.getByRole('img', { name: 'Example QR code' }),
+      settings!,
+      screen.getByRole('button', { name: 'Download SVG' }),
+    ];
+    for (let i = 1; i < order.length; i++) {
+      expect(
+        order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    // The preview and the download actions sit in separate areas, so only the square is pinned on a phone.
+    expect(order[1]!.closest('.preview')?.contains(order[3]!)).toBe(false);
+  });
+
   it('opens with an empty field and the dimmed example code (AC-03)', () => {
     render(<App />);
 
