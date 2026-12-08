@@ -9,8 +9,8 @@ files_hint: ["docs/design-system.md", "docs/features/qr-colors/screens.md"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,

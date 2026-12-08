@@ -25,6 +25,6 @@
 | T15 | e2e: телефон, клавіатура, axe, CLS | tests | Fedichkin Denis | M | T11 | done | COMMIT |
 | T16 | e2e: приватність і CSP | tests | Fedichkin Denis | S | T11 | done | COMMIT |
 | T17 | e2e: затримка | tests | Fedichkin Denis | M | T11 | done | COMMIT |
-| T18 | Канон: ColorSettings, ColorField, App shell | docs | Fedichkin Denis | S | T11 | todo | — |
+| T18 | Канон: ColorSettings, ColorField, App shell | docs | Fedichkin Denis | S | T11 | done | COMMIT |
 
 **Total:** 18 tasks, ~10 person-days (S ≈ 0.4, M ≈ 0.8).
