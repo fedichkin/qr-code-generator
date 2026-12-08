@@ -630,6 +630,66 @@
       "file": "docs/features/qr-colors/tasks/r15-tests-e2e-bfcache-wait-restore.md",
       "source": "_review/review-2026-12-08-r2.md R-G6",
       "status": "done"
+    },
+    {
+      "id": "R16",
+      "title": "Натискання на Reset/Swap без `click` не залишає «завислий» прапорець",
+      "layer": "ui",
+      "deps": [
+        "R15"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-04"
+      ],
+      "dod": "Завершення введення відкладається лише для основного натискання (`isPrimary && button === 0`); інша кнопка вказівника завершує введення одразу; `keydown` усередині поля лише скидає `pressed` і не завершує введення. Тести hook-а: `[MouseRight]` на Reset завершує введення; `pointerDown`+`pointerUp` на кнопці без `click`, потім `keyDown` у полі — `onCommit` не викликано. Компонентний тест: `#7a1` → натискання без `click` → «f» дає `#7a1f` без пояснення.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r16-ui-non-primary-press-no-stuck-flag.md",
+      "source": "_review/review-2026-12-08-r3.md R3-G1",
+      "status": "todo"
+    },
+    {
+      "id": "R17",
+      "title": "Тести дотику на Reset/Swap перевіряють, що дія відбулася",
+      "layer": "tests",
+      "deps": [
+        "R16"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Після `[TouchA]` на Reset поле показує стандартну пару (`#000000`/`#ffffff`), після `[TouchA]` на Swap — переставлену пару; `onStyleChange` викликано.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r17-tests-touch-actions-act.md",
+      "source": "_review/review-2026-12-08-r3.md R3-G2",
+      "status": "todo"
+    },
+    {
+      "id": "R18",
+      "title": "sad §8 і JSDoc hook-а описують остаточний механізм",
+      "layer": "docs",
+      "deps": [
+        "R16"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "`sad.md` §8 «Events» перелічує слухачі hook-а на `document` (capture, лише поки поле «брудне»); JSDoc `useCommitOnOutsidePointer` не каже, що `pointerdown` завершує введення перед Reset/Swap, і згадує правило основного натискання.",
+      "files_hint": [
+        "docs/features/qr-colors/sad.md",
+        "src/features/colors/useCommitOnOutsidePointer.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r18-docs-hook-listeners.md",
+      "source": "_review/review-2026-12-08-r3.md R3-G3",
+      "status": "todo"
     }
   ]
 }
