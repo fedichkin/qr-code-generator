@@ -87,4 +87,4 @@ flowchart LR
 |---|---|---|
 | 2 · Живий QR з тексту / посилання (`live-qr-preview`) | 2026-12-06 | [changelog](features/live-qr-preview/changelog.md) · [PR #1](https://github.com/fedichkin/qr-code-generator/pull/1) |
 | 3 · Завантаження QR у SVG і PNG (`download-qr`) | 2026-12-07 | [changelog](features/download-qr/changelog.md) · [PR #2](https://github.com/fedichkin/qr-code-generator/pull/2) |
-| 4 · Кольори QR — модулі й фон (`qr-colors`) | 2026-12-08 | [changelog](features/qr-colors/changelog.md) · PR — після створення |
+| 4 · Кольори QR — модулі й фон (`qr-colors`) | 2026-12-08 | [changelog](features/qr-colors/changelog.md) · [PR #3](https://github.com/fedichkin/qr-code-generator/pull/3) |
