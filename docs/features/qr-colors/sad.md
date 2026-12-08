@@ -472,7 +472,7 @@ sequenceDiagram
 | Колірний простір PNG | Canvas растеризації створюється з `{ colorSpace: 'srgb' }`; PNG з `toBlob` не отримує вбудованого колірного профілю. e2e розпізнає модулі за відомими застосованими кольорами, а не порогом яскравості. | `src/features/download-qr/browserDownload.ts`; `e2e/support/download.ts` |
 | Колір зіниці | `swapColors` і `resetColors` змінюють лише `moduleColor` і `backgroundColor`; `eyePupilColor` лишається `null` (зіниця малюється кольором модулів). Взаємодію з інваріантом визначить крок 6 (spec §8 OQ3). | `src/core/colors` |
 | UI-примітиви | Група зразків і кнопки дій — локальні для фічі; у `src/shared/ui` переїдуть, коли знадобляться другій фічі (кроки 5–6 — вибір форми). Стилі — лише токени з `tokens.css`. | `CLAUDE.md` §Structure |
-| Logging / ID strategy / Events / i18n | Logging — немає. ID — N/A, сутностей, що зберігаються, немає. Events — N/A: props вниз, колбеки вгору. Поки поле hex-коду «брудне», hook `useCommitOnOutsidePointer` слухає на `document` у capture-фазі `pointerdown`, `pointerup`, `pointercancel`, `click` і `keydown`; коли поле чисте, слухачів немає (ADR-0002). Інтерфейс лише англійською. | — |
+| Logging / ID strategy / Events / i18n | Logging — немає. ID — N/A, сутностей, що зберігаються, немає. Events — N/A: props вниз, колбеки вгору. Поки поле hex-коду «брудне», hook `useCommitOnOutsidePointer` слухає на `document` у capture-фазі `pointerdown`, `pointerup`, `pointercancel`, `click`, `keydown` і `contextmenu`; коли поле чисте, слухачів немає (ADR-0002). Інтерфейс лише англійською. | — |
 
 ## 9. Architecture decisions
 

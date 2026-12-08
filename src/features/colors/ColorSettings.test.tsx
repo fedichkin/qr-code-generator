@@ -568,6 +568,19 @@ describe('ColorSettings actions', () => {
     expect(field('module')).toHaveValue('#7a1f2b');
   });
 
+  it('a Ctrl+click on Reset — a press that opens the context menu, no click — applies the typed code and does not reset (AC-02)', async () => {
+    const user = setup();
+    await user.clear(field('module'));
+    await user.type(field('module'), '#7a1f2b');
+
+    await user.pointer({ keys: '[MouseLeft>]', target: button('Reset colors') });
+    expect(button('Reset colors')).toHaveFocus();
+    fireEvent.contextMenu(button('Reset colors'));
+
+    expect(lastStyle()).toMatchObject({ moduleColor: '#7a1f2b', backgroundColor: '#ffffff' });
+    expect(field('module')).toHaveValue('#7a1f2b');
+  });
+
   it('keeps typing after a press on Reset that ended without a click and left focus in the field (AC-04)', async () => {
     const user = setup();
     await user.clear(field('module'));

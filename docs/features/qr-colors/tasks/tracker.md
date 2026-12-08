@@ -44,7 +44,7 @@
 | R16 | Натискання на Reset/Swap без `click` не залишає «завислий» прапорець (R3-G1) | ui | Fedichkin Denis | S | R15 | done | COMMIT |
 | R17 | Тести дотику на Reset/Swap перевіряють, що дія відбулася (R3-G2) | tests | Fedichkin Denis | S | R16 | done | COMMIT |
 | R18 | sad §8 і JSDoc hook-а описують остаточний механізм (R3-G3) | docs | Fedichkin Denis | S | R16 | done | COMMIT |
-| R19 | Ctrl+клік на Reset/Swap не залишає незастосований код (R4-G1) | ui | Fedichkin Denis | S | R18 | todo | — |
+| R19 | Ctrl+клік на Reset/Swap не залишає незастосований код (R4-G1) | ui | Fedichkin Denis | S | R18 | done | COMMIT |
 | R20 | Тести «натискання без `click`» перевіряють коміт до завершального `click` (R4-G2) | tests | Fedichkin Denis | S | R19 | todo | — |
 | R21 | Тести дотику на Reset доводять, що скидання відбулося (R4-G3) | tests | Fedichkin Denis | S | R19 | todo | — |
 

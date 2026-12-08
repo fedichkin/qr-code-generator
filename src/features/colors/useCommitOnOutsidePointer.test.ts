@@ -144,6 +144,39 @@ describe('useCommitOnOutsidePointer', () => {
     own.remove();
   });
 
+  it('commits once when a main-button press opens the context menu after focus left the field — Ctrl+click on macOS (AC-02)', () => {
+    const { result, onCommit } = setup(true);
+    const own = document.createElement('button');
+    own.setAttribute(COMMITS_DRAFTS_ITSELF, '');
+    document.body.append(own);
+    field.focus();
+
+    fireEvent.pointerDown(own, { button: 0 });
+    own.focus();
+    fireEvent.contextMenu(own);
+
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(result.current()).toBe(false);
+    fireEvent.pointerUp(own);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    own.remove();
+  });
+
+  it('a context menu with focus still in the field only clears the press — a long press (AC-04)', () => {
+    const { result, onCommit } = setup(true);
+    const own = document.createElement('button');
+    own.setAttribute(COMMITS_DRAFTS_ITSELF, '');
+    document.body.append(own);
+    field.focus();
+
+    fireEvent.pointerDown(own, { pointerType: 'touch' });
+    fireEvent.contextMenu(own);
+
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(result.current()).toBe(false);
+    own.remove();
+  });
+
   it('commits on a tap on empty page space', () => {
     const { onCommit } = setup(true);
     fireEvent.pointerDown(document.body);

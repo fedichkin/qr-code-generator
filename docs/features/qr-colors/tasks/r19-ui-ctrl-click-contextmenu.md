@@ -8,8 +8,8 @@ files_hint: ["src/features/colors/useCommitOnOutsidePointer.ts", "src/features/c
 source: "_review/review-2026-12-08-r4.md R4-G1"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # R19 — Ctrl+клік на Reset/Swap не залишає незастосований код
