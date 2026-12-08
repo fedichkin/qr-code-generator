@@ -38,7 +38,7 @@
         "src/core/colors/index.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t02-core-apply-swap-reset.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
