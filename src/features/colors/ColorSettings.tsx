@@ -183,11 +183,21 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
         ))}
       </div>
       {/* `act` commits both drafts before acting, so the outside-pointer commit stays out (F3). */}
-      <div className={styles.actions} {...{ [COMMITS_DRAFTS_ITSELF]: '' }}>
-        <button type="button" className={styles.button} onClick={() => act(resetColors)}>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={styles.button}
+          {...{ [COMMITS_DRAFTS_ITSELF]: '' }}
+          onClick={() => act(resetColors)}
+        >
           Reset colors
         </button>
-        <button type="button" className={styles.button} onClick={() => act(swapColors)}>
+        <button
+          type="button"
+          className={styles.button}
+          {...{ [COMMITS_DRAFTS_ITSELF]: '' }}
+          onClick={() => act(swapColors)}
+        >
           Swap colors
         </button>
       </div>

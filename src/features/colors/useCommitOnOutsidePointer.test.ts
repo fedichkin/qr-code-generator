@@ -81,6 +81,40 @@ describe('useCommitOnOutsidePointer', () => {
     actions.remove();
   });
 
+  it.each([
+    ['released outside it', (pressed: HTMLElement) => fireEvent.pointerUp(pressed.parentElement!)],
+    ['cancelled', (pressed: HTMLElement) => fireEvent.pointerCancel(pressed)],
+    ['followed by a click elsewhere', () => fireEvent.click(document.body)],
+    ['followed by a key press', () => fireEvent.keyDown(document.body, { key: 'Tab' })],
+  ])('commits once when a press on a self-committing element is %s', (_, finish) => {
+    const { result, onCommit } = setup(true);
+    const own = document.createElement('button');
+    own.setAttribute(COMMITS_DRAFTS_ITSELF, '');
+    document.body.append(own);
+
+    fireEvent.pointerDown(own);
+    finish(own);
+    fireEvent.click(document.body);
+
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(result.current()).toBe(false);
+    own.remove();
+  });
+
+  it('leaves the commit to a pressed self-committing element released and clicked on itself', () => {
+    const { onCommit } = setup(true);
+    const own = document.createElement('button');
+    own.setAttribute(COMMITS_DRAFTS_ITSELF, '');
+    document.body.append(own);
+
+    fireEvent.pointerDown(own);
+    fireEvent.pointerUp(own);
+    fireEvent.click(own);
+
+    expect(onCommit).not.toHaveBeenCalled();
+    own.remove();
+  });
+
   it('commits on a tap on empty page space', () => {
     const { onCommit } = setup(true);
     fireEvent.pointerDown(document.body);

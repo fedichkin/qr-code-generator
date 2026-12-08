@@ -8,8 +8,8 @@ files_hint: ["src/features/colors/useCommitOnOutsidePointer.ts", "src/features/c
 source: "_review/review-2026-12-08-r2.md R-G2"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R11 — Клік у проміжок блоку дій або відпускання поза кнопкою застосовує набраний код

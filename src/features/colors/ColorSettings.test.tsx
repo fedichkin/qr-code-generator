@@ -473,6 +473,38 @@ describe('ColorSettings actions', () => {
     },
   );
 
+  it('a click in the gap between Reset and Swap finishes typing like any outside click (AC-02)', async () => {
+    const user = setup();
+    await user.clear(field('module'));
+    await user.type(field('module'), '#7a1f2b');
+
+    await user.click(button('Reset colors').parentElement!);
+
+    expect(lastStyle()).toMatchObject({ moduleColor: '#7a1f2b', backgroundColor: '#ffffff' });
+    expect(field('module')).toHaveValue('#7a1f2b');
+  });
+
+  it.each([
+    ['outside the button', () => document.body],
+    ['on the other action', () => button('Swap colors')],
+  ])(
+    'a press on Reset released %s applies the typed code and does not reset (AC-02, AC-08)',
+    async (_, releaseTarget) => {
+      const user = setup();
+      await user.clear(field('module'));
+      await user.type(field('module'), '#7a1f2b');
+
+      await user.pointer([
+        { keys: '[MouseLeft>]', target: button('Reset colors') },
+        { target: releaseTarget() },
+        { keys: '[/MouseLeft]', target: releaseTarget() },
+      ]);
+
+      expect(lastStyle()).toMatchObject({ moduleColor: '#7a1f2b', backgroundColor: '#ffffff' });
+      expect(field('module')).toHaveValue('#7a1f2b');
+    },
+  );
+
   it('still finishes typing when Tab moves focus from the field to the actions (AC-04)', async () => {
     const user = setup();
     await user.clear(field('background'));
