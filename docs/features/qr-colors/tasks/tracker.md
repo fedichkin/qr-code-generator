@@ -26,5 +26,14 @@
 | T16 | e2e: приватність і CSP | tests | Fedichkin Denis | S | T11 | done | COMMIT |
 | T17 | e2e: затримка | tests | Fedichkin Denis | M | T11 | done | COMMIT |
 | T18 | Канон: ColorSettings, ColorField, App shell | docs | Fedichkin Denis | S | T11 | done | COMMIT |
+| R1 | Повторний вибір позначеного зразка прибирає набраний текст і пояснення (F1) | ui | Fedichkin Denis | S | — | todo | — |
+| R2 | Явний Enter застосовує дійсний, але раніше відхилений код (F2) | ui | Fedichkin Denis | S | R1 | todo | — |
+| R3 | `pointerdown` на «Reset colors» / «Swap colors» не показує пояснення (F3) | ui | Fedichkin Denis | S | R2 | todo | — |
+| R4 | e2e: PNG під поясненням AC-05 несе останню застосовану пару (F4) | tests | Fedichkin Denis | S | — | todo | — |
+| R5 | e2e: PNG без вбудованого колірного профілю (F5) | tests | Fedichkin Denis | S | — | todo | — |
+| R6 | e2e: стан `focus · hex-field (phone)` (F6) | tests | Fedichkin Denis | S | — | todo | — |
+| R7 | e2e: шлях bfcache в AC-11 виконується (F7) | tests | Fedichkin Denis | S | — | todo | — |
+| R8 | «Reset colors» на незміненій парі не стирає рядок стану завантаження (F8) | ui | Fedichkin Denis | S | R3 | todo | — |
+| R9 | На телефоні sticky-прев'ю не закриває елемент у фокусі (F9) | tests | Fedichkin Denis | S | R6 | todo | — |
 
-**Total:** 18 tasks, ~10 person-days (S ≈ 0.4, M ≈ 0.8).
+**Total:** 27 tasks (18 + 9 review follow-ups R1–R9), ~13.6 person-days (S ≈ 0.4, M ≈ 0.8).

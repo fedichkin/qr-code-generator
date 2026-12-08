@@ -346,6 +346,169 @@
       ],
       "file": "docs/features/qr-colors/tasks/t18-docs-register-components.md",
       "status": "done"
+    },
+    {
+      "id": "R1",
+      "title": "Повторний вибір позначеного зразка прибирає набраний текст і пояснення",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-04"
+      ],
+      "dod": "Компонентний тест «`orange` + Enter → клік по позначеному Black → поле `#000000`, слот порожній» проходить.",
+      "files_hint": [
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r01-ui-reselect-checked-swatch.md",
+      "source": "_review/review-2026-12-08.md F1",
+      "status": "todo"
+    },
+    {
+      "id": "R2",
+      "title": "Явний Enter застосовує дійсний, але раніше відхилений код",
+      "layer": "ui",
+      "deps": [
+        "R1"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-05"
+      ],
+      "dod": "Тест «зміна другого кольору → Enter у полі з відхиленим текстом → колір застосовано» проходить; blur і pointerdown такий текст і далі ігнорують.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r02-ui-explicit-enter-retries.md",
+      "source": "_review/review-2026-12-08.md F2",
+      "status": "todo"
+    },
+    {
+      "id": "R3",
+      "title": "`pointerdown` на «Reset colors» / «Swap colors» не показує пояснення",
+      "layer": "ui",
+      "deps": [
+        "R2"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-10"
+      ],
+      "dod": "Тест «після `pointerDown` на Reset і до `click` слот порожній» проходить.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r03-ui-actions-skip-outside-commit.md",
+      "source": "_review/review-2026-12-08.md F3",
+      "status": "todo"
+    },
+    {
+      "id": "R4",
+      "title": "e2e: PNG під поясненням AC-05 несе останню застосовану пару",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Тест `colors-flows.spec.ts` під поясненням AC-05 перевіряє і SVG, і PNG.",
+      "files_hint": [
+        "e2e/colors-flows.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r04-tests-e2e-png-under-same-colors.md",
+      "source": "_review/review-2026-12-08.md F4",
+      "status": "todo"
+    },
+    {
+      "id": "R5",
+      "title": "e2e: PNG без вбудованого колірного профілю",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Тести PNG у `colors-download.spec.ts` перевіряють відсутність чанків `iCCP`, `gAMA`, `cHRM`.",
+      "files_hint": [
+        "e2e/colors-download.spec.ts",
+        "e2e/support/download.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r05-tests-e2e-png-no-colour-profile.md",
+      "source": "_review/review-2026-12-08.md F5",
+      "status": "todo"
+    },
+    {
+      "id": "R6",
+      "title": "e2e: стан `focus · hex-field (phone)`",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "e2e на 360×640: фокус у полі hex-коду → `.preview` `static`; blur → `sticky`, прев'ю в межах в'юпорта.",
+      "files_hint": [
+        "e2e/colors-a11y.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r06-tests-e2e-phone-hex-focus.md",
+      "source": "_review/review-2026-12-08.md F6",
+      "status": "todo"
+    },
+    {
+      "id": "R7",
+      "title": "e2e: шлях bfcache в AC-11 виконується",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "Тест вмикає bfcache і безумовно перевіряє `restored === true`.",
+      "files_hint": [
+        "e2e/colors-privacy.spec.ts"
+      ],
+      "file": "docs/features/qr-colors/tasks/r07-tests-e2e-bfcache-enabled.md",
+      "source": "_review/review-2026-12-08.md F7",
+      "status": "todo"
+    },
+    {
+      "id": "R8",
+      "title": "«Reset colors» на незміненій парі не стирає рядок стану завантаження",
+      "layer": "ui",
+      "deps": [
+        "R3"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "`act` шле `onStyleChange` лише при зміні пари; тест рядка стану завантаження проходить.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/qr-colors/tasks/r08-ui-unchanged-pair-not-sent.md",
+      "source": "_review/review-2026-12-08.md F8",
+      "status": "todo"
+    },
+    {
+      "id": "R9",
+      "title": "На телефоні sticky-прев'ю не закриває елемент у фокусі",
+      "layer": "tests",
+      "deps": [
+        "R6"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "e2e Shift+Tab на 360×640: фокусований елемент не перетинається з `.preview`; за потреби `scroll-padding-top`.",
+      "files_hint": [
+        "e2e/colors-a11y.spec.ts",
+        "src/app/App.module.css"
+      ],
+      "file": "docs/features/qr-colors/tasks/r09-tests-e2e-phone-focus-not-obscured.md",
+      "source": "_review/review-2026-12-08.md F9",
+      "status": "todo"
     }
   ]
 }
