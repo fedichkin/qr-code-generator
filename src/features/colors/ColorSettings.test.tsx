@@ -198,6 +198,18 @@ describe('ColorSettings', () => {
     expect(onStyleChange).not.toHaveBeenCalled();
   });
 
+  it('keeps the same-colors explanation in the other field when the checked swatch is chosen again (AC-05)', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await typeAndEnter(user, 'background', '#2A1E16');
+    expect(slot('background')).toHaveTextContent(SAME);
+
+    await user.click(radio('module', 'Espresso #2a1e16'));
+
+    expect(slot('background')).toHaveTextContent(SAME);
+    expect(field('background')).toHaveValue('#2A1E16');
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
   it('refuses a typed background equal to the modules in other case, keeping the text (AC-05)', async () => {
     const user = setup('#2a1e16', '#ffffff');
     await typeAndEnter(user, 'background', '#2A1E16');

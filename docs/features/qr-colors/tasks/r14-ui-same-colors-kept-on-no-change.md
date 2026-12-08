@@ -8,8 +8,8 @@ files_hint: ["src/features/colors/ColorSettings.tsx", "src/features/colors/Color
 source: "_review/review-2026-12-08-r2.md R-G5"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R14 — Повторний вибір позначеного зразка не прибирає `same-colors` у другому полі

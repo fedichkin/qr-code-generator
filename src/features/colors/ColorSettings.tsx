@@ -79,16 +79,20 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
       });
       return null;
     }
-    // Success: the pair explanation goes in both fields; this field's text and explanation too.
+    // Success: this field's text and explanation go. The pair explanation in the other field goes
+    // only with a real change — choosing the applied color again changes nothing (slot rule 3).
+    const changed = result.value[COLOR[target]] !== base[COLOR[target]];
     setFields((current) => {
       const next = { ...current };
       for (const t of TARGETS) {
         if (t === target) next[t] = { ...CLEAN, messageKey: current[t].messageKey };
-        else if (current[t].message === SAME_COLORS) next[t] = { ...current[t], message: null };
+        else if (changed && current[t].message === SAME_COLORS) {
+          next[t] = { ...current[t], message: null };
+        }
       }
       return next;
     });
-    if (result.value[COLOR[target]] !== base[COLOR[target]]) onStyleChange(result.value);
+    if (changed) onStyleChange(result.value);
     return result.value;
   }
 
