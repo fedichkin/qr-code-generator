@@ -167,7 +167,7 @@ test.describe('AC-05: the pair never becomes equal', () => {
     expect(await previewFills(page)).toEqual(['rect #e3eedb', 'path #2a1e16']);
   });
 
-  test('"#2A1E16" typed for the background is explained, kept, and the SVG keeps the old pair', async ({
+  test('"#2A1E16" typed for the background is explained, kept, and both files keep the old pair (AC-08)', async ({
     page,
   }) => {
     await espressoModules(page);
@@ -182,5 +182,8 @@ test.describe('AC-05: the pair never becomes equal', () => {
     expect(svg).toContain('fill="#ffffff"');
     expect(svg).toContain('fill="#2a1e16"');
     expect(svg.match(/fill="#[0-9a-f]{6}"/g)).toHaveLength(2);
+
+    const png = (await download(page, 'PNG')).bytes;
+    expect([...pixelColours(png)].sort()).toEqual(['#2a1e16ff', '#ffffffff']);
   });
 });

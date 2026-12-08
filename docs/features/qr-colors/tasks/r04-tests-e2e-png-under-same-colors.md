@@ -8,8 +8,8 @@ files_hint: ["e2e/colors-flows.spec.ts"]
 source: "_review/review-2026-12-08.md F4"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R4 — e2e: PNG під поясненням AC-05 несе останню застосовану пару
