@@ -80,7 +80,13 @@ for (const state of ['current', 'demo', 'stale', 'none'] as const) {
       await expect(preview.getByRole(role)).toHaveCount(0);
     }
     await expect(page.locator('[download], a[href]')).toHaveCount(0);
-    await expect(page.getByRole('button')).toHaveCount(2);
+    // Only the color actions (qr-colors) and the two download actions are buttons.
+    await expect(page.getByRole('button')).toHaveText([
+      'Reset colors',
+      'Swap colors',
+      'Download SVG',
+      'Download PNG',
+    ]);
     for (const name of ['Download SVG', 'Download PNG']) {
       const button = page.getByRole('button', { name, exact: true });
       if (state === 'current') await expect(button).not.toHaveAttribute('aria-disabled');

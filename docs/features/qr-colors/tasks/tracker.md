@@ -18,7 +18,7 @@
 | T8 | `ColorField` | ui | Fedichkin Denis | M | T3, T5, T7 | done | COMMIT |
 | T9 | `ColorSettings`: застосування й пояснення | ui | Fedichkin Denis | M | T1, T2, T8 | done | COMMIT |
 | T10 | «Reset colors» і «Swap colors» | ui | Fedichkin Denis | S | T9 | done | COMMIT |
-| T11 | Підключити `ColorSettings` в `App` | wiring | Fedichkin Denis | S | T6, T10 | todo | — |
+| T11 | Підключити `ColorSettings` в `App` | wiring | Fedichkin Denis | S | T6, T10 | done | COMMIT |
 | T12 | Харнес: модулі за відомими кольорами | tests | Fedichkin Denis | S | — | todo | — |
 | T13 | e2e: точні кольори у файлах | tests | Fedichkin Denis | M | T4, T11, T12 | todo | — |
 | T14 | e2e: завершення введення й вибір кольору | tests | Fedichkin Denis | M | T11 | todo | — |

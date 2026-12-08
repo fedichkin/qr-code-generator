@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer } from 'react';
 import { editorReducer, initialEditorState, isTooLong } from '@/core/preview';
 import { encodeContent } from '@/core/qr';
 import { renderSvg } from '@/core/render';
+import { ColorSettings } from '@/features/colors';
 import { ContentInput } from '@/features/content-input';
 import { DownloadActions } from '@/features/download-qr';
 import { QrPreview } from '@/features/qr-preview';
@@ -52,7 +53,12 @@ export function App() {
         <div className={styles.preview}>
           <QrPreview state={preview.kind} svg={svg} />
         </div>
-        <div className={styles.settings} />
+        <div className={styles.settings}>
+          <ColorSettings
+            style={style}
+            onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
+          />
+        </div>
         <div className={styles.actions}>
           <DownloadActions preview={preview} style={style} />
         </div>

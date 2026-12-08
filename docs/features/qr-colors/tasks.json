@@ -220,7 +220,7 @@
         "src/app/App.test.tsx"
       ],
       "file": "docs/features/qr-colors/tasks/t11-wiring-app-color-settings.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",

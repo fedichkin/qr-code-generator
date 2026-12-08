@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_CONTENT_BYTES } from '@/core/qr';
@@ -79,8 +79,11 @@ describe('App', () => {
       expect(seen.has(svg!)).toBe(false);
       seen.add(svg!);
     }
-    // No button redraws the code: the only buttons on the page are the download actions (step 3).
+    // No button redraws the code: the only buttons on the page are the color actions (step 4) and
+    // the download actions (step 3).
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Reset colors',
+      'Swap colors',
       'Download SVG',
       'Download PNG',
     ]);
@@ -259,5 +262,119 @@ describe('App download actions', () => {
     for (const button of downloadButtons()) {
       expect(button).toHaveAttribute('aria-disabled', 'true');
     }
+  });
+});
+
+describe('App colors (qr-colors)', () => {
+  const group = (name: 'Module color' | 'Background color') =>
+    within(screen.getByRole('group', { name }));
+  const hexField = (name: 'Module color' | 'Background color') =>
+    group(name).getByRole('textbox', { name: 'Hex code' });
+  const fills = (svg: string | undefined) =>
+    [...(svg ?? '').matchAll(/<(rect|path) [^>]*fill="(#[0-9a-f]{6})"/g)].map(
+      ([, tag, fill]) => `${tag} ${fill}`,
+    );
+  async function savedSvg() {
+    const blob = vi.mocked(saveBlob).mock.lastCall?.[0];
+    expect(blob).toBeInstanceOf(Blob);
+    return blob!.text();
+  }
+
+  it('repaints the current code with a module swatch; the background stays (AC-01)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+
+    await user.click(group('Module color').getByRole('radio', { name: 'Espresso #2a1e16' }));
+
+    // Eye frames and pupils share the body path while they are drawn in the module color.
+    expect(fills(previewSvg('QR code for your text'))).toEqual(['rect #ffffff', 'path #2a1e16']);
+  });
+
+  it('repaints the dimmed example code too, before any text (AC-01)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(group('Module color').getByRole('radio', { name: 'Espresso #2a1e16' }));
+    expect(fills(previewSvg('Example QR code'))).toContain('path #2a1e16');
+  });
+
+  it('repaints the outdated code after a too-long paste (AC-01)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(field());
+    await user.paste('a'.repeat(MAX_CONTENT_BYTES + 1));
+    await user.click(group('Background color').getByRole('radio', { name: 'Sage #e3eedb' }));
+    expect(fills(previewSvg('Outdated QR code'))).toContain('rect #e3eedb');
+  });
+
+  it('turns the whole square, quiet zone included, to a background swatch (AC-03)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+
+    await user.click(group('Background color').getByRole('radio', { name: 'Peach #fde8d7' }));
+
+    const svg = previewSvg('QR code for your text');
+    const side = /viewBox="0 0 (\d+) \1"/.exec(svg ?? '')?.[1];
+    expect(svg).toContain(`<rect width="${side}" height="${side}" fill="#fde8d7"`);
+    expect(fills(svg)).toEqual(['rect #fde8d7', 'path #000000']);
+  });
+
+  it('applies a typed code on pointerdown before the Download SVG click, without blur (AC-08)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.clear(hexField('Module color'));
+    await user.type(hexField('Module color'), '#7a1f2b');
+    const download = screen.getByRole('button', { name: 'Download SVG' });
+
+    fireEvent.pointerDown(download);
+    fireEvent.click(download);
+
+    expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'qr-code.svg');
+    expect(await savedSvg()).toContain('fill="#7a1f2b"');
+  });
+
+  it('downloads the last applied pair while "orange" waits in the field (AC-08)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(group('Background color').getByRole('radio', { name: 'Cream #fff6dc' }));
+    await user.clear(hexField('Background color'));
+    await user.type(hexField('Background color'), 'orange{Enter}');
+
+    await user.click(screen.getByRole('button', { name: 'Download SVG' }));
+
+    const svg = await savedSvg();
+    expect(svg).toContain('fill="#fff6dc"');
+    expect(svg).toContain('fill="#000000"');
+    expect(hexField('Background color')).toHaveValue('orange');
+  });
+
+  it('keeps the colors but clears the content on a back/forward restore (AC-11)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(group('Module color').getByRole('radio', { name: 'Plum #4b2a4f' }));
+
+    firePageshow(true);
+
+    expect(field()).toHaveValue('');
+    expect(hexField('Module color')).toHaveValue('#4b2a4f');
+    expect(fills(previewSvg('Example QR code'))).toContain('path #4b2a4f');
+  });
+
+  it('starts black on white on a fresh mount (AC-11)', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.click(group('Module color').getByRole('radio', { name: 'Plum #4b2a4f' }));
+    unmount();
+
+    render(<App />);
+
+    expect(hexField('Module color')).toHaveValue('#000000');
+    expect(hexField('Background color')).toHaveValue('#ffffff');
+    expect(fills(previewSvg('Example QR code'))).toEqual(['rect #ffffff', 'path #000000']);
   });
 });
