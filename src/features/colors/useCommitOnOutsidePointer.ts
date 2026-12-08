@@ -13,9 +13,11 @@ export const COMMITS_DRAFTS_ITSELF = 'data-commits-drafts-itself';
  * that button acts — even in Safari, where a tap on a button may not blur the field.
  * Listens on `document` in the capture phase, and only while `active` (the field is dirty).
  *
- * A press on a {@link COMMITS_DRAFTS_ITSELF} element defers the commit to that element's `click`.
- * If the press ends any other way — released outside it, cancelled, a click elsewhere, a key press —
- * no such click comes, so the hook commits then (AC-02, AC-08).
+ * A main-button press on a {@link COMMITS_DRAFTS_ITSELF} element defers the commit to that
+ * element's `click`; a press with another button is an ordinary outside press.
+ * If the press ends any other way — released outside it, cancelled, a click elsewhere, a key press
+ * outside the field — no such click comes, so the hook commits then (AC-02, AC-08). A key press
+ * inside the field only drops the pending press: typing continues (AC-04).
  *
  * Returns `isOwnCommitPressed`: true while such a press is pending — the field's `blur` in that
  * window must not commit either. It lasts until `click`, not `pointerup`: a tap moves focus only
@@ -47,7 +49,8 @@ export function useCommitOnOutsidePointer(
       pressed.current = null;
       if (ref.current && inside(ref.current, target)) return;
       const own = target instanceof Element ? target.closest(`[${COMMITS_DRAFTS_ITSELF}]`) : null;
-      if (own) {
+      // Only a main-button press ends in the element's own `click`; any other button does not.
+      if (own && event.button === 0) {
         pressed.current = own;
         return;
       }
@@ -60,18 +63,23 @@ export function useCommitOnOutsidePointer(
       if (pressed.current && inside(pressed.current, event.target)) pressed.current = null;
       else missed();
     };
+    /** A key press inside the field is typing again: drop the press, commit nothing. */
+    const key = (event: KeyboardEvent) => {
+      if (ref.current && inside(ref.current, event.target)) pressed.current = null;
+      else missed();
+    };
     const options = { capture: true };
     document.addEventListener('pointerdown', down, options);
     document.addEventListener('pointerup', up, options);
     document.addEventListener('pointercancel', missed, options);
     document.addEventListener('click', click, options);
-    document.addEventListener('keydown', missed, options);
+    document.addEventListener('keydown', key, options);
     return () => {
       document.removeEventListener('pointerdown', down, options);
       document.removeEventListener('pointerup', up, options);
       document.removeEventListener('pointercancel', missed, options);
       document.removeEventListener('click', click, options);
-      document.removeEventListener('keydown', missed, options);
+      document.removeEventListener('keydown', key, options);
       pressed.current = null;
     };
   }, [active, ref]);

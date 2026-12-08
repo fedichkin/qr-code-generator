@@ -115,6 +115,35 @@ describe('useCommitOnOutsidePointer', () => {
     own.remove();
   });
 
+  it('treats a non-main-button press on a self-committing element as an ordinary outside press (AC-02)', () => {
+    const { result, onCommit } = setup(true);
+    const own = document.createElement('button');
+    own.setAttribute(COMMITS_DRAFTS_ITSELF, '');
+    document.body.append(own);
+
+    fireEvent.pointerDown(own, { button: 2 });
+
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(result.current()).toBe(false);
+    own.remove();
+  });
+
+  it('a key press inside the field while a press is pending only clears the press — back to typing (AC-04)', () => {
+    const { result, onCommit } = setup(true);
+    const own = document.createElement('button');
+    own.setAttribute(COMMITS_DRAFTS_ITSELF, '');
+    document.body.append(own);
+
+    fireEvent.pointerDown(own);
+    fireEvent.pointerUp(own);
+    expect(result.current()).toBe(true);
+    fireEvent.keyDown(field, { key: '2' });
+
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(result.current()).toBe(false);
+    own.remove();
+  });
+
   it('commits on a tap on empty page space', () => {
     const { onCommit } = setup(true);
     fireEvent.pointerDown(document.body);

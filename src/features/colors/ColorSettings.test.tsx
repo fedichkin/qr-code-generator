@@ -517,6 +517,33 @@ describe('ColorSettings actions', () => {
     },
   );
 
+  it('a right click on Reset applies the typed code and does not reset (AC-02)', async () => {
+    const user = setup();
+    await user.clear(field('module'));
+    await user.type(field('module'), '#7a1f2b');
+
+    await user.pointer({ keys: '[MouseRight]', target: button('Reset colors') });
+
+    expect(lastStyle()).toMatchObject({ moduleColor: '#7a1f2b', backgroundColor: '#ffffff' });
+    expect(field('module')).toHaveValue('#7a1f2b');
+  });
+
+  it('keeps typing after a press on Reset that ended without a click and left focus in the field (AC-04)', async () => {
+    const user = setup();
+    await user.clear(field('module'));
+    await user.type(field('module'), '#7a1');
+
+    fireEvent.pointerDown(button('Reset colors'));
+    fireEvent.pointerUp(button('Reset colors'));
+    expect(field('module')).toHaveFocus();
+    await user.type(field('module'), 'f', { skipClick: true });
+
+    expect(field('module')).toHaveValue('#7a1f');
+    expect(slot('module')).toHaveTextContent('');
+    expect(field('module')).not.toHaveAttribute('aria-invalid', 'true');
+    expect(lastStyle()).not.toMatchObject({ moduleColor: '#77aa11' });
+  });
+
   it('still finishes typing when Tab moves focus from the field to the actions (AC-04)', async () => {
     const user = setup();
     await user.clear(field('background'));
