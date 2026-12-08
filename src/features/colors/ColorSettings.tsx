@@ -13,6 +13,7 @@ import type { HexColor, StyleSettings } from '@/core/style';
 import { ColorField } from './ColorField';
 import styles from './ColorSettings.module.css';
 import type { ColorMessage } from './messages';
+import { COMMITS_DRAFTS_ITSELF } from './useCommitOnOutsidePointer';
 
 export interface ColorSettingsProps {
   readonly style: StyleSettings;
@@ -177,7 +178,8 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
           />
         ))}
       </div>
-      <div className={styles.actions}>
+      {/* `act` commits both drafts before acting, so the outside-pointer commit stays out (F3). */}
+      <div className={styles.actions} {...{ [COMMITS_DRAFTS_ITSELF]: '' }}>
         <button type="button" className={styles.button} onClick={() => act(resetColors)}>
           Reset colors
         </button>

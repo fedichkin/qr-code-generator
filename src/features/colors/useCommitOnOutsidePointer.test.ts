@@ -1,6 +1,6 @@
 import { fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useCommitOnOutsidePointer } from './useCommitOnOutsidePointer';
+import { COMMITS_DRAFTS_ITSELF, useCommitOnOutsidePointer } from './useCommitOnOutsidePointer';
 
 let field: HTMLInputElement;
 let button: HTMLButtonElement;
@@ -42,6 +42,40 @@ describe('useCommitOnOutsidePointer', () => {
     const { onCommit } = setup(true);
     fireEvent.pointerDown(field);
     expect(onCommit).not.toHaveBeenCalled();
+  });
+
+  it('leaves the commit to an element that commits drafts itself, and to its descendants', () => {
+    const { onCommit } = setup(true);
+    const actions = document.createElement('div');
+    actions.setAttribute(COMMITS_DRAFTS_ITSELF, '');
+    const inner = document.createElement('button');
+    actions.append(inner);
+    document.body.append(actions);
+
+    fireEvent.pointerDown(actions);
+    fireEvent.pointerDown(inner);
+
+    expect(onCommit).not.toHaveBeenCalled();
+    actions.remove();
+  });
+
+  it('reports a press inside a self-committing element until the pointer is released', () => {
+    const { result } = setup(true);
+    const actions = document.createElement('div');
+    actions.setAttribute(COMMITS_DRAFTS_ITSELF, '');
+    document.body.append(actions);
+
+    expect(result.current()).toBe(false);
+    fireEvent.pointerDown(actions);
+    expect(result.current()).toBe(true);
+    fireEvent.pointerUp(actions);
+    expect(result.current()).toBe(false);
+    fireEvent.pointerDown(actions);
+    fireEvent.pointerCancel(actions);
+    expect(result.current()).toBe(false);
+    fireEvent.pointerDown(button);
+    expect(result.current()).toBe(false);
+    actions.remove();
   });
 
   it('commits on a tap on empty page space', () => {

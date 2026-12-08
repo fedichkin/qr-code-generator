@@ -49,7 +49,7 @@ export function ColorField({
   const pickerRef = useRef<HTMLInputElement>(null);
   const checked = matchingSwatch(swatches, applied);
 
-  useCommitOnOutsidePointer(fieldRef, draft !== null, () => onCommit());
+  const isOwnCommitPressed = useCommitOnOutsidePointer(fieldRef, draft !== null, () => onCommit());
 
   // The picker is uncontrolled (sad §11 R5): a silently skipped color mid-drag must not fight the
   // native panel. After every render it shows the applied color — also after a refused `change`.
@@ -142,7 +142,10 @@ export function ColorField({
                 onCommit(true);
               }
             }}
-            onBlur={() => onCommit()}
+            onBlur={() => {
+              // Focus moving to a pressed Reset / Swap: that button commits first itself (F3).
+              if (!isOwnCommitPressed()) onCommit();
+            }}
           />
         </div>
       </div>

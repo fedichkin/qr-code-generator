@@ -8,8 +8,8 @@ files_hint: ["src/features/colors/useCommitOnOutsidePointer.ts", "src/features/c
 source: "_review/review-2026-12-08.md F3"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # R3 — `pointerdown` на «Reset colors» / «Swap colors» не показує пояснення

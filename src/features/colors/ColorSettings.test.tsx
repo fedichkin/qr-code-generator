@@ -393,6 +393,50 @@ describe('ColorSettings actions', () => {
     expect(field('module')).toHaveValue('#ffffff');
   });
 
+  it.each([
+    ['Reset colors', 'module', 'orang'],
+    ['Swap colors', 'module', 'orang'],
+    ['Reset colors', 'background', '#000000'],
+    ['Swap colors', 'background', '#000000'],
+  ] as const)(
+    'shows no explanation between pointerdown and click on %s with a %s draft "%s" (AC-06)',
+    async (name, target, text) => {
+      const user = setup();
+      await user.clear(field(target));
+      await user.type(field(target), text);
+
+      fireEvent.pointerDown(button(name));
+      expect(slot(target)).toHaveTextContent('');
+
+      fireEvent.click(button(name));
+      expect(slot('module')).toHaveTextContent('');
+      expect(slot('background')).toHaveTextContent('');
+    },
+  );
+
+  it('shows no explanation while the button is pressed and focus moves to it (AC-06)', async () => {
+    const user = setup();
+    await user.clear(field('module'));
+    await user.type(field('module'), 'orang');
+
+    await user.pointer({ keys: '[MouseLeft>]', target: button('Reset colors') });
+    expect(button('Reset colors')).toHaveFocus();
+    expect(slot('module')).toHaveTextContent('');
+
+    await user.pointer({ keys: '[/MouseLeft]', target: button('Reset colors') });
+    expect(field('module')).toHaveValue('#000000');
+    expect(slot('module')).toHaveTextContent('');
+  });
+
+  it('still finishes typing when Tab moves focus from the field to the actions (AC-04)', async () => {
+    const user = setup();
+    await user.clear(field('background'));
+    await user.type(field('background'), 'orang');
+    await user.tab();
+    expect(button('Reset colors')).toHaveFocus();
+    expect(slot('background')).toHaveTextContent(FORMAT);
+  });
+
   it('keeps focus on the button and works from the keyboard', async () => {
     const user = setup('#2a1e16', '#fcd5b5');
     button('Swap colors').focus();
