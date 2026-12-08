@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { devices, expect, test, type Page } from '@playwright/test';
+import { PNG } from 'pngjs';
 import { MAX_CONTENT_BYTES, TOO_LONG } from './support/content';
 import {
   decodePng,
@@ -13,6 +14,47 @@ import {
   statusLine,
   svgMatrix,
 } from './support/download';
+
+/** A synthetic n×n-module PNG (`scale` px per module) painting `matrix` in two known colours. */
+function paintedPng(matrix: boolean[][], scale: number, module: string, background: string) {
+  const n = matrix.length;
+  const png = new PNG({ width: n * scale, height: n * scale });
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  for (let y = 0; y < n * scale; y++) {
+    for (let x = 0; x < n * scale; x++) {
+      const [r, g, b] = rgb(
+        matrix[Math.floor(y / scale)]![Math.floor(x / scale)] ? module : background,
+      );
+      png.data.set([r!, g!, b!, 255], (y * n * scale + x) * 4);
+    }
+  }
+  return PNG.sync.write(png);
+}
+
+// qr-colors spec §6 «Відповідність файлу прев'ю», sad §11 R6: modules are told by the applied colours.
+test.describe('moduleMatrix', () => {
+  const matrix = [
+    [true, false, true],
+    [false, true, false],
+    [true, true, false],
+  ];
+
+  for (const [name, module, background] of [
+    ['standard', '#000000', '#ffffff'],
+    ['inversion', '#ffffff', '#000000'],
+    ['pastel, light on light', '#fcd5b5', '#fff6dc'],
+    ['dark background, darker modules', '#2a1e16', '#4a5a1c'],
+  ] as const) {
+    test(`classifies modules by the known colours: ${name}`, () => {
+      const bytes = paintedPng(matrix, 4, module, background);
+      expect(moduleMatrix(bytes, 3, { module, background })).toEqual(matrix);
+    });
+  }
+
+  test('defaults to black modules on white', () => {
+    expect(moduleMatrix(paintedPng(matrix, 4, '#000000', '#ffffff'), 3)).toEqual(matrix);
+  });
+});
 
 /*
  * spec §5 AC-01, AC-02, AC-05, AC-07 + §6 NFR «Чіткість PNG», «Відповідність файлу прев'ю»,

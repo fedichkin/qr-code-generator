@@ -236,7 +236,7 @@
         "e2e/download.spec.ts"
       ],
       "file": "docs/features/qr-colors/tasks/t12-tests-e2e-known-colour-matrix.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
