@@ -9,9 +9,10 @@ export const COMMITS_DRAFTS_ITSELF = 'data-commits-drafts-itself';
 
 /**
  * Commits a typed hex draft on `pointerdown` outside its field (ADR-0002): `pointerdown` precedes
- * `click` on every platform, so the applied color reaches a download or reset/swap button before
- * that button acts — even in Safari, where a tap on a button may not blur the field.
- * Listens on `document` in the capture phase, and only while `active` (the field is dirty).
+ * `click` on every platform, so the applied color reaches a download button before that button
+ * acts — even in Safari, where a tap on a button may not blur the field.
+ * Only while `active` (the field is dirty), it listens on `document` in the capture phase for
+ * `pointerdown`, `pointerup`, `pointercancel`, `click` and `keydown`.
  *
  * A main-button press on a {@link COMMITS_DRAFTS_ITSELF} element defers the commit to that
  * element's `click`; a press with another button is an ordinary outside press.

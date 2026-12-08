@@ -8,8 +8,8 @@ files_hint: ["docs/features/qr-colors/sad.md", "src/features/colors/useCommitOnO
 source: "_review/review-2026-12-08-r3.md R3-G3"
 owner: "Fedichkin Denis"
 estimate: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # R18 — sad §8 і JSDoc hook-а описують остаточний механізм
