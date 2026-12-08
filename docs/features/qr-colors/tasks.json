@@ -465,11 +465,12 @@
       ],
       "dod": "Тест вмикає bfcache і безумовно перевіряє `restored === true`.",
       "files_hint": [
-        "e2e/colors-privacy.spec.ts"
+        "e2e/colors-privacy.spec.ts",
+        "e2e/colors-bfcache.spec.ts"
       ],
       "file": "docs/features/qr-colors/tasks/r07-tests-e2e-bfcache-enabled.md",
       "source": "_review/review-2026-12-08.md F7",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "R8",

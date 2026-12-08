@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 /*
  * qr-colors spec §5 AC-11 + sad §8 «Приватність і сховище»: colors are never stored or sent,
- * changing them raises no CSP violation, a reload is black on white, and a back/forward restore
- * keeps the applied pair while the content is gone. Against the production build.
+ * changing them raises no CSP violation and a reload is black on white. The back/forward restore
+ * is in `colors-bfcache.spec.ts`, which needs its own browser launch. Against the production build.
  */
 
 type Group = 'Module color' | 'Background color';
@@ -102,37 +102,4 @@ test('a reload, and a new page in the same browser, start black on white', async
   const second = await page.context().newPage();
   await second.goto('./');
   await expectStandardColours(second);
-});
-
-test('Back from another page clears the content; a bfcache restore keeps the applied colors', async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    addEventListener('pageshow', (event) => {
-      (window as unknown as { __restored: boolean }).__restored = event.persisted;
-    });
-  });
-  await page.goto('./');
-  const stylesheet = await page.locator('link[rel="stylesheet"]').getAttribute('href');
-  await contentField(page).fill('https://example.com');
-  await changeColours(page);
-
-  await page.goto(new URL(stylesheet!, page.url()).href);
-  await page.goBack();
-
-  await expect(contentField(page)).toHaveValue('');
-  await expect(page.getByRole('img', { name: 'Example QR code', exact: true })).toBeVisible();
-  const restored = await page.evaluate(
-    () => (window as unknown as { __restored: boolean }).__restored,
-  );
-  if (restored) {
-    // From the bfcache: the content is erased, the applied pair stays (AC-11).
-    await expect(hexField(page, 'Module color')).toHaveValue('#4b2a4f');
-    await expect(hexField(page, 'Background color')).toHaveValue('#e3eedb');
-    expect(await previewFills(page)).toEqual(['#e3eedb', '#4b2a4f']);
-  } else {
-    // A fresh load instead of a restore: black on white, which AC-11 also allows.
-    await expectStandardColours(page);
-  }
-  test.info().annotations.push({ type: 'bfcache', description: String(restored) });
 });

@@ -32,7 +32,7 @@
 | R4 | e2e: PNG під поясненням AC-05 несе останню застосовану пару (F4) | tests | Fedichkin Denis | S | — | done | COMMIT |
 | R5 | e2e: PNG без вбудованого колірного профілю (F5) | tests | Fedichkin Denis | S | — | done | COMMIT |
 | R6 | e2e: стан `focus · hex-field (phone)` (F6) | tests | Fedichkin Denis | S | — | done | COMMIT |
-| R7 | e2e: шлях bfcache в AC-11 виконується (F7) | tests | Fedichkin Denis | S | — | todo | — |
+| R7 | e2e: шлях bfcache в AC-11 виконується (F7) | tests | Fedichkin Denis | S | — | done | COMMIT |
 | R8 | «Reset colors» на незміненій парі не стирає рядок стану завантаження (F8) | ui | Fedichkin Denis | S | R3 | done | COMMIT |
 | R9 | На телефоні sticky-прев'ю не закриває елемент у фокусі (F9) | tests | Fedichkin Denis | S | R6 | done | COMMIT |
 
