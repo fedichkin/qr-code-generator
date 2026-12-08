@@ -750,6 +750,40 @@
       "file": "docs/features/qr-colors/tasks/r21-tests-touch-reset-resets.md",
       "source": "_review/review-2026-12-08-r4.md R4-G3",
       "status": "done"
+    },
+    {
+      "id": "R22",
+      "title": "Роадмап не каже «shipped» раніше за гейт рев'ю",
+      "layer": "docs",
+      "deps": [
+        "R21"
+      ],
+      "acs": [],
+      "dod": "Крок 4 у `docs/roadmap.md` має статус `building`, рядка `4 · Кольори QR` у §Shipped немає; після `PASS` `/sdd:ship qr-colors` повертає його з посиланням на PR.",
+      "files_hint": [
+        "docs/roadmap.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/r22-docs-roadmap-not-shipped.md",
+      "source": "_review/review-2026-12-08-r5.md R5-G1",
+      "status": "todo"
+    },
+    {
+      "id": "R23",
+      "title": "Changelog фіксує ручний прогін у 5 браузерах і статус KPI",
+      "layer": "docs",
+      "deps": [
+        "R21"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "У «Відкладено на людину» `changelog.md` є прогін у 5 браузерах (Chrome і Firefox на десктопі, Safari macOS, Safari iOS, Chrome Android) з аналізом сирих пікселів ручних файлів, Safari macOS з «Press Tab to highlight each item» і sticky-прев'ю поруч з екранною клавіатурою; біля AC-08 — застереження «автоматично в Chromium; ручна частина в 5 браузерах — нижче»; є рядок статусу KPI: сканування 0/8, браузери 0/5 — не досягнуто на момент ship, відкладено на людину.",
+      "files_hint": [
+        "docs/features/qr-colors/changelog.md"
+      ],
+      "file": "docs/features/qr-colors/tasks/r23-docs-changelog-manual-runs.md",
+      "source": "_review/review-2026-12-08-r5.md R5-G2",
+      "status": "todo"
     }
   ]
 }
