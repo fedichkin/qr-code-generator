@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-08"
+updated_at: "2026-12-09"
 ---
 
 # Roadmap — qr-code-generator
@@ -22,7 +22,7 @@ updated_at: "2026-12-08"
 | 2 | Живий QR з тексту / посилання — поле введення + прев'ю, що перемальовується при кожній зміні (квадратні модулі) ([`live-qr-preview`](features/live-qr-preview/)) | `idea-brief.md` §1 Raw idea, §7 Recommendation | M | shipped |
 | 3 | Завантаження QR у SVG і PNG ([`download-qr`](features/download-qr/)) | `idea-brief.md` §1 Raw idea | S | shipped |
 | 4 | Кольори QR — колір модулів і колір фону: зразки, довільний колір, «скинути» й «поміняти місцями»; однакові кольори не застосовуються ([`qr-colors`](features/qr-colors/)) | `idea-brief.md` §1 Raw idea, §8 Open questions | S | shipped |
-| 5 | Форма крапок — вибір форми модулів (`dot-shape`) | `idea-brief.md` §1 Raw idea | S | idea |
+| 5 | Форма крапок — квадрат, заокруглений квадрат і коло для всіх модулів поза кутовими очима; у наборі лише форми, підтверджені скануванням телефонами ([`dot-shape`](features/dot-shape/)) | `idea-brief.md` §1 Raw idea, §6 Risks | S | spec'd |
 | 6 | Кутові «очі» — форма рамки + форма й колір зіниці (`eye-style`) | `idea-brief.md` §1 Raw idea, §5 Out of scope | S | idea |
 | 7 | М'яке попередження про читабельність — контраст / інверсія, завантаження не блокує (`readability-warning`) | `idea-brief.md` §6 Risks | S | idea |
 
@@ -42,7 +42,7 @@ updated_at: "2026-12-08"
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D2 | Конкретний набір форм крапок, рамок і зіниць | grilling | human | 5, 6 |
+| D2 | Конкретний набір форм рамок і зіниць кутових очей (для крапок закрито, див. §Decisions so far) | grilling | human | 6 |
 | D3 | Пороги «ризикованих налаштувань» (контраст, інверсія) — перевірити скануванням кількома телефонами | prototype | human | 7 |
 | D4 | Пріоритет мобільної версії (mobile-first / desktop-first / responsive) | grilling | human | 2 |
 | D5 | Встановити дизайн-канон теплої пастельної палітри (`/sdd:design-system`) перед першою UI-фічею | task | human | 2 |
@@ -57,6 +57,7 @@ updated_at: "2026-12-08"
 - Чисте ядро `src/core` + UI-фічі `src/features/*`, спільний стан у `src/app` → [`ADR-0003`](adr/0003-module-style-pure-core-feature-ui.md)
 - CI на GitHub Actions, деплой на GitHub Pages → [`ADR-0004`](adr/0004-ci-github-actions-deploy-github-pages.md)
 - D1 закрито: відвідувач налаштовує і колір модулів, і колір фону; однакові кольори не застосовуються → [`qr-colors/spec.md`](features/qr-colors/spec.md) §1
+- D2 для крапок закрито: квадрат, заокруглений квадрат, коло; кутові очі лишаються квадратами до кроку 6; пороги D3 крок 7 калібрує на найвимогливішій формі набору → [`dot-shape/spec.md`](features/dot-shape/spec.md) §1
 - Хвиля 3 іде чотирма паралельними доріжками; тип стилю з усіма полями закладає крок 2 → рішення власника в сесії `roadmap` (цей файл, §Execution path)
 
 ## Dependency graph
@@ -70,6 +71,7 @@ flowchart LR
   s2 -->|розширює рендер кутів| s6["6 · Кутові очі"]
   s4 -->|правило контрасту читає кольори| s7["7 · Попередження"]
   s6 -->|колір зіниці — другий передній колір для контрасту| s7
+  s5 -->|пороги D3 калібрують на найвимогливішій формі крапок| s7
 ```
 
 ## Execution path
