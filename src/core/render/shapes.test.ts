@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DOT_SHAPES, type DotShape } from '@/core/style';
-import { dotRun } from './shapes';
+import { dotRun, eyeFrame, eyePupil } from './shapes';
 
 interface Arc {
   readonly cx: number;
@@ -146,5 +146,43 @@ describe('dotRun', () => {
       const starts = parse(dotRun(shape, 4, 4, 2)).map((sub) => sub.points[0]![0]);
       expect(starts[1]! - starts[0]!).toBeCloseTo(1, 9);
     }
+  });
+});
+
+/** Signed area of an axis-aligned polygon written as `M x y` + `h`/`v` steps (positive = clockwise in SVG). */
+function signedArea(d: string): number {
+  const [, x0, y0, rest] = /^M(-?[\d.]+) (-?[\d.]+)(.*)z$/.exec(d)!;
+  const points: [number, number][] = [[Number(x0), Number(y0)]];
+  for (const [, command, value] of rest!.matchAll(/([hv])(-?[\d.]+)/g)) {
+    const [x, y] = points.at(-1)!;
+    points.push(command === 'h' ? [x + Number(value), y] : [x, y + Number(value)]);
+  }
+  let area = 0;
+  points.forEach(([x, y], i) => {
+    const [nx, ny] = points[(i + 1) % points.length]!;
+    area += x * ny - nx * y;
+  });
+  return area / 2;
+}
+
+describe('eyeFrame', () => {
+  it('draws a square frame as a 7×7 outer square and a 5×5 inner square at whole coordinates', () => {
+    expect(eyeFrame('square', 4, 4)).toBe('M4 4h7v7h-7zM5 5v5h5v-5z');
+    expect(eyeFrame('square', 18, 4)).toBe('M18 4h7v7h-7zM19 5v5h5v-5z');
+  });
+
+  it('winds the inner square against the outer one, so nonzero fill leaves it empty', () => {
+    const [outer, inner] = eyeFrame('square', 4, 4).split(/(?=M)/).map(signedArea);
+
+    expect(Math.abs(outer!)).toBe(49);
+    expect(Math.abs(inner!)).toBe(25);
+    expect(Math.sign(outer!)).toBe(-Math.sign(inner!));
+  });
+});
+
+describe('eyePupil', () => {
+  it('draws a square pupil as the 3×3 centre of the eye', () => {
+    expect(eyePupil('square', 4, 4)).toBe('M6 6h3v3h-3z');
+    expect(Math.abs(signedArea(eyePupil('square', 4, 4)))).toBe(9);
   });
 });

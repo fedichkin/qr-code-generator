@@ -96,7 +96,7 @@ async function previewFills(page: Page) {
   return page
     .getByRole('img')
     .locator('svg > [fill]')
-    .evaluateAll((elements) => elements.map((el) => el.getAttribute('fill')));
+    .evaluateAll((elements) => [...new Set(elements.map((el) => el.getAttribute('fill')))]);
 }
 
 test('p95 ≤ 100 ms from choosing a swatch or applying a hex code to the updated preview', async ({

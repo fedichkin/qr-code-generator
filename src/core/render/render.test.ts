@@ -1,16 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { encodeContent, type ModuleType, type QrCode } from '@/core/qr';
-import { DEFAULT_STYLE, isHexColor, type StyleSettings } from '@/core/style';
+import { encodeContent, type QrCode } from '@/core/qr';
+import { DEFAULT_STYLE, DOT_SHAPES, isHexColor, type StyleSettings } from '@/core/style';
 import { renderSvg } from './index';
-
-function fixture(modules: boolean[][], types?: ModuleType[][]): QrCode {
-  return {
-    version: 1,
-    size: modules.length,
-    modules,
-    types: types ?? modules.map((row) => row.map(() => 'data' as const)),
-  };
-}
 
 function encoded(content: string): QrCode {
   const result = encodeContent(content);
@@ -23,35 +14,147 @@ function color(value: string) {
   return value;
 }
 
-/** Every unit square `d` paints, as "x,y" — decoded from the M/h/v/z runs renderSvg emits. */
+interface Layer {
+  readonly fill: string;
+  readonly attributes: string;
+  readonly d: string;
+}
+
+/** The `<path>` elements of an SVG in markup order. */
+function layers(svg: string): Layer[] {
+  return [...svg.matchAll(/<path ([^>]*?)d="([^"]+)"\/>/g)].map(([, attributes, d]) => ({
+    fill: /fill="([^"]+)"/.exec(attributes!)![1]!,
+    attributes: attributes!.trim(),
+    d: d!,
+  }));
+}
+
+/**
+ * Every cell `d` paints, as "x,y". A subpath with arcs is one dot figure inside the cell its start
+ * point lies in; subpaths of `h`/`v` steps are polygons filled by the nonzero rule, so a frame's
+ * inner square, wound the other way, stays empty.
+ */
 function paintedCells(d: string): Set<string> {
   const cells = new Set<string>();
-  for (const [, x, y, w] of d.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)) {
-    for (let i = 0; i < Number(w); i++) cells.add(`${Number(x) + i},${y}`);
+  const polygons: [number, number][][] = [];
+  for (const sub of d.split(/(?=M)/)) {
+    const [, sx, sy] = /^M(-?[\d.]+) (-?[\d.]+)/.exec(sub)!;
+    if (sub.includes('a')) {
+      cells.add(`${Math.floor(Number(sx))},${Math.floor(Number(sy))}`);
+      continue;
+    }
+    const points: [number, number][] = [[Number(sx), Number(sy)]];
+    for (const [, command, value] of sub.matchAll(/([hv])(-?[\d.]+)/g)) {
+      const [x, y] = points.at(-1)!;
+      points.push(command === 'h' ? [x + Number(value), y] : [x, y + Number(value)]);
+    }
+    polygons.push(points);
+  }
+  if (polygons.length === 0) return cells;
+  const all = polygons.flat();
+  const [minX, maxX] = [Math.min(...all.map(([x]) => x)), Math.max(...all.map(([x]) => x))];
+  const [minY, maxY] = [Math.min(...all.map(([, y]) => y)), Math.max(...all.map(([, y]) => y))];
+  for (let y = minY; y < maxY; y++) {
+    for (let x = minX; x < maxX; x++) {
+      if (winding(polygons, x + 0.5, y + 0.5) !== 0) cells.add(`${x},${y}`);
+    }
   }
   return cells;
 }
 
-describe('renderSvg', () => {
-  it('renders an exact SVG string for a small fixed matrix', () => {
-    const code = fixture([
-      [true, false],
-      [true, true],
-    ]);
+/** Nonzero winding number of the point (px, py) over closed axis-aligned polygons. */
+function winding(polygons: [number, number][][], px: number, py: number): number {
+  let total = 0;
+  for (const points of polygons) {
+    points.forEach(([x, y1], i) => {
+      const [, y2] = points[(i + 1) % points.length]!;
+      // Only vertical edges cross a horizontal ray to the right of the point.
+      if (x <= px) return;
+      if (y1 <= py && y2 > py) total += 1;
+      else if (y2 <= py && y1 > py) total -= 1;
+    });
+  }
+  return total;
+}
 
-    expect(renderSvg(code, DEFAULT_STYLE)).toBe(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">' +
-        '<rect width="10" height="10" fill="#ffffff"/>' +
-        '<path fill="#000000" d="M4 4h1v1h-1zM4 5h2v1h-2z"/>' +
-        '</svg>',
+/** Dark modules of the matrix as "x,y" in SVG coordinates (quiet zone of 4), optionally by type. */
+function darkCells(code: QrCode, keep: (finder: boolean) => boolean = () => true): Set<string> {
+  const cells = new Set<string>();
+  code.modules.forEach((row, y) =>
+    row.forEach((dark, x) => {
+      if (dark && keep(code.types[y]![x] === 'finder')) cells.add(`${x + 4},${y + 4}`);
+    }),
+  );
+  return cells;
+}
+
+function union(...sets: Set<string>[]): Set<string> {
+  return new Set(sets.flatMap((set) => [...set]));
+}
+
+const VERSIONS = [
+  [1, 'a'.repeat(10)],
+  [7, 'a'.repeat(110)],
+  [17, 'a'.repeat(504)],
+] as const;
+
+describe('renderSvg', () => {
+  it('draws background, dots, frames and pupils in that order, in the applied colours', () => {
+    const svg = renderSvg(encoded('https://example.com'), DEFAULT_STYLE);
+
+    expect(svg).toMatch(
+      /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" aria-hidden="true"><rect width="33" height="33" fill="#ffffff"\/><path /,
     );
+    expect(layers(svg).map(({ fill }) => fill)).toEqual(['#000000', '#000000', '#000000']);
+    expect(svg.endsWith('"/></svg>')).toBe(true);
+  });
+
+  it('draws the three eyes as whole square figures at the fixed corners', () => {
+    const code = encoded('https://example.com');
+    const far = code.size - 7 + 4;
+    const [, frames, pupils] = layers(renderSvg(code, DEFAULT_STYLE));
+
+    expect(frames!.d).toBe(
+      `M4 4h7v7h-7zM5 5v5h5v-5zM${far} 4h7v7h-7zM${far + 1} 5v5h5v-5zM4 ${far}h7v7h-7zM5 ${far + 1}v5h5v-5z`,
+    );
+    expect(pupils!.d).toBe(`M6 6h3v3h-3zM${far + 2} 6h3v3h-3zM6 ${far + 2}h3v3h-3z`);
+  });
+
+  for (const [version, content] of VERSIONS) {
+    for (const shape of DOT_SHAPES) {
+      it(`paints exactly the dark modules, eyes as frames ∪ pupils: version ${version}, ${shape}`, () => {
+        const code = encoded(content);
+        expect(code.version).toBe(version);
+        const [dots, frames, pupils] = layers(
+          renderSvg(code, { ...DEFAULT_STYLE, dotShape: shape }),
+        ).map(({ d }) => paintedCells(d));
+
+        expect(union(dots!, frames!, pupils!)).toEqual(darkCells(code));
+        expect(union(frames!, pupils!)).toEqual(darkCells(code, (finder) => finder));
+        expect(dots).toEqual(darkCells(code, (finder) => !finder));
+        expect([...frames!].some((cell) => pupils!.has(cell))).toBe(false);
+      });
+    }
+  }
+
+  it('draws the alignment squares with the dot shape, not as eyes', () => {
+    const code = encoded(VERSIONS[1][1]);
+    const [dots] = layers(renderSvg(code, { ...DEFAULT_STYLE, dotShape: 'circle' }));
+    const alignment = new Set<string>();
+    code.modules.forEach((row, y) =>
+      row.forEach((dark, x) => {
+        if (dark && code.types[y]![x] === 'alignment') alignment.add(`${x + 4},${y + 4}`);
+      }),
+    );
+
+    expect(alignment.size).toBeGreaterThan(0);
+    expect([...alignment].every((cell) => paintedCells(dots!.d).has(cell))).toBe(true);
   });
 
   it('keeps a quiet zone of 4 modules on every side (spec §6)', () => {
     const code = encoded('https://example.com');
     const svg = renderSvg(code, DEFAULT_STYLE);
-    const d = svg.match(/<path fill="#000000" d="([^"]+)"/)![1]!;
-    const cells = [...paintedCells(d)].map(
+    const cells = [...union(...layers(svg).map(({ d }) => paintedCells(d)))].map(
       (cell) => cell.split(',').map(Number) as [number, number],
     );
     const n = code.size + 8;
@@ -62,17 +165,6 @@ describe('renderSvg', () => {
     expect(Math.min(...cells.map(([, y]) => y))).toBe(4);
     expect(Math.max(...cells.map(([x]) => x))).toBe(n - 5);
     expect(Math.max(...cells.map(([, y]) => y))).toBe(n - 5);
-  });
-
-  it('paints exactly the dark modules of the matrix', () => {
-    const code = encoded('Привіт, світ 👋 ');
-    const d = renderSvg(code, DEFAULT_STYLE).match(/ d="([^"]+)"/)![1]!;
-    const expected = new Set<string>();
-    code.modules.forEach((row, y) =>
-      row.forEach((dark, x) => dark && expected.add(`${x + 4},${y + 4}`)),
-    );
-
-    expect(paintedCells(d)).toEqual(expected);
   });
 
   it('is deterministic for the same code and style', () => {
@@ -87,40 +179,42 @@ describe('renderSvg', () => {
     expect(svg).not.toMatch(/<svg[^>]* (width|height)=/);
   });
 
-  it('uses only presentation attributes and never embeds the content (ADR-0006, ADR-0008)', () => {
-    const content = '<script>alert(1)</script>" onload="x';
-    const svg = renderSvg(encoded(content), DEFAULT_STYLE);
+  for (const shape of DOT_SHAPES) {
+    it(`uses only presentation attributes and never embeds the content: ${shape} (ADR-0006, ADR-0008)`, () => {
+      const content = '<script>alert(1)</script>" onload="x';
+      const svg = renderSvg(encoded(content), { ...DEFAULT_STYLE, dotShape: shape });
 
-    expect(svg).not.toMatch(/style=|<script|\son\w+=/i);
-    expect(svg).not.toContain('alert');
-    expect(svg.replace(/#[0-9a-f]{6}|http:\/\/www\.w3\.org\/2000\/svg/gi, '')).toMatch(
-      /^[<>/="\s\w.-]+$/,
-    );
-  });
+      expect(svg).not.toMatch(/style=|<script|\son\w+=/i);
+      expect(svg).not.toContain('alert');
+      expect(svg.replace(/#[0-9a-f]{6}|http:\/\/www\.w3\.org\/2000\/svg/gi, '')).toMatch(
+        /^[<>/="\s\w.-]+$/,
+      );
+    });
+  }
 
-  it('applies moduleColor and backgroundColor from the style', () => {
+  it('applies moduleColor to dots and frames and backgroundColor to the rect', () => {
     const style: StyleSettings = {
       ...DEFAULT_STYLE,
       moduleColor: color('#3d322b'),
       backgroundColor: color('#fdf8f3'),
     };
-    const svg = renderSvg(fixture([[true]]), style);
+    const svg = renderSvg(encoded('colours'), style);
 
-    expect(svg).toContain('<rect width="9" height="9" fill="#fdf8f3"/>');
-    expect(svg).toContain('<path fill="#3d322b" d="M4 4h1v1h-1z"/>');
+    expect(svg).toMatch(/<rect width="\d+" height="\d+" fill="#fdf8f3"\/>/);
+    expect(layers(svg).map(({ fill }) => fill)).toEqual(['#3d322b', '#3d322b', '#3d322b']);
   });
 
-  it('draws eye pupils in moduleColor when eyePupilColor is null: one path for every dark module', () => {
+  it('keeps the pupils in their own path in moduleColor when eyePupilColor is null', () => {
     const svg = renderSvg(encoded('pupils'), DEFAULT_STYLE);
 
-    expect(svg.match(/<path /g)).toHaveLength(1);
+    expect(layers(svg)).toHaveLength(3);
+    expect(layers(svg)[2]!.fill).toBe(DEFAULT_STYLE.moduleColor);
   });
 
   it('draws the 3×3 eye pupils in eyePupilColor when it is set', () => {
     const code = encoded('pupils');
     const svg = renderSvg(code, { ...DEFAULT_STYLE, eyePupilColor: color('#e8936b') });
-    const pupil = svg.match(/<path fill="#e8936b" d="([^"]+)"/)![1]!;
-    const body = svg.match(/<path fill="#000000" d="([^"]+)"/)![1]!;
+    const [dots, frames, pupils] = layers(svg);
     const s = code.size;
     const expected = new Set<string>();
     for (const [cx, cy] of [
@@ -132,43 +226,27 @@ describe('renderSvg', () => {
         for (let dx = -1; dx <= 1; dx++) expected.add(`${cx + dx + 4},${cy + dy + 4}`);
     }
 
-    expect(paintedCells(pupil)).toEqual(expected);
-    expect([...paintedCells(pupil)].some((cell) => paintedCells(body).has(cell))).toBe(false);
+    expect([dots!.fill, frames!.fill, pupils!.fill]).toEqual(['#000000', '#000000', '#e8936b']);
+    expect(paintedCells(pupils!.d)).toEqual(expected);
   });
 });
 
 describe('renderSvg with a declared size (ADR-0003)', () => {
-  const code = fixture([
-    [true, false],
-    [true, true],
-  ]);
-  const unsized =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">' +
-    '<rect width="10" height="10" fill="#ffffff"/>' +
-    '<path fill="#000000" d="M4 4h1v1h-1zM4 5h2v1h-2z"/>' +
-    '</svg>';
-
   it('adds width and height in pixels and keeps the viewBox and the markup unchanged', () => {
-    expect(renderSvg(code, DEFAULT_STYLE, { size: 1040 })).toBe(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1040" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">' +
-        '<rect width="10" height="10" fill="#ffffff"/>' +
-        '<path fill="#000000" d="M4 4h1v1h-1zM4 5h2v1h-2z"/>' +
-        '</svg>',
-    );
-  });
-
-  it('renders byte for byte as before without options or with empty options', () => {
-    expect(renderSvg(code, DEFAULT_STYLE)).toBe(unsized);
-    expect(renderSvg(code, DEFAULT_STYLE, {})).toBe(unsized);
-  });
-
-  it('keeps the same path data for a real code at its export size', () => {
     const real = encoded('https://example.com');
     const plain = renderSvg(real, DEFAULT_STYLE);
     const n = real.size + 8;
     const sized = renderSvg(real, DEFAULT_STYLE, { size: 1056 });
 
-    expect(sized).toContain(`width="1056" height="1056" viewBox="0 0 ${n} ${n}"`);
+    expect(sized).toContain(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="1056" viewBox="0 0 ${n} ${n}"`,
+    );
     expect(sized.replace(' width="1056" height="1056"', '')).toBe(plain);
+  });
+
+  it('renders the same markup without options or with empty options', () => {
+    const code = encoded('https://example.com');
+
+    expect(renderSvg(code, DEFAULT_STYLE, {})).toBe(renderSvg(code, DEFAULT_STYLE));
   });
 });

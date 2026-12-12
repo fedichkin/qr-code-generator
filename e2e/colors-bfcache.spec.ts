@@ -32,7 +32,7 @@ async function previewFills(page: Page) {
   return page
     .getByRole('img')
     .locator('svg > [fill]')
-    .evaluateAll((elements) => elements.map((el) => el.getAttribute('fill')));
+    .evaluateAll((elements) => [...new Set(elements.map((el) => el.getAttribute('fill')))]);
 }
 
 async function applyPlumOnSage(page: Page) {

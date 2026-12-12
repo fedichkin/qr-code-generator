@@ -271,9 +271,15 @@ describe('App colors (qr-colors)', () => {
   const hexField = (name: 'Module color' | 'Background color') =>
     group(name).getByRole('textbox', { name: 'Hex code' });
   const fills = (svg: string | undefined) =>
-    [...(svg ?? '').matchAll(/<(rect|path) [^>]*fill="(#[0-9a-f]{6})"/g)].map(
-      ([, tag, fill]) => `${tag} ${fill}`,
-    );
+    // Distinct fills in markup order: dots, eye frames and pupils are separate paths (dot-shape
+    // ADR-0002) that share the module color unless the pupils get their own.
+    [
+      ...new Set(
+        [...(svg ?? '').matchAll(/<(rect|path) [^>]*fill="(#[0-9a-f]{6})"/g)].map(
+          ([, tag, fill]) => `${tag} ${fill}`,
+        ),
+      ),
+    ];
   async function savedSvg() {
     const blob = vi.mocked(saveBlob).mock.lastCall?.[0];
     expect(blob).toBeInstanceOf(Blob);
@@ -287,7 +293,6 @@ describe('App colors (qr-colors)', () => {
 
     await user.click(group('Module color').getByRole('radio', { name: 'Espresso #2a1e16' }));
 
-    // Eye frames and pupils share the body path while they are drawn in the module color.
     expect(fills(previewSvg('QR code for your text'))).toEqual(['rect #ffffff', 'path #2a1e16']);
   });
 

@@ -9,7 +9,7 @@
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
 | T1 | `DotShape`, `DOT_SHAPES`, `isDotShape`, геометрія крапок | domain | Fedichkin Denis | S | — | done | COMMIT |
-| T2 | Шари крапок / рамок / зіниць | domain | Fedichkin Denis | M | T1, T7 | todo | — |
+| T2 | Шари крапок / рамок / зіниць | domain | Fedichkin Denis | M | T1, T7 | done | COMMIT |
 | T3 | `geometricPrecision` для неквадратних крапок | domain | Fedichkin Denis | S | T2 | todo | — |
 | T4 | `ShapeThumbnail` і `SHAPE_LABELS` | ui | Fedichkin Denis | S | T1 | todo | — |
 | T5 | `DotShapeSettings` | ui | Fedichkin Denis | M | T4 | todo | — |

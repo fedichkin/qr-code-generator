@@ -42,7 +42,7 @@
         "src/core/render/render.test.ts"
       ],
       "file": "docs/features/dot-shape/tasks/t02-domain-render-eye-layers.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

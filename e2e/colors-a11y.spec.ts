@@ -56,7 +56,7 @@ function preview(page: Page) {
 async function previewFills(page: Page) {
   return preview(page)
     .locator('svg > [fill]')
-    .evaluateAll((elements) => elements.map((el) => el.getAttribute('fill')));
+    .evaluateAll((elements) => [...new Set(elements.map((el) => el.getAttribute('fill')))]);
 }
 
 /** The preview's area of the page shell (`grid-area: preview`): its position and its box. */
