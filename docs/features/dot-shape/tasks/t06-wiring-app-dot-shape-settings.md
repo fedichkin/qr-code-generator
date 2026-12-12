@@ -3,7 +3,7 @@ id: "T6"
 title: "Підключити `DotShapeSettings` в області `settings` `App` під «Colors» і оновити зону кроку 5 у роадмапі"
 layer: "wiring"
 deps: ["T5"]
-blocks: ["T8", "T9", "T10", "T11", "T12"]
+blocks: ["T8", "T9", "T10", "T11", "T12", "T13", "T14", "T17", "T18"]
 acs: ["AC-01", "AC-02", "AC-03", "AC-06", "AC-08", "AC-09"]
 files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/app/App.test.tsx", "docs/roadmap.md"]
 owner: "Fedichkin Denis"
@@ -21,7 +21,7 @@ Do not invent the missing part. -->
 
 ## Place in the sequence
 
-- **Blocked by:** T5 — `DotShapeSettings` · **Blocks:** T8, T9, T10, T11, T12 — e2e-сценарії · **Wave:** 4 — після неї форму можна обрати на сторінці.
+- **Blocked by:** T5 — `DotShapeSettings` · **Blocks:** T8, T9, T10, T11, T12 — e2e-сценарії; T13, T14, T17, T18 — follow-up з рев'ю 2026-12-12 · **Wave:** 4 — після неї форму можна обрати на сторінці.
 - **Lane:** own lane.
 
 ## Why (user story)

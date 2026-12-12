@@ -9,8 +9,8 @@ files_hint: ["docs/features/dot-shape/tasks/t05-ui-dot-shape-settings.md", "docs
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — Рев'ю R1 (раунд 2): обернений `blocks` у T5/T6 і вузли T13–T16 у DAG `_epic.md`

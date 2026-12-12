@@ -3,7 +3,7 @@ id: "T5"
 title: "Зібрати `DotShapeSettings`: `<fieldset>` «Dot shape» з радіокнопками `DOT_SHAPES`, перевіркою `isDotShape` і позначкою вибраного"
 layer: "ui"
 deps: ["T4"]
-blocks: ["T6"]
+blocks: ["T6", "T15", "T16", "T17"]
 acs: ["AC-01", "AC-04", "AC-07"]
 files_hint: ["src/features/dot-shape/DotShapeSettings.tsx", "src/features/dot-shape/DotShapeSettings.module.css", "src/features/dot-shape/DotShapeSettings.test.tsx", "src/features/dot-shape/index.ts", "src/shared/styles/tokens.test.ts", "docs/design-system.md"]
 owner: "Fedichkin Denis"
@@ -21,7 +21,7 @@ Do not invent the missing part. -->
 
 ## Place in the sequence
 
-- **Blocked by:** T4 — `ShapeThumbnail` і `SHAPE_LABELS` · **Blocks:** T6 — підключення в `App` · **Wave:** 3 — паралельно з T3 (інші файли).
+- **Blocked by:** T4 — `ShapeThumbnail` і `SHAPE_LABELS` · **Blocks:** T6 — підключення в `App`; T15, T16, T17 — follow-up з рев'ю 2026-12-12 · **Wave:** 3 — паралельно з T3 (інші файли).
 - **Lane:** own lane.
 
 ## Why (user story)
