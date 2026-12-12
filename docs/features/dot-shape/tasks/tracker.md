@@ -12,7 +12,7 @@
 | T2 | Шари крапок / рамок / зіниць | domain | Fedichkin Denis | M | T1, T7 | done | COMMIT |
 | T3 | `geometricPrecision` для неквадратних крапок | domain | Fedichkin Denis | S | T2 | done | COMMIT |
 | T4 | `ShapeThumbnail` і `SHAPE_LABELS` | ui | Fedichkin Denis | S | T1 | done | COMMIT |
-| T5 | `DotShapeSettings` | ui | Fedichkin Denis | M | T4 | todo | — |
+| T5 | `DotShapeSettings` | ui | Fedichkin Denis | M | T4 | done | COMMIT |
 | T6 | Підключення в `App` + зона в роадмапі | wiring | Fedichkin Denis | S | T5 | todo | — |
 | T7 | Піксельний харнес і еталон квадрата | tests | Fedichkin Denis | M | — | done | COMMIT |
 | T8 | e2e: точність файлів для кожної форми | tests | Fedichkin Denis | M | T3, T6 | todo | — |
