@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_STYLE, isHexColor, type HexColor, type StyleSettings } from './index';
+import {
+  DEFAULT_STYLE,
+  DOT_SHAPES,
+  isDotShape,
+  isHexColor,
+  type DotShape,
+  type HexColor,
+  type StyleSettings,
+} from './index';
 
 describe('isHexColor', () => {
   it.each(['#000000', '#ffffff', '#A1b2C3'])('accepts the #rrggbb color %s', (value) => {
@@ -45,5 +53,42 @@ describe('DEFAULT_STYLE', () => {
 
     expect(color).toBe('#123456');
     expect(style.eyePupilColor).toBeNull();
+  });
+});
+
+describe('DOT_SHAPES', () => {
+  it('lists the shape set in UI order: square, rounded square, circle', () => {
+    expect(DOT_SHAPES).toEqual(['square', 'rounded', 'circle']);
+  });
+
+  it('starts with the default shape', () => {
+    expect(DOT_SHAPES[0]).toBe(DEFAULT_STYLE.dotShape);
+  });
+});
+
+describe('isDotShape', () => {
+  it.each(['square', 'rounded', 'circle'])('accepts the shape %s from the set', (value) => {
+    expect(isDotShape(value)).toBe(true);
+  });
+
+  it.each(['', 'Square', 'diamond', 'CIRCLE', ' circle', 'circle '])(
+    'rejects %j, which is outside the set',
+    (value) => {
+      expect(isDotShape(value)).toBe(false);
+    },
+  );
+
+  it.each(['circle" onload="', 'square"/><script>', 'rounded;'])(
+    'rejects the injection-carrying string %j',
+    (value) => {
+      expect(isDotShape(value)).toBe(false);
+    },
+  );
+
+  it('narrows a checked string to DotShape', () => {
+    const value: string = 'circle';
+    const shape: DotShape | null = isDotShape(value) ? value : null;
+
+    expect(shape).toBe('circle');
   });
 });

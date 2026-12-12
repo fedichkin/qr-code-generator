@@ -20,7 +20,7 @@
         "src/core/render/render.ts"
       ],
       "file": "docs/features/dot-shape/tasks/t01-domain-dot-shape-set-and-geometry.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

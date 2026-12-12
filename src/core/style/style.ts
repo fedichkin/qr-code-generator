@@ -8,8 +8,19 @@ declare const hexColorBrand: unique symbol;
 /** A string that passed `isHexColor`: strictly `#rrggbb` (ADR-0006 — it lands in an SVG attribute). */
 export type HexColor = string & { readonly [hexColorBrand]: true };
 
-/** Step 5 will widen this union. */
-export type DotShape = 'square';
+/**
+ * The closed set of dot shapes (feature dot-shape, ADR-0001). A shape that fails the phone scans
+ * (spec AC-05) is removed from this union, `DOT_SHAPES` and `render/shapes.ts` together.
+ */
+export type DotShape = 'square' | 'rounded' | 'circle';
+
+/** Every dot shape in UI order; the first is the default. */
+export const DOT_SHAPES: readonly DotShape[] = Object.freeze(['square', 'rounded', 'circle']);
+
+/** The trust boundary for a shape value: only the members of `DOT_SHAPES` pass. */
+export function isDotShape(value: string): value is DotShape {
+  return (DOT_SHAPES as readonly string[]).includes(value);
+}
 /** Step 6 will widen this union. */
 export type EyeFrameShape = 'square';
 /** Step 6 will widen this union. */
