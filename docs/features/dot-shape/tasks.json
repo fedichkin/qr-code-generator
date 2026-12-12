@@ -122,7 +122,7 @@
         "AC-08",
         "AC-09"
       ],
-      "dod": "`App.test.tsx` доводить AC-01/02/09 у jsdom (на старті «Square», вибір «Circle» перемальовує прев'ю, кольори й форма незалежні, hex-чернетка застосовується першою, сховище не чіпається); `pnpm build` у бюджеті JS; роадмап показує нову зону.",
+      "dod": "`App.test.tsx` доводить AC-01/02/09 у jsdom (на старті «Square», вибір «Circle» перемальовує прев'ю, кольори й форма незалежні, hex-чернетка застосовується першою, сховище не чіпається); `pnpm build` у бюджеті JS; роадмап показує нову зону. AC-03/06/08 успадковані без нового коду (T6 лише передає `style`) і доведені через UI у T8 (AC-03), T10 (AC-08), T11 (AC-06).",
       "files_hint": [
         "src/app/App.tsx",
         "src/app/App.module.css",
@@ -130,18 +130,7 @@
         "docs/roadmap.md"
       ],
       "file": "docs/features/dot-shape/tasks/t06-wiring-app-dot-shape-settings.md",
-      "status": "done",
-      "screens_states": [
-        "default",
-        "success · shape-applied",
-        "empty · demo",
-        "editing · hex-draft",
-        "error · too-long",
-        "focus · touch (phone)",
-        "restored · bfcache",
-        "success · downloaded"
-      ],
-      "trace_note": "AC-03/06/08 і стани empty · demo, editing · hex-draft, error · too-long, focus · touch (phone), restored · bfcache, success · downloaded успадковані без нового коду: T6 лише передає `style` у наявні QrPreview / DownloadActions / sticky-оболонку кроків 2–4. Через UI їх доводять T8 (AC-03), T10 (AC-08), T11 (AC-06, AC-09). Додано за рев'ю 2026-12-12, F1 (T13)."
+      "status": "done"
     },
     {
       "id": "T7",
@@ -359,7 +348,7 @@
         "docs/features/dot-shape/tasks/t06-wiring-app-dot-shape-settings.md"
       ],
       "file": "docs/features/dot-shape/tasks/t18-docs-tasks-json-contract-review-r2.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

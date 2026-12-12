@@ -9,8 +9,8 @@ files_hint: ["docs/features/dot-shape/tasks.json", "docs/features/dot-shape/task
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T18 — Рев'ю R2 (раунд 2): прибрати `screens_states`/`trace_note` з T6 у `tasks.json` і оновити `dod` T6

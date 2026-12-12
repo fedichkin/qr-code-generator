@@ -132,5 +132,6 @@ AC-05 (сканованість набору) не належить шару `ui
 
 - [ ] `App.test.tsx` зелений, наявні тести `App` і фіч не зачеплено
 - [ ] `editorReducer` і фічі `colors` / `download-qr` / `qr-preview` не змінено
+- [ ] AC-03/06/08 успадковані без нового коду й доведені через UI у T8 (AC-03), T10 (AC-08), T11 (AC-06) — див. «Inherited ACs and screens states»
 - [ ] `docs/roadmap.md` показує нову зону кроку 5
 - [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm build` clean (бюджет JS ≤ 120 kB gzip)
