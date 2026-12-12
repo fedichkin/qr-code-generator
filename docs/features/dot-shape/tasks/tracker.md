@@ -24,8 +24,10 @@
 | T14 | Рев'ю F2: тест скидання статусу при зміні форми | tests | Fedichkin Denis | XS | T6 | done | COMMIT |
 | T15 | Рев'ю F3: `--line-height-tight` у назві картки | ui | Fedichkin Denis | XS | T5 | done | COMMIT |
 | T16 | Рев'ю F4: реєстрація в design-system | docs | Fedichkin Denis | XS | T5 | done | COMMIT |
+| T17 | Рев'ю R1: обернений `blocks` і DAG `_epic.md` | docs | Fedichkin Denis | XS | T5, T6 | todo | — |
+| T18 | Рев'ю R2: поля контракту `tasks.json` і `dod` T6 | docs | Fedichkin Denis | XS | T6 | todo | — |
 
-**Total:** 16 tasks (T13–T16 — follow-up з рев'ю 2026-12-12), ~6,5 person-days (S ≈ 0,25–0,5 дня, M ≈ 0,5–1 день).
+**Total:** 18 tasks (T13–T16 — follow-up з рев'ю 2026-12-12, раунд 1; T17–T18 — раунд 2), ~6,5 person-days (S ≈ 0,25–0,5 дня, M ≈ 0,5–1 день).
 
 ## Trace notes
 

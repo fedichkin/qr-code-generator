@@ -326,6 +326,40 @@
       ],
       "file": "docs/features/dot-shape/tasks/t16-docs-design-system-registration.md",
       "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Рев'ю R1 (раунд 2): обернений `blocks` у T5/T6 і вузли T13–T16 у DAG `_epic.md`",
+      "layer": "docs",
+      "deps": [
+        "T5",
+        "T6"
+      ],
+      "acs": [],
+      "dod": "`blocks` кожного файлу задачі — точне обернення `deps` з `tasks.json` (T5 += T15, T16, T17; T6 += T13, T14, T17, T18, також у «Place in the sequence»); flowchart і таблиця задач `_epic.md` містять T13–T18. Без змін коду.",
+      "files_hint": [
+        "docs/features/dot-shape/tasks/t05-ui-dot-shape-settings.md",
+        "docs/features/dot-shape/tasks/t06-wiring-app-dot-shape-settings.md",
+        "docs/features/dot-shape/tasks/_epic.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t17-docs-blocks-inverse-review-r1.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Рев'ю R2 (раунд 2): прибрати `screens_states`/`trace_note` з T6 у `tasks.json` і оновити `dod` T6",
+      "layer": "docs",
+      "deps": [
+        "T6"
+      ],
+      "acs": [],
+      "dod": "Задачі в `tasks.json` мають лише поля контракту; `dod` T6 (JSON і markdown) каже, що AC-03/06/08 успадковані й доведені в T8/T10/T11. Таблиця станів у тілі T6 лишається. Без змін коду.",
+      "files_hint": [
+        "docs/features/dot-shape/tasks.json",
+        "docs/features/dot-shape/tasks/t06-wiring-app-dot-shape-settings.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t18-docs-tasks-json-contract-review-r2.md",
+      "status": "todo"
     }
   ]
 }
