@@ -146,7 +146,7 @@
         "e2e/square-reference.spec.ts"
       ],
       "file": "docs/features/dot-shape/tasks/t07-tests-e2e-pixel-module-harness.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

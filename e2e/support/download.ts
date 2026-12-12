@@ -148,14 +148,91 @@ export async function statusLine(page: Page) {
   return page.locator(`[id="${await button.getAttribute('aria-describedby')}"]`);
 }
 
-/** n and the dark-module matrix an SVG from `renderSvg` paints (viewBox + M/h/v/z runs). */
-export function svgMatrix(svg: string): { modules: number; matrix: boolean[][] } {
+/** Quiet zone on every side, in modules — written out here, not imported from `src`. */
+const QUIET_ZONE = 4;
+
+/**
+ * n and the dark-module matrix of an SVG from `renderSvg`, told by pixels (dot-shape sad §8): the
+ * SVG is rasterised at a whole number of pixels per module (n from the `viewBox`) and the centre of
+ * every module is classified by the applied colours. Works for every dot shape and for eyes drawn
+ * as whole figures. `bytes` is the raster, for `shapeProbe`.
+ */
+export async function svgModules(
+  page: Page,
+  svg: string,
+  colours: ColourPair = { module: '#000000', background: '#ffffff' },
+): Promise<{ modules: number; matrix: boolean[][]; scale: number; bytes: Buffer }> {
   const modules = Number(/viewBox="0 0 (\d+) \1"/.exec(svg)![1]);
-  const matrix = Array.from({ length: modules }, () => Array<boolean>(modules).fill(false));
-  for (const [, d] of svg.matchAll(/<path [^>]*d="([^"]+)"/g)) {
-    for (const [, x, y, w] of d!.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)) {
-      for (let i = 0; i < Number(w); i++) matrix[Number(y)]![Number(x) + i] = true;
-    }
-  }
-  return { modules, matrix };
+  const scale = Math.ceil(1024 / modules);
+  const side = modules * scale;
+  const sized = svg.replace(/^<svg[^>]*>/, (root) =>
+    root
+      .replace(/ (width|height)="\d+"/g, '')
+      .replace('<svg ', `<svg width="${side}" height="${side}" `),
+  );
+  const bytes = await rasterizeSvg(page, sized);
+  return { modules, matrix: moduleMatrix(bytes, modules, colours), scale, bytes };
+}
+
+/** Whether (x, y) — in modules, quiet zone included — lies in one of the three 7×7 corner eyes. */
+export function inCornerEye(modules: number, x: number, y: number): boolean {
+  const far = modules - QUIET_ZONE - 7;
+  const within = (v: number, from: number) => v >= from && v < from + 7;
+  return (
+    (within(x, QUIET_ZONE) && within(y, QUIET_ZONE)) ||
+    (within(x, far) && within(y, QUIET_ZONE)) ||
+    (within(x, QUIET_ZONE) && within(y, far))
+  );
+}
+
+export type Paint = 'module' | 'background';
+
+export interface ShapeProbe {
+  readonly x: number;
+  readonly y: number;
+  /** Corner pixels: top-left, top-right, bottom-right, bottom-left. */
+  readonly corners: readonly Paint[];
+  /** Pixels in the middle of each side: top, right, bottom, left. */
+  readonly sides: readonly Paint[];
+}
+
+/**
+ * For every dark module outside the corner eyes (dot-shape sad §8): the paint of its corner pixels
+ * and of the pixels in the middle of its sides, each told by the nearer applied colour. A circle or
+ * a rounded square has background corners and module sides; a square has module corners.
+ */
+export function shapeProbe(
+  bytes: Buffer,
+  modules: number,
+  colours: ColourPair = { module: '#000000', background: '#ffffff' },
+): ShapeProbe[] {
+  const png = PNG.sync.read(bytes);
+  const scale = png.width / modules;
+  const module = rgb(colours.module);
+  const background = rgb(colours.background);
+  const paint = (px: number, py: number): Paint => {
+    const i = (py * png.width + px) * 4;
+    const pixel = [...png.data.subarray(i, i + 3)];
+    return distance(pixel, module) < distance(pixel, background) ? 'module' : 'background';
+  };
+  const matrix = moduleMatrix(bytes, modules, colours);
+  const probes: ShapeProbe[] = [];
+  matrix.forEach((row, y) =>
+    row.forEach((dark, x) => {
+      if (!dark || inCornerEye(modules, x, y)) return;
+      const left = Math.ceil(x * scale);
+      const top = Math.ceil(y * scale);
+      const right = Math.ceil((x + 1) * scale) - 1;
+      const bottom = Math.ceil((y + 1) * scale) - 1;
+      const midX = Math.floor((x + 0.5) * scale);
+      const midY = Math.floor((y + 0.5) * scale);
+      probes.push({
+        x,
+        y,
+        corners: [paint(left, top), paint(right, top), paint(right, bottom), paint(left, bottom)],
+        sides: [paint(midX, top), paint(right, midY), paint(midX, bottom), paint(left, midY)],
+      });
+    }),
+  );
+  return probes;
 }

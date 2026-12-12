@@ -14,7 +14,7 @@
 | T4 | `ShapeThumbnail` і `SHAPE_LABELS` | ui | Fedichkin Denis | S | T1 | todo | — |
 | T5 | `DotShapeSettings` | ui | Fedichkin Denis | M | T4 | todo | — |
 | T6 | Підключення в `App` + зона в роадмапі | wiring | Fedichkin Denis | S | T5 | todo | — |
-| T7 | Піксельний харнес і еталон квадрата | tests | Fedichkin Denis | M | — | todo | — |
+| T7 | Піксельний харнес і еталон квадрата | tests | Fedichkin Denis | M | — | done | COMMIT |
 | T8 | e2e: точність файлів для кожної форми | tests | Fedichkin Denis | M | T3, T6 | todo | — |
 | T9 | e2e: декодер для кожної форми | tests | Fedichkin Denis | S | T3, T6 | todo | — |
 | T10 | e2e: клавіатура, телефон, a11y, CLS | tests | Fedichkin Denis | M | T6 | todo | — |
