@@ -243,6 +243,75 @@
       ],
       "file": "docs/features/dot-shape/tasks/t12-tests-e2e-shape-latency.md",
       "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Закрити розрив трасованості з рев'ю F1: AC-03/06/08 і пропущені стани screens.md у T6, AC-05 — у tracker.md",
+      "layer": "docs",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-06",
+        "AC-08"
+      ],
+      "dod": "`tasks.json` і файл T6 заявляють AC-03/06/08 та стани `empty · demo`, `editing · hex-draft`, `error · too-long`, `restored · bfcache`, `success · downloaded`, `focus · touch (phone)`; `tasks/tracker.md` пояснює, що AC-05 покривають T9 і ручні скани перед ship. Без змін коду.",
+      "files_hint": [
+        "docs/features/dot-shape/tasks.json",
+        "docs/features/dot-shape/tasks/t06-wiring-app-dot-shape-settings.md",
+        "docs/features/dot-shape/tasks/tracker.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t13-docs-trace-gap-review-f1.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Закріпити тестом скидання рядка стану завантаження при зміні форми (рев'ю F2)",
+      "layer": "tests",
+      "deps": [
+        "T6"
+      ],
+      "acs": [],
+      "dod": "`App.test.tsx`: після «Download SVG» підтвердження видно; вибір «Circle» очищає рядок стану; повторний вибір «Circle» після нового завантаження його не скидає. Тест падає, якщо скидання прибрати (перевірено мутацією).",
+      "files_hint": [
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/dot-shape/tasks/t14-tests-download-status-reset-on-shape.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Назва в картці форми з `--line-height-tight` (рев'ю F3)",
+      "layer": "ui",
+      "deps": [
+        "T5"
+      ],
+      "acs": [],
+      "dod": "`.name` у `DotShapeSettings.module.css` має `line-height: var(--line-height-tight)`; e2e перевіряє обчислену висоту рядка назви; піксельні й CLS e2e зелені.",
+      "files_hint": [
+        "src/features/dot-shape/DotShapeSettings.module.css",
+        "e2e/dot-shape-a11y.spec.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t15-ui-card-name-line-height.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Відобразити реєстрацію нових компонентів у screens.md і оновити `updated_at` design-system (рев'ю F4)",
+      "layer": "docs",
+      "deps": [
+        "T5"
+      ],
+      "acs": [],
+      "dod": "`screens.md` «New components»: обидва рядки зареєстровані з посиланням на `docs/design-system.md:54`/`:55`; `docs/design-system.md` `updated_at: \"2026-12-12\"`.",
+      "files_hint": [
+        "docs/features/dot-shape/screens.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t16-docs-design-system-registration.md",
+      "status": "todo"
     }
   ]
 }
