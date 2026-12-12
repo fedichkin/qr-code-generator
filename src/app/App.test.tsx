@@ -395,3 +395,177 @@ describe('App colors (qr-colors)', () => {
     expect(fills(previewSvg('Example QR code'))).toEqual(['rect #ffffff', 'path #000000']);
   });
 });
+
+describe('App dot shape (dot-shape)', () => {
+  const shapes = () => within(screen.getByRole('group', { name: 'Dot shape' }));
+  const colorGroup = (name: 'Module color' | 'Background color') =>
+    within(screen.getByRole('group', { name }));
+  const hexField = (name: 'Module color' | 'Background color') =>
+    colorGroup(name).getByRole('textbox', { name: 'Hex code' });
+  /** The dot path: the first `<path>` of the preview — arcs only when the dots are not squares. */
+  const dots = (name: string) => /<path [^>]*d="([^"]+)"/.exec(previewSvg(name) ?? '')![1]!;
+  const distinctFills = (name: string) =>
+    [...new Set((previewSvg(name) ?? '').match(/fill="#[0-9a-f]{6}"/g))].sort();
+
+  it('sits in the settings area under Colors, before the download actions', () => {
+    const { container } = render(<App />);
+    const group = screen.getByRole('group', { name: 'Dot shape' });
+    const colors = screen.getByRole('heading', { level: 2, name: 'Colors' });
+
+    expect(container.querySelector('.settings')?.contains(group)).toBe(true);
+    expect(colors.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      group.compareDocumentPosition(screen.getByRole('button', { name: 'Download SVG' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('starts on Square with square dots (AC-01, AC-09)', () => {
+    render(<App />);
+
+    expect(shapes().getByRole('radio', { name: 'Square' })).toBeChecked();
+    expect(dots('Example QR code')).not.toContain('a');
+  });
+
+  it('redraws the example code with circles before any text, in the same colours (AC-01)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const fills = distinctFills('Example QR code');
+
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+
+    expect(shapes().getByRole('radio', { name: 'Circle' })).toBeChecked();
+    expect(dots('Example QR code')).toMatch(/a\.5 \.5/);
+    expect(distinctFills('Example QR code')).toEqual(fills);
+  });
+
+  it('redraws the current code with rounded squares and back to squares (AC-01)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    const square = previewSvg('QR code for your text');
+
+    await user.click(shapes().getByRole('radio', { name: 'Rounded' }));
+    expect(dots('QR code for your text')).toMatch(/a\.25 \.25/);
+
+    await user.click(shapes().getByRole('radio', { name: 'Square' }));
+    expect(previewSvg('QR code for your text')).toBe(square);
+  });
+
+  it('draws the outdated code in the chosen shape (AC-01)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(field());
+    await user.paste('a'.repeat(MAX_CONTENT_BYTES + 1));
+
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+
+    expect(dots('Outdated QR code')).toMatch(/a\.5 \.5/);
+  });
+
+  it('keeps the shape through a swatch, Swap colors and Reset colors (AC-02)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+
+    await user.click(colorGroup('Module color').getByRole('radio', { name: 'Espresso #2a1e16' }));
+    expect(dots('QR code for your text')).toMatch(/a\.5 \.5/);
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+    expect(dots('QR code for your text')).toMatch(/a\.5 \.5/);
+    await user.click(screen.getByRole('button', { name: 'Reset colors' }));
+
+    expect(shapes().getByRole('radio', { name: 'Circle' })).toBeChecked();
+    expect(dots('QR code for your text')).toMatch(/a\.5 \.5/);
+    expect(distinctFills('QR code for your text')).toEqual(['fill="#000000"', 'fill="#ffffff"']);
+  });
+
+  it('keeps the colours when the shape changes (AC-02)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(colorGroup('Background color').getByRole('radio', { name: 'Peach #fde8d7' }));
+
+    await user.click(shapes().getByRole('radio', { name: 'Rounded' }));
+
+    expect(distinctFills('QR code for your text')).toEqual(['fill="#000000"', 'fill="#fde8d7"']);
+    expect(hexField('Background color')).toHaveValue('#fde8d7');
+  });
+
+  it('applies a typed valid hex code first, then the shape, on a click on a shape (AC-02)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.clear(hexField('Module color'));
+    await user.type(hexField('Module color'), '#7a1f2b');
+
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+
+    expect(distinctFills('QR code for your text')).toEqual(['fill="#7a1f2b"', 'fill="#ffffff"']);
+    expect(dots('QR code for your text')).toMatch(/a\.5 \.5/);
+    expect(shapes().getByRole('radio', { name: 'Circle' })).toBeChecked();
+  });
+
+  it('keeps an invalid typed code with its explanation and still applies the shape (AC-02)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.clear(hexField('Module color'));
+    await user.type(hexField('Module color'), 'orange');
+
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+
+    expect(hexField('Module color')).toHaveValue('orange');
+    expect(hexField('Module color')).toHaveAttribute('aria-invalid', 'true');
+    expect(distinctFills('QR code for your text')).toEqual(['fill="#000000"', 'fill="#ffffff"']);
+    expect(dots('QR code for your text')).toMatch(/a\.5 \.5/);
+  });
+
+  it('downloads the chosen shape', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+
+    await user.click(screen.getByRole('button', { name: 'Download SVG' }));
+
+    const blob = vi.mocked(saveBlob).mock.lastCall![0];
+    expect(await blob.text()).toContain('shape-rendering="geometricPrecision"');
+  });
+
+  it('keeps the shape but clears the content on a back/forward restore (AC-09)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+
+    firePageshow(true);
+
+    expect(field()).toHaveValue('');
+    expect(shapes().getByRole('radio', { name: 'Circle' })).toBeChecked();
+    expect(dots('Example QR code')).toMatch(/a\.5 \.5/);
+  });
+
+  it('starts on Square again on a fresh mount and never touches storage, cookies or the address (AC-09)', async () => {
+    const user = userEvent.setup();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const pushState = vi.spyOn(history, 'pushState');
+    const replaceState = vi.spyOn(history, 'replaceState');
+    const href = location.href;
+    const cookie = document.cookie;
+    const { unmount } = render(<App />);
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+    unmount();
+
+    render(<App />);
+
+    expect(shapes().getByRole('radio', { name: 'Square' })).toBeChecked();
+    expect(dots('Example QR code')).not.toContain('a');
+    expect(setItem).not.toHaveBeenCalled();
+    expect(pushState).not.toHaveBeenCalled();
+    expect(replaceState).not.toHaveBeenCalled();
+    expect(location.href).toBe(href);
+    expect(document.cookie).toBe(cookie);
+  });
+});

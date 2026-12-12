@@ -4,6 +4,7 @@ import { encodeContent } from '@/core/qr';
 import { renderSvg } from '@/core/render';
 import { ColorSettings } from '@/features/colors';
 import { ContentInput } from '@/features/content-input';
+import { DotShapeSettings } from '@/features/dot-shape';
 import { DownloadActions } from '@/features/download-qr';
 import { QrPreview } from '@/features/qr-preview';
 import styles from './App.module.css';
@@ -55,6 +56,10 @@ export function App() {
         </div>
         <div className={styles.settings}>
           <ColorSettings
+            style={style}
+            onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
+          />
+          <DotShapeSettings
             style={style}
             onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
           />

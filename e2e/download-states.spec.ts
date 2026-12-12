@@ -19,6 +19,11 @@ function field(page: Page) {
   return page.getByRole('textbox', { name: 'Text or link' });
 }
 
+/** The last Tab stop of the settings: the checked shape of the Dot shape group (dot-shape). */
+function lastSetting(page: Page) {
+  return page.getByRole('group', { name: 'Dot shape' }).getByRole('radio', { checked: true });
+}
+
 function button(page: Page, format: 'SVG' | 'PNG') {
   return page.getByRole('button', { name: `Download ${format}`, exact: true });
 }
@@ -125,9 +130,9 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   const downloads = countDownloads(page);
   const announced = await recordAnnouncements(page);
 
-  // Since qr-colors the Colors block sits between the field and the actions; its last control
-  // is «Swap colors».
-  await page.getByRole('button', { name: 'Swap colors' }).focus();
+  // Since dot-shape the settings end with the Dot shape group, whose Tab stop is the checked
+  // shape; the next stop is the first action.
+  await lastSetting(page).focus();
   await page.keyboard.press('Tab');
   await expect(button(page, 'SVG')).toBeFocused();
   const svg = page.waitForEvent('download');
@@ -167,7 +172,7 @@ test('AC-08 unavailable: Tab reaches both actions with their reason, and no pres
   const downloads = countDownloads(page);
   const announced = await recordAnnouncements(page);
 
-  await page.getByRole('button', { name: 'Swap colors' }).focus();
+  await lastSetting(page).focus();
   for (const format of ['SVG', 'PNG'] as const) {
     await page.keyboard.press('Tab');
     await expect(button(page, format)).toBeFocused();

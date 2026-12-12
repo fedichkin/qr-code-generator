@@ -254,7 +254,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
     expect(await previewFills(page)).toEqual(['#fff6dc', '#ffffff']);
   });
 
-  test('Tab goes swatches → picker → hex code per group, then Reset colors, then Swap colors', async ({
+  test('Tab goes swatches → picker → hex code per group, then Reset colors, Swap colors and the Dot shape group', async ({
     page,
   }) => {
     await showCurrent(page);
@@ -268,6 +268,8 @@ test.describe('AC-10: keyboard and screen reader', () => {
       hexField(page, 'Background color'),
       page.getByRole('button', { name: 'Reset colors' }),
       page.getByRole('button', { name: 'Swap colors' }),
+      // dot-shape: the Dot shape group follows Colors; Tab enters it on the checked shape.
+      page.getByRole('group', { name: 'Dot shape' }).getByRole('radio', { name: 'Square' }),
       page.getByRole('button', { name: 'Download SVG' }),
     ];
     for (const [i, control] of order.entries()) {
