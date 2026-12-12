@@ -4,7 +4,7 @@ title: "Підключити `DotShapeSettings` в області `settings` `Ap
 layer: "wiring"
 deps: ["T5"]
 blocks: ["T8", "T9", "T10", "T11", "T12"]
-acs: ["AC-01", "AC-02", "AC-09"]
+acs: ["AC-01", "AC-02", "AC-03", "AC-06", "AC-08", "AC-09"]
 files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/app/App.test.tsx", "docs/roadmap.md"]
 owner: "Fedichkin Denis"
 estimate: "S"
@@ -93,6 +93,24 @@ Internal — no API surface.
 > **Then** код знову має квадратні крапки: сторінка не зберігає форму ні в адресі сторінки, ні в сховищі браузера, а зміна форми не звертається до мережі. Якщо після «назад» чи «вперед» браузер відновлює сторінку з кешу «назад/вперед», вміст стирається (крок 2), а форма, як і кольори, лишається: вона не є приватними даними. Якщо браузер завантажує сторінку наново, вибраним позначено квадрат, а не значення, яке браузер міг відновити в групі перемикачів. Окремого механізму, що зберігає форму для цих кнопок, немає
 >
 > — `spec.md §5, AC-09, verbatim` · full text: [spec.md](../spec.md)
+
+## Inherited ACs and screens states (review 2026-12-12, F1)
+
+T6 не пише нового коду для AC-03, AC-06, AC-08: він лише передає `style` у наявні QrPreview,
+DownloadActions і sticky-оболонку кроків 2–4, тож поведінка цих AC і станів screens.md успадкована.
+Через UI їх доводять e2e-задачі, які блокує T6.
+
+| AC / стан screens.md | Що дає T6 | Тест через UI |
+|---|---|---|
+| AC-03 · `success · downloaded` | `style` із формою доходить до DownloadActions → обидва файли | T8 `e2e/dot-shape-download.spec.ts` |
+| AC-06 · `error · too-long` | `style` доходить до застарілого коду / «No code» прев'ю | T11 `e2e/dot-shape-flows.spec.ts`; `App.test.tsx` |
+| AC-08 · `focus · touch (phone)` | блок «Dot shape» в області `settings` під sticky-прев'ю | T10 `e2e/dot-shape-a11y.spec.ts` |
+| `empty · demo` (AC-01) | `style` доходить до демо-коду | `App.test.tsx`; T11 |
+| `editing · hex-draft` (AC-02) | клік по формі після наявного `useCommitOnOutsidePointer` | `App.test.tsx`; T11 |
+| `restored · bfcache` (AC-09) | `reset` редуктора зберігає `style` | `App.test.tsx`; T11 `e2e/dot-shape-bfcache.spec.ts` |
+
+AC-05 (сканованість набору) не належить шару `ui`/`wiring`: його автоматично покриває T9
+(`e2e/dot-shape-decode.spec.ts`), а ручні сканування телефонами — умова ship.
 
 ## Checklist
 

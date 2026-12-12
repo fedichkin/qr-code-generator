@@ -20,9 +20,16 @@
 | T10 | e2e: клавіатура, телефон, a11y, CLS | tests | Fedichkin Denis | M | T6 | done | COMMIT |
 | T11 | e2e: потоки, приватність, CSP | tests | Fedichkin Denis | M | T6 | done | COMMIT |
 | T12 | e2e: latency форм | tests | Fedichkin Denis | S | T3, T6 | done | COMMIT |
-| T13 | Рев'ю F1: трасованість AC-03/05/06/08 | docs | Fedichkin Denis | XS | T6 | todo | — |
+| T13 | Рев'ю F1: трасованість AC-03/05/06/08 | docs | Fedichkin Denis | XS | T6 | done | COMMIT |
 | T14 | Рев'ю F2: тест скидання статусу при зміні форми | tests | Fedichkin Denis | XS | T6 | todo | — |
 | T15 | Рев'ю F3: `--line-height-tight` у назві картки | ui | Fedichkin Denis | XS | T5 | todo | — |
 | T16 | Рев'ю F4: реєстрація в design-system | docs | Fedichkin Denis | XS | T5 | todo | — |
 
 **Total:** 16 tasks (T13–T16 — follow-up з рев'ю 2026-12-12), ~6,5 person-days (S ≈ 0,25–0,5 дня, M ≈ 0,5–1 день).
+
+## Trace notes
+
+- **AC-03, AC-06, AC-08** — успадковані без нового коду; заявлені в T6 (wiring), доведені через UI
+  у T8, T11, T10 (рев'ю 2026-12-12, F1 → T13).
+- **AC-05** — не має задачі шару `ui`/`wiring`: автоматично його покриває T9 (e2e-декодер для кожної
+  форми), а 8 ручних сканувань телефонами — умова ship (spec §6).

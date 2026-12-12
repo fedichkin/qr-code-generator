@@ -9,8 +9,8 @@ files_hint: ["docs/features/dot-shape/tasks.json", "docs/features/dot-shape/task
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T13 — Закрити розрив трасованості з рев'ю F1: AC-03/06/08 і пропущені стани screens.md у T6, AC-05 — у tracker.md
