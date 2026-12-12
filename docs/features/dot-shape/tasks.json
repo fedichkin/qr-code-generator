@@ -166,7 +166,7 @@
         "e2e/dot-shape-download.spec.ts"
       ],
       "file": "docs/features/dot-shape/tasks/t08-tests-e2e-file-fidelity-per-shape.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
