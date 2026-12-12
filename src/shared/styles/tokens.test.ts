@@ -24,3 +24,13 @@ describe('--color-swatch-border (WCAG 1.4.11)', () => {
     },
   );
 });
+
+describe('--color-text on dot-shape thumbnails and the chosen card (WCAG 1.4.11)', () => {
+  it.each(['--color-bg', '--color-surface', '--color-surface-muted'])(
+    'has at least 3:1 against %s',
+    (surface) => {
+      const ratio = contrastRatio(token('--color-text'), token(surface));
+      expect(ratio, `${surface}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+    },
+  );
+});

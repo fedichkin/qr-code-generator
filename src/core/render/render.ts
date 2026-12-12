@@ -2,39 +2,25 @@
  * Our own SVG renderer (project ADR-0002, feature ADR-0006). It takes only the matrix and the
  * style — never the visitor's content — so the markup holds nothing but numbers and #rrggbb colors.
  * Colors go in presentation attributes (`fill`), never `style=`, to stay inside the CSP (ADR-0008).
+ *
+ * Layers (dot-shape ADR-0002): background, dots (dark modules outside the corner eyes, in the dot
+ * shape), eye frames, eye pupils — each eye part a whole figure. An empty layer gives no `<path>`.
  */
 import type { QrCode } from '../qr';
-import type { DotShape, EyePupilShape, HexColor, StyleSettings } from '../style';
+import type { HexColor, StyleSettings } from '../style';
+import { dotRun, eyeFrame, eyePupil } from './shapes';
 
 /** Quiet zone on every side, in modules (spec §6). */
 export const QUIET_ZONE = 4;
 
-type Layer = 'body' | 'pupil';
-
-function assertNever(value: never): never {
-  throw new Error(`Unhandled shape: ${String(value)}`);
-}
-
-/** A horizontal run of `width` dark modules starting at (x, y), in SVG path syntax. */
-function run(shape: DotShape | EyePupilShape, x: number, y: number, width: number): string {
-  switch (shape) {
-    case 'square':
-      return `M${x} ${y}h${width}v1h-${width}z`;
-    default:
-      return assertNever(shape);
-  }
-}
-
-/** The 3×3 centre of each of the three finder patterns. */
-function isPupil(code: QrCode, x: number, y: number): boolean {
-  if (code.types[y]?.[x] !== 'finder') return false;
-  const far = code.size - 4;
-  const centres: readonly (readonly [number, number])[] = [
-    [3, 3],
-    [far, 3],
-    [3, far],
+/** Top-left cells of the three corner eyes, in matrix coordinates. */
+function eyeCorners(code: QrCode): readonly (readonly [number, number])[] {
+  const far = code.size - 7;
+  return [
+    [0, 0],
+    [far, 0],
+    [0, far],
   ];
-  return centres.some(([cx, cy]) => Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
 }
 
 export interface RenderOptions {
@@ -47,28 +33,28 @@ export interface RenderOptions {
 
 export function renderSvg(code: QrCode, style: StyleSettings, options: RenderOptions = {}): string {
   const pupilColor: HexColor = style.eyePupilColor ?? style.moduleColor;
-  const separatePupils = pupilColor !== style.moduleColor;
-  const layerOf = (x: number, y: number): Layer =>
-    separatePupils && isPupil(code, x, y) ? 'pupil' : 'body';
-  const shapeOf: Record<Layer, DotShape | EyePupilShape> = {
-    body: style.dotShape,
-    pupil: style.eyePupilShape,
-  };
+  const isDot = (x: number, y: number) => code.types[y]?.[x] !== 'finder';
 
-  const paths: Record<Layer, string> = { body: '', pupil: '' };
+  let dots = '';
   code.modules.forEach((row, y) => {
     let x = 0;
     while (x < row.length) {
-      if (!row[x]) {
+      if (!row[x] || !isDot(x, y)) {
         x++;
         continue;
       }
-      const layer = layerOf(x, y);
       const start = x;
-      while (x < row.length && row[x] && layerOf(x, y) === layer) x++;
-      paths[layer] += run(shapeOf[layer], start + QUIET_ZONE, y + QUIET_ZONE, x - start);
+      while (x < row.length && row[x] && isDot(x, y)) x++;
+      dots += dotRun(style.dotShape, start + QUIET_ZONE, y + QUIET_ZONE, x - start);
     }
   });
+
+  let frames = '';
+  let pupils = '';
+  for (const [x, y] of eyeCorners(code)) {
+    frames += eyeFrame(style.eyeFrameShape, x + QUIET_ZONE, y + QUIET_ZONE);
+    pupils += eyePupil(style.eyePupilShape, x + QUIET_ZONE, y + QUIET_ZONE);
+  }
 
   const n = code.size + 2 * QUIET_ZONE;
   const size =
@@ -76,7 +62,10 @@ export function renderSvg(code: QrCode, style: StyleSettings, options: RenderOpt
   let svg =
     `<svg xmlns="http://www.w3.org/2000/svg"${size} viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">` +
     `<rect width="${n}" height="${n}" fill="${style.backgroundColor}"/>`;
-  if (paths.body) svg += `<path fill="${style.moduleColor}" d="${paths.body}"/>`;
-  if (paths.pupil) svg += `<path fill="${pupilColor}" d="${paths.pupil}"/>`;
+  // Only non-square dots are smoothed (dot-shape ADR-0003); squares and eyes inherit crispEdges.
+  const smooth = style.dotShape === 'square' ? '' : ' shape-rendering="geometricPrecision"';
+  if (dots) svg += `<path fill="${style.moduleColor}"${smooth} d="${dots}"/>`;
+  if (frames) svg += `<path fill="${style.moduleColor}" d="${frames}"/>`;
+  if (pupils) svg += `<path fill="${pupilColor}" d="${pupils}"/>`;
   return `${svg}</svg>`;
 }

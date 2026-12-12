@@ -10,7 +10,7 @@ import {
   pngChunks,
   previewMarkup,
   rasterizeSvg,
-  svgMatrix,
+  svgModules,
   type ColourPair,
 } from './support/download';
 
@@ -95,11 +95,11 @@ for (const [name, pair, swap] of [
     if (swap) await page.getByRole('button', { name: 'Swap colors' }).click();
     else await applyPair(page, pair);
     await expect(hexField(page, 'Module color')).toHaveValue(pair.module);
-    const preview = svgMatrix(await previewMarkup(page));
+    const preview = await svgModules(page, await previewMarkup(page), pair);
 
     const svg = (await download(page, 'SVG')).bytes.toString('utf8');
     expect(svgColours(svg)).toEqual([pair.module, pair.background].sort());
-    expect(svgMatrix(svg).matrix).toEqual(preview.matrix);
+    expect((await svgModules(page, svg, pair)).matrix).toEqual(preview.matrix);
 
     const png = (await download(page, 'PNG')).bytes;
     expect([...pixelColours(png)].sort()).toEqual(

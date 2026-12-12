@@ -12,7 +12,7 @@ import {
   rasterizeSvg,
   releasePng,
   statusLine,
-  svgMatrix,
+  svgModules,
 } from './support/download';
 
 /** A synthetic n×n-module PNG (`scale` px per module) painting `matrix` in two known colours. */
@@ -99,11 +99,11 @@ test('AC-01: the SVG file is qr-code.svg, an exact copy of the preview at a decl
   const svg = bytes.toString('utf8');
 
   expect(file.suggestedFilename()).toBe('qr-code.svg');
-  const { modules, matrix } = svgMatrix(svg);
+  const { modules, matrix } = await svgModules(page, svg);
   const side = expectedSide(modules);
   expect(svg).toContain(`width="${side}" height="${side}"`);
   expect(svg.replace(` width="${side}" height="${side}"`, '')).toBe(preview);
-  expect(matrix).toEqual(svgMatrix(preview).matrix);
+  expect(matrix).toEqual((await svgModules(page, preview)).matrix);
 
   const raster = await rasterizeSvg(page, svg);
   expect(decodePng(raster)?.text).toBe('https://example.com');
@@ -114,7 +114,7 @@ test('AC-02: the PNG file is a crisp qr-code.png of at least 1024 px with 0 modu
   page,
 }) => {
   await showCurrent(page, 'https://example.com');
-  const preview = svgMatrix(await previewMarkup(page));
+  const preview = await svgModules(page, await previewMarkup(page));
 
   const { download: file, bytes } = await download(page, 'PNG');
 
@@ -137,7 +137,7 @@ test('the 504-byte sample makes a 1116 px PNG at 12 px per module', async ({ pag
 
   const { width } = (await import('pngjs')).PNG.sync.read(bytes);
   expect(width).toBe(1116);
-  expect(svgMatrix(await previewMarkup(page)).modules).toBe(93);
+  expect((await svgModules(page, await previewMarkup(page))).modules).toBe(93);
 });
 
 for (const [label, content] of SAMPLES) {

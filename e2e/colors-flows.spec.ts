@@ -30,12 +30,14 @@ async function slot(page: Page, name: Group) {
   return page.locator(`[id="${await hexField(page, name).getAttribute('aria-describedby')}"]`);
 }
 
-/** Fills of the preview SVG: background rect first, then module paths. */
+/** Distinct fills of the preview SVG, in markup order: background rect first, then module paths. */
 async function previewFills(page: Page) {
   return page
     .getByRole('img')
     .locator('svg > [fill]')
-    .evaluateAll((elements) => elements.map((el) => `${el.tagName} ${el.getAttribute('fill')}`));
+    .evaluateAll((elements) => [
+      ...new Set(elements.map((el) => `${el.tagName} ${el.getAttribute('fill')}`)),
+    ]);
 }
 
 /**
@@ -181,7 +183,9 @@ test.describe('AC-05: the pair never becomes equal', () => {
     const svg = (await download(page, 'SVG')).bytes.toString('utf8');
     expect(svg).toContain('fill="#ffffff"');
     expect(svg).toContain('fill="#2a1e16"');
-    expect(svg.match(/fill="#[0-9a-f]{6}"/g)).toHaveLength(2);
+    expect(new Set(svg.match(/fill="#[0-9a-f]{6}"/g))).toEqual(
+      new Set(['fill="#ffffff"', 'fill="#2a1e16"']),
+    );
 
     const png = (await download(page, 'PNG')).bytes;
     expect([...pixelColours(png)].sort()).toEqual(['#2a1e16ff', '#ffffffff']);

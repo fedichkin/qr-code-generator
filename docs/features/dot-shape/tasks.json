@@ -1,0 +1,354 @@
+{
+  "slug": "dot-shape",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Розширити `DotShape` до трьох форм, додати `DOT_SHAPES` / `isDotShape` і геометрію крапок у `src/core/render/shapes.ts`",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-04",
+        "AC-05"
+      ],
+      "dod": "Юніт-тести `isDotShape` (набір, рядки поза набором, ін'єкційний рядок), `DOT_SHAPES` і геометрії `shapes.ts` проходять, а наявний `render.test.ts` зелений без змін.",
+      "files_hint": [
+        "src/core/style/style.ts",
+        "src/core/style/style.test.ts",
+        "src/core/style/index.ts",
+        "src/core/render/shapes.ts",
+        "src/core/render/shapes.test.ts",
+        "src/core/render/render.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t01-domain-dot-shape-set-and-geometry.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Рендер: шар крапок без модулів `finder`, рамки й зіниці очей цілими квадратними фігурами в окремих `<path>`",
+      "layer": "domain",
+      "deps": [
+        "T1",
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04"
+      ],
+      "dod": "Переписаний `render.test.ts` перевіряє порядок і кольори шарів та інваріант «крапки ∪ рамки ∪ зіниці = темні модулі» для версій 1, 7, 17 × кожна форма; e2e-еталон квадрата з T7 зелений.",
+      "files_hint": [
+        "src/core/render/render.ts",
+        "src/core/render/shapes.ts",
+        "src/core/render/shapes.test.ts",
+        "src/core/render/render.test.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t02-domain-render-eye-layers.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Рендер: `shape-rendering=\"geometricPrecision\"` лише на `<path>` неквадратних крапок, корінь лишає `crispEdges`",
+      "layer": "domain",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03"
+      ],
+      "dod": "Юніт-тести для кожної форми проходять: `geometricPrecision` стоїть лише на `<path>` крапок `rounded`/`circle`, корінь має `crispEdges`, у розмітці рівно два значення `fill`.",
+      "files_hint": [
+        "src/core/render/render.ts",
+        "src/core/render/render.test.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t03-domain-anti-alias-non-square-dots.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Додати `ShapeThumbnail` (inline-SVG фігури кольором токена) і мапу назв `SHAPE_LABELS` у `src/features/dot-shape`",
+      "layer": "ui",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "`ShapeThumbnail.test.tsx` зелений для кожної форми `DOT_SHAPES`: `aria-hidden`, `viewBox=\"0 0 1 1\"`, правильна фігура, без `style=` і кольорів відвідувача; `SHAPE_LABELS` — `Record<DotShape, string>`.",
+      "files_hint": [
+        "src/features/dot-shape/ShapeThumbnail.tsx",
+        "src/features/dot-shape/ShapeThumbnail.module.css",
+        "src/features/dot-shape/ShapeThumbnail.test.tsx",
+        "src/features/dot-shape/labels.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t04-ui-shape-thumbnail-and-labels.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Зібрати `DotShapeSettings`: `<fieldset>` «Dot shape» з радіокнопками `DOT_SHAPES`, перевіркою `isDotShape` і позначкою вибраного",
+      "layer": "ui",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-07"
+      ],
+      "dod": "Компонентні тести групи «Dot shape» (порядок, `checked`, клік змінює лише `dotShape`, значення поза набором ігнорується) і юніт-тест контрасту `--color-text` ≥ 3:1 проти трьох поверхонь проходять.",
+      "files_hint": [
+        "src/features/dot-shape/DotShapeSettings.tsx",
+        "src/features/dot-shape/DotShapeSettings.module.css",
+        "src/features/dot-shape/DotShapeSettings.test.tsx",
+        "src/features/dot-shape/index.ts",
+        "src/shared/styles/tokens.test.ts",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t05-ui-dot-shape-settings.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Підключити `DotShapeSettings` в області `settings` `App` під «Colors» і оновити зону кроку 5 у роадмапі",
+      "layer": "wiring",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-06",
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "`App.test.tsx` доводить AC-01/02/09 у jsdom (на старті «Square», вибір «Circle» перемальовує прев'ю, кольори й форма незалежні, hex-чернетка застосовується першою, сховище не чіпається); `pnpm build` у бюджеті JS; роадмап показує нову зону. AC-03/06/08 успадковані без нового коду (T6 лише передає `style`) і доведені через UI у T8 (AC-03), T10 (AC-08), T11 (AC-06).",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "docs/roadmap.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t06-wiring-app-dot-shape-settings.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "e2e-харнес: розпізнавати модулі SVG за пікселями, перевіряти фігуру й зберегти еталон квадратного PNG до кроку",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "`download.spec.ts` і `colors-download.spec.ts` працюють на `svgModules` замість `svgMatrix`, а новий `square-reference.spec.ts` зелений проти закомічених фікстур PNG, згенерованих кодом до кроку.",
+      "files_hint": [
+        "e2e/support/download.ts",
+        "e2e/download.spec.ts",
+        "e2e/colors-download.spec.ts",
+        "e2e/fixtures/square-reference/",
+        "e2e/square-reference.spec.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t07-tests-e2e-pixel-module-harness.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "e2e: файли й прев'ю для кожної форми — матриця, фігура, два кольори SVG, допуск ±2 PNG і точні центри модулів",
+      "layer": "tests",
+      "deps": [
+        "T3",
+        "T6"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "`e2e/dot-shape-download.spec.ts` зелений: 0 розбіжних модулів між прев'ю, SVG і PNG для кожної форми × 3 пари кольорів, перевірка фігури, два `fill`, допуск ±2 і точні центри модулів, квадрат = еталон.",
+      "files_hint": [
+        "e2e/dot-shape-download.spec.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t08-tests-e2e-file-fidelity-per-shape.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "e2e-декодер, параметризований формою: найдовший вміст із прев'ю телефона при DPR 2 і 3 та з обох файлів",
+      "layer": "tests",
+      "deps": [
+        "T3",
+        "T6"
+      ],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "`e2e/dot-shape-decode.spec.ts` зелений: кожна форма × 504 байти декодується символ у символ з прев'ю телефона при DPR 2 і 3 та з обох файлів.",
+      "files_hint": [
+        "e2e/dot-shape-decode.spec.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t09-tests-e2e-decode-per-shape.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "e2e: клавіатура (Tab, стрілки, пробіл), axe, телефонні в'юпорти, ціль дотику ≥ 44×44 і CLS = 0 при зміні форми",
+      "layer": "tests",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "`e2e/dot-shape-a11y.spec.ts` зелений: Tab/стрілки/пробіл за AC-07, axe 0 serious/critical, прев'ю у видимій області на 360×640 і 390×844, картка ≥ 44×44, CLS = 0.",
+      "files_hint": [
+        "e2e/dot-shape-a11y.spec.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t10-tests-e2e-phone-keyboard-a11y.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "e2e: незавершений hex-код перед зміною форми, застарілий код / «немає коду», перезавантаження, bfcache, сховище, мережа й CSP",
+      "layer": "tests",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-06",
+        "AC-09"
+      ],
+      "dod": "`e2e/dot-shape-flows.spec.ts` і `e2e/dot-shape-privacy.spec.ts` зелені для AC-02, AC-06, AC-09: 0 мережевих запитів і 0 порушень CSP під час зміни форми.",
+      "files_hint": [
+        "e2e/dot-shape-flows.spec.ts",
+        "e2e/dot-shape-privacy.spec.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t11-tests-e2e-flows-privacy-csp.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "e2e latency: ≤ 100 мс p95 від вибору форми до прев'ю на 504 байтах і цілі кроків 2 і 4 з формою «Circle» при 4× CPU",
+      "layer": "tests",
+      "deps": [
+        "T3",
+        "T6"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "Latency-e2e без ретраїв зелені: p95 ≤ 100 мс від вибору форми до прев'ю на 504 байтах при 4× CPU, цілі кроків 2 і 4 тримаються з «Circle», жодної довгої задачі > 100 мс.",
+      "files_hint": [
+        "e2e/dot-shape-latency.spec.ts",
+        "e2e/latency.spec.ts",
+        "e2e/colors-latency.spec.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t12-tests-e2e-shape-latency.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Закрити розрив трасованості з рев'ю F1: AC-03/06/08 і пропущені стани screens.md у T6, AC-05 — у tracker.md",
+      "layer": "docs",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-06",
+        "AC-08"
+      ],
+      "dod": "`tasks.json` і файл T6 заявляють AC-03/06/08 та стани `empty · demo`, `editing · hex-draft`, `error · too-long`, `restored · bfcache`, `success · downloaded`, `focus · touch (phone)`; `tasks/tracker.md` пояснює, що AC-05 покривають T9 і ручні скани перед ship. Без змін коду.",
+      "files_hint": [
+        "docs/features/dot-shape/tasks.json",
+        "docs/features/dot-shape/tasks/t06-wiring-app-dot-shape-settings.md",
+        "docs/features/dot-shape/tasks/tracker.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t13-docs-trace-gap-review-f1.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Закріпити тестом скидання рядка стану завантаження при зміні форми (рев'ю F2)",
+      "layer": "tests",
+      "deps": [
+        "T6"
+      ],
+      "acs": [],
+      "dod": "`App.test.tsx`: після «Download SVG» підтвердження видно; вибір «Circle» очищає рядок стану; повторний вибір «Circle» після нового завантаження його не скидає. Тест падає, якщо скидання прибрати (перевірено мутацією).",
+      "files_hint": [
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/dot-shape/tasks/t14-tests-download-status-reset-on-shape.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Назва в картці форми з `--line-height-tight` (рев'ю F3)",
+      "layer": "ui",
+      "deps": [
+        "T5"
+      ],
+      "acs": [],
+      "dod": "`.name` у `DotShapeSettings.module.css` має `line-height: var(--line-height-tight)`; e2e перевіряє обчислену висоту рядка назви; піксельні й CLS e2e зелені.",
+      "files_hint": [
+        "src/features/dot-shape/DotShapeSettings.module.css",
+        "e2e/dot-shape-a11y.spec.ts"
+      ],
+      "file": "docs/features/dot-shape/tasks/t15-ui-card-name-line-height.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Відобразити реєстрацію нових компонентів у screens.md і оновити `updated_at` design-system (рев'ю F4)",
+      "layer": "docs",
+      "deps": [
+        "T5"
+      ],
+      "acs": [],
+      "dod": "`screens.md` «New components»: обидва рядки зареєстровані з посиланням на `docs/design-system.md:54`/`:55`; `docs/design-system.md` `updated_at: \"2026-12-12\"`.",
+      "files_hint": [
+        "docs/features/dot-shape/screens.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t16-docs-design-system-registration.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Рев'ю R1 (раунд 2): обернений `blocks` у T5/T6 і вузли T13–T16 у DAG `_epic.md`",
+      "layer": "docs",
+      "deps": [
+        "T5",
+        "T6"
+      ],
+      "acs": [],
+      "dod": "`blocks` кожного файлу задачі — точне обернення `deps` з `tasks.json` (T5 += T15, T16, T17; T6 += T13, T14, T17, T18, також у «Place in the sequence»); flowchart і таблиця задач `_epic.md` містять T13–T18. Без змін коду.",
+      "files_hint": [
+        "docs/features/dot-shape/tasks/t05-ui-dot-shape-settings.md",
+        "docs/features/dot-shape/tasks/t06-wiring-app-dot-shape-settings.md",
+        "docs/features/dot-shape/tasks/_epic.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t17-docs-blocks-inverse-review-r1.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Рев'ю R2 (раунд 2): прибрати `screens_states`/`trace_note` з T6 у `tasks.json` і оновити `dod` T6",
+      "layer": "docs",
+      "deps": [
+        "T6"
+      ],
+      "acs": [],
+      "dod": "Задачі в `tasks.json` мають лише поля контракту; `dod` T6 (JSON і markdown) каже, що AC-03/06/08 успадковані й доведені в T8/T10/T11. Таблиця станів у тілі T6 лишається. Без змін коду.",
+      "files_hint": [
+        "docs/features/dot-shape/tasks.json",
+        "docs/features/dot-shape/tasks/t06-wiring-app-dot-shape-settings.md"
+      ],
+      "file": "docs/features/dot-shape/tasks/t18-docs-tasks-json-contract-review-r2.md",
+      "status": "done"
+    }
+  ]
+}
