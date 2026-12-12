@@ -9,8 +9,8 @@ files_hint: ["src/app/App.test.tsx"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T14 — Закріпити тестом скидання рядка стану завантаження при зміні форми (рев'ю F2)

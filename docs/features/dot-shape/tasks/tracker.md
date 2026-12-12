@@ -21,7 +21,7 @@
 | T11 | e2e: потоки, приватність, CSP | tests | Fedichkin Denis | M | T6 | done | COMMIT |
 | T12 | e2e: latency форм | tests | Fedichkin Denis | S | T3, T6 | done | COMMIT |
 | T13 | Рев'ю F1: трасованість AC-03/05/06/08 | docs | Fedichkin Denis | XS | T6 | done | COMMIT |
-| T14 | Рев'ю F2: тест скидання статусу при зміні форми | tests | Fedichkin Denis | XS | T6 | todo | — |
+| T14 | Рев'ю F2: тест скидання статусу при зміні форми | tests | Fedichkin Denis | XS | T6 | done | COMMIT |
 | T15 | Рев'ю F3: `--line-height-tight` у назві картки | ui | Fedichkin Denis | XS | T5 | todo | — |
 | T16 | Рев'ю F4: реєстрація в design-system | docs | Fedichkin Denis | XS | T5 | todo | — |
 

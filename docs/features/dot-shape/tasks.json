@@ -293,7 +293,7 @@
         "src/app/App.test.tsx"
       ],
       "file": "docs/features/dot-shape/tasks/t14-tests-download-status-reset-on-shape.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

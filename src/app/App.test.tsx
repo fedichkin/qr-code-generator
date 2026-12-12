@@ -534,6 +534,25 @@ describe('App dot shape (dot-shape)', () => {
     expect(await blob.text()).toContain('shape-rendering="geometricPrecision"');
   });
 
+  it('clears the download confirmation on another shape, and keeps it on the same shape again', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(screen.getByRole('button', { name: 'Download SVG' }));
+    expect(screen.getByText('SVG download started.', { selector: 'p' })).toBeVisible();
+
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+
+    expect(screen.queryByText('SVG download started.', { selector: 'p' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Download SVG' }));
+    expect(screen.getByText('SVG download started.', { selector: 'p' })).toBeVisible();
+
+    await user.click(shapes().getByRole('radio', { name: 'Circle' }));
+
+    expect(screen.getByText('SVG download started.', { selector: 'p' })).toBeVisible();
+  });
+
   it('keeps the shape but clears the content on a back/forward restore (AC-09)', async () => {
     const user = userEvent.setup();
     render(<App />);
