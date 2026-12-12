@@ -9,8 +9,8 @@ files_hint: ["docs/features/dot-shape/screens.md", "docs/design-system.md"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T16 — Відобразити реєстрацію нових компонентів у screens.md і оновити `updated_at` design-system (рев'ю F4)

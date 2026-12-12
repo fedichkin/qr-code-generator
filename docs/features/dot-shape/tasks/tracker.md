@@ -23,7 +23,7 @@
 | T13 | Рев'ю F1: трасованість AC-03/05/06/08 | docs | Fedichkin Denis | XS | T6 | done | COMMIT |
 | T14 | Рев'ю F2: тест скидання статусу при зміні форми | tests | Fedichkin Denis | XS | T6 | done | COMMIT |
 | T15 | Рев'ю F3: `--line-height-tight` у назві картки | ui | Fedichkin Denis | XS | T5 | done | COMMIT |
-| T16 | Рев'ю F4: реєстрація в design-system | docs | Fedichkin Denis | XS | T5 | todo | — |
+| T16 | Рев'ю F4: реєстрація в design-system | docs | Fedichkin Denis | XS | T5 | done | COMMIT |
 
 **Total:** 16 tasks (T13–T16 — follow-up з рев'ю 2026-12-12), ~6,5 person-days (S ≈ 0,25–0,5 дня, M ≈ 0,5–1 день).
 
