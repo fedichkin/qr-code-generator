@@ -202,7 +202,7 @@
         "e2e/dot-shape-a11y.spec.ts"
       ],
       "file": "docs/features/dot-shape/tasks/t10-tests-e2e-phone-keyboard-a11y.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
