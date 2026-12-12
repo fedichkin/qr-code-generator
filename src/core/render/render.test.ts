@@ -231,6 +231,42 @@ describe('renderSvg', () => {
   });
 });
 
+describe('renderSvg anti-aliasing (dot-shape ADR-0003)', () => {
+  const code = encoded('https://example.com/anti-aliasing');
+
+  for (const shape of DOT_SHAPES) {
+    const smooth = shape !== 'square';
+
+    it(`${smooth ? 'smooths only the dot path' : 'keeps every path crisp'}: ${shape}`, () => {
+      const svg = renderSvg(code, { ...DEFAULT_STYLE, dotShape: shape });
+      const [dots, frames, pupils] = layers(svg);
+
+      expect(svg).toMatch(/^<svg [^>]*shape-rendering="crispEdges"/);
+      expect(dots!.attributes).toBe(
+        smooth ? 'fill="#000000" shape-rendering="geometricPrecision"' : 'fill="#000000"',
+      );
+      expect(frames!.attributes).toBe('fill="#000000"');
+      expect(pupils!.attributes).toBe('fill="#000000"');
+      expect(svg.match(/geometricPrecision/g) ?? []).toHaveLength(smooth ? 1 : 0);
+    });
+
+    it(`writes exactly two fill values, the module and background colours: ${shape}`, () => {
+      const style: StyleSettings = {
+        ...DEFAULT_STYLE,
+        dotShape: shape,
+        moduleColor: color('#2a1e16'),
+        backgroundColor: color('#fde8d7'),
+      };
+      const svg = renderSvg(code, style);
+
+      expect(new Set(svg.match(/fill="[^"]*"/g))).toEqual(
+        new Set(['fill="#2a1e16"', 'fill="#fde8d7"']),
+      );
+      expect(svg).not.toMatch(/style=/i);
+    });
+  }
+});
+
 describe('renderSvg with a declared size (ADR-0003)', () => {
   it('adds width and height in pixels and keeps the viewBox and the markup unchanged', () => {
     const real = encoded('https://example.com');

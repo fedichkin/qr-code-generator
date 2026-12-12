@@ -62,7 +62,9 @@ export function renderSvg(code: QrCode, style: StyleSettings, options: RenderOpt
   let svg =
     `<svg xmlns="http://www.w3.org/2000/svg"${size} viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">` +
     `<rect width="${n}" height="${n}" fill="${style.backgroundColor}"/>`;
-  if (dots) svg += `<path fill="${style.moduleColor}" d="${dots}"/>`;
+  // Only non-square dots are smoothed (dot-shape ADR-0003); squares and eyes inherit crispEdges.
+  const smooth = style.dotShape === 'square' ? '' : ' shape-rendering="geometricPrecision"';
+  if (dots) svg += `<path fill="${style.moduleColor}"${smooth} d="${dots}"/>`;
   if (frames) svg += `<path fill="${style.moduleColor}" d="${frames}"/>`;
   if (pupils) svg += `<path fill="${pupilColor}" d="${pupils}"/>`;
   return `${svg}</svg>`;
