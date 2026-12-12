@@ -19,6 +19,6 @@
 | T9 | e2e: декодер для кожної форми | tests | Fedichkin Denis | S | T3, T6 | done | COMMIT |
 | T10 | e2e: клавіатура, телефон, a11y, CLS | tests | Fedichkin Denis | M | T6 | done | COMMIT |
 | T11 | e2e: потоки, приватність, CSP | tests | Fedichkin Denis | M | T6 | done | COMMIT |
-| T12 | e2e: latency форм | tests | Fedichkin Denis | S | T3, T6 | todo | — |
+| T12 | e2e: latency форм | tests | Fedichkin Denis | S | T3, T6 | done | COMMIT |
 
 **Total:** 12 tasks, ~6 person-days (S ≈ 0,25–0,5 дня, M ≈ 0,5–1 день).

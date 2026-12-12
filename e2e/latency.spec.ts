@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { appendAsPaste, MAX_CONTENT_BYTES } from './support/content';
+import { shapeRadio, type ShapeName } from './support/dot-shape';
 
 /*
  * spec §6 NFR «Затримка»: p95 ≤ 100 ms from an input event to the next painted frame with the new
@@ -16,6 +17,9 @@ import { appendAsPaste, MAX_CONTENT_BYTES } from './support/content';
  * observer and wait for an idle period, keep only interactions that started inside the measured
  * window, and require entries for most keystrokes — otherwise a silent observer would make the
  * p95 a free 16 ms (review F7).
+ *
+ * dot-shape spec §6 «"Наживо" з неквадратною формою»: the typing budgets also hold with circle
+ * dots, so the typing tests run once per shape (Square, Circle).
  *
  * These tests run in their own Playwright project with one worker, after the parallel suite, so
  * other workers do not eat into the budget (review F6).
@@ -34,8 +38,10 @@ test('latency budgets get no retries, even on CI — a retry would hide a budget
   expect(test.info().project.retries).toBe(0);
 });
 
-async function openThrottled(page: Page) {
+async function openThrottled(page: Page, shape: ShapeName = 'Square') {
   await page.goto('./');
+  if (shape !== 'Square') await shapeRadio(page, shape).click();
+  await expect(shapeRadio(page, shape)).toBeChecked();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.evaluate((threshold) => {
@@ -105,52 +111,56 @@ function expectWithinBudget(result: { p95: number; reported: number }, keystroke
 
 const typing = (count: number) => Array.from({ length: count }, (_, i) => 'abcdefghij'[i % 10]!);
 
-test('p95 ≤ 100 ms for ≈ 20 characters (type/erase around a 20-character base)', async ({
-  page,
-}) => {
-  const field = await openThrottled(page);
-  await field.fill('https://example.dev/');
-  await field.press('End');
+for (const shape of ['Square', 'Circle'] as const) {
+  test(`p95 ≤ 100 ms for ≈ 20 characters (type/erase around a 20-character base): ${shape}`, async ({
+    page,
+  }) => {
+    const field = await openThrottled(page, shape);
+    await field.fill('https://example.dev/');
+    await field.press('End');
 
-  const keys = Array.from({ length: KEYSTROKES }, (_, i) => (i % 2 === 0 ? 'x' : 'Backspace'));
-  const result = await measure(page, keys);
+    const keys = Array.from({ length: KEYSTROKES }, (_, i) => (i % 2 === 0 ? 'x' : 'Backspace'));
+    const result = await measure(page, keys);
 
-  console.log(
-    `latency p95 ≈20 chars: ${result.p95.toFixed(1)} ms (${result.reported}/${KEYSTROKES} reported)`,
-  );
-  await expect(page.getByRole('img', { name: 'QR code for your text' })).toBeVisible();
-  expectWithinBudget(result, KEYSTROKES);
-});
+    console.log(
+      `latency p95 ≈20 chars, ${shape}: ${result.p95.toFixed(1)} ms (${result.reported}/${KEYSTROKES} reported)`,
+    );
+    await expect(page.getByRole('img', { name: 'QR code for your text' })).toBeVisible();
+    expectWithinBudget(result, KEYSTROKES);
+  });
 
-test('p95 ≤ 100 ms for ≈ 500 characters', async ({ page }) => {
-  const field = await openThrottled(page);
-  await field.fill('w'.repeat(500 - KEYSTROKES));
-  await field.press('End');
+  test(`p95 ≤ 100 ms for ≈ 500 characters: ${shape}`, async ({ page }) => {
+    const field = await openThrottled(page, shape);
+    await field.fill('w'.repeat(500 - KEYSTROKES));
+    await field.press('End');
 
-  const result = await measure(page, typing(KEYSTROKES));
+    const result = await measure(page, typing(KEYSTROKES));
 
-  console.log(
-    `latency p95 ≈500 chars: ${result.p95.toFixed(1)} ms (${result.reported}/${KEYSTROKES} reported)`,
-  );
-  await expect(field).toHaveValue(/^w{450}[a-j]{50}$/);
-  await expect(page.getByRole('img', { name: 'QR code for your text' })).toBeVisible();
-  expectWithinBudget(result, KEYSTROKES);
-});
+    console.log(
+      `latency p95 ≈500 chars, ${shape}: ${result.p95.toFixed(1)} ms (${result.reported}/${KEYSTROKES} reported)`,
+    );
+    await expect(field).toHaveValue(/^w{450}[a-j]{50}$/);
+    await expect(page.getByRole('img', { name: 'QR code for your text' })).toBeVisible();
+    expectWithinBudget(result, KEYSTROKES);
+  });
 
-test('p95 ≤ 100 ms just below the capacity limit (typing up to 504 bytes)', async ({ page }) => {
-  const field = await openThrottled(page);
-  await field.fill('w'.repeat(MAX_CONTENT_BYTES - KEYSTROKES));
-  await field.press('End');
+  test(`p95 ≤ 100 ms just below the capacity limit (typing up to 504 bytes): ${shape}`, async ({
+    page,
+  }) => {
+    const field = await openThrottled(page, shape);
+    await field.fill('w'.repeat(MAX_CONTENT_BYTES - KEYSTROKES));
+    await field.press('End');
 
-  const result = await measure(page, typing(KEYSTROKES));
+    const result = await measure(page, typing(KEYSTROKES));
 
-  console.log(
-    `latency p95 ${MAX_CONTENT_BYTES} bytes: ${result.p95.toFixed(1)} ms (${result.reported}/${KEYSTROKES} reported)`,
-  );
-  expect(await field.inputValue()).toHaveLength(MAX_CONTENT_BYTES);
-  await expect(page.getByRole('img', { name: 'QR code for your text' })).toBeVisible();
-  expectWithinBudget(result, KEYSTROKES);
-});
+    console.log(
+      `latency p95 ${MAX_CONTENT_BYTES} bytes, ${shape}: ${result.p95.toFixed(1)} ms (${result.reported}/${KEYSTROKES} reported)`,
+    );
+    expect(await field.inputValue()).toHaveLength(MAX_CONTENT_BYTES);
+    await expect(page.getByRole('img', { name: 'QR code for your text' })).toBeVisible();
+    expectWithinBudget(result, KEYSTROKES);
+  });
+}
 
 const MEGABYTE = 1024 * 1024;
 

@@ -242,7 +242,7 @@
         "e2e/colors-latency.spec.ts"
       ],
       "file": "docs/features/dot-shape/tasks/t12-tests-e2e-shape-latency.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }
