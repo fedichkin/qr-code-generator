@@ -16,7 +16,7 @@
 | T6 | Підключення в `App` + зона в роадмапі | wiring | Fedichkin Denis | S | T5 | done | COMMIT |
 | T7 | Піксельний харнес і еталон квадрата | tests | Fedichkin Denis | M | — | done | COMMIT |
 | T8 | e2e: точність файлів для кожної форми | tests | Fedichkin Denis | M | T3, T6 | done | COMMIT |
-| T9 | e2e: декодер для кожної форми | tests | Fedichkin Denis | S | T3, T6 | todo | — |
+| T9 | e2e: декодер для кожної форми | tests | Fedichkin Denis | S | T3, T6 | done | COMMIT |
 | T10 | e2e: клавіатура, телефон, a11y, CLS | tests | Fedichkin Denis | M | T6 | todo | — |
 | T11 | e2e: потоки, приватність, CSP | tests | Fedichkin Denis | M | T6 | todo | — |
 | T12 | e2e: latency форм | tests | Fedichkin Denis | S | T3, T6 | todo | — |

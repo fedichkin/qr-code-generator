@@ -184,7 +184,7 @@
         "e2e/dot-shape-decode.spec.ts"
       ],
       "file": "docs/features/dot-shape/tasks/t09-tests-e2e-decode-per-shape.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",
