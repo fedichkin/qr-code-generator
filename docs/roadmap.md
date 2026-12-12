@@ -22,7 +22,7 @@ updated_at: "2026-12-09"
 | 2 | Живий QR з тексту / посилання — поле введення + прев'ю, що перемальовується при кожній зміні (квадратні модулі) ([`live-qr-preview`](features/live-qr-preview/)) | `idea-brief.md` §1 Raw idea, §7 Recommendation | M | shipped |
 | 3 | Завантаження QR у SVG і PNG ([`download-qr`](features/download-qr/)) | `idea-brief.md` §1 Raw idea | S | shipped |
 | 4 | Кольори QR — колір модулів і колір фону: зразки, довільний колір, «скинути» й «поміняти місцями»; однакові кольори не застосовуються ([`qr-colors`](features/qr-colors/)) | `idea-brief.md` §1 Raw idea, §8 Open questions | S | shipped |
-| 5 | Форма крапок — квадрат, заокруглений квадрат і коло для всіх модулів поза кутовими очима; у наборі лише форми, підтверджені скануванням телефонами ([`dot-shape`](features/dot-shape/)) | `idea-brief.md` §1 Raw idea, §6 Risks | S | spec'd |
+| 5 | Форма крапок — квадрат, заокруглений квадрат і коло для всіх модулів поза кутовими очима; у наборі лише форми, підтверджені скануванням телефонами ([`dot-shape`](features/dot-shape/)) | `idea-brief.md` §1 Raw idea, §6 Risks | S | building |
 | 6 | Кутові «очі» — форма рамки + форма й колір зіниці (`eye-style`) | `idea-brief.md` §1 Raw idea, §5 Out of scope | S | idea |
 | 7 | М'яке попередження про читабельність — контраст / інверсія, завантаження не блокує (`readability-warning`) | `idea-brief.md` §6 Risks | S | idea |
 
