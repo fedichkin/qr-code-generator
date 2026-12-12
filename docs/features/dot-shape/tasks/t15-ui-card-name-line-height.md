@@ -9,8 +9,8 @@ files_hint: ["src/features/dot-shape/DotShapeSettings.module.css", "e2e/dot-shap
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Назва в картці форми з `--line-height-tight` (рев'ю F3)

@@ -140,6 +140,37 @@ test.describe('AC-07: keyboard and screen reader', () => {
   });
 });
 
+test.describe('screens.md card typography', () => {
+  test('every shape name is set in --line-height-tight', async ({ page }) => {
+    await page.goto('./');
+
+    const names = await group(page)
+      .locator('label')
+      .evaluateAll((labels) => {
+        const tight = Number(
+          getComputedStyle(document.documentElement).getPropertyValue('--line-height-tight'),
+        );
+        return labels.map((label) => {
+          const name = [...label.querySelectorAll('span:not([data-check])')].find(
+            (span) => span.children.length === 0 && span.textContent?.trim(),
+          )!;
+          const style = getComputedStyle(name);
+          return {
+            text: name.textContent,
+            ratio: parseFloat(style.lineHeight) / parseFloat(style.fontSize),
+            tight,
+          };
+        });
+      });
+
+    expect(names.map(({ text }) => text)).toEqual([...SHAPES]);
+    for (const { ratio, tight } of names) {
+      expect(tight).toBeGreaterThan(0);
+      expect(ratio).toBeCloseTo(tight, 2);
+    }
+  });
+});
+
 test.describe('AC-07: axe', () => {
   for (const [state, reach] of [
     ['default', async () => {}],

@@ -58,6 +58,7 @@
 .name {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
   color: var(--color-text);
   white-space: nowrap;
 }

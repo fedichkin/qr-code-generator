@@ -309,7 +309,7 @@
         "e2e/dot-shape-a11y.spec.ts"
       ],
       "file": "docs/features/dot-shape/tasks/t15-ui-card-name-line-height.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",
