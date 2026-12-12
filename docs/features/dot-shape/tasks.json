@@ -222,7 +222,7 @@
         "e2e/dot-shape-privacy.spec.ts"
       ],
       "file": "docs/features/dot-shape/tasks/t11-tests-e2e-flows-privacy-csp.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
