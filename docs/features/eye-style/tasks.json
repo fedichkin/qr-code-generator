@@ -102,7 +102,7 @@
         "src/features/colors/ColorField.test.tsx"
       ],
       "file": "docs/features/eye-style/tasks/t05-ui-color-field-follow-option.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

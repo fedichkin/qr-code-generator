@@ -21,6 +21,21 @@ export interface ColorFieldProps {
   readonly onDraftChange: (text: string) => void;
   /** Finishes typing; `explicit` is an Enter, which retries a text that was refused before. */
   readonly onCommit: (explicit?: boolean) => void;
+  /**
+   * An optional first option of the swatch group that follows another color (eye-style SCR-01:
+   * "Same as module color"). While `selected`, no swatch is checked and the hex field and the
+   * picker show `color`, changing with it.
+   */
+  readonly follow?: FollowOption;
+}
+
+export interface FollowOption {
+  readonly label: string;
+  /** The followed color, shown in the option's circle whether or not it is chosen. */
+  readonly color: HexColor;
+  readonly selected: boolean;
+  /** Also called when the option is chosen again: the parent then discards typed text. */
+  readonly onSelect: () => void;
 }
 
 /**
@@ -41,21 +56,24 @@ export function ColorField({
   onPickerChange,
   onDraftChange,
   onCommit,
+  follow,
 }: ColorFieldProps) {
   const name = useId();
   const fieldId = useId();
   const slotId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
   const pickerRef = useRef<HTMLInputElement>(null);
-  const checked = matchingSwatch(swatches, applied);
+  const following = follow?.selected === true;
+  const shown = following ? follow.color : applied;
+  const checked = following ? null : matchingSwatch(swatches, shown);
 
   const isOwnCommitPressed = useCommitOnOutsidePointer(fieldRef, draft !== null, () => onCommit());
 
   // The picker is uncontrolled (sad §11 R5): a silently skipped color mid-drag must not fight the
   // native panel. After every render it shows the applied color — also after a refused `change`.
   useEffect(() => {
-    if (pickerRef.current && pickerRef.current.value !== applied) {
-      pickerRef.current.value = applied;
+    if (pickerRef.current && pickerRef.current.value !== shown) {
+      pickerRef.current.value = shown;
     }
   });
 
@@ -76,6 +94,34 @@ export function ColorField({
     <fieldset className={styles.root}>
       <legend className={styles.legend}>{legend}</legend>
       <div className={styles.swatches}>
+        {follow && (
+          <div className={`${styles.cell} ${styles.followCell}`}>
+            <input
+              id={`${name}-follow`}
+              className={styles.radio}
+              type="radio"
+              name={name}
+              value="follow"
+              checked={following}
+              onChange={follow.onSelect}
+              // A checked radio fires no `change`: choosing it again still discards typed text.
+              onClick={following ? follow.onSelect : undefined}
+            />
+            <label
+              htmlFor={`${name}-follow`}
+              className={styles.follow}
+              style={{ '--swatch': follow.color } as CSSProperties}
+            >
+              <span className={styles.followDot} aria-hidden="true" />
+              <span className={styles.followName}>{follow.label}</span>
+              {following && (
+                <span className={styles.followCheck} aria-hidden="true" data-check>
+                  ✓
+                </span>
+              )}
+            </label>
+          </div>
+        )}
         {swatches.map((swatch) => {
           const id = `${name}-${swatch.color.slice(1)}`;
           const isChecked = checked?.color === swatch.color;
@@ -115,7 +161,7 @@ export function ColorField({
           className={styles.picker}
           type="color"
           aria-label={pickerLabel}
-          defaultValue={applied}
+          defaultValue={shown}
           onChange={(event) => onPickerInput(event.target.value)}
         />
         <div className={styles.hex}>
@@ -132,7 +178,7 @@ export function ColorField({
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
-            value={draft ?? applied}
+            value={draft ?? shown}
             aria-describedby={slotId}
             aria-invalid={message === 'invalid-hex' ? true : undefined}
             onChange={(event) => onDraftChange(event.target.value)}

@@ -80,6 +80,67 @@
   outline-offset: 2px;
 }
 
+/* "Same as module color" (eye-style SCR-01): a card over the whole first row of the grid. */
+.followCell {
+  grid-column: 1 / -1;
+}
+
+.follow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--space-7);
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-swatch-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.followDot {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  background-color: var(--swatch);
+  border: 1px solid var(--color-swatch-border);
+  border-radius: var(--radius-pill);
+}
+
+.followName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.followCheck {
+  flex: none;
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .radio:hover:not(:checked) + .follow {
+    border-color: var(--color-text-muted);
+  }
+}
+
+/* A 3 px look without changing the card's box (CLS = 0): a 2 px inset shadow over the 1 px border. */
+.radio:checked + .follow {
+  border-color: var(--color-text);
+  box-shadow: inset 0 0 0 2px var(--color-text);
+}
+
+.radio:focus-visible + .follow {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
 .row {
   display: flex;
   align-items: flex-end;
