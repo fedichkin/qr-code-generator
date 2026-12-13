@@ -23,11 +23,13 @@ const SURFACES: readonly Surface[] = ['dpr2', 'dpr3', 'png', 'svg'];
 
 /**
  * The 14 checks jsQR does not read, in six combinations (T11 block, review-2026-12-13 F1, R2-2;
- * T25 found the Circle × Square × Circle SVG miss the combined file test hid behind its PNG miss). Only those checks are skipped; the other checks of the same combinations run. They wait
- * for the owner's phone scans (spec §8): after successful scans exactly these 14 checks return
- * to the matrix as `test.fail()` linked to the changelog entry (a `test.fail()` on a check that
- * passes is itself a failure); otherwise the guilty shape leaves the set. Never fixed here by
- * changing the decoder (spec §6).
+ * T25 found the Circle × Square × Circle SVG miss that the combined file test hid behind its PNG
+ * miss). Every check is still generated; these 14 call `test.skip` in `skipKnownMiss`, so the
+ * report lists them as skipped, and the other checks of the same combinations run. They wait for
+ * the owner's phone scans (spec §8): after successful scans `test.skip` there becomes `test.fail`
+ * with the changelog entry as the reason (a `test.fail()` on a check that passes is itself a
+ * failure); otherwise the guilty shape leaves the set. Never fixed here by changing the decoder
+ * (spec §6).
  */
 const KNOWN_MISSES: readonly { combination: Combination; surfaces: readonly Surface[] }[] = [
   { combination: ['Square', 'Circle', 'Square'], surfaces: ['dpr3'] },
@@ -49,9 +51,12 @@ const ALL_COMBINATIONS: readonly Combination[] = EYE_SHAPES.flatMap((frame) =>
   EYE_SHAPES.flatMap((pupil) => SHAPES.map((dots): Combination => [frame, pupil, dots])),
 );
 
-/** The combinations checked on one surface. */
-const combinationsFor = (surface: Surface): readonly Combination[] =>
-  ALL_COMBINATIONS.filter((combination) => !isKnownMiss(combination, surface));
+/** Skips a known-miss check from inside its test, so the report counts it as skipped. */
+const skipKnownMiss = (combination: Combination, surface: Surface) =>
+  test.skip(
+    isKnownMiss(combination, surface),
+    'F1 / T11: jsQR miss, awaiting phone scans (eye-style spec §8)',
+  );
 
 const label = ([frame, pupil, dots]: Combination) =>
   `${frame} frame × ${pupil} pupil × ${dots} dots`;
@@ -64,22 +69,23 @@ test('the matrix skips only the 14 known-miss checks of six combinations: 108 �
   expect(SURFACES).toEqual(['dpr2', 'dpr3', 'png', 'svg']);
   expect(ALL_COMBINATIONS).toHaveLength(27);
   expect(KNOWN_MISSES).toHaveLength(6);
-  const skipped = SURFACES.flatMap((surface) =>
-    ALL_COMBINATIONS.filter((combination) => isKnownMiss(combination, surface)),
+  const checks = SURFACES.flatMap((surface) =>
+    ALL_COMBINATIONS.map((combination) => isKnownMiss(combination, surface)),
   );
-  expect(skipped).toHaveLength(14);
-  expect(SURFACES.flatMap(combinationsFor)).toHaveLength(27 * 4 - 14);
+  expect(checks).toHaveLength(108);
+  expect(checks.filter(Boolean)).toHaveLength(14);
 });
 
 for (const deviceScaleFactor of [2, 3]) {
   test.describe(`phone preview (375×667, DPR ${deviceScaleFactor}, 14rem square)`, () => {
     test.use({ viewport: { width: 375, height: 667 }, deviceScaleFactor });
 
-    for (const combination of combinationsFor(deviceScaleFactor === 2 ? 'dpr2' : 'dpr3')) {
+    for (const combination of ALL_COMBINATIONS) {
       const [frame, pupil, dots] = combination;
       test(`AC-09: ${label(combination)} × 504 bytes decodes from the preview character for character`, async ({
         page,
       }) => {
+        skipKnownMiss(combination, deviceScaleFactor === 2 ? 'dpr2' : 'dpr3');
         await page.goto('./');
         await showCurrent(page, MAX_LENGTH);
         await chooseShape(page, dots);
@@ -96,11 +102,12 @@ for (const deviceScaleFactor of [2, 3]) {
 }
 
 for (const format of ['PNG', 'SVG'] as const) {
-  for (const combination of combinationsFor(format === 'PNG' ? 'png' : 'svg')) {
+  for (const combination of ALL_COMBINATIONS) {
     const [frame, pupil, dots] = combination;
     test(`AC-09: ${label(combination)} × 504 bytes decodes from the downloaded ${format}`, async ({
       page,
     }) => {
+      skipKnownMiss(combination, format === 'PNG' ? 'png' : 'svg');
       await page.goto('./');
       await showCurrent(page, MAX_LENGTH);
       await chooseShape(page, dots);

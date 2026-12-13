@@ -33,6 +33,6 @@
 | T23 | Вести `KNOWN_MISSES` за парою «поєднання × поверхня», щоб 5 зелених перевірок 6 поєднань запускались, і уточнити план `test.fail()` у spec §8 (рев'ю R2-2) | tests | Fedichkin Denis | S | T18 | done | COMMIT |
 | T24 | Виправити застарілі тексти про обсяг декодування: заголовок `e2e/eye-style-decode.spec.ts` і блок T11 (рев'ю R2-3) | docs | Fedichkin Denis | XS | T23 | done | COMMIT |
 | T25 | Розділити поверхню `files` на `png` і `svg` в `e2e/eye-style-decode.spec.ts`, щоб 2 зелені декодування PNG відомих провалів запускались (рев'ю R3-1) | tests | Fedichkin Denis | XS | T23 | done | COMMIT |
-| T26 | Створювати всі 108 тестів декодування і пропускати 14 відомих провалів через `test.skip(...)` усередині тесту, щоб звіт показував «14 skipped» (рев'ю R3-2) | tests | Fedichkin Denis | XS | T25 | todo | — |
+| T26 | Створювати всі 108 тестів декодування і пропускати 14 відомих провалів через `test.skip(...)` усередині тесту, щоб звіт показував «14 skipped» (рев'ю R3-2) | tests | Fedichkin Denis | XS | T25 | done | COMMIT |
 
 **Total:** 26 tasks (T17–T21 — follow-up з рев'ю 2026-12-13, T22–T24 — раунд 2, T25–T26 — раунд 3), ~8 person-days.
