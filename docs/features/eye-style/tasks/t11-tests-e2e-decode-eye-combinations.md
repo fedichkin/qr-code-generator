@@ -9,8 +9,8 @@ files_hint: ["e2e/eye-style-decode.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "blocked"
+step: "GATE — jsQR misses 5 of 27 combinations (13 tests); owner decision + phone scans (AC-09)"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
@@ -98,3 +98,24 @@ Internal — no API surface.
 - [ ] `e2e/eye-style-decode.spec.ts` декодує кожне з 27 поєднань × найдовший вміст із прев'ю 375×667 при DPR 2 і 3 і з обох файлів правилом «як камерою» `decodeLikeCamera`; поєднання, що не декодується, не «лагодиться» зміною декодера — задача зупиняється з `blocked` і рішенням власника (ручні сканування + `test.fail()` з посиланням на changelog).
 - [ ] every Hard Rule inlined above still holds (чисте ядро без React/DOM, фіча не імпортує фічу, лише токени, без `style=`)
 - [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` clean; `pnpm build` + `pnpm test:e2e` clean
+
+## Blocked — 2026-12-13
+
+`implement` написав `e2e/eye-style-decode.spec.ts` (27 поєднань × прев'ю DPR 2 і 3 + обидва файли =
+81 перевірка + перевірка вмісту). Декодер CI (`jsQR`, `decodePreview` / `decodeLikeCamera`) не
+читає 5 поєднань у 13 перевірках; решта 69 зелені. Декодер не змінювали (DoD).
+
+| Рамка × зіниця | Крапки | Не декодується |
+|---|---|---|
+| Square × Circle | Square | прев'ю DPR 3 |
+| Square × Circle | Rounded | прев'ю DPR 2 і 3, SVG |
+| Square × Circle | Circle | прев'ю DPR 2 і 3, SVG |
+| Rounded × Circle | Circle | прев'ю DPR 2 і 3 |
+| Circle × Square | Rounded | прев'ю DPR 3 |
+| Circle × Square | Circle | прев'ю DPR 2 і 3, PNG |
+
+Спільне: рамка й зіниця різної кривини; Circle × Circle і однакові пари декодуються всюди.
+Наступний крок — рішення власника за ручними скануваннями телефонами (AC-09): або поєднання
+лишаються і їхні перевірки отримують `test.fail()` з посиланням на запис у changelog, або форму
+прибирають з набору (sad §8 «Набори форм очей і межа довіри»). Специфікацію не закомічено, бо вона
+червона; задача лишається `blocked`, інші задачі від неї не залежать.

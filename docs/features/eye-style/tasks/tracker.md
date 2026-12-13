@@ -18,7 +18,7 @@
 | T8 | Підключити `EyeShapeSettings` в області `settings` `App` під `DotShapeSettings` | wiring | Fedichkin Denis | S | T2, T6, T7 | done | COMMIT |
 | T9 | e2e-харнес: контрольні точки очей, суміш із третім кольором, модулі ока поза порівнянням матриць, еталони квадратних очей для трьох форм крапок | tests | Fedichkin Denis | M | — | done | COMMIT |
 | T10 | e2e: файли й прев'ю для 9 поєднань очей × 3 пари кольорів — контрольні точки, три/два значення `fill`, допуск суміші, квадратні очі піксель у піксель | tests | Fedichkin Denis | M | T8, T9 | done | COMMIT |
-| T11 | e2e-декодер, параметризований 27 поєднаннями (рамка × зіниця × крапки): 504 байти з прев'ю телефона при DPR 2 і 3 і з обох файлів | tests | Fedichkin Denis | M | T8, T9 | todo | — |
+| T11 | e2e-декодер, параметризований 27 поєднаннями (рамка × зіниця × крапки): 504 байти з прев'ю телефона при DPR 2 і 3 і з обох файлів | tests | Fedichkin Denis | M | T8, T9 | blocked | GATE — jsQR misses 5 of 27 combinations (13 tests); owner decision + phone scans (AC-09) |
 | T12 | e2e: потоки кольору зіниці (follow, власний, `pupil-background`, формат), Swap / Reset із зіницею, незавершений hex перед зміною форми, задовгий вміст | tests | Fedichkin Denis | M | T8 | todo | — |
 | T13 | e2e: клавіатура (Tab, стрілки, пробіл), axe, телефонні в'юпорти 360×640 / 390×844, ціль дотику ≥ 44×44, CLS = 0; контраст токенів мініатюр | tests | Fedichkin Denis | M | T8 | todo | — |
 | T14 | e2e: налаштування очей не пишуться в адресу / сховище / мережу, перезавантаження дає квадрати й «Same as module color», bfcache зберігає їх, 0 порушень CSP | tests | Fedichkin Denis | S | T8 | todo | — |

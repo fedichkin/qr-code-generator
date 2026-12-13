@@ -232,7 +232,7 @@
         "e2e/eye-style-decode.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combinations.md",
-      "status": "todo"
+      "status": "blocked"
     },
     {
       "id": "T12",
