@@ -64,7 +64,7 @@
         "src/features/colors/ColorSettings.tsx"
       ],
       "file": "docs/features/eye-style/tasks/t03-domain-colors-pupil-invariants.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

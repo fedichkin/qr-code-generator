@@ -1,15 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STYLE, type HexColor, type StyleSettings } from '../style';
-import { SAME_COLORS, applyColor, resetColors, swapColors } from './index';
+import {
+  PUPIL_BACKGROUND,
+  SAME_COLORS,
+  applyColor,
+  followModuleColor,
+  resetColors,
+  swapColors,
+} from './index';
 
 const c = (value: string) => value as HexColor;
 
-function style(moduleColor: string, backgroundColor: string): StyleSettings {
+function style(
+  moduleColor: string,
+  backgroundColor: string,
+  eyePupilColor: string | null = null,
+): StyleSettings {
   return Object.freeze({
     ...DEFAULT_STYLE,
     moduleColor: c(moduleColor),
     backgroundColor: c(backgroundColor),
+    eyePupilColor: eyePupilColor === null ? null : c(eyePupilColor),
   });
+}
+
+function refusal(result: ReturnType<typeof applyColor>): string | null {
+  return result.ok ? null : result.error.code;
 }
 
 describe('applyColor', () => {
@@ -94,5 +110,134 @@ describe('resetColors', () => {
 
   it('returns the standard pair when the colors are already standard', () => {
     expect(resetColors(DEFAULT_STYLE)).toEqual(DEFAULT_STYLE);
+  });
+
+  it('returns a custom pupil to "same as module color" and keeps every shape', () => {
+    const before = Object.freeze({
+      ...style('#2a1e16', '#fcd5b5', '#c8553d'),
+      dotShape: 'circle',
+      eyeFrameShape: 'rounded',
+      eyePupilShape: 'circle',
+    } as const);
+
+    expect(resetColors(before)).toEqual({
+      ...before,
+      moduleColor: '#000000',
+      backgroundColor: '#ffffff',
+      eyePupilColor: null,
+    });
+  });
+});
+
+describe('applyColor — pupil invariant (AC-04)', () => {
+  it('applies a custom pupil color that differs from the background', () => {
+    const before = style('#000000', '#ffffff');
+    expect(applyColor(before, 'pupil', c('#c8553d'))).toEqual({
+      ok: true,
+      value: { ...before, eyePupilColor: '#c8553d' },
+    });
+  });
+
+  it('applies a custom pupil color equal to the module color — it stays custom', () => {
+    const before = style('#000000', '#ffffff');
+    expect(applyColor(before, 'pupil', c('#000000'))).toEqual({
+      ok: true,
+      value: { ...before, eyePupilColor: '#000000' },
+    });
+  });
+
+  it.each(['#ffffff', '#FFFFFF'])(
+    'refuses pupil ← %s equal to the background, ignoring case',
+    (color) => {
+      const result = applyColor(style('#000000', '#ffffff', '#c8553d'), 'pupil', c(color));
+      expect(refusal(result)).toBe(PUPIL_BACKGROUND);
+      expect(result.ok || result.error.message).toBe(
+        'The pupil color and the background color must differ.',
+      );
+    },
+  );
+
+  it.each(['#c8553d', '#C8553D'])(
+    'refuses background ← %s equal to the custom pupil, ignoring case',
+    (color) => {
+      expect(
+        refusal(applyColor(style('#000000', '#ffffff', '#c8553d'), 'background', c(color))),
+      ).toBe(PUPIL_BACKGROUND);
+    },
+  );
+
+  it('reports only same-colors when a background breaks both invariants', () => {
+    const before = style('#2a1e16', '#ffffff', '#2a1e16');
+    expect(refusal(applyColor(before, 'background', c('#2A1E16')))).toBe(SAME_COLORS);
+  });
+
+  it('does not check the pupil invariant while the pupil follows the module color', () => {
+    expect(refusal(applyColor(style('#2a1e16', '#ffffff'), 'background', c('#2a1e16')))).toBe(
+      SAME_COLORS,
+    );
+    expect(refusal(applyColor(style('#2a1e16', '#ffffff'), 'background', c('#c8553d')))).toBeNull();
+  });
+
+  it('lets a module color change leave a custom pupil as it is, even when they become equal', () => {
+    const before = style('#000000', '#ffffff', '#c8553d');
+    expect(applyColor(before, 'module', c('#c8553d'))).toEqual({
+      ok: true,
+      value: { ...before, moduleColor: '#c8553d' },
+    });
+  });
+
+  it('does not mutate the input style', () => {
+    const before = style('#000000', '#ffffff');
+    applyColor(before, 'pupil', c('#123456'));
+    expect(before.eyePupilColor).toBeNull();
+  });
+});
+
+describe('followModuleColor', () => {
+  it('returns the pupil to "same as module color" and keeps everything else', () => {
+    const before = style('#2a1e16', '#fcd5b5', '#c8553d');
+    expect(followModuleColor(before)).toEqual({ ...before, eyePupilColor: null });
+  });
+
+  it('keeps a following pupil following', () => {
+    expect(followModuleColor(DEFAULT_STYLE)).toEqual(DEFAULT_STYLE);
+  });
+});
+
+describe('swapColors — pupil rules (AC-06)', () => {
+  it('keeps a following pupil following, so it takes the new module color', () => {
+    expect(swapColors(style('#000000', '#ffffff')).eyePupilColor).toBeNull();
+  });
+
+  it('keeps a custom pupil that differs from the old module color', () => {
+    expect(swapColors(style('#000000', '#ffffff', '#c8553d'))).toEqual(
+      style('#ffffff', '#000000', '#c8553d'),
+    );
+  });
+
+  it('returns a custom pupil equal to the old module color to following, without blocking', () => {
+    expect(swapColors(style('#000000', '#ffffff', '#000000'))).toEqual(
+      style('#ffffff', '#000000', null),
+    );
+    expect(swapColors(style('#2A1E16', '#ffffff', '#2a1e16')).eyePupilColor).toBeNull();
+  });
+
+  it('looks as before after a double swap that sent the pupil back to following', () => {
+    const before = style('#000000', '#ffffff', '#000000');
+    const twice = swapColors(swapColors(before));
+
+    expect(twice).toEqual(style('#000000', '#ffffff', null));
+    // The drawn pupil color is the same as before the swaps — the pupil now follows the modules.
+    expect(twice.eyePupilColor ?? twice.moduleColor).toBe(before.eyePupilColor);
+  });
+
+  it('never leaves the pupil equal to the new background', () => {
+    for (const pupil of [null, '#000000', '#c8553d', '#ffffff'] as const) {
+      if (pupil === '#ffffff') continue; // the invariant forbids this input
+      const after = swapColors(style('#000000', '#ffffff', pupil));
+      expect((after.eyePupilColor ?? after.moduleColor).toLowerCase()).not.toBe(
+        after.backgroundColor.toLowerCase(),
+      );
+    }
   });
 });

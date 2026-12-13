@@ -25,6 +25,9 @@ export const MODULE_SWATCHES: readonly Swatch[] = Object.freeze([
   swatch('Plum', '#4b2a4f'),
 ]);
 
+/** The module swatches without Black (eye-style ADR-0002): a pupil that stands out from the modules. */
+export const PUPIL_SWATCHES: readonly Swatch[] = Object.freeze(MODULE_SWATCHES.slice(1));
+
 export const BACKGROUND_SWATCHES: readonly Swatch[] = Object.freeze([
   swatch('White', '#ffffff'),
   swatch('Cream', '#fff6dc'),

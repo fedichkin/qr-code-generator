@@ -31,11 +31,13 @@ interface FieldState {
   readonly messageKey: number;
 }
 
-type Fields = Readonly<Record<ColorTarget, FieldState>>;
+/** The two fields this block shows today; the pupil field arrives with eye-style T6. */
+type PairTarget = Exclude<ColorTarget, 'pupil'>;
+type Fields = Readonly<Record<PairTarget, FieldState>>;
 type Source = 'typed' | 'swatch' | 'picker';
 
 const CLEAN: FieldState = { draft: null, settled: false, message: null, messageKey: 0 };
-const TARGETS: readonly ColorTarget[] = ['module', 'background'];
+const TARGETS: readonly PairTarget[] = ['module', 'background'];
 const COLOR = { module: 'moduleColor', background: 'backgroundColor' } as const;
 
 const GROUP = {
@@ -63,7 +65,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
 
   /** Applies `color` to `target`; returns the new style, or `null` when it was refused. */
   function tryApply(
-    target: ColorTarget,
+    target: PairTarget,
     color: HexColor,
     source: Source,
     base: StyleSettings = style,
@@ -102,7 +104,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
    * since (AC-02), and AC-05 only forbids applying it on its own.
    */
   function commitDraft(
-    target: ColorTarget,
+    target: PairTarget,
     base: StyleSettings = style,
     explicit = false,
   ): StyleSettings | null {
@@ -147,14 +149,14 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   }
 
   /** A drag in the system picker: a matching color is skipped silently (AC-05). */
-  function pickerInput(target: ColorTarget, value: string) {
+  function pickerInput(target: PairTarget, value: string) {
     const parsed = parseHexColor(value);
     if (parsed.ok && applyColor(style, target, parsed.value).ok) {
       tryApply(target, parsed.value, 'picker');
     }
   }
 
-  function pickerChange(target: ColorTarget, value: string) {
+  function pickerChange(target: PairTarget, value: string) {
     const parsed = parseHexColor(value);
     if (parsed.ok) tryApply(target, parsed.value, 'picker');
   }
