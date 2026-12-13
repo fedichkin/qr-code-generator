@@ -9,8 +9,8 @@ files_hint: ["e2e/eye-style-decode.spec.ts", "docs/features/eye-style/tasks/t11-
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "XS"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T24 — Виправити застарілі тексти про обсяг декодування: заголовок `e2e/eye-style-decode.spec.ts` і блок T11 (рев'ю R2-3)

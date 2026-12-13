@@ -8,8 +8,8 @@ import { EYE_SHAPES, chooseEyes, type EyeShapeName } from './support/eyes';
 /*
  * eye-style spec §6 «Декодування в CI» — the automated stand-in for AC-09 / AC-10 in CI (§7): every
  * frame × pupil × dot shape × the longest content decodes from the phone-sized preview at DPR 2
- * and 3 and from both files, with the same camera-like rule as dot-shape (the decoder is never
- * loosened). Phone camera scans stay a manual ship check.
+ * and 3 and from both files, except the checks listed in `KNOWN_MISSES`, with the same camera-like
+ * rule as dot-shape (the decoder is never loosened). Phone camera scans stay a manual ship check.
  */
 
 const MAX_LENGTH = 'ж'.repeat(MAX_CONTENT_BYTES / 2); // 2 bytes each: exactly the limit
