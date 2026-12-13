@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { shapeRadio, type ShapeName } from './support/dot-shape';
+import { chooseEyes } from './support/eyes';
 
 /*
  * dot-shape spec §6 «Час від вибору форми крапок до оновленого прев'ю, p95» (sad §10 QG-2, R3):
@@ -31,11 +32,12 @@ type LatencyWindow = {
   __longTasks: number[];
 };
 
-async function openThrottled(page: Page) {
+async function openThrottled(page: Page, eyes: 'Square' | 'Circle') {
   await page.goto('./');
   const content = 'w'.repeat(MAX_CONTENT_BYTES);
   await page.getByRole('textbox', { name: 'Text or link' }).fill(content);
   await expect(page.getByRole('img', { name: 'QR code for your text', exact: true })).toBeVisible();
+  if (eyes === 'Circle') await chooseEyes(page, 'Circle', 'Circle');
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.evaluate((threshold) => {
@@ -83,34 +85,38 @@ function p95(values: number[]): number {
   return sorted[Math.ceil(0.95 * sorted.length) - 1]!;
 }
 
-test('p95 ≤ 100 ms from choosing a dot shape to the updated preview, 504 bytes, 4× CPU, no long task > 100 ms', async ({
-  page,
-}) => {
-  await openThrottled(page);
-  const since = await page.evaluate(() => performance.now());
+// eye-style T15: the budget also holds with circle frames and pupils.
+for (const eyes of ['Square', 'Circle'] as const) {
+  test(`p95 ≤ 100 ms from choosing a dot shape to the updated preview, 504 bytes, 4× CPU, no long task > 100 ms: ${eyes} eyes`, async ({
+    page,
+  }) => {
+    await openThrottled(page, eyes);
+    const since = await page.evaluate(() => performance.now());
 
-  for (let i = 0; i < CHOICES; i++) {
-    await shapeRadio(page, CYCLE[i % CYCLE.length]!).click();
+    for (let i = 0; i < CHOICES; i++) {
+      await shapeRadio(page, CYCLE[i % CYCLE.length]!).click();
+      await nextFrame(page);
+    }
     await nextFrame(page);
-  }
-  await nextFrame(page);
 
-  const reported = await readInteractions(page, since);
-  const durations = [
-    ...reported,
-    ...Array<number>(Math.max(0, CHOICES - reported.length)).fill(MIN_REPORTED_MS),
-  ];
-  const longTasks = await page.evaluate(() => (window as unknown as LatencyWindow).__longTasks);
-  console.log(
-    `shape latency p95: ${p95(durations).toFixed(1)} ms (${reported.length}/${CHOICES} reported), long tasks [${longTasks.map((d) => d.toFixed(0)).join(', ')}] ms`,
-  );
+    const reported = await readInteractions(page, since);
+    const durations = [
+      ...reported,
+      ...Array<number>(Math.max(0, CHOICES - reported.length)).fill(MIN_REPORTED_MS),
+    ];
+    const longTasks = await page.evaluate(() => (window as unknown as LatencyWindow).__longTasks);
+    console.log(
+      `shape latency p95, ${eyes} eyes: ${p95(durations).toFixed(1)} ms (${reported.length}/${CHOICES} reported), long tasks [${longTasks.map((d) => d.toFixed(0)).join(', ')}] ms`,
+    );
 
-  const last = CYCLE[(CHOICES - 1) % CYCLE.length]!;
-  await expect(shapeRadio(page, last)).toBeChecked();
-  expect(reported.length, 'too few choices reported an Event Timing entry').toBeGreaterThanOrEqual(
-    Math.ceil(MIN_COVERAGE * CHOICES),
-  );
-  expect(reported.length).toBeLessThanOrEqual(CHOICES);
-  expect(p95(durations)).toBeLessThanOrEqual(BUDGET_MS);
-  expect(longTasks.filter((d) => d > BUDGET_MS)).toEqual([]);
-});
+    const last = CYCLE[(CHOICES - 1) % CYCLE.length]!;
+    await expect(shapeRadio(page, last)).toBeChecked();
+    expect(
+      reported.length,
+      'too few choices reported an Event Timing entry',
+    ).toBeGreaterThanOrEqual(Math.ceil(MIN_COVERAGE * CHOICES));
+    expect(reported.length).toBeLessThanOrEqual(CHOICES);
+    expect(p95(durations)).toBeLessThanOrEqual(BUDGET_MS);
+    expect(longTasks.filter((d) => d > BUDGET_MS)).toEqual([]);
+  });
+}

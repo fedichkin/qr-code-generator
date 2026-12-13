@@ -312,7 +312,7 @@
         "e2e/dot-shape-latency.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t15-tests-e2e-eye-latency.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",
