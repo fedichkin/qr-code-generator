@@ -363,7 +363,7 @@
         "e2e/eye-style-decode.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t18-tests-e2e-decode-eye-combinations-green.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",
