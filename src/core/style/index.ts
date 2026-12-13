@@ -1,7 +1,11 @@
 export {
   DEFAULT_STYLE,
   DOT_SHAPES,
+  EYE_FRAME_SHAPES,
+  EYE_PUPIL_SHAPES,
   isDotShape,
+  isEyeFrameShape,
+  isEyePupilShape,
   isHexColor,
   type DotShape,
   type EyeFrameShape,

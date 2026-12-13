@@ -21,10 +21,38 @@ export const DOT_SHAPES: readonly DotShape[] = Object.freeze(['square', 'rounded
 export function isDotShape(value: string): value is DotShape {
   return (DOT_SHAPES as readonly string[]).includes(value);
 }
-/** Step 6 will widen this union. */
-export type EyeFrameShape = 'square';
-/** Step 6 will widen this union. */
-export type EyePupilShape = 'square';
+
+/**
+ * The closed sets of corner-eye frame and pupil shapes (feature eye-style, ADR-0001). A shape that
+ * fails the phone scans (spec AC-09) is removed from its union, its array, `render/shapes.ts` and
+ * the feature's labels together.
+ */
+export type EyeFrameShape = 'square' | 'rounded' | 'circle';
+export type EyePupilShape = 'square' | 'rounded' | 'circle';
+
+/** Every eye frame shape in UI order; the first is the default. */
+export const EYE_FRAME_SHAPES: readonly EyeFrameShape[] = Object.freeze([
+  'square',
+  'rounded',
+  'circle',
+]);
+
+/** Every eye pupil shape in UI order; the first is the default. */
+export const EYE_PUPIL_SHAPES: readonly EyePupilShape[] = Object.freeze([
+  'square',
+  'rounded',
+  'circle',
+]);
+
+/** The trust boundary for a frame shape value: only the members of `EYE_FRAME_SHAPES` pass. */
+export function isEyeFrameShape(value: string): value is EyeFrameShape {
+  return (EYE_FRAME_SHAPES as readonly string[]).includes(value);
+}
+
+/** The trust boundary for a pupil shape value: only the members of `EYE_PUPIL_SHAPES` pass. */
+export function isEyePupilShape(value: string): value is EyePupilShape {
+  return (EYE_PUPIL_SHAPES as readonly string[]).includes(value);
+}
 
 export interface StyleSettings {
   readonly moduleColor: HexColor;

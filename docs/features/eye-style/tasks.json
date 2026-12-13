@@ -19,7 +19,7 @@
         "src/core/render/shapes.test.ts"
       ],
       "file": "docs/features/eye-style/tasks/t01-domain-eye-shape-sets-and-geometry.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_STYLE,
   DOT_SHAPES,
+  EYE_FRAME_SHAPES,
+  EYE_PUPIL_SHAPES,
   isDotShape,
+  isEyeFrameShape,
+  isEyePupilShape,
   isHexColor,
   type DotShape,
+  type EyeFrameShape,
+  type EyePupilShape,
   type HexColor,
   type StyleSettings,
 } from './index';
@@ -90,5 +96,56 @@ describe('isDotShape', () => {
     const shape: DotShape | null = isDotShape(value) ? value : null;
 
     expect(shape).toBe('circle');
+  });
+});
+
+describe.each([
+  ['EYE_FRAME_SHAPES', EYE_FRAME_SHAPES, DEFAULT_STYLE.eyeFrameShape],
+  ['EYE_PUPIL_SHAPES', EYE_PUPIL_SHAPES, DEFAULT_STYLE.eyePupilShape],
+] as const)('%s', (_name, shapes, defaultShape) => {
+  it('lists the shape set in UI order: square, rounded square, circle', () => {
+    expect(shapes).toEqual(['square', 'rounded', 'circle']);
+  });
+
+  it('starts with the default shape', () => {
+    expect(shapes[0]).toBe(defaultShape);
+  });
+
+  it('is frozen', () => {
+    expect(Object.isFrozen(shapes)).toBe(true);
+  });
+});
+
+describe.each([
+  ['isEyeFrameShape', isEyeFrameShape],
+  ['isEyePupilShape', isEyePupilShape],
+] as const)('%s', (_name, guard) => {
+  it.each(['square', 'rounded', 'circle'])('accepts the shape %s from the set', (value) => {
+    expect(guard(value)).toBe(true);
+  });
+
+  it.each(['', 'triangle', 'Circle', 'SQUARE', ' rounded', 'circle '])(
+    'rejects %j, which is outside the set',
+    (value) => {
+      expect(guard(value)).toBe(false);
+    },
+  );
+
+  it.each(['circle" onload="', 'square"/><script>', 'rounded;'])(
+    'rejects the injection-carrying string %j',
+    (value) => {
+      expect(guard(value)).toBe(false);
+    },
+  );
+});
+
+describe('eye shape guards', () => {
+  it('narrow a checked string to the eye shape types', () => {
+    const value: string = 'rounded';
+    const frame: EyeFrameShape | null = isEyeFrameShape(value) ? value : null;
+    const pupil: EyePupilShape | null = isEyePupilShape(value) ? value : null;
+
+    expect(frame).toBe('rounded');
+    expect(pupil).toBe('rounded');
   });
 });
