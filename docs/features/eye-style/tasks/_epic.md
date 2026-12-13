@@ -1,0 +1,88 @@
+# Epic — eye-style
+
+> **Spec:** [spec.md](../spec.md) · **Design:** [sad.md](../sad.md) · **Screens:** [screens.md](../screens.md) · **UX flows:** [ux-flows.md](../ux-flows.md) · **ADRs:** [adr/](../adr/) · Data model / API: N/A (маршрут `quick`, схеми й зовнішнього контракту немає)
+
+## Goal
+
+Відвідувач окремо обирає форму рамки й форму зіниці трьох кутових очей (квадрат, заокруглений квадрат, коло — 9 поєднань) і колір зіниці («як колір модулів» або власний, ніколи не рівний фону); прев'ю й обидва завантажені файли несуть рівно ці очі, а код сканується (spec §2). «Поміняти місцями» й «скинути кольори» поводяться з зіницею передбачувано, а налаштування працюють наживо, з клавіатури й телефона та ніде не зберігаються.
+
+## Scope
+
+- **In:** `src/core/style` (набори форм очей), `src/core/render` (геометрія й згладжування очей), `src/core/colors` (третій колір і два інваріанти), `src/shared/ui/ShapeOptions` (новий примітив), `src/features/eye-shape` (нова фіча), `src/features/colors` (поле зіниці), `src/features/dot-shape` (перехід на `ShapeOptions`), `src/app/App.tsx`, `e2e/` (харнес очей і сценарії), документи канону й роадмапа.
+- **Out:** окремий колір рамки, різні форми для різних очей, зображення / логотипи / градієнти й декоративні форми, попередження про форму чи колір очей (крок 7), запам'ятовування між відвідуваннями (spec §3).
+
+## Task map
+
+```mermaid
+flowchart LR
+    T1["T1 domain: набори й геометрія очей"]
+    T2["T2 domain: згладжування шарів очей"]
+    T3["T3 domain: ядро кольору зіниці"]
+    T4["T4 ui: ShapeOptions"]
+    T5["T5 ui: ColorField follow"]
+    T6["T6 ui: ColorSettings зіниця"]
+    T7["T7 ui: eye-shape"]
+    T8["T8 wiring: App"]
+    T9["T9 tests: харнес очей"]
+    T10["T10 tests: файли й прев’ю"]
+    T11["T11 tests: декодер 27"]
+    T12["T12 tests: потоки зіниці"]
+    T13["T13 tests: a11y й телефон"]
+    T14["T14 tests: приватність"]
+    T15["T15 tests: latency"]
+    T16["T16 docs: документи"]
+    T1 --> T2
+    T9 --> T2
+    T3 --> T6
+    T5 --> T6
+    T1 --> T7
+    T4 --> T7
+    T2 --> T8
+    T6 --> T8
+    T7 --> T8
+    T8 --> T10
+    T9 --> T10
+    T8 --> T11
+    T9 --> T11
+    T8 --> T12
+    T8 --> T13
+    T8 --> T14
+    T8 --> T15
+    T8 --> T16
+```
+
+Паралельні гілки першої хвилі: T1 (ядро форм), T3 (ядро кольорів), T4 (`ShapeOptions`), T5 (`ColorField`), T9 (харнес). T3 ↔ T6 — compile-coupled pair (спільний `ColorSettings.tsx`).
+
+## Tasks
+
+See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tasks.json).
+
+| # | Task | Layer | Blocked by | DoD (short) |
+|---|---|---|---|---|
+| T1 | Розширити `EyeFrameShape` / `EyePupilShape` до трьох форм, додати `EYE_FRAME_SHAPES` / `EYE_PUPIL_SHAPES` / гарди й геометрію рамок і зіниць у `src/core/render/shapes.ts` | domain | — | Юніт-тести `isEyeFrameShape` / `isEyePupilShape` (набір, рядки поза набором, ін'єкційний рядок `circle" onload="`), `EYE_FRAME_SHAPES` / `EYE_PUPIL_SHAPES` і ге |
+| T2 | Рендер: `shape-rendering="geometricPrecision"` лише на `<path>` неквадратних рамок і зіниць, юніт-матриця 9 поєднань | domain | T1, T9 | Юніт-тести `renderSvg` для 9 поєднань × версії 1, 7, 17 проходять: рамки й зіниці на місці, `geometricPrecision` лише на неквадратних шарах очей, рівно три чи д |
+| T3 | `src/core/colors`: ціль `pupil`, код `pupil-background`, обидва інваріанти в `applyColor`, `followModuleColor`, правила зіниці в `swapColors` / `resetColors`, `PUPIL_SWATCHES` | domain | — | Юніт-матриця `applyColor` (3 цілі × збіг із фоном, збіг з обома, без збігу, регістр), `swapColors` (зіниця `null`, власна, власна = старі модулі, подвійний обмі |
+| T4 | Винести групу радіокнопок-карток із `DotShapeSettings` у `src/shared/ui/ShapeOptions` з необов'язковим `headingLevel` | ui | — | Компонентні тести `ShapeOptions` (легенда з `h2`/`h3`, фокус на вибраній, стрілка обирає, «✓» лише на вибраній) проходять, а наявні `DotShapeSettings.test.tsx`  |
+| T5 | `ColorField`: необов'язковий перший варіант групи зразків «Same as module color» (`follow`) і похідний показ кольору модулів | ui | — | Компонентні тести `ColorField` проходять: з `follow` перша радіокнопка «Same as module color» у тій самій групі (один `name`), вибрана при `following`, жоден зр |
+| T6 | `ColorSettings`: третя група «Pupil color», маршрутизація `pupil-background`, «дорівнює показаному», `act` на три чернетки, текст у `messages.ts` | ui | T3, T5 | Компонентні тести `ColorSettings` на кожен рядок AC-03…AC-07 проходять (follow, похідний показ, «дорівнює показаному», `pupil-background` біля поля зіниці й пол |
+| T7 | Нова фіча `src/features/eye-shape`: `EyeShapeSettings` («Corner eyes», дві групи `ShapeOptions`), `EyeThumbnail`, `labels.ts` | ui | T1, T4 | Компонентні тести `EyeShapeSettings` / `EyeThumbnail` проходять: дві групи «Frame shape» / «Pupil shape» з `h3` у секції «Corner eyes», вибір викликає `onStyleC |
+| T8 | Підключити `EyeShapeSettings` в області `settings` `App` під `DotShapeSettings` | wiring | T2, T6, T7 | Тести `App.test.tsx` проходять: блок «Corner eyes» стоїть після «Dot shape», вибір рамки «Circle» перемальовує прев'ю (актуальний, демо- й застарілий код) без з |
+| T9 | e2e-харнес: контрольні точки очей, суміш із третім кольором, модулі ока поза порівнянням матриць, еталони квадратних очей для трьох форм крапок | tests | — | `e2e/eye-harness.spec.ts` перевіряє харнес на синтетичних растрах (квадратна / заокруглена / кругла рамка: кут (0,25 |
+| T10 | e2e: файли й прев'ю для 9 поєднань очей × 3 пари кольорів — контрольні точки, три/два значення `fill`, допуск суміші, квадратні очі піксель у піксель | tests | T8, T9 | `e2e/eye-style-download.spec.ts` проходить у Chromium: приклад AC-08 (SVG — рівно три значення кольору, PNG у допуску ±2 до двох відрізків, контрольні точки точ |
+| T11 | e2e-декодер, параметризований 27 поєднаннями (рамка × зіниця × крапки): 504 байти з прев'ю телефона при DPR 2 і 3 і з обох файлів | tests | T8, T9 | `e2e/eye-style-decode.spec.ts` декодує кожне з 27 поєднань × найдовший вміст із прев'ю 375×667 при DPR 2 і 3 і з обох файлів правилом «як камерою» `decodeLikeCa |
+| T12 | e2e: потоки кольору зіниці (follow, власний, `pupil-background`, формат), Swap / Reset із зіницею, незавершений hex перед зміною форми, задовгий вміст | tests | T8 | `e2e/eye-style-flows.spec.ts` проходить у Chromium на кожен рядок AC-03…AC-07 і AC-11 через справжню сторінку (зразок, hex, Enter / blur / дотик по формі, Swap  |
+| T13 | e2e: клавіатура (Tab, стрілки, пробіл), axe, телефонні в'юпорти 360×640 / 390×844, ціль дотику ≥ 44×44, CLS = 0; контраст токенів мініатюр | tests | T8 | `e2e/eye-style-a11y.spec.ts` проходить: Tab заходить на вибрану форму, стрілка обирає й оновлює прев'ю, групи названі «Frame shape» / «Pupil shape», «Same as mo |
+| T14 | e2e: налаштування очей не пишуться в адресу / сховище / мережу, перезавантаження дає квадрати й «Same as module color», bfcache зберігає їх, 0 порушень CSP | tests | T8 | Обидві специфікації проходять проти production-збірки: після виборів адреса, `localStorage` / `sessionStorage` / cookies порожні, 0 мережевих запитів і 0 поруше |
+| T15 | e2e latency: ≤ 100 мс p95 від вибору форми рамки / зіниці / кольору зіниці до прев'ю на 504 байтах; latency-e2e кроків 2, 4, 5 з круглими очима й полем зіниці | tests | T8 | `e2e/eye-style-latency.spec.ts` (20 виборів, 4× CPU) дає p95 ≤ 100 мс |
+| T16 | Документи: реєстрація `ShapeOptions` / `EyeShapeSettings` / `EyeThumbnail` у `docs/design-system.md`, зона кроку 6 у `docs/roadmap.md` (R5), закрити питання `qr-colors/spec.md` §8 (R10) | docs | T8 | `docs/design-system.md` §Component inventory має рядки ShapeOptions, EyeShapeSettings, EyeThumbnail і оновлені ColorSettings, ColorField, DotShapeSettings, Shap |
+
+## Risks / Hard rules
+
+- **Чисте ядро** — `src/core` не імпортує React, DOM, `@/app`, `@/features`, `@/shared` (ESLint `no-restricted-imports`); фіча не імпортує фічу; спільне — лише `src/shared/ui` (≥ 2 фічі) і `src/core` (`CLAUDE.md`, ADR-0003 проєкту).
+- **Одна точка перевірки кольору** — колір зіниці потрапляє в `StyleSettings` лише через `parseHexColor` → `applyColor` / `swapColors` / `resetColors` / `followModuleColor` (spec §6.1, ADR-0002).
+- **Межа довіри форм** — значення перемикача стає `EyeFrameShape` / `EyePupilShape` лише після гарда; інше мовчки ігнорується (spec §6.1, ADR-0001).
+- **CSP без послаблень** — кольори й `shape-rendering` лише в presentation-атрибутах SVG, без `style=` (ADR-0008 кроку 2).
+- **Квадратні очі піксель у піксель** — за будь-якої форми крапок PNG з квадратними рамкою й зіницею збігається з PNG до кроку (AC-01); еталони знімає T9 до T2.
+- **Декодер не послаблюється** — поєднання, яке не декодується, іде на ручні сканування й рішення власника, а не на зміну `e2e/support/decode.ts` (spec §6, R2).
+- **Умова ship поза задачами** — 12 ручних сканувань телефонами (AC-09) робить власник перед `ship`; форма з провалом прибирається з union-типу, масиву, `shapes.ts` і `labels.ts` разом (R1). Також перед ship: 5 браузерів (ціль), озвучення зчитувачем, нативне перетягування в системному виборі кольору.
+- Геометрію spec §1 після сканувань не можна змінювати без повторних сканувань (AC-09).

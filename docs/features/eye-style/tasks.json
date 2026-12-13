@@ -1,0 +1,336 @@
+{
+  "slug": "eye-style",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Розширити `EyeFrameShape` / `EyePupilShape` до трьох форм, додати `EYE_FRAME_SHAPES` / `EYE_PUPIL_SHAPES` / гарди й геометрію рамок і зіниць у `src/core/render/shapes.ts`",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-10"
+      ],
+      "dod": "Юніт-тести `isEyeFrameShape` / `isEyePupilShape` (набір, рядки поза набором, ін'єкційний рядок `circle\" onload=\"`), `EYE_FRAME_SHAPES` / `EYE_PUPIL_SHAPES` і геометрії `eyeFrame` / `eyePupil` для кожної форми (точки всередині й поза фігурою) проходять; наявні `render.test.ts` і `shapes.test.ts` зелені.",
+      "files_hint": [
+        "src/core/style/style.ts",
+        "src/core/style/style.test.ts",
+        "src/core/style/index.ts",
+        "src/core/render/shapes.ts",
+        "src/core/render/shapes.test.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t01-domain-eye-shape-sets-and-geometry.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Рендер: `shape-rendering=\"geometricPrecision\"` лише на `<path>` неквадратних рамок і зіниць, юніт-матриця 9 поєднань",
+      "layer": "domain",
+      "deps": [
+        "T1",
+        "T9"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-08",
+        "AC-10"
+      ],
+      "dod": "Юніт-тести `renderSvg` для 9 поєднань × версії 1, 7, 17 проходять: рамки й зіниці на місці, `geometricPrecision` лише на неквадратних шарах очей, рівно три чи два різні значення `fill`, матриця незмінна; квадратні очі дають той самий SVG-рядок, що до кроку.",
+      "files_hint": [
+        "src/core/render/render.ts",
+        "src/core/render/render.test.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t02-domain-render-eye-smoothing.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "`src/core/colors`: ціль `pupil`, код `pupil-background`, обидва інваріанти в `applyColor`, `followModuleColor`, правила зіниці в `swapColors` / `resetColors`, `PUPIL_SWATCHES`",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Юніт-матриця `applyColor` (3 цілі × збіг із фоном, збіг з обома, без збігу, регістр), `swapColors` (зіниця `null`, власна, власна = старі модулі, подвійний обмін), `resetColors`, `followModuleColor` і `PUPIL_SWATCHES` проходить; `pnpm typecheck` зелений разом із T6 (compile-coupled pair).",
+      "files_hint": [
+        "src/core/colors/pair.ts",
+        "src/core/colors/pair.test.ts",
+        "src/core/colors/swatches.ts",
+        "src/core/colors/swatches.test.ts",
+        "src/core/colors/index.ts",
+        "src/features/colors/ColorSettings.tsx"
+      ],
+      "file": "docs/features/eye-style/tasks/t03-domain-colors-pupil-invariants.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Винести групу радіокнопок-карток із `DotShapeSettings` у `src/shared/ui/ShapeOptions` з необов'язковим `headingLevel`",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "Компонентні тести `ShapeOptions` (легенда з `h2`/`h3`, фокус на вибраній, стрілка обирає, «✓» лише на вибраній) проходять, а наявні `DotShapeSettings.test.tsx` і e2e `dot-shape-*.spec.ts` зелені без правок.",
+      "files_hint": [
+        "src/shared/ui/ShapeOptions/ShapeOptions.tsx",
+        "src/shared/ui/ShapeOptions/ShapeOptions.module.css",
+        "src/shared/ui/ShapeOptions/ShapeOptions.test.tsx",
+        "src/shared/ui/ShapeOptions/index.ts",
+        "src/features/dot-shape/DotShapeSettings.tsx",
+        "src/features/dot-shape/DotShapeSettings.module.css"
+      ],
+      "file": "docs/features/eye-style/tasks/t04-ui-shared-shape-options.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "`ColorField`: необов'язковий перший варіант групи зразків «Same as module color» (`follow`) і похідний показ кольору модулів",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03",
+        "AC-12"
+      ],
+      "dod": "Компонентні тести `ColorField` проходять: з `follow` перша радіокнопка «Same as module color» у тій самій групі (один `name`), вибрана при `following`, жоден зразок не позначено навіть за збігу кольору; поле й системний вибір показують переданий колір модулів; без `follow` поведінка й наявні тести без змін.",
+      "files_hint": [
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorField.module.css",
+        "src/features/colors/ColorField.test.tsx"
+      ],
+      "file": "docs/features/eye-style/tasks/t05-ui-color-field-follow-option.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "`ColorSettings`: третя група «Pupil color», маршрутизація `pupil-background`, «дорівнює показаному», `act` на три чернетки, текст у `messages.ts`",
+      "layer": "ui",
+      "deps": [
+        "T3",
+        "T5"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Компонентні тести `ColorSettings` на кожен рядок AC-03…AC-07 проходять (follow, похідний показ, «дорівнює показаному», `pupil-background` біля поля зіниці й поля фону, пріоритет `same-colors`, мимохідний збіг при перетягуванні, Reset / Swap з трьома чернетками, `act` диспатчить при зміні лише зіниці); наявні тести кроку 4 зелені.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx",
+        "src/features/colors/ColorSettings.module.css",
+        "src/features/colors/messages.ts",
+        "src/core/colors/pair.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t06-ui-color-settings-pupil-field.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Нова фіча `src/features/eye-shape`: `EyeShapeSettings` («Corner eyes», дві групи `ShapeOptions`), `EyeThumbnail`, `labels.ts`",
+      "layer": "ui",
+      "deps": [
+        "T1",
+        "T4"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-09",
+        "AC-10",
+        "AC-12"
+      ],
+      "dod": "Компонентні тести `EyeShapeSettings` / `EyeThumbnail` проходять: дві групи «Frame shape» / «Pupil shape» з `h3` у секції «Corner eyes», вибір викликає `onStyleChange` зі зміненим одним полем, підмінене значення не викликає його, група з одним варіантом не рендериться, мініатюра не залежить від інших виборів і кольорів.",
+      "files_hint": [
+        "src/features/eye-shape/"
+      ],
+      "file": "docs/features/eye-style/tasks/t07-ui-eye-shape-settings.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Підключити `EyeShapeSettings` в області `settings` `App` під `DotShapeSettings`",
+      "layer": "wiring",
+      "deps": [
+        "T2",
+        "T6",
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-11",
+        "AC-14"
+      ],
+      "dod": "Тести `App.test.tsx` проходять: блок «Corner eyes» стоїть після «Dot shape», вибір рамки «Circle» перемальовує прев'ю (актуальний, демо- й застарілий код) без зміни матриці й без нового пояснення при задовгому вмісті, а стиль за замовчуванням — квадрати й «Same as module color»; `pnpm build` тримає ≤ 120 kB gzip.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/eye-style/tasks/t08-wiring-app-eye-shape.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "e2e-харнес: контрольні точки очей, суміш із третім кольором, модулі ока поза порівнянням матриць, еталони квадратних очей для трьох форм крапок",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08",
+        "AC-10"
+      ],
+      "dod": "`e2e/eye-harness.spec.ts` перевіряє харнес на синтетичних растрах (квадратна / заокруглена / кругла рамка: кут (0,25; 0,25) і точка (0,75; 0,75) розрізняють форму; суміш до двох відрізків ±2); `expectSolidEyes` і порівняння матриць на модулях ока замінено, наявні e2e зелені; еталонні PNG квадратних очей для квадратних, заокруглених і круглих крапок знято з білду до кроку.",
+      "files_hint": [
+        "e2e/support/eyes.ts",
+        "e2e/eye-harness.spec.ts",
+        "e2e/download.spec.ts",
+        "e2e/colors-download.spec.ts",
+        "e2e/dot-shape-download.spec.ts",
+        "e2e/fixtures/square-reference/"
+      ],
+      "file": "docs/features/eye-style/tasks/t09-tests-e2e-eye-control-points-harness.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "e2e: файли й прев'ю для 9 поєднань очей × 3 пари кольорів — контрольні точки, три/два значення `fill`, допуск суміші, квадратні очі піксель у піксель",
+      "layer": "tests",
+      "deps": [
+        "T8",
+        "T9"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-08"
+      ],
+      "dod": "`e2e/eye-style-download.spec.ts` проходить у Chromium: приклад AC-08 (SVG — рівно три значення кольору, PNG у допуску ±2 до двох відрізків, контрольні точки точні, скан повертає вміст), 9 поєднань × (стандартна, пастельна, інверсія) × (власна зіниця, «як колір модулів») — 0 розбіжностей файлу з прев'ю; квадратні рамка й зіниця × 3 форми крапок збігаються з еталонами піксель у піксель.",
+      "files_hint": [
+        "e2e/eye-style-download.spec.ts",
+        "e2e/square-reference.spec.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t10-tests-e2e-file-fidelity-per-eye.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "e2e-декодер, параметризований 27 поєднаннями (рамка × зіниця × крапки): 504 байти з прев'ю телефона при DPR 2 і 3 і з обох файлів",
+      "layer": "tests",
+      "deps": [
+        "T8",
+        "T9"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "`e2e/eye-style-decode.spec.ts` декодує кожне з 27 поєднань × найдовший вміст із прев'ю 375×667 при DPR 2 і 3 і з обох файлів правилом «як камерою» `decodeLikeCamera`; поєднання, що не декодується, не «лагодиться» зміною декодера — задача зупиняється з `blocked` і рішенням власника (ручні сканування + `test.fail()` з посиланням на changelog).",
+      "files_hint": [
+        "e2e/eye-style-decode.spec.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combinations.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "e2e: потоки кольору зіниці (follow, власний, `pupil-background`, формат), Swap / Reset із зіницею, незавершений hex перед зміною форми, задовгий вміст",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-11"
+      ],
+      "dod": "`e2e/eye-style-flows.spec.ts` проходить у Chromium на кожен рядок AC-03…AC-07 і AC-11 через справжню сторінку (зразок, hex, Enter / blur / дотик по формі, Swap ×2, Reset, задовгий вміст з «Circle»); перетягування в нативному системному виборі лишається ручною перевіркою.",
+      "files_hint": [
+        "e2e/eye-style-flows.spec.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t12-tests-e2e-pupil-color-flows.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "e2e: клавіатура (Tab, стрілки, пробіл), axe, телефонні в'юпорти 360×640 / 390×844, ціль дотику ≥ 44×44, CLS = 0; контраст токенів мініатюр",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "`e2e/eye-style-a11y.spec.ts` проходить: Tab заходить на вибрану форму, стрілка обирає й оновлює прев'ю, групи названі «Frame shape» / «Pupil shape», «Same as module color» досяжна в групі «Pupil color», axe — 0 serious/critical, код у прев'ю повністю видимий під час фокуса чи дотику на кожному варіанті на обох в'юпортах, цілі ≥ 44×44, CLS = 0; `tokens.test.ts` підтверджує ≥ 3:1 для `--color-swatch-border`, `--color-text`, `--color-text-muted` до поверхонь.",
+      "files_hint": [
+        "e2e/eye-style-a11y.spec.ts",
+        "src/shared/styles/tokens.test.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t13-tests-e2e-eye-a11y-phone.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "e2e: налаштування очей не пишуться в адресу / сховище / мережу, перезавантаження дає квадрати й «Same as module color», bfcache зберігає їх, 0 порушень CSP",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-14"
+      ],
+      "dod": "Обидві специфікації проходять проти production-збірки: після виборів адреса, `localStorage` / `sessionStorage` / cookies порожні, 0 мережевих запитів і 0 порушень CSP у консолі; перезавантаження — квадрати й «Same as module color» `checked`; відновлення з bfcache — вміст стерто, очі й колір зіниці лишаються.",
+      "files_hint": [
+        "e2e/eye-style-privacy.spec.ts",
+        "e2e/eye-style-bfcache.spec.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t14-tests-e2e-eye-privacy-bfcache-csp.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "e2e latency: ≤ 100 мс p95 від вибору форми рамки / зіниці / кольору зіниці до прев'ю на 504 байтах; latency-e2e кроків 2, 4, 5 з круглими очима й полем зіниці",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03"
+      ],
+      "dod": "`e2e/eye-style-latency.spec.ts` (20 виборів, 4× CPU) дає p95 ≤ 100 мс; наявні latency-e2e кроків 2, 4, 5, параметризовані рамкою «Circle», зіницею «Circle» і крапками «Circle», та перетягування кроку 4 з полем зіниці тримають свої цілі; жодна довга задача > 100 мс.",
+      "files_hint": [
+        "e2e/eye-style-latency.spec.ts",
+        "e2e/latency.spec.ts",
+        "e2e/colors-latency.spec.ts",
+        "e2e/dot-shape-latency.spec.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t15-tests-e2e-eye-latency.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Документи: реєстрація `ShapeOptions` / `EyeShapeSettings` / `EyeThumbnail` у `docs/design-system.md`, зона кроку 6 у `docs/roadmap.md` (R5), закрити питання `qr-colors/spec.md` §8 (R10)",
+      "layer": "docs",
+      "deps": [
+        "T8"
+      ],
+      "acs": [],
+      "dod": "`docs/design-system.md` §Component inventory має рядки ShapeOptions, EyeShapeSettings, EyeThumbnail і оновлені ColorSettings, ColorField, DotShapeSettings, ShapeThumbnail; `screens.md` «New components» — `registered`; рядок хвилі 3 у `docs/roadmap.md` показує фактичну зону; питання §8 у `qr-colors/spec.md` закрите посиланням на `eye-style/spec.md`.",
+      "files_hint": [
+        "docs/design-system.md",
+        "docs/roadmap.md",
+        "docs/features/qr-colors/spec.md",
+        "docs/features/eye-style/screens.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t16-docs-design-system-roadmap-sync.md",
+      "status": "todo"
+    }
+  ]
+}
