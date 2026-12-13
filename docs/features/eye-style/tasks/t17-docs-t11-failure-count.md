@@ -9,8 +9,8 @@ files_hint: ["docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combination
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — Виправити кількість поєднань, яких не декодує CI, з 5 на 6 у T11 і tracker.md (рев'ю F2)

@@ -10,7 +10,7 @@ owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "S"
 status: "blocked"
-step: "GATE — jsQR misses 5 of 27 combinations (13 tests); owner decision + phone scans (AC-09)"
+step: "GATE — jsQR misses 6 of 27 combinations (13 tests); owner decision + phone scans (AC-09)"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
@@ -103,7 +103,7 @@ Internal — no API surface.
 
 `implement` написав `e2e/eye-style-decode.spec.ts` (27 поєднань × прев'ю DPR 2 і 3 + обидва файли =
 81 перевірка + перевірка вмісту). Декодер CI (`jsQR`, `decodePreview` / `decodeLikeCamera`) не
-читає 5 поєднань у 13 перевірках; решта 69 зелені. Декодер не змінювали (DoD).
+читає 6 поєднань у 13 перевірках; решта 69 зелені. Декодер не змінювали (DoD).
 
 | Рамка × зіниця | Крапки | Не декодується |
 |---|---|---|
