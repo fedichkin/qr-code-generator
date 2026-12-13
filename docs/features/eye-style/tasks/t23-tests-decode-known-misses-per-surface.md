@@ -9,8 +9,8 @@ files_hint: ["e2e/eye-style-decode.spec.ts", "docs/features/eye-style/spec.md"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T23 — Вести `KNOWN_MISSES` за парою «поєднання × поверхня», щоб 5 зелених перевірок 6 поєднань запускались, і уточнити план `test.fail()` у spec §8 (рев'ю R2-2)

@@ -463,7 +463,7 @@
         "docs/features/eye-style/spec.md"
       ],
       "file": "docs/features/eye-style/tasks/t23-tests-decode-known-misses-per-surface.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T24",

@@ -30,7 +30,7 @@
 | T20 | Повернути точні перевірки квадратних очей у старих e2e-наборах і `tolerance = 0` за замовчуванням в `eyeProbe` (рев'ю F5) | tests | Fedichkin Denis | S | T9 | done | COMMIT |
 | T21 | Типізувати код помилки `applyColor` як `'same-colors' \| 'pupil-background'` і прибрати runtime-fallback у `ColorSettings` (рев'ю F6) | domain | Fedichkin Denis | XS | T3, T6 | done | COMMIT |
 | T22 | Прибрати зайві явні `, 0` у `eyeProbe` і повторну перевірку контрольних точок PNG в `e2e/eye-style-download.spec.ts` (рев'ю R2-1) | tests | Fedichkin Denis | XS | T10, T20 | done | COMMIT |
-| T23 | Вести `KNOWN_MISSES` за парою «поєднання × поверхня», щоб 5 зелених перевірок 6 поєднань запускались, і уточнити план `test.fail()` у spec §8 (рев'ю R2-2) | tests | Fedichkin Denis | S | T18 | todo | — |
+| T23 | Вести `KNOWN_MISSES` за парою «поєднання × поверхня», щоб 5 зелених перевірок 6 поєднань запускались, і уточнити план `test.fail()` у spec §8 (рев'ю R2-2) | tests | Fedichkin Denis | S | T18 | done | COMMIT |
 | T24 | Виправити застарілі тексти про обсяг декодування: заголовок `e2e/eye-style-decode.spec.ts` і блок T11 (рев'ю R2-3) | docs | Fedichkin Denis | XS | T23 | todo | — |
 
 **Total:** 24 tasks (T17–T21 — follow-up з рев'ю 2026-12-13, T22–T24 — раунд 2), ~8 person-days.
