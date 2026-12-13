@@ -555,11 +555,11 @@ as module color», «Pupil color», «Pick pupil color» — у `src/features/co
 
 | Component | Why no existing primitive fits | Registered in design-system |
 |---|---|---|
-| ShapeOptions (`src/shared/ui/ShapeOptions/ShapeOptions.tsx`) | Групу радіокнопок-карток із мініатюрою й видимою назвою має лише `DotShapeSettings`, а це компонент іншої фічі: `eye-shape` не може його імпортувати (ADR-0003 проєкту). Тепер її потребують дві фічі, тож за правилом канону (≥ 2 фічі) розмітку й стилі переносять у `src/shared/ui` без змін поведінки (ADR-0001 цього кроку). Новий лише необов'язковий prop `headingLevel: 2 \| 3` (рішення власника щодо «Corner eyes», див. §Source). Мініатюру й назви передає фіча. | pending |
-| EyeShapeSettings (`src/features/eye-shape/EyeShapeSettings.tsx`) | В інвентарі немає блоку форм очей. `DotShapeSettings` керує лише `dotShape` і має одну групу з `<h2>`, а тут потрібна секція «Corner eyes» з двома групами (`EYE_FRAME_SHAPES`, `EYE_PUPIL_SHAPES`), перевіркою `isEyeFrameShape` / `isEyePupilShape` і правилом «група з одним варіантом не рендериться» (AC-09). Без локального стану, отримує `style` і `onStyleChange` від `App` (`sad.md` §5). | pending |
-| EyeThumbnail (`src/features/eye-shape/EyeThumbnail.tsx`) | ShapeThumbnail малює одну фігуру модуля у `viewBox="0 0 1 1"`, а тут потрібне ціле око 7×7 з двома частинами різних токенів кольору: виділена частина формою варіанта, друга квадратна й приглушена (AC-12, `sad.md` §8 «Мініатюри форм очей»). QrPreview малює цілий код, а не одне око, тож теж не підходить. | pending |
+| ShapeOptions (`src/shared/ui/ShapeOptions/ShapeOptions.tsx`) | Групу радіокнопок-карток із мініатюрою й видимою назвою має лише `DotShapeSettings`, а це компонент іншої фічі: `eye-shape` не може його імпортувати (ADR-0003 проєкту). Тепер її потребують дві фічі, тож за правилом канону (≥ 2 фічі) розмітку й стилі переносять у `src/shared/ui` без змін поведінки (ADR-0001 цього кроку). Новий лише необов'язковий prop `headingLevel: 2 \| 3` (рішення власника щодо «Corner eyes», див. §Source). Мініатюру й назви передає фіча. | registered |
+| EyeShapeSettings (`src/features/eye-shape/EyeShapeSettings.tsx`) | В інвентарі немає блоку форм очей. `DotShapeSettings` керує лише `dotShape` і має одну групу з `<h2>`, а тут потрібна секція «Corner eyes» з двома групами (`EYE_FRAME_SHAPES`, `EYE_PUPIL_SHAPES`), перевіркою `isEyeFrameShape` / `isEyePupilShape` і правилом «група з одним варіантом не рендериться» (AC-09). Без локального стану, отримує `style` і `onStyleChange` від `App` (`sad.md` §5). | registered |
+| EyeThumbnail (`src/features/eye-shape/EyeThumbnail.tsx`) | ShapeThumbnail малює одну фігуру модуля у `viewBox="0 0 1 1"`, а тут потрібне ціле око 7×7 з двома частинами різних токенів кольору: виділена частина формою варіанта, друга квадратна й приглушена (AC-12, `sad.md` §8 «Мініатюри форм очей»). QrPreview малює цілий код, а не одне око, тож теж не підходить. | registered |
 
 ColorSettings і ColorField не нові: вони розширюються третьою групою «Pupil color», варіантом `follow`
-(«Same as module color») і текстом `pupil-background`. `implement` оновлює їхні рядки в
-`docs/design-system.md` §Component inventory, як і рядок DotShapeSettings (тепер рендерить
-ShapeOptions), а ShapeThumbnail лишається у фічі `dot-shape`.
+(«Same as module color») і текстом `pupil-background`. Їхні рядки в `docs/design-system.md`
+§Component inventory оновлено, як і рядок DotShapeSettings (тепер рендерить ShapeOptions), а
+ShapeThumbnail лишається у фічі `dot-shape`.
