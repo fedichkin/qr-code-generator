@@ -58,6 +58,10 @@ Do not invent the missing part. -->
 >
 > — `screens.md SCR-01 «Вигляд», картка «Same as module color», verbatim` · full text: [screens.md](../screens.md)
 
+> **Також SCR-01 (додано рев'ю 2026-12-13, F4):** `default` (у групі зіниці позначено «Same as module color», поле показує колір модулів) і `editing · pupil-picker-drag` (кожна подія `input` системного вибору зіниці застосовує колір, що відрізняється від фону) — стани, які будує `ColorField` цієї задачі.
+>
+> — `screens.md SCR-01, states «default», «editing · pupil-picker-drag»` · full text: [screens.md](../screens.md)
+
 > `ColorFieldProps` (`ColorField.tsx:8-24`): `legend`, `pickerLabel`, `swatches`, `applied`, `draft`, `message`, `messageKey`, `onSwatch`, `onPickerInput`, `onPickerChange`, `onDraftChange`, `onCommit`. Колір кружечка — CSS-змінна в CSSOM (`--swatch`), не `style=`-атрибут (CSP). Сітка зразків — 6 колонок `minmax(0, --space-7)`.
 >
 > — `src/features/colors/ColorField.tsx`, abridged · full text: the file itself

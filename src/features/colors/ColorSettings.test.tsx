@@ -664,6 +664,55 @@ describe('ColorSettings actions', () => {
 describe('ColorSettings — pupil color (eye-style AC-03…AC-07)', () => {
   const FOLLOW = /^Same as module color/;
   const follow = () => group('pupil').getByRole<HTMLInputElement>('radio', { name: FOLLOW });
+
+  async function commitBlank(user: ReturnType<typeof userEvent.setup>) {
+    await user.clear(field('pupil'));
+    await user.type(field('pupil'), '   ');
+    await user.keyboard('{Enter}');
+  }
+
+  it('AC-05 empty · blank-hex: while following, a blank field shows the module color again and drops the format explanation', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await typeAndEnter(user, 'pupil', 'orange');
+    expect(slot('pupil')).toHaveTextContent(FORMAT);
+
+    await commitBlank(user);
+
+    expect(field('pupil')).toHaveValue('#2a1e16');
+    expect(slot('pupil')).toHaveTextContent('');
+    expect(follow()).toBeChecked();
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it('AC-05 empty · blank-hex: with a custom pupil, a blank field shows the applied pupil again', async () => {
+    const user = setup('#000000', '#ffffff', '#9a3b12');
+    await typeAndEnter(user, 'pupil', 'orange');
+
+    await commitBlank(user);
+
+    expect(field('pupil')).toHaveValue('#9a3b12');
+    expect(slot('pupil')).toHaveTextContent('');
+    expect(checkedNames('pupil')).toEqual(['#9a3b12']);
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['following', null, '#2a1e16'],
+    ['custom', '#9a3b12', '#9a3b12'],
+  ] as const)(
+    'AC-05 empty · blank-hex: %s pupil keeps pupil-background — the colors did not change',
+    async (_mode, pupil, shown) => {
+      const user = setup('#2a1e16', '#ffffff', pupil);
+      await typeAndEnter(user, 'pupil', '#FFFFFF');
+      expect(slot('pupil')).toHaveTextContent(PUPIL_BG);
+
+      await commitBlank(user);
+
+      expect(field('pupil')).toHaveValue(shown);
+      expect(slot('pupil')).toHaveTextContent(PUPIL_BG);
+      expect(onStyleChange).not.toHaveBeenCalled();
+    },
+  );
   const button = (name: 'Reset colors' | 'Swap colors') => screen.getByRole('button', { name });
 
   it('renders "Pupil color": "Same as module color" first, the five pupil swatches, its picker', () => {

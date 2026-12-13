@@ -78,6 +78,10 @@ Do not invent the missing part. -->
 >
 > — `screens.md SCR-01 «Мікротекст», abridged` · full text: [screens.md](../screens.md)
 
+> **Також SCR-01 (додано рев'ю 2026-12-13, F4):** `default`, `empty · demo` (зміна кольору зіниці перемальовує приглушений демо-код) і `empty · blank-hex` (порожнє поле зіниці мовчки повертається до показаного кольору — власного або кольору модулів у режимі «як колір модулів»; пояснення формату зникає, `pupil-background` лишається). Тест `empty · blank-hex` для зіниці — T19 (`ColorSettings.test.tsx`).
+>
+> — `screens.md SCR-01, states «default», «empty · demo», «empty · blank-hex»` · full text: [screens.md](../screens.md)
+
 > `act` (`ColorSettings.tsx:135-147`) завершує чернетки `TARGETS` на одному базовому `style` і диспатчить лише при зміні модулів чи фону («An unchanged pair is not a change: it must not clear the download status line (F8)»). `pickerInput` пропускає мовчки колір, який `applyColor` відхиляє. `messages.ts`: `ColorMessage = typeof INVALID_HEX | typeof SAME_COLORS`, текст за `CoreError.code`.
 >
 > — `src/features/colors/ColorSettings.tsx`, `messages.ts`, abridged · full text: the file itself
