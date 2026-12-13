@@ -427,6 +427,61 @@
       ],
       "file": "docs/features/eye-style/tasks/t21-domain-color-pair-error-codes.md",
       "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "Прибрати зайві явні `, 0` у `eyeProbe` і повторну перевірку контрольних точок PNG в `e2e/eye-style-download.spec.ts` (рев'ю R2-1)",
+      "layer": "tests",
+      "deps": [
+        "T10",
+        "T20"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "В `e2e/eye-style-download.spec.ts` немає явного аргументу `tolerance = 0` для `eyeProbe` (діє значення за замовчуванням), а перевірку «exact control points» для PNG, яка повторює цикл прев'ю / SVG / PNG, прибрано. Сила перевірок не змінюється: цикл перевіряє PNG точно. `pnpm test:e2e` для набору зелений.",
+      "files_hint": [
+        "e2e/eye-style-download.spec.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t22-tests-eye-probe-redundant-tolerance.md",
+      "status": "todo"
+    },
+    {
+      "id": "T23",
+      "title": "Вести `KNOWN_MISSES` за парою «поєднання × поверхня», щоб 5 зелених перевірок 6 поєднань запускались, і уточнити план `test.fail()` у spec §8 (рев'ю R2-2)",
+      "layer": "tests",
+      "deps": [
+        "T18"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "`e2e/eye-style-decode.spec.ts` пропускає лише 13 перевірок із таблиці T11 (поєднання × `dpr2` / `dpr3` / `files`), решта 5 перевірок цих 6 поєднань запускаються і зелені. Тест-охоронець перевіряє 6 поєднань і 13 пропущених перевірок з 81. Коментар `KNOWN_MISSES` і рядок spec §8 (F1) кажуть, що `test.fail()` ставлять лише на ці 13 перевірок. Декодер не змінено. `pnpm test:e2e` для набору зелений.",
+      "files_hint": [
+        "e2e/eye-style-decode.spec.ts",
+        "docs/features/eye-style/spec.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t23-tests-decode-known-misses-per-surface.md",
+      "status": "todo"
+    },
+    {
+      "id": "T24",
+      "title": "Виправити застарілі тексти про обсяг декодування: заголовок `e2e/eye-style-decode.spec.ts` і блок T11 (рев'ю R2-3)",
+      "layer": "docs",
+      "deps": [
+        "T23"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "Заголовний коментар `e2e/eye-style-decode.spec.ts` каже, що набір перевіряє кожне поєднання, крім `KNOWN_MISSES`. Блок T11 каже, що набір закомічено в T18 (d1dee33) без проблемних перевірок. Поведінка тестів не змінюється.",
+      "files_hint": [
+        "e2e/eye-style-decode.spec.ts",
+        "docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combinations.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t24-docs-decode-scope-wording.md",
+      "status": "todo"
     }
   ]
 }
