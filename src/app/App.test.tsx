@@ -588,3 +588,147 @@ describe('App dot shape (dot-shape)', () => {
     expect(document.cookie).toBe(cookie);
   });
 });
+
+describe('App corner eyes (eye-style)', () => {
+  const frameGroup = () => within(screen.getByRole('group', { name: 'Frame shape' }));
+  const pupilGroup = () => within(screen.getByRole('group', { name: 'Pupil shape' }));
+  const pupilColor = () => within(screen.getByRole('group', { name: 'Pupil color' }));
+  /** The `<path>` elements of a preview: [dots, frames, pupils]. */
+  const paths = (name: string) =>
+    [...(previewSvg(name) ?? '').matchAll(/<path ([^>]*)d="([^"]+)"/g)].map(([, attrs, d]) => ({
+      attrs: attrs!,
+      d: d!,
+    }));
+
+  it('sits in the settings area after Dot shape, before the download actions (sad §8)', () => {
+    const { container } = render(<App />);
+    const eyes = screen.getByRole('region', { name: 'Corner eyes' });
+    const dotShape = screen.getByRole('group', { name: 'Dot shape' });
+
+    expect(container.querySelector('.settings')?.contains(eyes)).toBe(true);
+    expect(dotShape.compareDocumentPosition(eyes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      eyes.compareDocumentPosition(screen.getByRole('button', { name: 'Download SVG' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('starts on square frames and pupils and a pupil that follows the module color (AC-14)', () => {
+    render(<App />);
+
+    expect(frameGroup().getByRole('radio', { name: 'Square' })).toBeChecked();
+    expect(pupilGroup().getByRole('radio', { name: 'Square' })).toBeChecked();
+    expect(pupilColor().getByRole('radio', { name: /^Same as module color/ })).toBeChecked();
+    const [, frames, pupils] = paths('Example QR code');
+    expect(frames!.d).not.toContain('a');
+    expect(pupils!.d).not.toContain('a');
+  });
+
+  it('redraws the current code with circle frames, leaving the dots — the matrix — as they were (AC-01)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    const [dotsBefore, , pupilsBefore] = paths('QR code for your text');
+
+    await user.click(frameGroup().getByRole('radio', { name: 'Circle' }));
+
+    const [dots, frames, pupils] = paths('QR code for your text');
+    expect(frames!.d).toMatch(/a3\.5 3\.5/);
+    expect(frames!.attrs).toContain('shape-rendering="geometricPrecision"');
+    expect(dots).toEqual(dotsBefore);
+    expect(pupils).toEqual(pupilsBefore);
+  });
+
+  it('redraws the dimmed example code with the chosen eyes before any text (AC-01)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(frameGroup().getByRole('radio', { name: 'Circle' }));
+    await user.click(pupilGroup().getByRole('radio', { name: 'Rounded' }));
+
+    const [, frames, pupils] = paths('Example QR code');
+    expect(frames!.d).toMatch(/a3\.5 3\.5/);
+    expect(pupils!.d).toMatch(/a0\.75 0\.75/);
+  });
+
+  it('redraws the outdated code with the chosen eyes, adding no explanation (AC-11)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(field());
+    await user.paste('a'.repeat(MAX_CONTENT_BYTES + 1));
+    // The ✓ moves to the chosen card; apart from it, no text appears or goes.
+    const text = () => document.body.textContent!.replace(/✓/g, '');
+    const textBefore = text();
+
+    await user.click(frameGroup().getByRole('radio', { name: 'Circle' }));
+
+    expect(paths('Outdated QR code')[1]!.d).toMatch(/a3\.5 3\.5/);
+    expect(screen.getAllByText(TOO_LONG_TEXT)).toHaveLength(1);
+    expect(text()).toBe(textBefore);
+    expect(screen.getByRole('button', { name: 'Download SVG' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('leaves "no code" as it is when the eyes change (AC-11)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(field());
+    await user.paste('a'.repeat(MAX_CONTENT_BYTES + 1));
+    const noCode = screen.getByRole('img', { name: 'No QR code' });
+    const before = noCode.outerHTML;
+
+    await user.click(pupilGroup().getByRole('radio', { name: 'Circle' }));
+
+    expect(pupilGroup().getByRole('radio', { name: 'Circle' })).toBeChecked();
+    expect(screen.getByRole('img', { name: 'No QR code' }).outerHTML).toBe(before);
+    expect(screen.queryByRole('img', { name: 'Outdated QR code' })).toBeNull();
+    expect(screen.getAllByText(TOO_LONG_TEXT)).toHaveLength(1);
+  });
+
+  it('paints the pupils in a custom pupil color and keeps the eye shapes through Reset colors', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(pupilGroup().getByRole('radio', { name: 'Circle' }));
+    await user.click(pupilColor().getByRole('radio', { name: 'Rust #9a3b12' }));
+
+    expect(paths('QR code for your text')[2]!.attrs).toContain('fill="#9a3b12"');
+
+    await user.click(screen.getByRole('button', { name: 'Reset colors' }));
+
+    expect(paths('QR code for your text')[2]!.attrs).toContain('fill="#000000"');
+    expect(pupilGroup().getByRole('radio', { name: 'Circle' })).toBeChecked();
+  });
+
+  it('keeps the eyes but clears the content on a back/forward restore (AC-14)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+    await user.click(frameGroup().getByRole('radio', { name: 'Rounded' }));
+    await user.click(pupilColor().getByRole('radio', { name: 'Olive #4a5a1c' }));
+
+    firePageshow(true);
+
+    expect(field()).toHaveValue('');
+    expect(frameGroup().getByRole('radio', { name: 'Rounded' })).toBeChecked();
+    expect(pupilColor().getByRole('radio', { name: 'Olive #4a5a1c' })).toBeChecked();
+  });
+
+  it('starts on squares and "Same as module color" again on a fresh mount, touching no storage (AC-14)', async () => {
+    const user = userEvent.setup();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const { unmount } = render(<App />);
+    await user.click(frameGroup().getByRole('radio', { name: 'Circle' }));
+    await user.click(pupilColor().getByRole('radio', { name: 'Plum #4b2a4f' }));
+    unmount();
+
+    render(<App />);
+
+    expect(frameGroup().getByRole('radio', { name: 'Square' })).toBeChecked();
+    expect(pupilColor().getByRole('radio', { name: /^Same as module color/ })).toBeChecked();
+    expect(setItem).not.toHaveBeenCalled();
+  });
+});

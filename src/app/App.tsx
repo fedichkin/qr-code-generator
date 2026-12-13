@@ -6,6 +6,7 @@ import { ColorSettings } from '@/features/colors';
 import { ContentInput } from '@/features/content-input';
 import { DotShapeSettings } from '@/features/dot-shape';
 import { DownloadActions } from '@/features/download-qr';
+import { EyeShapeSettings } from '@/features/eye-shape';
 import { QrPreview } from '@/features/qr-preview';
 import styles from './App.module.css';
 
@@ -60,6 +61,10 @@ export function App() {
             onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
           />
           <DotShapeSettings
+            style={style}
+            onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
+          />
+          <EyeShapeSettings
             style={style}
             onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
           />

@@ -45,7 +45,7 @@ test.describe('AC-07: keyboard and screen reader', () => {
     await showCurrent(page, CONTENT);
   });
 
-  test('Tab enters on the chosen shape, arrows choose and redraw, Space keeps, Tab leaves to Download SVG', async ({
+  test('Tab enters on the chosen shape, arrows choose and redraw, Space keeps, Tab leaves to the Frame shape group', async ({
     page,
   }) => {
     await page.getByRole('button', { name: 'Swap colors' }).focus();
@@ -73,8 +73,12 @@ test.describe('AC-07: keyboard and screen reader', () => {
     await expect(shapeRadio(page, 'Circle')).toBeChecked();
     expect(await previewMarkup(page)).toBe(before);
 
+    // eye-style: the Corner eyes groups follow Dot shape; Tab enters Frame shape on its checked shape.
+    const frameSquare = page
+      .getByRole('group', { name: 'Frame shape' })
+      .getByRole('radio', { name: 'Square', exact: true });
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Download SVG' })).toBeFocused();
+    await expect(frameSquare).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(shapeRadio(page, 'Circle')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
