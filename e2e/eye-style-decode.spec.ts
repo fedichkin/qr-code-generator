@@ -17,9 +17,20 @@ const BYTES = Array.from(new TextEncoder().encode(MAX_LENGTH));
 
 type Combination = readonly [frame: EyeShapeName, pupil: EyeShapeName, dots: ShapeName];
 
-/** One test per surface: the preview at DPR 2, at DPR 3, the downloaded PNG and the downloaded SVG. */
-type Surface = 'dpr2' | 'dpr3' | 'png' | 'svg';
-const SURFACES: readonly Surface[] = ['dpr2', 'dpr3', 'png', 'svg'];
+/**
+ * One test per surface: the preview at DPR 2, at DPR 3, the downloaded PNG and the downloaded SVG.
+ * The test loops iterate these maps and `SURFACES` is built from their keys, so the guard below
+ * counts the tests that are actually generated.
+ */
+const PREVIEW_SURFACES = { dpr2: 2, dpr3: 3 } as const;
+const FILE_SURFACES = { png: 'PNG', svg: 'SVG' } as const;
+type Surface = keyof typeof PREVIEW_SURFACES | keyof typeof FILE_SURFACES;
+const entries = <K extends string, V>(map: Readonly<Record<K, V>>) =>
+  Object.entries(map) as [K, V][];
+const SURFACES: readonly Surface[] = [
+  ...entries(PREVIEW_SURFACES).map(([surface]) => surface),
+  ...entries(FILE_SURFACES).map(([surface]) => surface),
+];
 
 /**
  * The 14 checks jsQR does not read, in six combinations (T11 block, review-2026-12-13 F1, R2-2;
@@ -76,7 +87,7 @@ test('the matrix skips only the 14 known-miss checks of six combinations: 108 �
   expect(checks.filter(Boolean)).toHaveLength(14);
 });
 
-for (const deviceScaleFactor of [2, 3]) {
+for (const [surface, deviceScaleFactor] of entries(PREVIEW_SURFACES)) {
   test.describe(`phone preview (375×667, DPR ${deviceScaleFactor}, 14rem square)`, () => {
     test.use({ viewport: { width: 375, height: 667 }, deviceScaleFactor });
 
@@ -85,7 +96,7 @@ for (const deviceScaleFactor of [2, 3]) {
       test(`AC-09: ${label(combination)} × 504 bytes decodes from the preview character for character`, async ({
         page,
       }) => {
-        skipKnownMiss(combination, deviceScaleFactor === 2 ? 'dpr2' : 'dpr3');
+        skipKnownMiss(combination, surface);
         await page.goto('./');
         await showCurrent(page, MAX_LENGTH);
         await chooseShape(page, dots);
@@ -101,13 +112,13 @@ for (const deviceScaleFactor of [2, 3]) {
   });
 }
 
-for (const format of ['PNG', 'SVG'] as const) {
+for (const [surface, format] of entries(FILE_SURFACES)) {
   for (const combination of ALL_COMBINATIONS) {
     const [frame, pupil, dots] = combination;
     test(`AC-09: ${label(combination)} × 504 bytes decodes from the downloaded ${format}`, async ({
       page,
     }) => {
-      skipKnownMiss(combination, format === 'PNG' ? 'png' : 'svg');
+      skipKnownMiss(combination, surface);
       await page.goto('./');
       await showCurrent(page, MAX_LENGTH);
       await chooseShape(page, dots);

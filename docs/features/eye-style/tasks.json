@@ -552,7 +552,7 @@
         "e2e/eye-style-decode.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t28-tests-decode-surfaces-one-source.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

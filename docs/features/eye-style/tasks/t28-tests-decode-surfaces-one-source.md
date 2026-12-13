@@ -9,8 +9,8 @@ files_hint: ["e2e/eye-style-decode.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T28 — Будувати цикли тестів декодування з тих самих мап поверхонь, що й `SURFACES`, щоб сторожова перевірка рахувала створені тести (рев'ю R4-2)
