@@ -9,8 +9,8 @@ files_hint: ["docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combination
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T27 — Позначити старі числа в блоці T11 («81 перевірка, 13 провалів, 69 зелених», «68 із 81») як стан до T25 з посиланням на примітку ¹ (рев'ю R4-1)
