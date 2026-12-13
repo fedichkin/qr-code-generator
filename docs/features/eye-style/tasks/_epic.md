@@ -96,6 +96,8 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T24 | Виправити застарілі тексти про обсяг декодування: заголовок `e2e/eye-style-decode.spec.ts` і блок T11 (рев'ю R2-3) | docs | T23 | Заголовний коментар `e2e/eye-style-decode.spec.ts` каже, що набір перевіряє кожне поєднання, крім `KNOWN_MISSES`. Блок T11 каже, що набір закомічено в… |
 | T25 | Розділити поверхню `files` на `png` і `svg` в `e2e/eye-style-decode.spec.ts`, щоб 2 зелені декодування PNG відомих провалів запускались (рев'ю R3-1) | tests | T23 | `KNOWN_MISSES` за таблицею T11 пропускає SVG для Square×Circle×Rounded і Square×Circle×Circle, тож PNG цих двох запускаються і зелені. Для Circle×Squa… |
 | T26 | Створювати всі 108 тестів декодування і пропускати 14 відомих провалів через `test.skip(...)` усередині тесту, щоб звіт показував «14 skipped» (рев'ю R3-2) | tests | T25 | `e2e/eye-style-decode.spec.ts` створює тест для кожного поєднання × поверхні; перевірка з `KNOWN_MISSES` викликає `test.skip(true, …)` з причиною F1 /… |
+| T27 | Позначити старі числа в блоці T11 («81 перевірка, 13 провалів, 69 зелених», «68 із 81») як стан до T25 з посиланням на примітку ¹ (рев'ю R4-1) | docs | T25 | У `docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combinations.md` числа 81 / 13 / 69 і 68 із 81 позначено як стан до T25 і має посилання на п… |
+| T28 | Будувати цикли тестів декодування з тих самих мап поверхонь, що й `SURFACES`, щоб сторожова перевірка рахувала створені тести (рев'ю R4-2) | tests | T26 | `e2e/eye-style-decode.spec.ts`: цикли прев'ю й файлів ітерують мапи `PREVIEW_SURFACES` (`dpr2` → 2, `dpr3` → 3) і `FILE_SURFACES` (`png` → `PNG`, `svg… |
 
 ## Risks / Hard rules
 
