@@ -213,7 +213,7 @@
         "e2e/square-reference.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t10-tests-e2e-file-fidelity-per-eye.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
