@@ -254,7 +254,7 @@
         "e2e/eye-style-flows.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t12-tests-e2e-pupil-color-flows.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",
