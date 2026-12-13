@@ -485,7 +485,7 @@
     },
     {
       "id": "T25",
-      "title": "Розділити поверхню `files` на `png` і `svg` в `e2e/eye-style-decode.spec.ts`, щоб 3 зелені декодування файлів відомих провалів запускались (рев'ю R3-1)",
+      "title": "Розділити поверхню `files` на `png` і `svg` в `e2e/eye-style-decode.spec.ts`, щоб 2 зелені декодування PNG відомих провалів запускались (рев'ю R3-1)",
       "layer": "tests",
       "deps": [
         "T23"
@@ -493,16 +493,16 @@
       "acs": [
         "AC-09"
       ],
-      "dod": "Набір має поверхні `dpr2` / `dpr3` / `png` / `svg`, по тесту на кожну: 27 × 4 = 108 перевірок. `KNOWN_MISSES` за таблицею T11 пропускає ті самі 13 перевірок (SVG для Square×Circle×Rounded і Square×Circle×Circle, PNG для Circle×Square×Circle), тож PNG цих двох і SVG останнього запускаються і зелені. Сторожова перевірка рахує 13 пропущених із 108. Декодер не змінено. `pnpm test:e2e` для набору зелений.",
+      "dod": "Набір має поверхні `dpr2` / `dpr3` / `png` / `svg`, по тесту на кожну: 27 × 4 = 108 перевірок. `KNOWN_MISSES` за таблицею T11 пропускає SVG для Square×Circle×Rounded і Square×Circle×Circle, тож PNG цих двох запускаються і зелені. Для Circle×Square×Circle окремий тест показав, що SVG теж не декодується (раніше перевірка зупинялась на PNG), тож пропущено і PNG, і SVG: 14 перевірок замість 13 (рішення власника). Сторожова перевірка рахує 14 пропущених із 108. Декодер не змінено. `pnpm test:e2e` для набору зелений.",
       "files_hint": [
         "e2e/eye-style-decode.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t25-tests-decode-split-file-surfaces.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T26",
-      "title": "Створювати всі 108 тестів декодування і пропускати 13 відомих провалів через `test.skip(...)` усередині тесту, щоб звіт показував «13 skipped» (рев'ю R3-2)",
+      "title": "Створювати всі 108 тестів декодування і пропускати 14 відомих провалів через `test.skip(...)` усередині тесту, щоб звіт показував «14 skipped» (рев'ю R3-2)",
       "layer": "tests",
       "deps": [
         "T25"
@@ -511,7 +511,7 @@
         "AC-09",
         "AC-10"
       ],
-      "dod": "`e2e/eye-style-decode.spec.ts` створює тест для кожного поєднання × поверхні; перевірка з `KNOWN_MISSES` викликає `test.skip(true, …)` з причиною F1 / T11 / spec §8, тож звіт Playwright показує 13 пропущених. Закриття F1 — заміна `test.skip` на `test.fail` в одному місці. Сторожова перевірка лишається; коментар `KNOWN_MISSES` і рядок spec §8 (F1) описують цей механізм. `pnpm test:e2e` для набору зелений, 13 skipped.",
+      "dod": "`e2e/eye-style-decode.spec.ts` створює тест для кожного поєднання × поверхні; перевірка з `KNOWN_MISSES` викликає `test.skip(true, …)` з причиною F1 / T11 / spec §8, тож звіт Playwright показує 14 пропущених. Закриття F1 — заміна `test.skip` на `test.fail` в одному місці. Сторожова перевірка лишається; коментар `KNOWN_MISSES` і рядок spec §8 (F1) описують цей механізм. `pnpm test:e2e` для набору зелений, 14 skipped.",
       "files_hint": [
         "e2e/eye-style-decode.spec.ts",
         "docs/features/eye-style/spec.md"

@@ -18,7 +18,7 @@
 | T8 | Підключити `EyeShapeSettings` в області `settings` `App` під `DotShapeSettings` | wiring | Fedichkin Denis | S | T2, T6, T7 | done | COMMIT |
 | T9 | e2e-харнес: контрольні точки очей, суміш із третім кольором, модулі ока поза порівнянням матриць, еталони квадратних очей для трьох форм крапок | tests | Fedichkin Denis | M | — | done | COMMIT |
 | T10 | e2e: файли й прев'ю для 9 поєднань очей × 3 пари кольорів — контрольні точки, три/два значення `fill`, допуск суміші, квадратні очі піксель у піксель | tests | Fedichkin Denis | M | T8, T9 | done | COMMIT |
-| T11 | e2e-декодер, параметризований 27 поєднаннями (рамка × зіниця × крапки): 504 байти з прев'ю телефона при DPR 2 і 3 і з обох файлів | tests | Fedichkin Denis | M | T8, T9 | blocked | GATE — jsQR misses 6 of 27 combinations (13 tests); owner decision + phone scans (AC-09) |
+| T11 | e2e-декодер, параметризований 27 поєднаннями (рамка × зіниця × крапки): 504 байти з прев'ю телефона при DPR 2 і 3 і з обох файлів | tests | Fedichkin Denis | M | T8, T9 | blocked | GATE — jsQR misses 6 of 27 combinations (14 of 108 tests); owner decision + phone scans (AC-09) |
 | T12 | e2e: потоки кольору зіниці (follow, власний, `pupil-background`, формат), Swap / Reset із зіницею, незавершений hex перед зміною форми, задовгий вміст | tests | Fedichkin Denis | M | T8 | done | COMMIT |
 | T13 | e2e: клавіатура (Tab, стрілки, пробіл), axe, телефонні в'юпорти 360×640 / 390×844, ціль дотику ≥ 44×44, CLS = 0; контраст токенів мініатюр | tests | Fedichkin Denis | M | T8 | done | COMMIT |
 | T14 | e2e: налаштування очей не пишуться в адресу / сховище / мережу, перезавантаження дає квадрати й «Same as module color», bfcache зберігає їх, 0 порушень CSP | tests | Fedichkin Denis | S | T8 | done | COMMIT |
@@ -32,7 +32,7 @@
 | T22 | Прибрати зайві явні `, 0` у `eyeProbe` і повторну перевірку контрольних точок PNG в `e2e/eye-style-download.spec.ts` (рев'ю R2-1) | tests | Fedichkin Denis | XS | T10, T20 | done | COMMIT |
 | T23 | Вести `KNOWN_MISSES` за парою «поєднання × поверхня», щоб 5 зелених перевірок 6 поєднань запускались, і уточнити план `test.fail()` у spec §8 (рев'ю R2-2) | tests | Fedichkin Denis | S | T18 | done | COMMIT |
 | T24 | Виправити застарілі тексти про обсяг декодування: заголовок `e2e/eye-style-decode.spec.ts` і блок T11 (рев'ю R2-3) | docs | Fedichkin Denis | XS | T23 | done | COMMIT |
-| T25 | Розділити поверхню `files` на `png` і `svg` в `e2e/eye-style-decode.spec.ts`, щоб 3 зелені декодування файлів відомих провалів запускались (рев'ю R3-1) | tests | Fedichkin Denis | XS | T23 | todo | — |
-| T26 | Створювати всі 108 тестів декодування і пропускати 13 відомих провалів через `test.skip(...)` усередині тесту, щоб звіт показував «13 skipped» (рев'ю R3-2) | tests | Fedichkin Denis | XS | T25 | todo | — |
+| T25 | Розділити поверхню `files` на `png` і `svg` в `e2e/eye-style-decode.spec.ts`, щоб 2 зелені декодування PNG відомих провалів запускались (рев'ю R3-1) | tests | Fedichkin Denis | XS | T23 | done | COMMIT |
+| T26 | Створювати всі 108 тестів декодування і пропускати 14 відомих провалів через `test.skip(...)` усередині тесту, щоб звіт показував «14 skipped» (рев'ю R3-2) | tests | Fedichkin Denis | XS | T25 | todo | — |
 
 **Total:** 26 tasks (T17–T21 — follow-up з рев'ю 2026-12-13, T22–T24 — раунд 2, T25–T26 — раунд 3), ~8 person-days.

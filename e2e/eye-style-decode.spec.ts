@@ -17,25 +17,25 @@ const BYTES = Array.from(new TextEncoder().encode(MAX_LENGTH));
 
 type Combination = readonly [frame: EyeShapeName, pupil: EyeShapeName, dots: ShapeName];
 
-/** One test per surface: the preview at DPR 2, at DPR 3, and both downloaded files together. */
-type Surface = 'dpr2' | 'dpr3' | 'files';
-const SURFACES: readonly Surface[] = ['dpr2', 'dpr3', 'files'];
+/** One test per surface: the preview at DPR 2, at DPR 3, the downloaded PNG and the downloaded SVG. */
+type Surface = 'dpr2' | 'dpr3' | 'png' | 'svg';
+const SURFACES: readonly Surface[] = ['dpr2', 'dpr3', 'png', 'svg'];
 
 /**
- * The 13 checks jsQR does not read, in six combinations (T11 block, review-2026-12-13 F1 and
- * R2-2). Only those checks are skipped; the other checks of the same combinations run. They wait
- * for the owner's phone scans (spec §8): after successful scans exactly these 13 checks return
+ * The 14 checks jsQR does not read, in six combinations (T11 block, review-2026-12-13 F1, R2-2;
+ * T25 found the Circle × Square × Circle SVG miss the combined file test hid behind its PNG miss). Only those checks are skipped; the other checks of the same combinations run. They wait
+ * for the owner's phone scans (spec §8): after successful scans exactly these 14 checks return
  * to the matrix as `test.fail()` linked to the changelog entry (a `test.fail()` on a check that
  * passes is itself a failure); otherwise the guilty shape leaves the set. Never fixed here by
  * changing the decoder (spec §6).
  */
 const KNOWN_MISSES: readonly { combination: Combination; surfaces: readonly Surface[] }[] = [
   { combination: ['Square', 'Circle', 'Square'], surfaces: ['dpr3'] },
-  { combination: ['Square', 'Circle', 'Rounded'], surfaces: ['dpr2', 'dpr3', 'files'] }, // SVG
-  { combination: ['Square', 'Circle', 'Circle'], surfaces: ['dpr2', 'dpr3', 'files'] }, // SVG
+  { combination: ['Square', 'Circle', 'Rounded'], surfaces: ['dpr2', 'dpr3', 'svg'] },
+  { combination: ['Square', 'Circle', 'Circle'], surfaces: ['dpr2', 'dpr3', 'svg'] },
   { combination: ['Rounded', 'Circle', 'Circle'], surfaces: ['dpr2', 'dpr3'] },
   { combination: ['Circle', 'Square', 'Rounded'], surfaces: ['dpr3'] },
-  { combination: ['Circle', 'Square', 'Circle'], surfaces: ['dpr2', 'dpr3', 'files'] }, // PNG
+  { combination: ['Circle', 'Square', 'Circle'], surfaces: ['dpr2', 'dpr3', 'png', 'svg'] },
 ];
 
 const sameCombination = (a: Combination, b: Combination) => a.every((shape, i) => shape === b[i]);
@@ -60,14 +60,15 @@ test('the content is the longest one that fits: 504 bytes', () => {
   expect(BYTES).toHaveLength(504);
 });
 
-test('the matrix skips only the 13 known-miss checks of six combinations: 81 − 13 = 68', () => {
+test('the matrix skips only the 14 known-miss checks of six combinations: 108 − 14 = 94', () => {
+  expect(SURFACES).toEqual(['dpr2', 'dpr3', 'png', 'svg']);
   expect(ALL_COMBINATIONS).toHaveLength(27);
   expect(KNOWN_MISSES).toHaveLength(6);
   const skipped = SURFACES.flatMap((surface) =>
     ALL_COMBINATIONS.filter((combination) => isKnownMiss(combination, surface)),
   );
-  expect(skipped).toHaveLength(13);
-  expect(SURFACES.flatMap(combinationsFor)).toHaveLength(81 - 13);
+  expect(skipped).toHaveLength(14);
+  expect(SURFACES.flatMap(combinationsFor)).toHaveLength(27 * 4 - 14);
 });
 
 for (const deviceScaleFactor of [2, 3]) {
@@ -94,20 +95,24 @@ for (const deviceScaleFactor of [2, 3]) {
   });
 }
 
-for (const combination of combinationsFor('files')) {
-  const [frame, pupil, dots] = combination;
-  test(`AC-09: ${label(combination)} × 504 bytes decodes from the downloaded PNG and SVG`, async ({
-    page,
-  }) => {
-    await page.goto('./');
-    await showCurrent(page, MAX_LENGTH);
-    await chooseShape(page, dots);
-    await chooseEyes(page, frame, pupil);
+for (const format of ['PNG', 'SVG'] as const) {
+  for (const combination of combinationsFor(format === 'PNG' ? 'png' : 'svg')) {
+    const [frame, pupil, dots] = combination;
+    test(`AC-09: ${label(combination)} × 504 bytes decodes from the downloaded ${format}`, async ({
+      page,
+    }) => {
+      await page.goto('./');
+      await showCurrent(page, MAX_LENGTH);
+      await chooseShape(page, dots);
+      await chooseEyes(page, frame, pupil);
 
-    const png = (await download(page, 'PNG')).bytes;
-    const svg = (await download(page, 'SVG')).bytes.toString('utf8');
+      const file = (await download(page, format)).bytes;
+      const decoded = await decodeLikeCamera(
+        page,
+        format === 'PNG' ? { png: file } : { svg: file.toString('utf8') },
+      );
 
-    expect((await decodeLikeCamera(page, { png })).text, 'PNG').toBe(MAX_LENGTH);
-    expect((await decodeLikeCamera(page, { svg })).text, 'SVG').toBe(MAX_LENGTH);
-  });
+      expect(decoded.text).toBe(MAX_LENGTH);
+    });
+  }
 }

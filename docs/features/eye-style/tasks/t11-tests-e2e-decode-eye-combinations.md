@@ -10,7 +10,7 @@ owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "S"
 status: "blocked"
-step: "GATE — jsQR misses 6 of 27 combinations (13 tests); owner decision + phone scans (AC-09)"
+step: "GATE — jsQR misses 6 of 27 combinations (14 of 108 tests); owner decision + phone scans (AC-09)"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
@@ -112,7 +112,7 @@ Internal — no API surface.
 | Square × Circle | Circle | прев'ю DPR 2 і 3, SVG |
 | Rounded × Circle | Circle | прев'ю DPR 2 і 3 |
 | Circle × Square | Rounded | прев'ю DPR 3 |
-| Circle × Square | Circle | прев'ю DPR 2 і 3, PNG |
+| Circle × Square | Circle | прев'ю DPR 2 і 3, PNG, SVG¹ |
 
 Спільне: рамка й зіниця різної кривини; Circle × Circle і однакові пари декодуються всюди.
 Наступний крок — рішення власника за ручними скануваннями телефонами (AC-09): або поєднання
@@ -122,3 +122,7 @@ Internal — no API surface.
 
 Специфікацію закомічено в T18 (d1dee33) без 6 поєднань. T23 (ebf525d) звузив виключення до 13
 червоних перевірок (`KNOWN_MISSES` за поверхнею), тож у CI запускаються 68 перевірок із 81, і всі вони зелені.
+
+¹ T25 розділив перевірку файлів на окремі тести PNG і SVG. Спільний тест зупинявся на провалі PNG,
+тож SVG цього поєднання ніколи не перевіряли; окремий тест SVG теж падає (3 з 3 запусків). Разом —
+14 червоних перевірок із 108 (прев'ю DPR 2, DPR 3, PNG, SVG), ті самі 6 поєднань; запускаються 94.
