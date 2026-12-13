@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { encodeContent, type QrCode } from '@/core/qr';
-import { DEFAULT_STYLE, DOT_SHAPES, isHexColor, type StyleSettings } from '@/core/style';
+import {
+  DEFAULT_STYLE,
+  DOT_SHAPES,
+  EYE_FRAME_SHAPES,
+  EYE_PUPIL_SHAPES,
+  isHexColor,
+  type StyleSettings,
+} from '@/core/style';
 import { renderSvg } from './index';
+import { eyeFrame, eyePupil } from './shapes';
 
 function encoded(content: string): QrCode {
   const result = encodeContent(content);
@@ -285,4 +293,111 @@ describe('renderSvg with a declared size (ADR-0003)', () => {
 
     expect(renderSvg(code, DEFAULT_STYLE, {})).toBe(renderSvg(code, DEFAULT_STYLE));
   });
+});
+
+describe('renderSvg with eye shapes (eye-style sad §8)', () => {
+  const combinations = EYE_FRAME_SHAPES.flatMap((frame) =>
+    EYE_PUPIL_SHAPES.map((pupil) => [frame, pupil] as const),
+  );
+  const SMOOTH = 'shape-rendering="geometricPrecision"';
+
+  for (const [version, content] of VERSIONS) {
+    for (const [frame, pupil] of combinations) {
+      it(`draws ${frame} frames and ${pupil} pupils in place, smoothing only non-square eye layers: version ${version}`, () => {
+        const code = encoded(content);
+        const style: StyleSettings = {
+          ...DEFAULT_STYLE,
+          eyeFrameShape: frame,
+          eyePupilShape: pupil,
+        };
+        const svg = renderSvg(code, style);
+        const [dots, frames, pupils] = layers(svg);
+        const corners = [
+          [4, 4],
+          [code.size - 7 + 4, 4],
+          [4, code.size - 7 + 4],
+        ] as const;
+
+        expect(layers(svg)).toHaveLength(3);
+        expect(frames!.d).toBe(corners.map(([x, y]) => eyeFrame(frame, x, y)).join(''));
+        expect(pupils!.d).toBe(corners.map(([x, y]) => eyePupil(pupil, x, y)).join(''));
+        expect(frames!.attributes).toBe(
+          frame === 'square' ? 'fill="#000000"' : `fill="#000000" ${SMOOTH}`,
+        );
+        expect(pupils!.attributes).toBe(
+          pupil === 'square' ? 'fill="#000000"' : `fill="#000000" ${SMOOTH}`,
+        );
+        expect(dots!.attributes).toBe('fill="#000000"');
+        expect(svg).toMatch(/^<svg [^>]*shape-rendering="crispEdges"/);
+        // The matrix is unchanged: the dot layer is the one of square eyes, cell for cell.
+        expect(dots!.d).toBe(layers(renderSvg(code, DEFAULT_STYLE))[0]!.d);
+        expect(paintedCells(dots!.d)).toEqual(darkCells(code, (finder) => !finder));
+      });
+    }
+  }
+
+  for (const [frame, pupil] of combinations) {
+    it(`writes three fill values with a custom pupil, two when it follows or equals the modules: ${frame} / ${pupil}`, () => {
+      const code = encoded('https://example.com');
+      const base: StyleSettings = {
+        ...DEFAULT_STYLE,
+        moduleColor: color('#2a1e16'),
+        backgroundColor: color('#fde8d7'),
+        eyeFrameShape: frame,
+        eyePupilShape: pupil,
+      };
+      const fills = (style: StyleSettings) =>
+        new Set(renderSvg(code, style).match(/fill="[^"]*"/g));
+
+      expect(fills({ ...base, eyePupilColor: color('#c8553d') })).toEqual(
+        new Set(['fill="#2a1e16"', 'fill="#fde8d7"', 'fill="#c8553d"']),
+      );
+      expect(fills(base)).toEqual(new Set(['fill="#2a1e16"', 'fill="#fde8d7"']));
+      expect(fills({ ...base, eyePupilColor: color('#2a1e16') })).toEqual(
+        new Set(['fill="#2a1e16"', 'fill="#fde8d7"']),
+      );
+      expect(renderSvg(code, base)).not.toMatch(/style=/i);
+    });
+  }
+
+  it('smooths the frames and the dots of a circle-frame, square-pupil, circle-dot code, not the pupils', () => {
+    const svg = renderSvg(encoded('https://example.com'), {
+      ...DEFAULT_STYLE,
+      dotShape: 'circle',
+      eyeFrameShape: 'circle',
+    });
+    const [dots, frames, pupils] = layers(svg);
+
+    expect(dots!.attributes).toContain(SMOOTH);
+    expect(frames!.attributes).toContain(SMOOTH);
+    expect(pupils!.attributes).not.toContain(SMOOTH);
+  });
+
+  // SHA-256 (first 16 hex digits) of the SVG of square eyes from the build before the eye-style
+  // step (render.ts as of dbfe072): square frames and pupils change nothing, for every dot shape.
+  const BEFORE_THE_STEP: Readonly<Record<string, string>> = {
+    '1-square': 'effd5639ab22beff',
+    '1-rounded': '7d035bcfb40f3756',
+    '1-circle': '912fc64d0050a3e1',
+    '7-square': 'add4c790e6551ed6',
+    '7-rounded': '3441ac65d26b0af3',
+    '7-circle': '15218fbec69cd795',
+    '17-square': 'e821cefdb6bbbed5',
+    '17-rounded': 'f53a709874a783b9',
+    '17-circle': '00b8704cbde1dda2',
+  };
+
+  for (const [version, content] of VERSIONS) {
+    for (const dotShape of DOT_SHAPES) {
+      it(`gives square eyes the SVG from before the step: version ${version}, ${dotShape} dots`, async () => {
+        const svg = renderSvg(encoded(content), { ...DEFAULT_STYLE, dotShape });
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(svg));
+        const hash = [...new Uint8Array(digest).slice(0, 8)]
+          .map((byte) => byte.toString(16).padStart(2, '0'))
+          .join('');
+
+        expect(hash).toBe(BEFORE_THE_STEP[`${version}-${dotShape}`]);
+      });
+    }
+  }
 });

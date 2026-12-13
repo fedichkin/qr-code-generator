@@ -4,7 +4,8 @@
  * Colors go in presentation attributes (`fill`), never `style=`, to stay inside the CSP (ADR-0008).
  *
  * Layers (dot-shape ADR-0002): background, dots (dark modules outside the corner eyes, in the dot
- * shape), eye frames, eye pupils — each eye part a whole figure. An empty layer gives no `<path>`.
+ * shape), eye frames, eye pupils — each eye part a whole figure in its own shape (eye-style
+ * ADR-0001). An empty layer gives no `<path>`.
  */
 import type { QrCode } from '../qr';
 import type { HexColor, StyleSettings } from '../style';
@@ -62,10 +63,14 @@ export function renderSvg(code: QrCode, style: StyleSettings, options: RenderOpt
   let svg =
     `<svg xmlns="http://www.w3.org/2000/svg"${size} viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true">` +
     `<rect width="${n}" height="${n}" fill="${style.backgroundColor}"/>`;
-  // Only non-square dots are smoothed (dot-shape ADR-0003); squares and eyes inherit crispEdges.
-  const smooth = style.dotShape === 'square' ? '' : ' shape-rendering="geometricPrecision"';
-  if (dots) svg += `<path fill="${style.moduleColor}"${smooth} d="${dots}"/>`;
-  if (frames) svg += `<path fill="${style.moduleColor}" d="${frames}"/>`;
-  if (pupils) svg += `<path fill="${pupilColor}" d="${pupils}"/>`;
+  // Only non-square layers are smoothed (dot-shape ADR-0003, eye-style sad §8); square dots,
+  // frames and pupils inherit crispEdges from the root, so they rasterise as before the steps.
+  const smooth = (shape: string) =>
+    shape === 'square' ? '' : ' shape-rendering="geometricPrecision"';
+  if (dots) svg += `<path fill="${style.moduleColor}"${smooth(style.dotShape)} d="${dots}"/>`;
+  if (frames) {
+    svg += `<path fill="${style.moduleColor}"${smooth(style.eyeFrameShape)} d="${frames}"/>`;
+  }
+  if (pupils) svg += `<path fill="${pupilColor}"${smooth(style.eyePupilShape)} d="${pupils}"/>`;
   return `${svg}</svg>`;
 }

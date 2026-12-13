@@ -41,7 +41,7 @@
         "src/core/render/render.test.ts"
       ],
       "file": "docs/features/eye-style/tasks/t02-domain-render-eye-smoothing.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
