@@ -2,8 +2,11 @@ import { useId, useState } from 'react';
 import {
   BACKGROUND_SWATCHES,
   MODULE_SWATCHES,
+  PUPIL_BACKGROUND,
+  PUPIL_SWATCHES,
   SAME_COLORS,
   applyColor,
+  followModuleColor,
   parseHexColor,
   resetColors,
   swapColors,
@@ -12,12 +15,15 @@ import {
 import type { HexColor, StyleSettings } from '@/core/style';
 import { ColorField } from './ColorField';
 import styles from './ColorSettings.module.css';
-import type { ColorMessage } from './messages';
+import { isColorMessage, type ColorMessage } from './messages';
 import { COMMITS_DRAFTS_ITSELF } from './useCommitOnOutsidePointer';
 
 export interface ColorSettingsProps {
   readonly style: StyleSettings;
-  /** Only ever called with a style made by `applyColor` / `swapColors` / `resetColors` (ADR-0001). */
+  /**
+   * Only ever called with a style made by `applyColor` / `swapColors` / `resetColors` /
+   * `followModuleColor` (ADR-0001, eye-style ADR-0002).
+   */
   readonly onStyleChange: (style: StyleSettings) => void;
 }
 
@@ -31,14 +37,16 @@ interface FieldState {
   readonly messageKey: number;
 }
 
-/** The two fields this block shows today; the pupil field arrives with eye-style T6. */
-type PairTarget = Exclude<ColorTarget, 'pupil'>;
-type Fields = Readonly<Record<PairTarget, FieldState>>;
+type Fields = Readonly<Record<ColorTarget, FieldState>>;
 type Source = 'typed' | 'swatch' | 'picker';
 
 const CLEAN: FieldState = { draft: null, settled: false, message: null, messageKey: 0 };
-const TARGETS: readonly PairTarget[] = ['module', 'background'];
-const COLOR = { module: 'moduleColor', background: 'backgroundColor' } as const;
+const TARGETS: readonly ColorTarget[] = ['module', 'background', 'pupil'];
+const ALL_CLEAN = (current: Fields): Fields => ({
+  module: { ...CLEAN, messageKey: current.module.messageKey },
+  background: { ...CLEAN, messageKey: current.background.messageKey },
+  pupil: { ...CLEAN, messageKey: current.pupil.messageKey },
+});
 
 const GROUP = {
   module: { legend: 'Module color', pickerLabel: 'Pick module color', swatches: MODULE_SWATCHES },
@@ -47,15 +55,62 @@ const GROUP = {
     pickerLabel: 'Pick background color',
     swatches: BACKGROUND_SWATCHES,
   },
+  pupil: { legend: 'Pupil color', pickerLabel: 'Pick pupil color', swatches: PUPIL_SWATCHES },
 } as const;
 
+/** The color each field shows: the pupil follows the module color while it is `null`. */
+function shown(style: StyleSettings, target: ColorTarget): HexColor {
+  switch (target) {
+    case 'module':
+      return style.moduleColor;
+    case 'background':
+      return style.backgroundColor;
+    case 'pupil':
+      return style.eyePupilColor ?? style.moduleColor;
+  }
+}
+
+const same = (a: HexColor, b: HexColor) => a.toLowerCase() === b.toLowerCase();
+
+/** Whether any of the three applied colors differs (the stored pupil, `null` included). */
+function colorsChanged(a: StyleSettings, b: StyleSettings): boolean {
+  return (
+    a.moduleColor !== b.moduleColor ||
+    a.backgroundColor !== b.backgroundColor ||
+    a.eyePupilColor !== b.eyePupilColor
+  );
+}
+
 /**
- * The Colors block (screens.md SCR-01): two color fields and the local state of their unapplied
- * text and explanations. Every attempt goes through core, so only a valid style goes up.
+ * The explanations a successful change from `before` to `after` clears in the other fields
+ * (screens.md SCR-01): the pair one goes with a real module or background change; the pupil one
+ * with a change of the drawn pupil color or of the background.
+ */
+function clearedBy(before: StyleSettings, after: StyleSettings): Set<ColorMessage> {
+  const cleared = new Set<ColorMessage>();
+  if (
+    before.moduleColor !== after.moduleColor ||
+    before.backgroundColor !== after.backgroundColor
+  ) {
+    cleared.add(SAME_COLORS);
+  }
+  if (
+    shown(before, 'pupil') !== shown(after, 'pupil') ||
+    before.backgroundColor !== after.backgroundColor
+  ) {
+    cleared.add(PUPIL_BACKGROUND);
+  }
+  return cleared;
+}
+
+/**
+ * The Colors block (screens.md SCR-01, eye-style SCR-01): three color fields — modules, background,
+ * pupil — and the local state of their unapplied text and explanations. Every attempt goes through
+ * core, so only a valid style goes up; this component only routes the error code to a slot.
  */
 export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   const headingId = useId();
-  const [fields, setFields] = useState<Fields>({ module: CLEAN, background: CLEAN });
+  const [fields, setFields] = useState<Fields>({ module: CLEAN, background: CLEAN, pupil: CLEAN });
 
   const withMessage = (state: FieldState, message: ColorMessage): FieldState => ({
     ...state,
@@ -63,39 +118,62 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
     messageKey: state.messageKey + 1,
   });
 
-  /** Applies `color` to `target`; returns the new style, or `null` when it was refused. */
-  function tryApply(
-    target: PairTarget,
-    color: HexColor,
-    source: Source,
-    base: StyleSettings = style,
-  ): StyleSettings | null {
-    const result = applyColor(base, target, color);
-    if (!result.ok) {
-      setFields((current) => {
-        const own = current[target];
-        // A swatch or the picker discards typed text and its format explanation (one-slot rule).
-        const base =
-          source === 'typed' ? { ...own, settled: true } : { ...own, draft: null, settled: false };
-        return { ...current, [target]: withMessage(base, SAME_COLORS) };
-      });
-      return null;
-    }
-    // Success: this field's text and explanation go. The pair explanation in the other field goes
-    // only with a real change — choosing the applied color again changes nothing (slot rule 3).
-    const changed = result.value[COLOR[target]] !== base[COLOR[target]];
+  /** Clears this field's text and explanation, and the explanations a real change makes stale. */
+  function settle(target: ColorTarget, before: StyleSettings, after: StyleSettings) {
+    const cleared = clearedBy(before, after);
     setFields((current) => {
       const next = { ...current };
       for (const t of TARGETS) {
         if (t === target) next[t] = { ...CLEAN, messageKey: current[t].messageKey };
-        else if (changed && current[t].message === SAME_COLORS) {
+        else if (current[t].message !== null && cleared.has(current[t].message)) {
           next[t] = { ...current[t], message: null };
         }
       }
       return next;
     });
-    if (changed) onStyleChange(result.value);
+    if (colorsChanged(before, after)) onStyleChange(after);
+  }
+
+  /** Applies `color` to `target`; returns the new style, or `null` when it was refused. */
+  function tryApply(
+    target: ColorTarget,
+    color: HexColor,
+    source: Source,
+    base: StyleSettings = style,
+  ): StyleSettings | null {
+    // Confirming the module color shown in a following pupil field changes nothing (AC-03); a
+    // swatch or the picker of that color makes it custom.
+    if (
+      target === 'pupil' &&
+      source === 'typed' &&
+      base.eyePupilColor === null &&
+      same(color, base.moduleColor)
+    ) {
+      settle(target, base, base);
+      return base;
+    }
+    const result = applyColor(base, target, color);
+    if (!result.ok) {
+      const { code } = result.error;
+      const message: ColorMessage = isColorMessage(code) ? code : SAME_COLORS;
+      setFields((current) => {
+        const own = current[target];
+        // A swatch or the picker discards typed text and its format explanation (one-slot rule).
+        const base =
+          source === 'typed' ? { ...own, settled: true } : { ...own, draft: null, settled: false };
+        return { ...current, [target]: withMessage(base, message) };
+      });
+      return null;
+    }
+    // Success: this field's text and explanation go. Explanations in other fields go only with a
+    // real change — choosing the applied color again changes nothing (slot rule 3).
+    settle(target, base, result.value);
     return result.value;
+  }
+
+  /** "Same as module color": also when chosen again, it discards the pupil text and explanation. */
+  function follow() {
+    settle('pupil', style, followModuleColor(style));
   }
 
   /**
@@ -104,7 +182,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
    * since (AC-02), and AC-05 only forbids applying it on its own.
    */
   function commitDraft(
-    target: PairTarget,
+    target: ColorTarget,
     base: StyleSettings = style,
     explicit = false,
   ): StyleSettings | null {
@@ -113,7 +191,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
     if (draft.trim() === '') {
       setFields((current) => {
         const own = current[target];
-        const message = own.message === SAME_COLORS ? own.message : null;
+        const message = own.message === 'invalid-hex' ? null : own.message;
         return { ...current, [target]: { ...own, draft: null, settled: false, message } };
       });
       return null;
@@ -130,33 +208,28 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   }
 
   /**
-   * Reset / Swap: a valid typed code is applied first, as leaving the field (AC-02, ADR-0002) —
-   * the `style` prop is still the old one inside this handler, so the committed style is the base.
-   * Then all unapplied text and explanations go.
+   * Reset / Swap: a valid typed code of each of the three fields is applied first, in turn, as
+   * leaving the field (AC-02, ADR-0002) — the `style` prop is still the old one inside this
+   * handler, so the committed style is the base. Then all unapplied text and explanations go.
    */
   function act(action: (style: StyleSettings) => StyleSettings) {
     let base = style;
     for (const target of TARGETS) base = commitDraft(target, base) ?? base;
     const next = action(base);
-    // An unchanged pair is not a change: it must not clear the download status line (F8).
-    if (TARGETS.some((target) => next[COLOR[target]] !== base[COLOR[target]])) {
-      onStyleChange(next);
-    }
-    setFields((current) => ({
-      module: { ...CLEAN, messageKey: current.module.messageKey },
-      background: { ...CLEAN, messageKey: current.background.messageKey },
-    }));
+    // Unchanged colors are not a change: they must not clear the download status line (F8).
+    if (colorsChanged(base, next)) onStyleChange(next);
+    setFields(ALL_CLEAN);
   }
 
   /** A drag in the system picker: a matching color is skipped silently (AC-05). */
-  function pickerInput(target: PairTarget, value: string) {
+  function pickerInput(target: ColorTarget, value: string) {
     const parsed = parseHexColor(value);
     if (parsed.ok && applyColor(style, target, parsed.value).ok) {
       tryApply(target, parsed.value, 'picker');
     }
   }
 
-  function pickerChange(target: PairTarget, value: string) {
+  function pickerChange(target: ColorTarget, value: string) {
     const parsed = parseHexColor(value);
     if (parsed.ok) tryApply(target, parsed.value, 'picker');
   }
@@ -171,7 +244,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
           <ColorField
             key={target}
             {...GROUP[target]}
-            applied={style[COLOR[target]]}
+            applied={shown(style, target)}
             draft={fields[target].draft}
             message={fields[target].message}
             messageKey={fields[target].messageKey}
@@ -185,6 +258,16 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
               }))
             }
             onCommit={(explicit) => commitDraft(target, style, explicit)}
+            follow={
+              target === 'pupil'
+                ? {
+                    label: 'Same as module color',
+                    color: style.moduleColor,
+                    selected: style.eyePupilColor === null,
+                    onSelect: follow,
+                  }
+                : undefined
+            }
           />
         ))}
       </div>

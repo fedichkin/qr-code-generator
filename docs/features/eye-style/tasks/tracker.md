@@ -13,7 +13,7 @@
 | T3 | `src/core/colors`: ціль `pupil`, код `pupil-background`, обидва інваріанти в `applyColor`, `followModuleColor`, правила зіниці в `swapColors` / `resetColors`, `PUPIL_SWATCHES` | domain | Fedichkin Denis | M | — | done | COMMIT |
 | T4 | Винести групу радіокнопок-карток із `DotShapeSettings` у `src/shared/ui/ShapeOptions` з необов'язковим `headingLevel` | ui | Fedichkin Denis | S | — | done | COMMIT |
 | T5 | `ColorField`: необов'язковий перший варіант групи зразків «Same as module color» (`follow`) і похідний показ кольору модулів | ui | Fedichkin Denis | M | — | done | COMMIT |
-| T6 | `ColorSettings`: третя група «Pupil color», маршрутизація `pupil-background`, «дорівнює показаному», `act` на три чернетки, текст у `messages.ts` | ui | Fedichkin Denis | L | T3, T5 | todo | — |
+| T6 | `ColorSettings`: третя група «Pupil color», маршрутизація `pupil-background`, «дорівнює показаному», `act` на три чернетки, текст у `messages.ts` | ui | Fedichkin Denis | L | T3, T5 | done | COMMIT |
 | T7 | Нова фіча `src/features/eye-shape`: `EyeShapeSettings` («Corner eyes», дві групи `ShapeOptions`), `EyeThumbnail`, `labels.ts` | ui | Fedichkin Denis | M | T1, T4 | todo | — |
 | T8 | Підключити `EyeShapeSettings` в області `settings` `App` під `DotShapeSettings` | wiring | Fedichkin Denis | S | T2, T6, T7 | todo | — |
 | T9 | e2e-харнес: контрольні точки очей, суміш із третім кольором, модулі ока поза порівнянням матриць, еталони квадратних очей для трьох форм крапок | tests | Fedichkin Denis | M | — | done | COMMIT |

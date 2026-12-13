@@ -10,7 +10,7 @@ import { expect, test, type Page } from '@playwright/test';
 const CONTENT = 'https://example.com';
 const FORMAT = 'Enter 3 or 6 hex digits, with or without #, like #ff6633.';
 const SAME = 'Module and background colors must be different.';
-type Group = 'Module color' | 'Background color';
+type Group = 'Module color' | 'Background color' | 'Pupil color';
 
 const MODULE_SWATCHES = [
   'Black #000000',
@@ -266,6 +266,10 @@ test.describe('AC-10: keyboard and screen reader', () => {
       radio(page, 'Background color', 'White #ffffff'),
       group(page, 'Background color').getByLabel('Pick background color'),
       hexField(page, 'Background color'),
+      // eye-style: the Pupil color group follows; Tab enters it on «Same as module color».
+      group(page, 'Pupil color').getByRole('radio', { name: /^Same as module color/ }),
+      group(page, 'Pupil color').getByLabel('Pick pupil color'),
+      group(page, 'Pupil color').getByRole('textbox', { name: 'Hex code' }),
       page.getByRole('button', { name: 'Reset colors' }),
       page.getByRole('button', { name: 'Swap colors' }),
       // dot-shape: the Dot shape group follows Colors; Tab enters it on the checked shape.
