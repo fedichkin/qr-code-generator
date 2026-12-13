@@ -9,8 +9,8 @@ files_hint: ["e2e/support/eyes.ts", "e2e/dot-shape-download.spec.ts", "e2e/downl
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T20 — Повернути точні перевірки квадратних очей у старих e2e-наборах і `tolerance = 0` за замовчуванням в `eyeProbe` (рев'ю F5)

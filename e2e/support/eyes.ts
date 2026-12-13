@@ -75,7 +75,7 @@ export function eyeProbe(
   modules: number,
   colours: EyeColours,
   frame: EyeShape,
-  tolerance = 2,
+  tolerance = 0,
 ): string[] {
   const png = PNG.sync.read(bytes);
   const scale = png.width / modules;

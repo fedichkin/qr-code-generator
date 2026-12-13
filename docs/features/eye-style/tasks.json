@@ -404,7 +404,7 @@
         "e2e/colors-download.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t20-tests-strict-square-eye-checks.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T21",
