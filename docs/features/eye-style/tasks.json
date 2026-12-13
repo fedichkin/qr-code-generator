@@ -291,7 +291,7 @@
         "e2e/eye-style-bfcache.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t14-tests-e2e-eye-privacy-bfcache-csp.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",
