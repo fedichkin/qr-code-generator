@@ -20,7 +20,7 @@
 | T10 | e2e: файли й прев'ю для 9 поєднань очей × 3 пари кольорів — контрольні точки, три/два значення `fill`, допуск суміші, квадратні очі піксель у піксель | tests | Fedichkin Denis | M | T8, T9 | done | COMMIT |
 | T11 | e2e-декодер, параметризований 27 поєднаннями (рамка × зіниця × крапки): 504 байти з прев'ю телефона при DPR 2 і 3 і з обох файлів | tests | Fedichkin Denis | M | T8, T9 | blocked | GATE — jsQR misses 5 of 27 combinations (13 tests); owner decision + phone scans (AC-09) |
 | T12 | e2e: потоки кольору зіниці (follow, власний, `pupil-background`, формат), Swap / Reset із зіницею, незавершений hex перед зміною форми, задовгий вміст | tests | Fedichkin Denis | M | T8 | done | COMMIT |
-| T13 | e2e: клавіатура (Tab, стрілки, пробіл), axe, телефонні в'юпорти 360×640 / 390×844, ціль дотику ≥ 44×44, CLS = 0; контраст токенів мініатюр | tests | Fedichkin Denis | M | T8 | todo | — |
+| T13 | e2e: клавіатура (Tab, стрілки, пробіл), axe, телефонні в'юпорти 360×640 / 390×844, ціль дотику ≥ 44×44, CLS = 0; контраст токенів мініатюр | tests | Fedichkin Denis | M | T8 | done | COMMIT |
 | T14 | e2e: налаштування очей не пишуться в адресу / сховище / мережу, перезавантаження дає квадрати й «Same as module color», bfcache зберігає їх, 0 порушень CSP | tests | Fedichkin Denis | S | T8 | todo | — |
 | T15 | e2e latency: ≤ 100 мс p95 від вибору форми рамки / зіниці / кольору зіниці до прев'ю на 504 байтах; latency-e2e кроків 2, 4, 5 з круглими очима й полем зіниці | tests | Fedichkin Denis | S | T8 | todo | — |
 | T16 | Документи: реєстрація `ShapeOptions` / `EyeShapeSettings` / `EyeThumbnail` у `docs/design-system.md`, зона кроку 6 у `docs/roadmap.md` (R5), закрити питання `qr-colors/spec.md` §8 (R10) | docs | Fedichkin Denis | S | T8 | todo | — |

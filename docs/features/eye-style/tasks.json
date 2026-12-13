@@ -273,7 +273,7 @@
         "src/shared/styles/tokens.test.ts"
       ],
       "file": "docs/features/eye-style/tasks/t13-tests-e2e-eye-a11y-phone.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
