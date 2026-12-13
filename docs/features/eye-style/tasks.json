@@ -444,7 +444,7 @@
         "e2e/eye-style-download.spec.ts"
       ],
       "file": "docs/features/eye-style/tasks/t22-tests-eye-probe-redundant-tolerance.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T23",

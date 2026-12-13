@@ -132,7 +132,7 @@ test('AC-08: circle frame, rounded pupil, circle dots, custom pupil — both fil
   expect(mixDeviation(png, colours), 'largest deviation from the two segments').toBeLessThanOrEqual(
     2,
   );
-  expect(eyeProbe(png, modules, colours, 'circle', 0), 'eye control points').toEqual([]);
+  expect(eyeProbe(png, modules, colours, 'circle'), 'eye control points').toEqual([]);
   expect(pupilShapeOff(png, modules, colours, 'rounded')).toEqual([]);
   expect((await decodeLikeCamera(page, { png })).text).toBe(LINK);
 });
@@ -193,9 +193,6 @@ for (const [frameName, pupilName] of COMBINATIONS) {
           );
         } else {
           expect(mixDeviation(png, colours)).toBeLessThanOrEqual(2);
-          expect(eyeProbe(png, square.modules, colours, frame, 0), 'exact control points').toEqual(
-            [],
-          );
         }
       });
     }

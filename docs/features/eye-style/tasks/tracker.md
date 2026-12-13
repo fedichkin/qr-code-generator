@@ -29,7 +29,7 @@
 | T19 | Компонентний тест стану `empty · blank-hex` поля зіниці (follow і власний колір) і посилання на 4 стани SCR-01 у T5 / T6 (рев'ю F4) | tests | Fedichkin Denis | XS | T6 | done | COMMIT |
 | T20 | Повернути точні перевірки квадратних очей у старих e2e-наборах і `tolerance = 0` за замовчуванням в `eyeProbe` (рев'ю F5) | tests | Fedichkin Denis | S | T9 | done | COMMIT |
 | T21 | Типізувати код помилки `applyColor` як `'same-colors' \| 'pupil-background'` і прибрати runtime-fallback у `ColorSettings` (рев'ю F6) | domain | Fedichkin Denis | XS | T3, T6 | done | COMMIT |
-| T22 | Прибрати зайві явні `, 0` у `eyeProbe` і повторну перевірку контрольних точок PNG в `e2e/eye-style-download.spec.ts` (рев'ю R2-1) | tests | Fedichkin Denis | XS | T10, T20 | todo | — |
+| T22 | Прибрати зайві явні `, 0` у `eyeProbe` і повторну перевірку контрольних точок PNG в `e2e/eye-style-download.spec.ts` (рев'ю R2-1) | tests | Fedichkin Denis | XS | T10, T20 | done | COMMIT |
 | T23 | Вести `KNOWN_MISSES` за парою «поєднання × поверхня», щоб 5 зелених перевірок 6 поєднань запускались, і уточнити план `test.fail()` у spec §8 (рев'ю R2-2) | tests | Fedichkin Denis | S | T18 | todo | — |
 | T24 | Виправити застарілі тексти про обсяг декодування: заголовок `e2e/eye-style-decode.spec.ts` і блок T11 (рев'ю R2-3) | docs | Fedichkin Denis | XS | T23 | todo | — |
 

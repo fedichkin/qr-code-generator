@@ -9,8 +9,8 @@ files_hint: ["e2e/eye-style-download.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "XS"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T22 — Прибрати зайві явні `, 0` у `eyeProbe` і повторну перевірку контрольних точок PNG в `e2e/eye-style-download.spec.ts` (рев'ю R2-1)
