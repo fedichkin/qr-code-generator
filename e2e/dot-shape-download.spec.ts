@@ -24,6 +24,7 @@ import {
 import { SHAPES } from './support/dot-shape';
 import { TOO_LONG } from './support/content';
 import { decodeLikeCamera } from './support/decode';
+import { eyeProbe, withoutEyes } from './support/eyes';
 
 /*
  * dot-shape spec §5 AC-01, AC-03, AC-04 + §6 «Точність кольорів у файлах», «Відповідність файлу
@@ -64,31 +65,12 @@ function segmentDeviation(pixel: number[], a: number[], b: number[]): number {
   return Math.max(...pixel.map((v, i) => Math.abs(v - (a[i]! + t * d[i]!))));
 }
 
-/** Each corner eye is solid: every pixel of the 7×7 frame and 3×3 pupil is exactly the module colour. */
-function expectSolidEyes(bytes: Buffer, modules: number, pair: ColourPair) {
-  const png = PNG.sync.read(bytes);
-  const scale = png.width / modules;
-  const module = rgb(pair.module).join();
-  const background = rgb(pair.background).join();
-  const wrong: string[] = [];
-  for (let y = 0; y < modules; y++) {
-    for (let x = 0; x < modules; x++) {
-      if (!inCornerEye(modules, x, y)) continue;
-      const far = modules - 4 - 7;
-      const ex = x - (x >= far ? far : 4);
-      const ey = y - (y >= far ? far : 4);
-      const ring = ex === 0 || ex === 6 || ey === 0 || ey === 6;
-      const pupil = ex >= 2 && ex <= 4 && ey >= 2 && ey <= 4;
-      const expected = ring || pupil ? module : background;
-      for (let py = y * scale; py < (y + 1) * scale; py++) {
-        for (let px = x * scale; px < (x + 1) * scale; px++) {
-          const i = (py * png.width + px) * 4;
-          if ([...png.data.subarray(i, i + 3)].join() !== expected) wrong.push(`${x},${y}`);
-        }
-      }
-    }
-  }
-  expect([...new Set(wrong)], 'eye cells with a pixel off their colour').toEqual([]);
+/**
+ * The corner eyes keep their square frame and pupil in the module colour, told by the control
+ * points of each eye (eye-style sad §8) rather than by assuming every dark eye module is solid.
+ */
+function expectSquareEyes(bytes: Buffer, modules: number, pair: ColourPair) {
+  expect(eyeProbe(bytes, modules, { ...pair, pupil: pair.module }, 'square')).toEqual([]);
 }
 
 function expectShape(bytes: Buffer, modules: number, pair: ColourPair, shape: ShapeName) {
@@ -124,14 +106,18 @@ for (const shape of SHAPES) {
       const file = await svgModules(page, svg, pair);
       const png = (await download(page, 'PNG')).bytes;
 
-      expect(preview.matrix).toEqual(square.matrix);
-      expect(file.matrix).toEqual(square.matrix);
-      expect(moduleMatrix(png, square.modules, pair)).toEqual(square.matrix);
+      // Eye modules are left out of the matrix and checked by their control points (eye-style sad §8).
+      const expected = withoutEyes(square.matrix);
+      expect(withoutEyes(preview.matrix)).toEqual(expected);
+      expect(withoutEyes(file.matrix)).toEqual(expected);
+      expect(withoutEyes(moduleMatrix(png, square.modules, pair))).toEqual(expected);
 
       expectShape(png, square.modules, pair, shape);
       expectShape(file.bytes, file.modules, pair, shape);
       expectShape(preview.bytes, preview.modules, pair, shape);
-      expectSolidEyes(png, square.modules, pair);
+      expectSquareEyes(png, square.modules, pair);
+      expectSquareEyes(file.bytes, file.modules, pair);
+      expectSquareEyes(preview.bytes, preview.modules, pair);
     });
   }
 }
@@ -182,6 +168,8 @@ for (const shape of ['Rounded', 'Circle'] as const) {
       const wrongCentres: string[] = [];
       matrix.forEach((row, y) =>
         row.forEach((dark, x) => {
+          // Dots only: the eyes are checked by their control points (eye-style sad §8).
+          if (inCornerEye(modules, x, y)) return;
           const expected = (dark ? a : b).join();
           for (const oy of offsets) {
             for (const ox of offsets) {

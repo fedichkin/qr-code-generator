@@ -16,7 +16,7 @@
 | T6 | `ColorSettings`: третя група «Pupil color», маршрутизація `pupil-background`, «дорівнює показаному», `act` на три чернетки, текст у `messages.ts` | ui | Fedichkin Denis | L | T3, T5 | todo | — |
 | T7 | Нова фіча `src/features/eye-shape`: `EyeShapeSettings` («Corner eyes», дві групи `ShapeOptions`), `EyeThumbnail`, `labels.ts` | ui | Fedichkin Denis | M | T1, T4 | todo | — |
 | T8 | Підключити `EyeShapeSettings` в області `settings` `App` під `DotShapeSettings` | wiring | Fedichkin Denis | S | T2, T6, T7 | todo | — |
-| T9 | e2e-харнес: контрольні точки очей, суміш із третім кольором, модулі ока поза порівнянням матриць, еталони квадратних очей для трьох форм крапок | tests | Fedichkin Denis | M | — | todo | — |
+| T9 | e2e-харнес: контрольні точки очей, суміш із третім кольором, модулі ока поза порівнянням матриць, еталони квадратних очей для трьох форм крапок | tests | Fedichkin Denis | M | — | done | COMMIT |
 | T10 | e2e: файли й прев'ю для 9 поєднань очей × 3 пари кольорів — контрольні точки, три/два значення `fill`, допуск суміші, квадратні очі піксель у піксель | tests | Fedichkin Denis | M | T8, T9 | todo | — |
 | T11 | e2e-декодер, параметризований 27 поєднаннями (рамка × зіниця × крапки): 504 байти з прев'ю телефона при DPR 2 і 3 і з обох файлів | tests | Fedichkin Denis | M | T8, T9 | todo | — |
 | T12 | e2e: потоки кольору зіниці (follow, власний, `pupil-background`, формат), Swap / Reset із зіницею, незавершений hex перед зміною форми, задовгий вміст | tests | Fedichkin Denis | M | T8 | todo | — |

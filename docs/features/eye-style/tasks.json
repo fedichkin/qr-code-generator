@@ -193,7 +193,7 @@
         "e2e/fixtures/square-reference/"
       ],
       "file": "docs/features/eye-style/tasks/t09-tests-e2e-eye-control-points-harness.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

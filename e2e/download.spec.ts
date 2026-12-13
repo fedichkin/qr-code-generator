@@ -14,6 +14,7 @@ import {
   statusLine,
   svgModules,
 } from './support/download';
+import { eyeProbe, withoutEyes } from './support/eyes';
 
 /** A synthetic n×n-module PNG (`scale` px per module) painting `matrix` in two known colours. */
 function paintedPng(matrix: boolean[][], scale: number, module: string, background: string) {
@@ -103,7 +104,18 @@ test('AC-01: the SVG file is qr-code.svg, an exact copy of the preview at a decl
   const side = expectedSide(modules);
   expect(svg).toContain(`width="${side}" height="${side}"`);
   expect(svg.replace(` width="${side}" height="${side}"`, '')).toBe(preview);
-  expect(matrix).toEqual((await svgModules(page, preview)).matrix);
+  // Eye modules are left out of the matrix and checked by their control points (eye-style sad §8).
+  const fromPreview = await svgModules(page, preview);
+  expect(withoutEyes(matrix)).toEqual(withoutEyes(fromPreview.matrix));
+  const { bytes: fileRaster } = await svgModules(page, svg);
+  expect(
+    eyeProbe(
+      fileRaster,
+      modules,
+      { module: '#000000', background: '#ffffff', pupil: '#000000' },
+      'square',
+    ),
+  ).toEqual([]);
 
   const raster = await rasterizeSvg(page, svg);
   expect(decodePng(raster)?.text).toBe('https://example.com');
@@ -125,7 +137,15 @@ test('AC-02: the PNG file is a crisp qr-code.png of at least 1024 px with 0 modu
   expect(width % preview.modules).toBe(0);
   expect(width).toBe(expectedSide(preview.modules));
   expect([...pixelColours(bytes)].sort()).toEqual(['#000000ff', '#ffffffff']);
-  expect(moduleMatrix(bytes, preview.modules)).toEqual(preview.matrix);
+  expect(withoutEyes(moduleMatrix(bytes, preview.modules))).toEqual(withoutEyes(preview.matrix));
+  expect(
+    eyeProbe(
+      bytes,
+      preview.modules,
+      { module: '#000000', background: '#ffffff', pupil: '#000000' },
+      'square',
+    ),
+  ).toEqual([]);
   expect(decodePng(bytes)?.text).toBe('https://example.com');
   await expect(await statusLine(page)).toHaveText('PNG download started.');
 });
