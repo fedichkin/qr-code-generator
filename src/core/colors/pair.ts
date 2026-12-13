@@ -7,6 +7,11 @@ export const SAME_COLORS = 'same-colors';
 /** The error code for a pupil color that would equal the background color (eye-style AC-04). */
 export const PUPIL_BACKGROUND = 'pupil-background';
 
+/** Why `applyColor` refused a color: one code per pair invariant, so the UI maps each without a fallback. */
+export interface ColorPairError extends CoreError {
+  readonly code: typeof SAME_COLORS | typeof PUPIL_BACKGROUND;
+}
+
 export type ColorTarget = 'module' | 'background' | 'pupil';
 
 const FIELD = {
@@ -18,10 +23,13 @@ const FIELD = {
 const same = (a: HexColor, b: HexColor | null) => b !== null && a.toLowerCase() === b.toLowerCase();
 
 const sameColors = () =>
-  err({ code: SAME_COLORS, message: 'The module color and the background color must differ.' });
+  err<ColorPairError>({
+    code: SAME_COLORS,
+    message: 'The module color and the background color must differ.',
+  });
 
 const pupilBackground = () =>
-  err({
+  err<ColorPairError>({
     code: PUPIL_BACKGROUND,
     message: 'The pupil color and the background color must differ.',
   });
@@ -35,7 +43,7 @@ export function applyColor(
   style: StyleSettings,
   target: ColorTarget,
   color: HexColor,
-): Result<StyleSettings, CoreError> {
+): Result<StyleSettings, ColorPairError> {
   switch (target) {
     case 'module':
       if (same(color, style.backgroundColor)) return sameColors();

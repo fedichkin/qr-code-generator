@@ -6,6 +6,7 @@ export {
   followModuleColor,
   resetColors,
   swapColors,
+  type ColorPairError,
   type ColorTarget,
 } from './pair';
 export {

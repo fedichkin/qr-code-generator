@@ -9,8 +9,8 @@ files_hint: ["src/core/colors/pair.ts", "src/core/colors/index.ts", "src/core/co
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T21 — Типізувати код помилки `applyColor` як `'same-colors' | 'pupil-background'` і прибрати runtime-fallback у `ColorSettings` (рев'ю F6)

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { DEFAULT_STYLE, type HexColor, type StyleSettings } from '../style';
 import {
   PUPIL_BACKGROUND,
@@ -7,6 +7,7 @@ import {
   followModuleColor,
   resetColors,
   swapColors,
+  type ColorPairError,
 } from './index';
 
 const c = (value: string) => value as HexColor;
@@ -239,5 +240,17 @@ describe('swapColors — pupil rules (AC-06)', () => {
         after.backgroundColor.toLowerCase(),
       );
     }
+  });
+});
+
+describe('applyColor error codes (review F6)', () => {
+  it('names exactly the two pair invariants, so the UI maps every code without a fallback', () => {
+    expectTypeOf<ColorPairError['code']>().toEqualTypeOf<
+      typeof SAME_COLORS | typeof PUPIL_BACKGROUND
+    >();
+    const result = applyColor(style('#000000', '#ffffff'), 'module', c('#ffffff'));
+    if (result.ok) throw new Error('expected the same-colors error');
+    expectTypeOf(result.error).toEqualTypeOf<ColorPairError>();
+    expect(result.error.code).toBe(SAME_COLORS);
   });
 });

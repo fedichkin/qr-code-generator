@@ -426,7 +426,7 @@
         "src/features/colors/messages.ts"
       ],
       "file": "docs/features/eye-style/tasks/t21-domain-color-pair-error-codes.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

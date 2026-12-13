@@ -12,8 +12,3 @@ const TEXT: Record<ColorMessage, string> = {
 export function colorMessage(code: ColorMessage): string {
   return TEXT[code];
 }
-
-/** Whether `code` is one of the color explanations this feature shows. */
-export function isColorMessage(code: string): code is ColorMessage {
-  return Object.hasOwn(TEXT, code);
-}

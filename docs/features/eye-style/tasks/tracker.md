@@ -28,6 +28,6 @@
 | T18 | Закомітити `e2e/eye-style-decode.spec.ts` з 21 поєднанням, яке декодує CI, і виключити 6 відомих провалів із посиланням на T11 / F1 (рев'ю F3) | tests | Fedichkin Denis | S | T8, T9 | todo | — |
 | T19 | Компонентний тест стану `empty · blank-hex` поля зіниці (follow і власний колір) і посилання на 4 стани SCR-01 у T5 / T6 (рев'ю F4) | tests | Fedichkin Denis | XS | T6 | todo | — |
 | T20 | Повернути точні перевірки квадратних очей у старих e2e-наборах і `tolerance = 0` за замовчуванням в `eyeProbe` (рев'ю F5) | tests | Fedichkin Denis | S | T9 | todo | — |
-| T21 | Типізувати код помилки `applyColor` як `'same-colors' \| 'pupil-background'` і прибрати runtime-fallback у `ColorSettings` (рев'ю F6) | domain | Fedichkin Denis | XS | T3, T6 | todo | — |
+| T21 | Типізувати код помилки `applyColor` як `'same-colors' \| 'pupil-background'` і прибрати runtime-fallback у `ColorSettings` (рев'ю F6) | domain | Fedichkin Denis | XS | T3, T6 | done | COMMIT |
 
 **Total:** 21 tasks (T17–T21 — follow-up з рев'ю 2026-12-13), ~8 person-days.

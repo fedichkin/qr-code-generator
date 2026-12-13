@@ -15,7 +15,7 @@ import {
 import type { HexColor, StyleSettings } from '@/core/style';
 import { ColorField } from './ColorField';
 import styles from './ColorSettings.module.css';
-import { isColorMessage, type ColorMessage } from './messages';
+import type { ColorMessage } from './messages';
 import { COMMITS_DRAFTS_ITSELF } from './useCommitOnOutsidePointer';
 
 export interface ColorSettingsProps {
@@ -154,8 +154,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
     }
     const result = applyColor(base, target, color);
     if (!result.ok) {
-      const { code } = result.error;
-      const message: ColorMessage = isColorMessage(code) ? code : SAME_COLORS;
+      const message: ColorMessage = result.error.code;
       setFields((current) => {
         const own = current[target];
         // A swatch or the picker discards typed text and its format explanation (one-slot rule).
