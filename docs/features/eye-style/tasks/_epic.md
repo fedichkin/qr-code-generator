@@ -31,6 +31,11 @@ flowchart LR
     T14["T14 tests: приватність"]
     T15["T15 tests: latency"]
     T16["T16 docs: документи"]
+    T17["T17 docs: 6 із 27 (F2)"]
+    T18["T18 tests: decode 21 поєднання (F3)"]
+    T19["T19 tests: blank-hex зіниці (F4)"]
+    T20["T20 tests: точні квадратні очі (F5)"]
+    T21["T21 domain: коди помилок пари (F6)"]
     T1 --> T2
     T9 --> T2
     T3 --> T6
@@ -49,6 +54,12 @@ flowchart LR
     T8 --> T14
     T8 --> T15
     T8 --> T16
+    T8 --> T18
+    T9 --> T18
+    T6 --> T19
+    T9 --> T20
+    T3 --> T21
+    T6 --> T21
 ```
 
 Паралельні гілки першої хвилі: T1 (ядро форм), T3 (ядро кольорів), T4 (`ShapeOptions`), T5 (`ColorField`), T9 (харнес). T3 ↔ T6 — compile-coupled pair (спільний `ColorSettings.tsx`).
@@ -75,6 +86,11 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T14 | e2e: налаштування очей не пишуться в адресу / сховище / мережу, перезавантаження дає квадрати й «Same as module color», bfcache зберігає їх, 0 порушень CSP | tests | T8 | Обидві специфікації проходять проти production-збірки: після виборів адреса, `localStorage` / `sessionStorage` / cookies порожні, 0 мережевих запитів і 0 поруше |
 | T15 | e2e latency: ≤ 100 мс p95 від вибору форми рамки / зіниці / кольору зіниці до прев'ю на 504 байтах; latency-e2e кроків 2, 4, 5 з круглими очима й полем зіниці | tests | T8 | `e2e/eye-style-latency.spec.ts` (20 виборів, 4× CPU) дає p95 ≤ 100 мс |
 | T16 | Документи: реєстрація `ShapeOptions` / `EyeShapeSettings` / `EyeThumbnail` у `docs/design-system.md`, зона кроку 6 у `docs/roadmap.md` (R5), закрити питання `qr-colors/spec.md` §8 (R10) | docs | T8 | `docs/design-system.md` §Component inventory має рядки ShapeOptions, EyeShapeSettings, EyeThumbnail і оновлені ColorSettings, ColorField, DotShapeSettings, Shap |
+| T17 | Виправити кількість поєднань, яких не декодує CI, з 5 на 6 у T11 і tracker.md (рев'ю F2) | docs | — | Step і текст блокування T11 та рядок T11 у `tracker.md` називають 6 із 27 поєднань (13 перевірок), як і таблиця в T11; код і тести не змінюються. |
+| T18 | Закомітити `e2e/eye-style-decode.spec.ts` з 21 поєднанням, яке декодує CI, і виключити 6 відомих провалів із посиланням на T11 / F1 (рев'ю F3) | tests | T8, T9 | `e2e/eye-style-decode.spec.ts` декодує 504 байти (`ж` × 252) символ у символ для кожного з 21 поєднання рамка × зіниця × крапки, яке читає jsQR: прев'ю 375×6… |
+| T19 | Компонентний тест стану `empty · blank-hex` поля зіниці (follow і власний колір) і посилання на 4 стани SCR-01 у T5 / T6 (рев'ю F4) | tests | T6 | `ColorSettings.test.tsx`: у режимі «Same as module color» і з власним кольором зіниці порожнє поле hex + Enter повертає показаний колір, `onStyleChange` не в… |
+| T20 | Повернути точні перевірки квадратних очей у старих e2e-наборах і `tolerance = 0` за замовчуванням в `eyeProbe` (рев'ю F5) | tests | T9 | У `dot-shape-download`, `download`, `colors-download` (лише квадратні очі) знову діють попіксельна перевірка кожної клітинки очей 7×7 і `toEqual` повної матр… |
+| T21 | Типізувати код помилки `applyColor` як `'same-colors' \| 'pupil-background'` і прибрати runtime-fallback у `ColorSettings` (рев'ю F6) | domain | T3, T6 | `applyColor` повертає `Result<StyleSettings, ColorPairError>`, де `code` — `typeof SAME_COLORS \| typeof PUPIL_BACKGROUND` (перевіряє `expectTypeOf` у `pair.t… |
 
 ## Risks / Hard rules
 

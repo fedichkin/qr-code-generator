@@ -331,6 +331,102 @@
       ],
       "file": "docs/features/eye-style/tasks/t16-docs-design-system-roadmap-sync.md",
       "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Виправити кількість поєднань, яких не декодує CI, з 5 на 6 у T11 і tracker.md (рев'ю F2)",
+      "layer": "docs",
+      "deps": [],
+      "acs": [],
+      "dod": "Step і текст блокування T11 та рядок T11 у `tracker.md` називають 6 із 27 поєднань (13 перевірок), як і таблиця в T11; код і тести не змінюються.",
+      "files_hint": [
+        "docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combinations.md",
+        "docs/features/eye-style/tasks/tracker.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t17-docs-t11-failure-count.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Закомітити `e2e/eye-style-decode.spec.ts` з 21 поєднанням, яке декодує CI, і виключити 6 відомих провалів із посиланням на T11 / F1 (рев'ю F3)",
+      "layer": "tests",
+      "deps": [
+        "T8",
+        "T9"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "`e2e/eye-style-decode.spec.ts` декодує 504 байти (`ж` × 252) символ у символ для кожного з 21 поєднання рамка × зіниця × крапки, яке читає jsQR: прев'ю 375×667 при DPR 2 і 3 (`decodePreview`) та обидва файли (`decodeLikeCamera`). Правило декодера не змінено. 6 поєднань із таблиці T11 перелічено в одному місці як `KNOWN_MISSES` з коментарем-посиланням на T11 і спец §8 (F1) і пропущено з матриці; тест-охоронець перевіряє, що матриця має 27 − 6 = 21 поєднання. Після рішення F1 вони повертаються як `test.fail()` з посиланням на changelog.",
+      "files_hint": [
+        "e2e/eye-style-decode.spec.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t18-tests-e2e-decode-eye-combinations-green.md",
+      "status": "todo"
+    },
+    {
+      "id": "T19",
+      "title": "Компонентний тест стану `empty · blank-hex` поля зіниці (follow і власний колір) і посилання на 4 стани SCR-01 у T5 / T6 (рев'ю F4)",
+      "layer": "tests",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-14"
+      ],
+      "dod": "`ColorSettings.test.tsx`: у режимі «Same as module color» і з власним кольором зіниці порожнє поле hex + Enter повертає показаний колір, `onStyleChange` не викликається, а показане пояснення `pupil-background` лишається. Стани `default`, `empty · demo`, `editing · pupil-picker-drag`, `empty · blank-hex` названо в посиланнях SCR задач T5 / T6.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.test.tsx",
+        "docs/features/eye-style/tasks/t05-ui-color-field-follow-option.md",
+        "docs/features/eye-style/tasks/t06-ui-color-settings-pupil-field.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t19-tests-pupil-blank-hex.md",
+      "status": "todo"
+    },
+    {
+      "id": "T20",
+      "title": "Повернути точні перевірки квадратних очей у старих e2e-наборах і `tolerance = 0` за замовчуванням в `eyeProbe` (рев'ю F5)",
+      "layer": "tests",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-08"
+      ],
+      "dod": "У `dot-shape-download`, `download`, `colors-download` (лише квадратні очі) знову діють попіксельна перевірка кожної клітинки очей 7×7 і `toEqual` повної матриці, як до кроку. `eyeProbe` має `tolerance = 0` за замовчуванням; допуск передається явно лише там, де він потрібен растру прев'ю. `pnpm test:e2e` для зачеплених наборів зелений.",
+      "files_hint": [
+        "e2e/support/eyes.ts",
+        "e2e/dot-shape-download.spec.ts",
+        "e2e/download.spec.ts",
+        "e2e/colors-download.spec.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t20-tests-strict-square-eye-checks.md",
+      "status": "todo"
+    },
+    {
+      "id": "T21",
+      "title": "Типізувати код помилки `applyColor` як `'same-colors' | 'pupil-background'` і прибрати runtime-fallback у `ColorSettings` (рев'ю F6)",
+      "layer": "domain",
+      "deps": [
+        "T3",
+        "T6"
+      ],
+      "acs": [
+        "AC-04"
+      ],
+      "dod": "`applyColor` повертає `Result<StyleSettings, ColorPairError>`, де `code` — `typeof SAME_COLORS | typeof PUPIL_BACKGROUND` (перевіряє `expectTypeOf` у `pair.test.ts`). `ColorSettings.tsx` присвоює код напряму, без `isColorMessage(...) ? … : SAME_COLORS`; новий код ядра став би помилкою `pnpm typecheck`. Поведінка не змінюється, наявні тести зелені.",
+      "files_hint": [
+        "src/core/colors/pair.ts",
+        "src/core/colors/index.ts",
+        "src/core/colors/pair.test.ts",
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/messages.ts"
+      ],
+      "file": "docs/features/eye-style/tasks/t21-domain-color-pair-error-codes.md",
+      "status": "todo"
     }
   ]
 }

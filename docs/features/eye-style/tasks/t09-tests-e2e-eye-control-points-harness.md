@@ -3,7 +3,7 @@ id: "T9"
 title: "e2e-харнес: контрольні точки очей, суміш із третім кольором, модулі ока поза порівнянням матриць, еталони квадратних очей для трьох форм крапок"
 layer: "tests"
 deps: []
-blocks: ["T2", "T10", "T11"]
+blocks: ["T2", "T10", "T11", "T18", "T20"]
 acs: ["AC-08", "AC-10"]
 files_hint: ["e2e/support/eyes.ts", "e2e/eye-harness.spec.ts", "e2e/download.spec.ts", "e2e/colors-download.spec.ts", "e2e/dot-shape-download.spec.ts", "e2e/fixtures/square-reference/"]
 owner: "Fedichkin Denis"

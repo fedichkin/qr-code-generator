@@ -24,5 +24,10 @@
 | T14 | e2e: налаштування очей не пишуться в адресу / сховище / мережу, перезавантаження дає квадрати й «Same as module color», bfcache зберігає їх, 0 порушень CSP | tests | Fedichkin Denis | S | T8 | done | COMMIT |
 | T15 | e2e latency: ≤ 100 мс p95 від вибору форми рамки / зіниці / кольору зіниці до прев'ю на 504 байтах; latency-e2e кроків 2, 4, 5 з круглими очима й полем зіниці | tests | Fedichkin Denis | S | T8 | done | COMMIT |
 | T16 | Документи: реєстрація `ShapeOptions` / `EyeShapeSettings` / `EyeThumbnail` у `docs/design-system.md`, зона кроку 6 у `docs/roadmap.md` (R5), закрити питання `qr-colors/spec.md` §8 (R10) | docs | Fedichkin Denis | S | T8 | done | COMMIT |
+| T17 | Виправити кількість поєднань, яких не декодує CI, з 5 на 6 у T11 і tracker.md (рев'ю F2) | docs | Fedichkin Denis | XS | — | todo | — |
+| T18 | Закомітити `e2e/eye-style-decode.spec.ts` з 21 поєднанням, яке декодує CI, і виключити 6 відомих провалів із посиланням на T11 / F1 (рев'ю F3) | tests | Fedichkin Denis | S | T8, T9 | todo | — |
+| T19 | Компонентний тест стану `empty · blank-hex` поля зіниці (follow і власний колір) і посилання на 4 стани SCR-01 у T5 / T6 (рев'ю F4) | tests | Fedichkin Denis | XS | T6 | todo | — |
+| T20 | Повернути точні перевірки квадратних очей у старих e2e-наборах і `tolerance = 0` за замовчуванням в `eyeProbe` (рев'ю F5) | tests | Fedichkin Denis | S | T9 | todo | — |
+| T21 | Типізувати код помилки `applyColor` як `'same-colors' \| 'pupil-background'` і прибрати runtime-fallback у `ColorSettings` (рев'ю F6) | domain | Fedichkin Denis | XS | T3, T6 | todo | — |
 
-**Total:** 16 tasks, ~7 person-days.
+**Total:** 21 tasks (T17–T21 — follow-up з рев'ю 2026-12-13), ~8 person-days.

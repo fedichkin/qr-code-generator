@@ -3,7 +3,7 @@ id: "T3"
 title: "`src/core/colors`: ціль `pupil`, код `pupil-background`, обидва інваріанти в `applyColor`, `followModuleColor`, правила зіниці в `swapColors` / `resetColors`, `PUPIL_SWATCHES`"
 layer: "domain"
 deps: []
-blocks: ["T6"]
+blocks: ["T6", "T21"]
 acs: ["AC-03", "AC-04", "AC-06", "AC-07"]
 files_hint: ["src/core/colors/pair.ts", "src/core/colors/pair.test.ts", "src/core/colors/swatches.ts", "src/core/colors/swatches.test.ts", "src/core/colors/index.ts", "src/features/colors/ColorSettings.tsx"]
 owner: "Fedichkin Denis"

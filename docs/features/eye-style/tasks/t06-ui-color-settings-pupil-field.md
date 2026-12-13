@@ -3,7 +3,7 @@ id: "T6"
 title: "`ColorSettings`: третя група «Pupil color», маршрутизація `pupil-background`, «дорівнює показаному», `act` на три чернетки, текст у `messages.ts`"
 layer: "ui"
 deps: ["T3", "T5"]
-blocks: ["T8"]
+blocks: ["T8", "T19", "T21"]
 acs: ["AC-03", "AC-04", "AC-05", "AC-06", "AC-07"]
 files_hint: ["src/features/colors/ColorSettings.tsx", "src/features/colors/ColorSettings.test.tsx", "src/features/colors/ColorSettings.module.css", "src/features/colors/messages.ts", "src/core/colors/pair.ts"]
 owner: "Fedichkin Denis"

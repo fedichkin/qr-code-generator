@@ -3,7 +3,7 @@ id: "T8"
 title: "Підключити `EyeShapeSettings` в області `settings` `App` під `DotShapeSettings`"
 layer: "wiring"
 deps: ["T2", "T6", "T7"]
-blocks: ["T10", "T11", "T12", "T13", "T14", "T15", "T16"]
+blocks: ["T10", "T11", "T12", "T13", "T14", "T15", "T16", "T18"]
 acs: ["AC-01", "AC-11", "AC-14"]
 files_hint: ["src/app/App.tsx", "src/app/App.test.tsx"]
 owner: "Fedichkin Denis"
