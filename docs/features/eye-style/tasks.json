@@ -84,7 +84,7 @@
         "src/features/dot-shape/DotShapeSettings.module.css"
       ],
       "file": "docs/features/eye-style/tasks/t04-ui-shared-shape-options.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
