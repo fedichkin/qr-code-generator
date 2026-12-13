@@ -39,6 +39,15 @@ describe('ShapeOptions', () => {
     expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
   });
 
+  it('styles a nested h3 legend apart from a top-level h2 one', () => {
+    const { view } = renderOptions();
+    const top = screen.getByRole('heading', { level: 2 }).className;
+    view.unmount();
+    renderOptions({ headingLevel: 3 });
+
+    expect(screen.getByRole('heading', { level: 3 }).className).not.toBe(top);
+  });
+
   it('renders one native radio per value, in order, named by the visible label, in one group', () => {
     const { group } = renderOptions();
     const radios = group.getAllByRole('radio') as HTMLInputElement[];

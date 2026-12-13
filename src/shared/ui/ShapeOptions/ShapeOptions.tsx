@@ -39,8 +39,10 @@ export function ShapeOptions<T extends string>({
 
   return (
     <fieldset className={styles.root}>
-      <legend className={styles.legend}>
-        <Heading className={styles.title}>{legend}</Heading>
+      <legend className={headingLevel === 3 ? styles.legendNested : styles.legend}>
+        <Heading className={headingLevel === 3 ? styles.titleNested : styles.title}>
+          {legend}
+        </Heading>
       </legend>
       <div className={styles.options}>
         {values.map((value) => {

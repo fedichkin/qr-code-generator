@@ -18,6 +18,20 @@
   color: var(--color-text);
 }
 
+/* A group nested in a section (eye-style screens.md: h3 legend like the ColorField legends). */
+.legendNested {
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.titleNested {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+}
+
 .options {
   display: grid;
   grid-auto-flow: column;
