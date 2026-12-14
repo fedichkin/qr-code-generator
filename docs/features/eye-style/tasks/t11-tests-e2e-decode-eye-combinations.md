@@ -9,7 +9,7 @@ files_hint: ["e2e/eye-style-decode.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "S"
-status: "blocked"
+status: "done"
 step: "GATE — jsQR misses 6 of 27 combinations (14 of 108 tests); owner decision + phone scans (AC-09)"
 ---
 
@@ -95,9 +95,9 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `e2e/eye-style-decode.spec.ts` декодує кожне з 27 поєднань × найдовший вміст із прев'ю 375×667 при DPR 2 і 3 і з обох файлів правилом «як камерою» `decodeLikeCamera`; поєднання, що не декодується, не «лагодиться» зміною декодера — задача зупиняється з `blocked` і рішенням власника (ручні сканування + `test.fail()` з посиланням на changelog).
-- [ ] every Hard Rule inlined above still holds (чисте ядро без React/DOM, фіча не імпортує фічу, лише токени, без `style=`)
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` clean; `pnpm build` + `pnpm test:e2e` clean
+- [x] `e2e/eye-style-decode.spec.ts` декодує кожне з 27 поєднань × найдовший вміст із прев'ю 375×667 при DPR 2 і 3 і з обох файлів правилом «як камерою» `decodeLikeCamera`; поєднання, що не декодується, не «лагодиться» зміною декодера — задача зупиняється з `blocked` і рішенням власника (ручні сканування + `test.fail()` з посиланням на changelog).
+- [x] every Hard Rule inlined above still holds (чисте ядро без React/DOM, фіча не імпортує фічу, лише токени, без `style=`)
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` clean; `pnpm build` + `pnpm test:e2e` clean
 
 ## Blocked — 2026-12-13
 
@@ -127,3 +127,12 @@ T25; поточні (108 / 14 / 94) — у примітці ¹.
 ¹ T25 розділив перевірку файлів на окремі тести PNG і SVG. Спільний тест зупинявся на провалі PNG,
 тож SVG цього поєднання ніколи не перевіряли; окремий тест SVG теж падає (3 з 3 запусків). Разом —
 14 червоних перевірок із 108 (прев'ю DPR 2, DPR 3, PNG, SVG), ті самі 6 поєднань; запускаються 94.
+
+## Unblocked — 2026-12-14
+
+Власник просканував телефонами всі 6 поєднань (по 4 сканування кожне, AC-09) і три обов'язкові
+поєднання — 36/36 розпізнано, жодну форму з набору не прибрано. 14 перевірок `KNOWN_MISSES`
+переведено з `test.skip` на `test.fail` (`expectKnownMiss`) з посиланням на
+[changelog](../changelog.md) «Сканування телефонами»: вони запускаються, і звіт стане червоним, якщо
+декодер колись їх прочитає. `e2e/eye-style-decode.spec.ts` — 110/110 (94 декодуються, 14 очікувано
+падають, 2 сторожові). Задача — `done`.

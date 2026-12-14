@@ -35,12 +35,11 @@ const SURFACES: readonly Surface[] = [
 /**
  * The 14 checks jsQR does not read, in six combinations (T11 block, review-2026-12-13 F1, R2-2;
  * T25 found the Circle × Square × Circle SVG miss that the combined file test hid behind its PNG
- * miss). Every check is still generated; these 14 call `test.skip` in `skipKnownMiss`, so the
- * report lists them as skipped, and the other checks of the same combinations run. They wait for
- * the owner's phone scans (spec §8): after successful scans `test.skip` there becomes `test.fail`
- * with the changelog entry as the reason (a `test.fail()` on a check that passes is itself a
- * failure); otherwise the guilty shape leaves the set. Never fixed here by changing the decoder
- * (spec §6).
+ * miss). Every check is still generated; these 14 are marked `test.fail` in `expectKnownMiss`, so
+ * they run and the report turns red if the decoder ever reads one (a `test.fail()` on a check that
+ * passes is itself a failure). The owner's phone scans read all six combinations 4/4 (spec §8,
+ * changelog «Сканування телефонами»), so the shapes stay in the set. Never fixed here by changing
+ * the decoder (spec §6).
  */
 const KNOWN_MISSES: readonly { combination: Combination; surfaces: readonly Surface[] }[] = [
   { combination: ['Square', 'Circle', 'Square'], surfaces: ['dpr3'] },
@@ -62,11 +61,11 @@ const ALL_COMBINATIONS: readonly Combination[] = EYE_SHAPES.flatMap((frame) =>
   EYE_SHAPES.flatMap((pupil) => SHAPES.map((dots): Combination => [frame, pupil, dots])),
 );
 
-/** Skips a known-miss check from inside its test, so the report counts it as skipped. */
-const skipKnownMiss = (combination: Combination, surface: Surface) =>
-  test.skip(
+/** Marks a known-miss check as an expected decoder failure, backed by the owner's phone scans. */
+const expectKnownMiss = (combination: Combination, surface: Surface) =>
+  test.fail(
     isKnownMiss(combination, surface),
-    'F1 / T11: jsQR miss, awaiting phone scans (eye-style spec §8)',
+    'jsQR miss; phones read it 4/4 (docs/features/eye-style/changelog.md, «Сканування телефонами»)',
   );
 
 const label = ([frame, pupil, dots]: Combination) =>
@@ -76,7 +75,7 @@ test('the content is the longest one that fits: 504 bytes', () => {
   expect(BYTES).toHaveLength(504);
 });
 
-test('the matrix skips only the 14 known-miss checks of six combinations: 108 − 14 = 94', () => {
+test('the matrix expects only the 14 known-miss checks to fail of six combinations: 108 − 14 = 94', () => {
   expect(SURFACES).toEqual(['dpr2', 'dpr3', 'png', 'svg']);
   expect(ALL_COMBINATIONS).toHaveLength(27);
   expect(KNOWN_MISSES).toHaveLength(6);
@@ -96,7 +95,7 @@ for (const [surface, deviceScaleFactor] of entries(PREVIEW_SURFACES)) {
       test(`AC-09: ${label(combination)} × 504 bytes decodes from the preview character for character`, async ({
         page,
       }) => {
-        skipKnownMiss(combination, surface);
+        expectKnownMiss(combination, surface);
         await page.goto('./');
         await showCurrent(page, MAX_LENGTH);
         await chooseShape(page, dots);
@@ -118,7 +117,7 @@ for (const [surface, format] of entries(FILE_SURFACES)) {
     test(`AC-09: ${label(combination)} × 504 bytes decodes from the downloaded ${format}`, async ({
       page,
     }) => {
-      skipKnownMiss(combination, surface);
+      expectKnownMiss(combination, surface);
       await page.goto('./');
       await showCurrent(page, MAX_LENGTH);
       await chooseShape(page, dots);
