@@ -619,7 +619,7 @@
         "e2e/fixtures/square-reference/README.md"
       ],
       "file": "docs/features/eye-style/tasks/t32-docs-readme-linux-regeneration.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T33",

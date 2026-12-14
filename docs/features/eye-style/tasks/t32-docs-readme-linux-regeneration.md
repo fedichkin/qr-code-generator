@@ -9,8 +9,8 @@ files_hint: ["e2e/fixtures/square-reference/README.md"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "SELECT"
+status: "done"
+step: "COMMIT"
 ---
 
 # T32 — README еталонів: процедура генерації `linux/` у CI тимчасовою гілкою з повним текстом workflow (рев'ю R6-4)

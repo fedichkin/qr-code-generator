@@ -58,3 +58,61 @@ SQUARE_REFERENCE_UPDATE=1 pnpm exec playwright test square-reference --project=c
 
 (the last command reuses the preview already running on :4173, which serves the pre-step build;
 `--grep` limits the rewrite to the files of that commit).
+
+The commands above write into the folder of the OS you run them on (`darwin/` on macOS).
+
+## Regenerating `linux/` (CI)
+
+`linux/` must come from the same pre-step commit, rendered on Linux. Without a local Linux/Docker
+setup, generate it once in GitHub Actions on a temporary branch (eye-style fix 2026-12-14 did this
+from `dbfe072`, run 49260218905):
+
+1. Branch from the pre-step commit:
+   `git worktree add -b tmp/linux-square-reference ../qr-linux-ref <commit>`.
+2. Copy the current test and helpers into it, so it can write the per-OS folder:
+   `e2e/square-reference.spec.ts` and the whole `e2e/support/` folder. Do not touch `src/`.
+3. Add the workflow below as `.github/workflows/linux-square-reference.yml`, commit and push the
+   branch. The push starts the run.
+4. When it is green, download the artifact into an empty folder
+   (`gh run download <run-id> -n linux-square-reference -D <dir>`), compare it with `darwin/`
+   value by value (only smoothed edges may differ) and copy the PNGs into `linux/`.
+5. Delete the branch (`git push origin --delete tmp/linux-square-reference`) and the worktree.
+
+```yaml
+# One-off: Linux square-eye reference PNGs from the pre-step build. Delete the branch afterwards.
+name: Linux square reference
+
+on:
+  push:
+    branches: [tmp/linux-square-reference]
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Generate references from the pre-step build
+        run: SQUARE_REFERENCE_UPDATE=1 pnpm exec playwright test e2e/square-reference.spec.ts --project=chromium --retries=0
+      - name: Compare a second run with them (determinism)
+        run: pnpm exec playwright test e2e/square-reference.spec.ts --project=chromium --retries=0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-square-reference
+          path: e2e/fixtures/square-reference/linux/*.png
+          retention-days: 7
+```
+
+This is the workflow of commit `11cfafa` (run 49260218905) with one change: that run copied the
+test from before the per-OS folders, so it wrote and uploaded the flat folder; the current test
+writes `linux/`. Add `--grep "<Square|Rounded|Circle> dots"` to both test commands to regenerate only the files of
+one commit, as locally.
