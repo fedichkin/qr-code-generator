@@ -214,6 +214,9 @@ for (const viewport of [
   test.describe(`AC-13: phone ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
 
+    /** One CSS pixel: the most a card may poke past the screen edge through sub-pixel rounding. */
+    const SUBPIXEL = 1;
+
     async function expectWholeCode(page: Page, label: string) {
       const box = await preview(page).boundingBox();
       expect(box, label).not.toBeNull();
@@ -289,8 +292,10 @@ for (const viewport of [
           expect(cardBox.y, `${name} card below the sticky preview`).toBeGreaterThanOrEqual(
             previewBox.y + previewBox.height,
           );
+          // Focus scrolls the card to the bottom edge; scroll offsets are whole pixels, so on Linux
+          // (other font metrics) its fractional bottom can sit up to a pixel past it (fix 2026-12-14).
           expect(cardBox.y + cardBox.height, `${name} card on screen`).toBeLessThanOrEqual(
-            viewport.height,
+            viewport.height + SUBPIXEL,
           );
         }
         // Back to Square, so the next group's Tab order starts from a known state.

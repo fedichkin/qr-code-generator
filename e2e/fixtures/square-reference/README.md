@@ -4,6 +4,16 @@
 renderer made **before** a render-changing step. These files are that reference — never regenerate
 them from a build that includes the step they guard, or the test compares the code with itself.
 
+Chromium smooths the edges of circle dots a little differently on each OS, so every reference set
+lives in a folder named after `process.platform`, and the test reads the folder of the OS it runs on
+(eye-style spec §5 AC-01: the PNG the pre-step build gives in the same browser on the same OS):
+
+- `darwin/` — local runs on macOS; the files described below, generated on macOS.
+- `linux/` — CI (`ubuntu-latest`); the same file names, generated on GitHub Actions from commit
+  `dbfe072` (the eye-style pre-step build below) by a one-off workflow on a temporary branch
+  (eye-style fix 2026-12-14, `docs/features/eye-style/_fixes/2026-12-14-linux-e2e-subpixel.md`).
+  Square dots and eyes have no smoothed edges, so their pixels are the same on both OSes.
+
 ## Square dots (dot-shape spec §5 AC-01, ADR-0002 «Квадрат піксель у піксель»)
 
 | File                | Content                           | Module / background   |

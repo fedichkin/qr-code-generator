@@ -13,9 +13,12 @@ import { chooseShape, type ShapeName } from './support/dot-shape';
  * the build before the eye-style step. The reference PNGs in e2e/fixtures/square-reference/ were
  * downloaded from the builds before those steps (see its README); `SQUARE_REFERENCE_UPDATE=1`
  * rewrites the files of the tests that run from whatever build is served.
+ * Chromium smooths circle edges a little differently on each OS, so «the PNG before the step» is
+ * the one the pre-step build gives on the same OS (eye-style spec AC-01): one reference set per
+ * `process.platform` (`darwin/` locally, `linux/` in CI).
  */
 
-const FIXTURES = new URL('./fixtures/square-reference/', import.meta.url);
+const FIXTURES = new URL(`./fixtures/square-reference/${process.platform}/`, import.meta.url);
 const UPDATE = process.env.SQUARE_REFERENCE_UPDATE === '1';
 
 const CONTENTS = [
