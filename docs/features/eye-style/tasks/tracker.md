@@ -43,6 +43,6 @@
 | T33 | Оновити поле `step` у T11 відповідно до tracker: «COMMIT — phone scans 36/36 (AC-09); the 14 jsQR misses are `test.fail`» (рев'ю R6-5) | docs | Fedichkin Denis | XS | T11 | done | COMMIT |
 | T34 | SAD QG-1 «How verify»: модель і версію ОС телефонів не записують, як у правці spec §6 (рев'ю R7-1) | docs | Fedichkin Denis | XS | T29 | done | COMMIT |
 | T35 | README еталонів: `--grep` обов'язковий в обох командах workflow для `linux/`, крок 4 копіює лише файли цього коміту (рев'ю R7-2) | docs | Fedichkin Denis | XS | T32 | done | COMMIT |
-| T36 | Changelog: причина червоного Linux-прогону — еталони AC-01 лише для macOS і надто сувора умова AC-13 «картка на екрані», а не «два надто суворі тести» (рев'ю R7-3) | docs | Fedichkin Denis | XS | T30 | todo | SELECT |
+| T36 | Changelog: причина червоного Linux-прогону — еталони AC-01 лише для macOS і надто сувора умова AC-13 «картка на екрані», а не «два надто суворі тести» (рев'ю R7-3) | docs | Fedichkin Denis | XS | T30 | done | COMMIT |
 
 **Total:** 36 tasks (T17–T21 — follow-up з рев'ю 2026-12-13, T22–T24 — раунд 2, T25–T26 — раунд 3, T27–T28 — раунд 4, T29–T33 — раунд 6, T34–T36 — раунд 7, `review-2026-12-14.md`), ~8 person-days.
