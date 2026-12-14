@@ -9,8 +9,8 @@ files_hint: ["e2e/fixtures/square-reference/README.md"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "SELECT"
+status: "done"
+step: "COMMIT"
 ---
 
 # T31 — README еталонів: чотири Linux-файли квадратних крапок знято з `dbfe072` і прийнято, бо вони піксель у піксель збігаються з `darwin/`-еталонами з `fe1df61` (рев'ю R6-3)

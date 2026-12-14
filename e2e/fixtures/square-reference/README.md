@@ -14,6 +14,13 @@ lives in a folder named after `process.platform`, and the test reads the folder 
   (eye-style fix 2026-12-14, `docs/features/eye-style/_fixes/2026-12-14-linux-e2e-subpixel.md`).
   Square dots and eyes have no smoothed edges, so their pixels are the same on both OSes.
 
+  **Exception to the rule above:** the four square-dot files in `linux/` (`link-standard.png`,
+  `link-warm.png`, `max-standard.png`, `max-warm.png`) were taken from `dbfe072`, a build that
+  already contains dot-shape, not from `fe1df61`. They are accepted because their pixels are
+  identical to the `darwin/` files generated from `fe1df61` (compared value by value on
+  2026-12-14, difference 0), so they still pin the pre-dot-shape square render. Regenerate them
+  from `fe1df61` if they ever have to change.
+
 ## Square dots (dot-shape spec §5 AC-01, ADR-0002 «Квадрат піксель у піксель»)
 
 | File                | Content                           | Module / background   |

@@ -38,7 +38,7 @@
 | T28 | Будувати цикли тестів декодування з тих самих мап поверхонь, що й `SURFACES`, щоб сторожова перевірка рахувала створені тести (рев'ю R4-2) | tests | Fedichkin Denis | XS | T26 | done | COMMIT |
 | T29 | Правка spec §6 «Сканування телефонами»: модель і версію ОС телефонів для цього кроку не записують (рішення власника 2026-12-14); changelog посилається на правку (рев'ю R6-1) | docs | Fedichkin Denis | XS | T11 | done | COMMIT |
 | T30 | Changelog: AC-01 «піксель у піксель … в тому самому браузері на тій самій ОС» замість «байт у байт», дата гейту 2026-12-14, посилання на fix-record і зелений CI-прогін 49262377058 (рев'ю R6-2) | docs | Fedichkin Denis | XS | T29 | done | COMMIT |
-| T31 | README еталонів: чотири Linux-файли квадратних крапок знято з `dbfe072` і прийнято, бо вони піксель у піксель збігаються з `darwin/`-еталонами з `fe1df61` (рев'ю R6-3) | docs | Fedichkin Denis | XS | — | todo | SELECT |
+| T31 | README еталонів: чотири Linux-файли квадратних крапок знято з `dbfe072` і прийнято, бо вони піксель у піксель збігаються з `darwin/`-еталонами з `fe1df61` (рев'ю R6-3) | docs | Fedichkin Denis | XS | — | done | COMMIT |
 | T32 | README еталонів: процедура генерації `linux/` у CI тимчасовою гілкою з повним текстом workflow (рев'ю R6-4) | docs | Fedichkin Denis | XS | T31 | todo | SELECT |
 | T33 | Оновити поле `step` у T11 відповідно до tracker: «COMMIT — phone scans 36/36 (AC-09); the 14 jsQR misses are `test.fail`» (рев'ю R6-5) | docs | Fedichkin Denis | XS | T11 | todo | SELECT |
 
