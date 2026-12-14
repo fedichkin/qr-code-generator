@@ -103,6 +103,9 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T31 | README еталонів: чотири Linux-файли квадратних крапок знято з `dbfe072` і прийнято, бо вони піксель у піксель збігаються з `darwin/`-еталонами з `fe1df61` (рев'ю R6-3) | docs | — | У `e2e/fixtures/square-reference/README.md` в описі `linux/` прямо сказано таке. `link-standard.png`, `link-warm.png`, `max-standard.png` і `max-warm.… |
 | T32 | README еталонів: процедура генерації `linux/` у CI тимчасовою гілкою з повним текстом workflow (рев'ю R6-4) | docs | T31 | У `e2e/fixtures/square-reference/README.md` є розділ про генерацію `linux/` у CI. Кроки: тимчасова гілка від коміту до кроку; скопіювати в неї поточні… |
 | T33 | Оновити поле `step` у T11 відповідно до tracker: «COMMIT — phone scans 36/36 (AC-09); the 14 jsQR misses are `test.fail`» (рев'ю R6-5) | docs | T11 | У frontmatter `docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combinations.md` поле `step` дорівнює Step у рядку T11 файлу `tasks/tracker.md`.… |
+| T34 | SAD QG-1 «How verify»: модель і версію ОС телефонів не записують, як у правці spec §6 (рев'ю R7-1) | docs | T29 | У `docs/features/eye-style/sad.md` пункт QG-1 «How verify» про ручні сканування більше не каже, що модель і версію ОС телефона записують у changelog; … |
+| T35 | README еталонів: `--grep` обов'язковий в обох командах workflow для `linux/`, крок 4 копіює лише файли цього коміту (рев'ю R7-2) | docs | T32 | У `e2e/fixtures/square-reference/README.md` обидві команди тесту в YAML мають плейсхолдер `--grep "<pattern>"`, а текст задає шаблон для кожного коміт… |
+| T36 | Changelog: причина червоного Linux-прогону — еталони AC-01 лише для macOS і надто сувора умова AC-13 «картка на екрані», а не «два надто суворі тести» (рев'ю R7-3) | docs | T30 | У `docs/features/eye-style/changelog.md` речення про попередній Linux-прогін каже: еталони AC-01 були зняті лише на macOS, а умова тесту AC-13 «картка… |
 
 ## Risks / Hard rules
 
