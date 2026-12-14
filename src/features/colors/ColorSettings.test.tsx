@@ -7,7 +7,12 @@ import { ColorSettings } from './index';
 
 const FORMAT = 'Enter 3 or 6 hex digits, with or without #, like #ff6633.';
 const SAME = 'Module and background colors must be different.';
-const GROUP = { module: 'Module color', background: 'Background color' } as const;
+const PUPIL_BG = 'Pupil and background colors must be different.';
+const GROUP = {
+  module: 'Module color',
+  background: 'Background color',
+  pupil: 'Pupil color',
+} as const;
 type Target = keyof typeof GROUP;
 
 const onStyleChange = vi.fn<(style: StyleSettings) => void>();
@@ -16,6 +21,7 @@ afterEach(() => {
   // The invariant holds for every style the feature ever hands up (ADR-0001).
   for (const [style] of onStyleChange.mock.calls) {
     expect(style.moduleColor.toLowerCase()).not.toBe(style.backgroundColor.toLowerCase());
+    expect(style.eyePupilColor?.toLowerCase()).not.toBe(style.backgroundColor.toLowerCase());
   }
   onStyleChange.mockReset();
 });
@@ -33,13 +39,18 @@ function Harness({ initial }: { initial: StyleSettings }) {
   );
 }
 
-function setup(moduleColor = '#000000', backgroundColor = '#ffffff') {
+function setup(
+  moduleColor = '#000000',
+  backgroundColor = '#ffffff',
+  eyePupilColor: string | null = null,
+) {
   render(
     <Harness
       initial={{
         ...DEFAULT_STYLE,
         moduleColor: moduleColor as HexColor,
         backgroundColor: backgroundColor as HexColor,
+        eyePupilColor: eyePupilColor as HexColor | null,
       }}
     />,
   );
@@ -95,14 +106,15 @@ function seenText(records: MutationRecord[]) {
 }
 
 describe('ColorSettings', () => {
-  it('renders a Colors section with the two color groups', () => {
+  it('renders a Colors section with the three color groups', () => {
     setup();
     const section = screen.getByRole('region', { name: 'Colors' });
     expect(within(section).getByRole('heading', { level: 2, name: 'Colors' })).toBeInTheDocument();
     const groups = within(section).getAllByRole('group');
-    expect(groups).toHaveLength(2);
+    expect(groups).toHaveLength(3);
     expect(groups[0]).toHaveAccessibleName('Module color');
     expect(groups[1]).toHaveAccessibleName('Background color');
+    expect(groups[2]).toHaveAccessibleName('Pupil color');
     expect(checkedNames('module')).toEqual(['#000000']);
     expect(checkedNames('background')).toEqual(['#ffffff']);
   });
@@ -342,13 +354,13 @@ describe('ColorSettings', () => {
 describe('ColorSettings actions', () => {
   const button = (name: 'Reset colors' | 'Swap colors') => screen.getByRole('button', { name });
 
-  it('offers Reset colors and Swap colors after the two groups, in Tab order', () => {
+  it('offers Reset colors and Swap colors after the three groups, in Tab order', () => {
     setup();
-    const background = screen.getByRole('group', { name: 'Background color' });
+    const last = screen.getByRole('group', { name: 'Pupil color' });
     for (const name of ['Reset colors', 'Swap colors'] as const) {
       expect(button(name)).toHaveAttribute('type', 'button');
       expect(
-        background.compareDocumentPosition(button(name)) & Node.DOCUMENT_POSITION_FOLLOWING,
+        last.compareDocumentPosition(button(name)) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
   });
@@ -627,12 +639,13 @@ describe('ColorSettings actions', () => {
   });
 
   it('still finishes typing when Tab moves focus from the field to the actions (AC-04)', async () => {
+    // The pupil field is the last field before the actions since eye-style step 6.
     const user = setup();
-    await user.clear(field('background'));
-    await user.type(field('background'), 'orang');
+    await user.clear(field('pupil'));
+    await user.type(field('pupil'), 'orang');
     await user.tab();
     expect(button('Reset colors')).toHaveFocus();
-    expect(slot('background')).toHaveTextContent(FORMAT);
+    expect(slot('pupil')).toHaveTextContent(FORMAT);
   });
 
   it('keeps focus on the button and works from the keyboard', async () => {
@@ -645,5 +658,388 @@ describe('ColorSettings actions', () => {
     await user.keyboard(' ');
     expect(button('Reset colors')).toHaveFocus();
     expect(lastStyle()).toMatchObject({ moduleColor: '#000000', backgroundColor: '#ffffff' });
+  });
+});
+
+describe('ColorSettings — pupil color (eye-style AC-03…AC-07)', () => {
+  const FOLLOW = /^Same as module color/;
+  const follow = () => group('pupil').getByRole<HTMLInputElement>('radio', { name: FOLLOW });
+
+  async function commitBlank(user: ReturnType<typeof userEvent.setup>) {
+    await user.clear(field('pupil'));
+    await user.type(field('pupil'), '   ');
+    await user.keyboard('{Enter}');
+  }
+
+  it('AC-05 empty · blank-hex: while following, a blank field shows the module color again and drops the format explanation', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await typeAndEnter(user, 'pupil', 'orange');
+    expect(slot('pupil')).toHaveTextContent(FORMAT);
+
+    await commitBlank(user);
+
+    expect(field('pupil')).toHaveValue('#2a1e16');
+    expect(slot('pupil')).toHaveTextContent('');
+    expect(follow()).toBeChecked();
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it('AC-05 empty · blank-hex: with a custom pupil, a blank field shows the applied pupil again', async () => {
+    const user = setup('#000000', '#ffffff', '#9a3b12');
+    await typeAndEnter(user, 'pupil', 'orange');
+
+    await commitBlank(user);
+
+    expect(field('pupil')).toHaveValue('#9a3b12');
+    expect(slot('pupil')).toHaveTextContent('');
+    expect(checkedNames('pupil')).toEqual(['#9a3b12']);
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['following', null, '#2a1e16'],
+    ['custom', '#9a3b12', '#9a3b12'],
+  ] as const)(
+    'AC-05 empty · blank-hex: %s pupil keeps pupil-background — the colors did not change',
+    async (_mode, pupil, shown) => {
+      const user = setup('#2a1e16', '#ffffff', pupil);
+      await typeAndEnter(user, 'pupil', '#FFFFFF');
+      expect(slot('pupil')).toHaveTextContent(PUPIL_BG);
+
+      await commitBlank(user);
+
+      expect(field('pupil')).toHaveValue(shown);
+      expect(slot('pupil')).toHaveTextContent(PUPIL_BG);
+      expect(onStyleChange).not.toHaveBeenCalled();
+    },
+  );
+  const button = (name: 'Reset colors' | 'Swap colors') => screen.getByRole('button', { name });
+
+  it('renders "Pupil color": "Same as module color" first, the five pupil swatches, its picker', () => {
+    setup();
+    const radios = group('pupil').getAllByRole<HTMLInputElement>('radio');
+
+    expect(radios[0]).toBe(follow());
+    expect(radios.slice(1).map((r) => r.value)).toEqual([
+      '#2a1e16',
+      '#7a1f2b',
+      '#9a3b12',
+      '#4a5a1c',
+      '#4b2a4f',
+    ]);
+    expect(picker('pupil')).toHaveAttribute('type', 'color');
+  });
+
+  it('AC-03: follows the module color by default — option checked, no swatch, field shows modules', () => {
+    setup('#2a1e16', '#ffffff');
+
+    expect(follow()).toBeChecked();
+    expect(checkedNames('pupil')).toEqual(['follow']);
+    expect(radio('pupil', 'Espresso #2a1e16')).not.toBeChecked();
+    expect(field('pupil')).toHaveValue('#2a1e16');
+    expect(picker('pupil')).toHaveValue('#2a1e16');
+  });
+
+  it('AC-03: while following, the field and picker change with the module color', async () => {
+    const user = setup();
+    await user.click(radio('module', 'Olive #4a5a1c'));
+
+    expect(lastStyle()?.eyePupilColor).toBeNull();
+    expect(field('pupil')).toHaveValue('#4a5a1c');
+    expect(picker('pupil')).toHaveValue('#4a5a1c');
+    expect(follow()).toBeChecked();
+  });
+
+  it('AC-03: a swatch makes the pupil custom and keeps the other colors', async () => {
+    const user = setup();
+    await user.click(radio('pupil', 'Rust #9a3b12'));
+
+    expect(lastStyle()).toMatchObject({
+      moduleColor: '#000000',
+      backgroundColor: '#ffffff',
+      eyePupilColor: '#9a3b12',
+    });
+    expect(checkedNames('pupil')).toEqual(['#9a3b12']);
+    expect(field('pupil')).toHaveValue('#9a3b12');
+  });
+
+  it('AC-03: a typed code + Enter makes the pupil custom, no swatch checked', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'pupil', 'C8553D');
+
+    expect(lastStyle()?.eyePupilColor).toBe('#c8553d');
+    expect(checkedNames('pupil')).toEqual([]);
+    expect(field('pupil')).toHaveValue('#c8553d');
+  });
+
+  it('AC-03: a finished picker choice makes the pupil custom', () => {
+    setup();
+    fireEvent.change(picker('pupil'), { target: { value: '#123456' } });
+
+    expect(lastStyle()?.eyePupilColor).toBe('#123456');
+  });
+
+  it('AC-03: a custom pupil does not change with the module color, even when they become equal', async () => {
+    const user = setup('#000000', '#ffffff', '#9a3b12');
+    await user.click(radio('module', 'Rust #9a3b12'));
+
+    expect(lastStyle()).toMatchObject({ moduleColor: '#9a3b12', eyePupilColor: '#9a3b12' });
+    expect(follow()).not.toBeChecked();
+    expect(checkedNames('pupil')).toEqual(['#9a3b12']);
+  });
+
+  it('AC-03: "Same as module color" returns the pupil to following', async () => {
+    const user = setup('#2a1e16', '#ffffff', '#c8553d');
+    await user.click(follow());
+
+    expect(lastStyle()).toMatchObject({ moduleColor: '#2a1e16', eyePupilColor: null });
+    expect(follow()).toBeChecked();
+    expect(field('pupil')).toHaveValue('#2a1e16');
+  });
+
+  it.each(['#000', '000000', '#000000'])(
+    'AC-03: while following, confirming %j — the shown module color — changes nothing',
+    async (text) => {
+      const user = setup();
+      await typeAndEnter(user, 'pupil', text);
+
+      expect(onStyleChange).not.toHaveBeenCalled();
+      expect(follow()).toBeChecked();
+      expect(field('pupil')).toHaveValue('#000000');
+      expect(slot('pupil')).toHaveTextContent('');
+    },
+  );
+
+  it('AC-03: while following, a swatch of the module color makes it custom', async () => {
+    const user = setup('#2a1e16', '#ffffff');
+    await user.click(radio('pupil', 'Espresso #2a1e16'));
+
+    expect(lastStyle()?.eyePupilColor).toBe('#2a1e16');
+    expect(checkedNames('pupil')).toEqual(['#2a1e16']);
+  });
+
+  it('AC-03: choosing "Same as module color" again discards typed text and its explanation', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'pupil', 'orange');
+    expect(slot('pupil')).toHaveTextContent(FORMAT);
+
+    await user.click(follow());
+
+    expect(field('pupil')).toHaveValue('#000000');
+    expect(slot('pupil')).toHaveTextContent('');
+    expect(onStyleChange).not.toHaveBeenCalled();
+  });
+
+  it.each(['#FFFFFF', 'fff'])(
+    'AC-04: a typed pupil %j equal to the background is refused next to the pupil field',
+    async (text) => {
+      const user = setup('#000000', '#ffffff', '#c8553d');
+      await typeAndEnter(user, 'pupil', text);
+
+      expect(onStyleChange).not.toHaveBeenCalled();
+      expect(slot('pupil')).toHaveTextContent(PUPIL_BG);
+      expect(slot('pupil')).not.toHaveTextContent(SAME);
+      expect(field('pupil')).not.toHaveAttribute('aria-invalid');
+      expect(field('pupil')).toHaveValue(text); // the refused text stays for correction
+      expect(checkedNames('pupil')).toEqual([]);
+    },
+  );
+
+  it('AC-04: a pupil swatch equal to the background is refused; the check stays on the applied option', async () => {
+    const user = setup('#000000', '#9a3b12');
+    await user.click(radio('pupil', 'Rust #9a3b12'));
+
+    expect(onStyleChange).not.toHaveBeenCalled();
+    expect(slot('pupil')).toHaveTextContent(PUPIL_BG);
+    expect(follow()).toBeChecked();
+  });
+
+  it('AC-04: a background equal to the custom pupil is refused next to the background field', async () => {
+    const user = setup('#000000', '#ffffff', '#c8553d');
+    await typeAndEnter(user, 'background', '#C8553D');
+
+    expect(onStyleChange).not.toHaveBeenCalled();
+    expect(slot('background')).toHaveTextContent(PUPIL_BG);
+    expect(slot('pupil')).toHaveTextContent('');
+    expect(field('background')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('AC-04: a background breaking both invariants shows only the module/background explanation', async () => {
+    const user = setup('#2a1e16', '#ffffff', '#2a1e16');
+    await typeAndEnter(user, 'background', '#2a1e16');
+
+    expect(slot('background')).toHaveTextContent(SAME);
+    expect(slot('background')).not.toHaveTextContent(PUPIL_BG);
+  });
+
+  it('AC-04: the pupil explanation goes with a successful change of the pupil color', async () => {
+    const user = setup('#000000', '#ffffff', '#c8553d');
+    await typeAndEnter(user, 'background', '#c8553d');
+    expect(slot('background')).toHaveTextContent(PUPIL_BG);
+
+    await user.click(radio('pupil', 'Plum #4b2a4f'));
+
+    expect(slot('background')).toHaveTextContent('');
+  });
+
+  it('AC-04: the pupil explanation goes with a successful background change', async () => {
+    const user = setup('#000000', '#ffffff', '#c8553d');
+    await typeAndEnter(user, 'pupil', '#ffffff');
+    expect(slot('pupil')).toHaveTextContent(PUPIL_BG);
+
+    await user.click(radio('background', 'Cream #fff6dc'));
+
+    expect(slot('pupil')).toHaveTextContent('');
+  });
+
+  it('AC-04: while following, a module color change clears the pupil explanation', async () => {
+    const user = setup();
+    await user.click(radio('pupil', 'Rust #9a3b12')); // custom
+    await user.click(follow()); // following again
+    await typeAndEnter(user, 'pupil', '#ffffff');
+    expect(slot('pupil')).toHaveTextContent(PUPIL_BG);
+
+    await user.click(radio('module', 'Olive #4a5a1c'));
+
+    expect(slot('pupil')).toHaveTextContent('');
+  });
+
+  it('AC-04: a module color change does not clear the explanation of a custom pupil', async () => {
+    const user = setup('#000000', '#ffffff', '#c8553d');
+    await typeAndEnter(user, 'background', '#c8553d');
+
+    await user.click(radio('module', 'Olive #4a5a1c'));
+
+    expect(slot('background')).toHaveTextContent(PUPIL_BG);
+  });
+
+  it('AC-04: a passing match while dragging the pupil picker is skipped silently; a finished one is refused', () => {
+    setup('#000000', '#ffffff', '#c8553d');
+
+    fireEvent.input(picker('pupil'), { target: { value: '#ffffff' } });
+    expect(onStyleChange).not.toHaveBeenCalled();
+    expect(slot('pupil')).toHaveTextContent('');
+
+    fireEvent.input(picker('pupil'), { target: { value: '#123456' } });
+    expect(lastStyle()?.eyePupilColor).toBe('#123456');
+
+    fireEvent.change(picker('pupil'), { target: { value: '#ffffff' } });
+    expect(slot('pupil')).toHaveTextContent(PUPIL_BG);
+    expect(picker('pupil')).toHaveValue('#123456');
+  });
+
+  it('AC-04: "orange" in the pupil field explains the format and marks the field invalid', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'pupil', 'orange');
+
+    expect(slot('pupil')).toHaveTextContent(FORMAT);
+    expect(field('pupil')).toHaveAttribute('aria-invalid', 'true');
+    expect(field('pupil')).toHaveValue('orange');
+  });
+
+  it('AC-06: Swap keeps a custom pupil that differs from the old module color', async () => {
+    const user = setup('#000000', '#ffffff', '#c8553d');
+    await user.click(button('Swap colors'));
+
+    expect(lastStyle()).toMatchObject({
+      moduleColor: '#ffffff',
+      backgroundColor: '#000000',
+      eyePupilColor: '#c8553d',
+    });
+    expect(field('pupil')).toHaveValue('#c8553d');
+  });
+
+  it('AC-06: Swap returns a custom pupil equal to the old module color to following, silently', async () => {
+    const user = setup('#000000', '#ffffff', '#000000');
+    await user.click(button('Swap colors'));
+
+    expect(lastStyle()).toMatchObject({ moduleColor: '#ffffff', eyePupilColor: null });
+    expect(follow()).toBeChecked();
+    expect(field('pupil')).toHaveValue('#ffffff');
+    for (const t of ['module', 'background', 'pupil'] as const) {
+      expect(slot(t)).toHaveTextContent('');
+    }
+
+    await user.click(button('Swap colors'));
+    expect(lastStyle()).toMatchObject({ moduleColor: '#000000', eyePupilColor: null });
+    expect(field('pupil')).toHaveValue('#000000');
+  });
+
+  it('AC-06: a following pupil takes the new module color after Swap', async () => {
+    const user = setup('#2a1e16', '#fde8d7');
+    await user.click(button('Swap colors'));
+
+    expect(lastStyle()?.eyePupilColor).toBeNull();
+    expect(field('pupil')).toHaveValue('#fde8d7');
+  });
+
+  it('AC-07: Reset applies a valid typed pupil code first, then returns the pupil to following', async () => {
+    const user = setup('#2a1e16', '#fde8d7', '#c8553d');
+    await user.clear(field('pupil'));
+    await user.type(field('pupil'), '#7a1f2b');
+    await user.click(button('Reset colors'));
+
+    const calls = onStyleChange.mock.calls.map(([style]) => style.eyePupilColor);
+    expect(calls).toEqual(['#7a1f2b', null]);
+    expect(lastStyle()).toMatchObject({
+      moduleColor: '#000000',
+      backgroundColor: '#ffffff',
+      eyePupilColor: null,
+    });
+    expect(follow()).toBeChecked();
+    expect(field('pupil')).toHaveValue('#000000');
+  });
+
+  it('AC-07: Reset dispatches when only the pupil color changes', async () => {
+    const user = setup('#000000', '#ffffff', '#c8553d');
+    await user.click(button('Reset colors'));
+
+    expect(onStyleChange).toHaveBeenCalledTimes(1);
+    expect(lastStyle()?.eyePupilColor).toBeNull();
+  });
+
+  it('AC-07: Reset on standard colors discards the pupil text and explanation without dispatching', async () => {
+    const user = setup();
+    await typeAndEnter(user, 'pupil', 'orange');
+    await user.click(button('Reset colors'));
+
+    expect(onStyleChange).not.toHaveBeenCalled();
+    expect(field('pupil')).toHaveValue('#000000');
+    expect(slot('pupil')).toHaveTextContent('');
+  });
+
+  it('AC-07: Swap discards every explanation, including the pupil one', async () => {
+    const user = setup('#000000', '#ffffff', '#c8553d');
+    await typeAndEnter(user, 'background', '#c8553d');
+    await user.click(button('Swap colors'));
+
+    for (const t of ['module', 'background', 'pupil'] as const) {
+      expect(slot(t)).toHaveTextContent('');
+    }
+  });
+
+  it('AC-07: Reset and Swap do not touch the shapes', async () => {
+    render(
+      <Harness
+        initial={{
+          ...DEFAULT_STYLE,
+          dotShape: 'circle',
+          eyeFrameShape: 'rounded',
+          eyePupilShape: 'circle',
+          eyePupilColor: '#c8553d' as HexColor,
+        }}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(button('Swap colors'));
+    await user.click(button('Reset colors'));
+
+    for (const [style] of onStyleChange.mock.calls) {
+      expect(style).toMatchObject({
+        dotShape: 'circle',
+        eyeFrameShape: 'rounded',
+        eyePupilShape: 'circle',
+      });
+    }
   });
 });

@@ -13,6 +13,7 @@ import {
   svgModules,
   type ColourPair,
 } from './support/download';
+import { eyeProbe } from './support/eyes';
 
 /*
  * qr-colors spec §5 AC-08 + §6 «Точність кольорів у файлах», «Відповідність файлу прев'ю»
@@ -99,13 +100,18 @@ for (const [name, pair, swap] of [
 
     const svg = (await download(page, 'SVG')).bytes.toString('utf8');
     expect(svgColours(svg)).toEqual([pair.module, pair.background].sort());
-    expect((await svgModules(page, svg, pair)).matrix).toEqual(preview.matrix);
+    // Square eyes here: the whole matrix, eyes included, must match; control points are exact.
+    const eyes = { ...pair, pupil: pair.module };
+    const file = await svgModules(page, svg, pair);
+    expect(file.matrix).toEqual(preview.matrix);
+    expect(eyeProbe(file.bytes, file.modules, eyes, 'square')).toEqual([]);
 
     const png = (await download(page, 'PNG')).bytes;
     expect([...pixelColours(png)].sort()).toEqual(
       [`${pair.module}ff`, `${pair.background}ff`].sort(),
     );
     expect(moduleMatrix(png, preview.modules, pair)).toEqual(preview.matrix);
+    expect(eyeProbe(png, preview.modules, eyes, 'square')).toEqual([]);
     for (const chunk of COLOUR_PROFILE_CHUNKS) expect(pngChunks(png)).not.toContain(chunk);
   });
 }

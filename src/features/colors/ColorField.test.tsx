@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { MODULE_SWATCHES } from '@/core/colors';
+import { MODULE_SWATCHES, PUPIL_SWATCHES } from '@/core/colors';
 import type { HexColor } from '@/core/style';
 import { ColorField, type ColorFieldProps } from './ColorField';
 
@@ -218,5 +218,154 @@ describe('ColorField', () => {
 
     rerender({ applied: c('#2a1e16'), message: null });
     expect(picker.value).toBe('#2a1e16');
+  });
+});
+
+describe('ColorField with a "Same as module color" option', () => {
+  function renderPupil(
+    follow: { color: string; selected: boolean },
+    props: Partial<ColorFieldProps> = {},
+  ) {
+    const onSelect = vi.fn();
+    const handlers = {
+      onSwatch: vi.fn(),
+      onPickerInput: vi.fn(),
+      onPickerChange: vi.fn(),
+      onDraftChange: vi.fn(),
+      onCommit: vi.fn(),
+    };
+    const all = (f: { color: string; selected: boolean }, next: Partial<ColorFieldProps> = {}) => (
+      <ColorField
+        legend="Pupil color"
+        pickerLabel="Pick pupil color"
+        swatches={PUPIL_SWATCHES}
+        applied={c(f.color)}
+        draft={null}
+        message={null}
+        follow={{
+          label: 'Same as module color',
+          color: c(f.color),
+          selected: f.selected,
+          onSelect,
+        }}
+        {...handlers}
+        {...props}
+        {...next}
+      />
+    );
+    const view = render(all(follow));
+    const group = within(screen.getByRole('group', { name: 'Pupil color' }));
+    const rerender = (
+      f: { color: string; selected: boolean },
+      next: Partial<ColorFieldProps> = {},
+    ) => view.rerender(all(f, next));
+    return { ...handlers, onSelect, group, rerender };
+  }
+
+  it('puts "Same as module color" first in the same radio group as the five swatches', () => {
+    const { group } = renderPupil({ color: '#000000', selected: true });
+    const radios = group.getAllByRole('radio') as HTMLInputElement[];
+
+    expect(radios).toHaveLength(6);
+    expect(radios[0]).toBe(group.getByRole('radio', { name: /^Same as module color/ }));
+    expect(new Set(radios.map((radio) => radio.name)).size).toBe(1);
+    expect(group.getByText('Same as module color')).toBeVisible();
+  });
+
+  it('checks only "Same as module color" while following, even when a swatch has that color', () => {
+    const { group } = renderPupil({ color: '#2a1e16', selected: true });
+    const checked = (group.getAllByRole('radio') as HTMLInputElement[]).filter((r) => r.checked);
+
+    expect(checked).toEqual([group.getByRole('radio', { name: /^Same as module color/ })]);
+    expect(group.getByRole('radio', { name: 'Espresso #2a1e16' })).not.toBeChecked();
+  });
+
+  it('marks the chosen option with ✓, not only a color', () => {
+    const { group } = renderPupil({ color: '#000000', selected: true });
+    const radio = group.getByRole('radio', { name: /^Same as module color/ });
+    const label = document.querySelector(`label[for="${radio.id}"]`)!;
+
+    expect(label.querySelector('[aria-hidden="true"][data-check]')?.textContent).toBe('✓');
+  });
+
+  it('checks neither the option nor a swatch for a custom color outside the set', () => {
+    const { group } = renderPupil({ color: '#000000', selected: false }, { applied: c('#c8553d') });
+
+    expect((group.getAllByRole('radio') as HTMLInputElement[]).some((r) => r.checked)).toBe(false);
+  });
+
+  it('checks the matching swatch for a custom swatch color, not the option', () => {
+    const { group } = renderPupil({ color: '#000000', selected: false }, { applied: c('#9a3b12') });
+
+    expect(group.getByRole('radio', { name: 'Rust #9a3b12' })).toBeChecked();
+    expect(group.getByRole('radio', { name: /^Same as module color/ })).not.toBeChecked();
+  });
+
+  it('shows the module color in the hex field and the picker while following, and follows it', () => {
+    // `applied` is a stale custom color: while following, the module color wins.
+    const { group, rerender } = renderPupil(
+      { color: '#2a1e16', selected: true },
+      { applied: c('#c8553d') },
+    );
+    const field = group.getByLabelText<HTMLInputElement>('Hex code');
+    const picker = group.getByLabelText<HTMLInputElement>('Pick pupil color');
+
+    expect(field.value).toBe('#2a1e16');
+    expect(picker.value).toBe('#2a1e16');
+
+    rerender({ color: '#7a1f2b', selected: true });
+    expect(field.value).toBe('#7a1f2b');
+    expect(picker.value).toBe('#7a1f2b');
+  });
+
+  it('fills the option circle with the module color through the CSSOM, also when not chosen', () => {
+    const { group } = renderPupil({ color: '#4a5a1c', selected: false }, { applied: c('#c8553d') });
+    const radio = group.getByRole('radio', { name: /^Same as module color/ });
+    const label = document.querySelector<HTMLElement>(`label[for="${radio.id}"]`)!;
+
+    expect(
+      [label, ...label.querySelectorAll<HTMLElement>('*')].some(
+        (el) => el.style.getPropertyValue('--swatch') === '#4a5a1c',
+      ),
+    ).toBe(true);
+  });
+
+  it('reports a click on the option', async () => {
+    const user = userEvent.setup();
+    const { group, onSelect, onSwatch } = renderPupil(
+      { color: '#000000', selected: false },
+      { applied: c('#c8553d') },
+    );
+
+    await user.click(group.getByText('Same as module color'));
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSwatch).not.toHaveBeenCalled();
+  });
+
+  it('reports a click on the option when it is already chosen', async () => {
+    const user = userEvent.setup();
+    const { group, onSelect } = renderPupil({ color: '#000000', selected: true });
+
+    await user.click(group.getByRole('radio', { name: /^Same as module color/ }));
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it('an arrow key moves from the option to the first swatch', async () => {
+    const user = userEvent.setup();
+    const { group, onSwatch } = renderPupil({ color: '#000000', selected: true });
+
+    await user.tab();
+    expect(group.getByRole('radio', { name: /^Same as module color/ })).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(onSwatch).toHaveBeenCalledWith('#2a1e16');
+  });
+
+  it('renders no such option without `follow`', () => {
+    const { group } = renderField();
+
+    expect(group.queryByRole('radio', { name: /Same as module color/ })).toBeNull();
+    expect(group.getAllByRole('radio')).toHaveLength(6);
   });
 });

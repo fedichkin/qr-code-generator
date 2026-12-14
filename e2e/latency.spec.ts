@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { appendAsPaste, MAX_CONTENT_BYTES } from './support/content';
 import { shapeRadio, type ShapeName } from './support/dot-shape';
+import { chooseEyes } from './support/eyes';
 
 /*
  * spec §6 NFR «Затримка»: p95 ≤ 100 ms from an input event to the next painted frame with the new
@@ -19,7 +20,8 @@ import { shapeRadio, type ShapeName } from './support/dot-shape';
  * p95 a free 16 ms (review F7).
  *
  * dot-shape spec §6 «"Наживо" з неквадратною формою»: the typing budgets also hold with circle
- * dots, so the typing tests run once per shape (Square, Circle).
+ * dots, so the typing tests run once per shape (Square, Circle). eye-style T15: the Circle run also
+ * has circle frames and pupils, the costliest eyes.
  *
  * These tests run in their own Playwright project with one worker, after the parallel suite, so
  * other workers do not eat into the budget (review F6).
@@ -40,7 +42,10 @@ test('latency budgets get no retries, even on CI — a retry would hide a budget
 
 async function openThrottled(page: Page, shape: ShapeName = 'Square') {
   await page.goto('./');
-  if (shape !== 'Square') await shapeRadio(page, shape).click();
+  if (shape !== 'Square') {
+    await shapeRadio(page, shape).click();
+    await chooseEyes(page, 'Circle', 'Circle');
+  }
   await expect(shapeRadio(page, shape)).toBeChecked();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

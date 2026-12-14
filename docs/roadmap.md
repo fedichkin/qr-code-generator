@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-12"
+updated_at: "2026-12-14"
 ---
 
 # Roadmap — qr-code-generator
@@ -23,7 +23,7 @@ updated_at: "2026-12-12"
 | 3 | Завантаження QR у SVG і PNG ([`download-qr`](features/download-qr/)) | `idea-brief.md` §1 Raw idea | S | shipped |
 | 4 | Кольори QR — колір модулів і колір фону: зразки, довільний колір, «скинути» й «поміняти місцями»; однакові кольори не застосовуються ([`qr-colors`](features/qr-colors/)) | `idea-brief.md` §1 Raw idea, §8 Open questions | S | shipped |
 | 5 | Форма крапок — квадрат, заокруглений квадрат і коло для всіх модулів поза кутовими очима; у наборі лише форми, підтверджені скануванням телефонами ([`dot-shape`](features/dot-shape/)) | `idea-brief.md` §1 Raw idea, §6 Risks | S | shipped |
-| 6 | Кутові «очі» — форма рамки + форма й колір зіниці (`eye-style`) | `idea-brief.md` §1 Raw idea, §5 Out of scope | S | idea |
+| 6 | Кутові «очі» — форма рамки (квадрат, заокруглений квадрат, коло), форма зіниці (ті самі три) і колір зіниці («як колір модулів» або власний); зіниця ніколи не збігається з фоном; у наборі лише форми, підтверджені скануванням телефонами ([`eye-style`](features/eye-style/)) | `idea-brief.md` §1 Raw idea, §5 Out of scope | S | shipped |
 | 7 | М'яке попередження про читабельність — контраст / інверсія, завантаження не блокує (`readability-warning`) | `idea-brief.md` §6 Risks | S | idea |
 
 ## Not yet specified
@@ -42,12 +42,10 @@ updated_at: "2026-12-12"
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D2 | Конкретний набір форм рамок і зіниць кутових очей (для крапок закрито, див. §Decisions so far) | grilling | human | 6 |
 | D3 | Пороги «ризикованих налаштувань» (контраст, інверсія) — перевірити скануванням кількома телефонами | prototype | human | 7 |
 | D4 | Пріоритет мобільної версії (mobile-first / desktop-first / responsive) | grilling | human | 2 |
 | D5 | Встановити дизайн-канон теплої пастельної палітри (`/sdd:design-system`) перед першою UI-фічею | task | human | 2 |
 | D6 | Налаштувати GitHub remote для деплою на Pages | task | human | 1 |
-| D7 | Як колір зіниці взаємодіє з інваріантом «колір модулів ≠ колір фону» і з діями «скинути кольори» / «поміняти місцями» кроку 4 ([`qr-colors/spec.md`](features/qr-colors/spec.md) §8) | grilling | human | 6 |
 
 ## Decisions so far
 
@@ -58,6 +56,7 @@ updated_at: "2026-12-12"
 - CI на GitHub Actions, деплой на GitHub Pages → [`ADR-0004`](adr/0004-ci-github-actions-deploy-github-pages.md)
 - D1 закрито: відвідувач налаштовує і колір модулів, і колір фону; однакові кольори не застосовуються → [`qr-colors/spec.md`](features/qr-colors/spec.md) §1
 - D2 для крапок закрито: квадрат, заокруглений квадрат, коло; кутові очі лишаються квадратами до кроку 6; пороги D3 крок 7 калібрує на найвимогливішій формі набору → [`dot-shape/spec.md`](features/dot-shape/spec.md) §1
+- D2 для кутових очей і D7 закрито: рамка й зіниця — квадрат, заокруглений квадрат, коло, незалежно; колір зіниці «як колір модулів» або власний, зіниця ≠ фон (другий блокуючий інваріант); «поміняти місцями» лишає власний колір зіниці, «скинути кольори» скидає й зіницю → [`eye-style/spec.md`](features/eye-style/spec.md) §1
 - Хвиля 3 іде чотирма паралельними доріжками; тип стилю з усіма полями закладає крок 2 → рішення власника в сесії `roadmap` (цей файл, §Execution path)
 
 ## Dependency graph
@@ -80,7 +79,7 @@ flowchart LR
 |:---:|---|---|---|
 | 1 | 1 | увесь репозиторій (new) — скелет | 2 |
 | 2 | 2 | `src/core/` (new) + `src/features/` введення й прев'ю (new) + `src/app/` (new) | 3, 4, 5, 6 |
-| 3 | 3 ∥ 4 ∥ 5 ∥ 6 | 3: `src/features/export/` + `src/core/export/` (new) · 4: `src/features/colors/` + `src/core/colors/` (new) + оболонка `src/app/App.tsx` / `App.module.css` (іменовані області й sticky-прев'ю на телефоні, `qr-colors` ADR-0003 — кроки 5 і 6 додають свої налаштування в область `settings`) + `colorSpace: 'srgb'` у `src/features/download-qr/browserDownload.ts` · 5: `src/features/dot-shape/` (new) + `src/core/style` + `src/core/render` (dot-shape sad §5, R4) · 6: `src/features/eye-style/` + `src/core/eyes/` (new) — теки не перетинаються; спільна точка лише підключення в `src/app/App.tsx` і тип стилю, який крок 2 закладає з усіма полями (дрібний передбачуваний конфлікт, прийнято) | 7 |
+| 3 | 3 ∥ 4 ∥ 5 ∥ 6 | 3: `src/features/export/` + `src/core/export/` (new) · 4: `src/features/colors/` + `src/core/colors/` (new) + оболонка `src/app/App.tsx` / `App.module.css` (іменовані області й sticky-прев'ю на телефоні, `qr-colors` ADR-0003 — кроки 5 і 6 додають свої налаштування в область `settings`) + `colorSpace: 'srgb'` у `src/features/download-qr/browserDownload.ts` · 5: `src/features/dot-shape/` (new) + `src/core/style` + `src/core/render` (dot-shape sad §5, R4) · 6: `src/features/eye-shape/` (new) + `src/shared/ui/ShapeOptions/` (перенесено з `dot-shape`) + `src/core/style` + `src/core/render` + `src/core/colors` + `src/features/colors/` (група «Pupil color») — теки не перетинаються; спільна точка лише підключення в `src/app/App.tsx` і тип стилю, який крок 2 закладає з усіма полями (дрібний передбачуваний конфлікт, прийнято) | 7 |
 | 4 | 7 | `src/core/readability/` (new) + показ попередження біля прев'ю (new) | — |
 
 ## Shipped
@@ -91,3 +90,4 @@ flowchart LR
 | 3 · Завантаження QR у SVG і PNG (`download-qr`) | 2026-12-07 | [changelog](features/download-qr/changelog.md) · [PR #2](https://github.com/fedichkin/qr-code-generator/pull/2) |
 | 4 · Кольори QR — модулі й фон (`qr-colors`) | 2026-12-08 | [changelog](features/qr-colors/changelog.md) · [PR #3](https://github.com/fedichkin/qr-code-generator/pull/3) |
 | 5 · Форма крапок — квадрат, заокруглений квадрат, коло (`dot-shape`) | 2026-12-12 | [changelog](features/dot-shape/changelog.md) · [PR #4](https://github.com/fedichkin/qr-code-generator/pull/4) |
+| 6 · Кутові очі — форма рамки, форма зіниці, колір зіниці (`eye-style`) | 2026-12-14 | [changelog](features/eye-style/changelog.md) · [PR #5](https://github.com/fedichkin/qr-code-generator/pull/5) |

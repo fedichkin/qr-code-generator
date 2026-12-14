@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { shapeRadio, type ShapeName } from './support/dot-shape';
+import { chooseEyes } from './support/eyes';
 
 /*
  * qr-colors spec §6 «Час від вибору зразка чи застосування hex-коду до оновленого прев'ю» and
@@ -18,7 +19,8 @@ import { shapeRadio, type ShapeName } from './support/dot-shape';
  * allowed; the last one must show. Long tasks over 100 ms fail the test.
  *
  * dot-shape spec §6 «"Наживо" з неквадратною формою»: both budgets also hold with circle dots, so
- * each test runs once per shape (Square, Circle).
+ * each test runs once per shape (Square, Circle). eye-style T15: the Circle run also has circle
+ * frames and pupils, and the drag runs on the pupil picker too (the page now has three fields).
  */
 
 const BUDGET_MS = 100;
@@ -53,7 +55,10 @@ async function openThrottled(page: Page, shape: ShapeName) {
   await page.goto('./');
   await page.getByRole('textbox', { name: 'Text or link' }).fill('w'.repeat(MAX_CONTENT_BYTES - 1));
   await expect(page.getByRole('img', { name: 'QR code for your text', exact: true })).toBeVisible();
-  if (shape !== 'Square') await shapeRadio(page, shape).click();
+  if (shape !== 'Square') {
+    await shapeRadio(page, shape).click();
+    await chooseEyes(page, 'Circle', 'Circle');
+  }
   await expect(shapeRadio(page, shape)).toBeChecked();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -153,69 +158,76 @@ for (const shape of ['Square', 'Circle'] as const) {
     expect(p95(durations)).toBeLessThanOrEqual(BUDGET_MS);
   });
 
-  test(`dragging at 30 events/s: the newest colour shows within 100 ms (p95), the last always, no long task > 100 ms: ${shape}`, async ({
-    page,
-  }) => {
-    await openThrottled(page, shape);
-    const picker = page.getByLabel('Pick module color');
+  for (const [target, layer] of [
+    ['module', 1],
+    ['pupil', 3],
+  ] as const) {
+    test(`dragging the ${target} picker at 30 events/s: the newest colour shows within 100 ms (p95), the last always, no long task > 100 ms: ${shape}`, async ({
+      page,
+    }) => {
+      await openThrottled(page, shape);
+      const picker = page.getByLabel(`Pick ${target} color`);
 
-    const result = await picker.evaluate(async (element) => {
-      const input = element as HTMLInputElement;
-      const svgHost = document.querySelector('[role="img"]')!;
-      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-      const colours = Array.from(
-        { length: 60 },
-        (_, i) => `#${(i * 4).toString(16).padStart(2, '0')}2040`,
-      );
-      const sentAt = new Map<string, number>();
-      const shownAt = new Map<string, number>();
-      const longTasks: number[] = [];
+      const result = await picker.evaluate(async (element, layer) => {
+        const input = element as HTMLInputElement;
+        const svgHost = document.querySelector('[role="img"]')!;
+        const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+        const colours = Array.from(
+          { length: 60 },
+          (_, i) => `#${(i * 4).toString(16).padStart(2, '0')}2040`,
+        );
+        const sentAt = new Map<string, number>();
+        const shownAt = new Map<string, number>();
+        const longTasks: number[] = [];
 
-      const longTaskObserver = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) longTasks.push(entry.duration);
-      });
-      longTaskObserver.observe({ type: 'longtask', buffered: false });
+        const longTaskObserver = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) longTasks.push(entry.duration);
+        });
+        longTaskObserver.observe({ type: 'longtask', buffered: false });
 
-      const moduleFill = () => svgHost.querySelector('svg > path')?.getAttribute('fill') ?? null;
-      const mutations = new MutationObserver(() => {
-        const fill = moduleFill();
-        if (fill && sentAt.has(fill) && !shownAt.has(fill)) {
-          requestAnimationFrame(() => {
-            if (!shownAt.has(fill)) shownAt.set(fill, performance.now());
-          });
+        // The layer the picker paints: dots (1st path) for the modules, pupils (3rd) for the pupil.
+        const moduleFill = () =>
+          svgHost.querySelector(`svg > path:nth-of-type(${layer})`)?.getAttribute('fill') ?? null;
+        const mutations = new MutationObserver(() => {
+          const fill = moduleFill();
+          if (fill && sentAt.has(fill) && !shownAt.has(fill)) {
+            requestAnimationFrame(() => {
+              if (!shownAt.has(fill)) shownAt.set(fill, performance.now());
+            });
+          }
+        });
+        mutations.observe(svgHost, { subtree: true, childList: true, attributes: true });
+
+        for (const colour of colours) {
+          sentAt.set(colour, performance.now());
+          setValue.call(input, colour);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          await new Promise((resolve) => setTimeout(resolve, 33));
         }
-      });
-      mutations.observe(svgHost, { subtree: true, childList: true, attributes: true });
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        mutations.disconnect();
+        longTaskObserver.takeRecords().forEach((entry) => longTasks.push(entry.duration));
+        longTaskObserver.disconnect();
 
-      for (const colour of colours) {
-        sentAt.set(colour, performance.now());
-        setValue.call(input, colour);
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        await new Promise((resolve) => setTimeout(resolve, 33));
-      }
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      mutations.disconnect();
-      longTaskObserver.takeRecords().forEach((entry) => longTasks.push(entry.duration));
-      longTaskObserver.disconnect();
+        const delays = [...shownAt].map(([colour, at]) => at - sentAt.get(colour)!);
+        return {
+          delays,
+          sent: colours.length,
+          last: colours.at(-1)!,
+          lastShown: shownAt.has(colours.at(-1)!),
+          finalFill: moduleFill(),
+          longTasks,
+        };
+      }, layer);
 
-      const delays = [...shownAt].map(([colour, at]) => at - sentAt.get(colour)!);
-      return {
-        delays,
-        sent: colours.length,
-        last: colours.at(-1)!,
-        lastShown: shownAt.has(colours.at(-1)!),
-        finalFill: moduleFill(),
-        longTasks,
-      };
+      console.log(
+        `${target} picker drag, ${shape}: ${result.delays.length}/${result.sent} colours shown, p95 ${p95(result.delays).toFixed(1)} ms, long tasks [${result.longTasks.map((d) => d.toFixed(0)).join(', ')}] ms`,
+      );
+      expect(result.delays.length).toBeGreaterThan(0);
+      expect(result.lastShown, 'the last colour of the drag must show').toBe(true);
+      expect(result.finalFill).toBe(result.last);
+      expect(p95(result.delays)).toBeLessThanOrEqual(BUDGET_MS);
+      expect(result.longTasks.filter((d) => d > BUDGET_MS)).toEqual([]);
     });
-
-    console.log(
-      `picker drag, ${shape}: ${result.delays.length}/${result.sent} colours shown, p95 ${p95(result.delays).toFixed(1)} ms, long tasks [${result.longTasks.map((d) => d.toFixed(0)).join(', ')}] ms`,
-    );
-    expect(result.delays.length).toBeGreaterThan(0);
-    expect(result.lastShown, 'the last colour of the drag must show').toBe(true);
-    expect(result.finalFill).toBe(result.last);
-    expect(p95(result.delays)).toBeLessThanOrEqual(BUDGET_MS);
-    expect(result.longTasks.filter((d) => d > BUDGET_MS)).toEqual([]);
-  });
+  }
 }

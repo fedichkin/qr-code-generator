@@ -24,6 +24,8 @@ import {
 import { SHAPES } from './support/dot-shape';
 import { TOO_LONG } from './support/content';
 import { decodeLikeCamera } from './support/decode';
+import { eyeProbe } from './support/eyes';
+import { SQUARE_REFERENCE } from './support/reference';
 
 /*
  * dot-shape spec §5 AC-01, AC-03, AC-04 + §6 «Точність кольорів у файлах», «Відповідність файлу
@@ -91,6 +93,11 @@ function expectSolidEyes(bytes: Buffer, modules: number, pair: ColourPair) {
   expect([...new Set(wrong)], 'eye cells with a pixel off their colour').toEqual([]);
 }
 
+/** The square eyes' control points at their exact colours (eye-style sad §8), in any raster. */
+function expectSquareEyes(bytes: Buffer, modules: number, pair: ColourPair) {
+  expect(eyeProbe(bytes, modules, { ...pair, pupil: pair.module }, 'square')).toEqual([]);
+}
+
 function expectShape(bytes: Buffer, modules: number, pair: ColourPair, shape: ShapeName) {
   const probes = shapeProbe(bytes, modules, pair);
   expect(probes.length).toBeGreaterThan(0);
@@ -124,6 +131,7 @@ for (const shape of SHAPES) {
       const file = await svgModules(page, svg, pair);
       const png = (await download(page, 'PNG')).bytes;
 
+      // Square eyes in every case here: the whole matrix, eyes included, must match.
       expect(preview.matrix).toEqual(square.matrix);
       expect(file.matrix).toEqual(square.matrix);
       expect(moduleMatrix(png, square.modules, pair)).toEqual(square.matrix);
@@ -132,6 +140,8 @@ for (const shape of SHAPES) {
       expectShape(file.bytes, file.modules, pair, shape);
       expectShape(preview.bytes, preview.modules, pair, shape);
       expectSolidEyes(png, square.modules, pair);
+      expectSquareEyes(file.bytes, file.modules, pair);
+      expectSquareEyes(preview.bytes, preview.modules, pair);
     });
   }
 }
@@ -215,9 +225,7 @@ for (const [file, pair] of [
       [`${pair.module}ff`, `${pair.background}ff`].sort(),
     );
     const actual = PNG.sync.read(bytes);
-    const reference = PNG.sync.read(
-      await readFile(new URL(`./fixtures/square-reference/${file}`, import.meta.url)),
-    );
+    const reference = PNG.sync.read(await readFile(new URL(file, SQUARE_REFERENCE)));
     expect([actual.width, actual.height]).toEqual([reference.width, reference.height]);
     expect(Buffer.compare(actual.data, reference.data), 'pixels differ from the reference').toBe(0);
   });

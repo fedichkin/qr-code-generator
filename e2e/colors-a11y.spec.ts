@@ -10,7 +10,7 @@ import { expect, test, type Page } from '@playwright/test';
 const CONTENT = 'https://example.com';
 const FORMAT = 'Enter 3 or 6 hex digits, with or without #, like #ff6633.';
 const SAME = 'Module and background colors must be different.';
-type Group = 'Module color' | 'Background color';
+type Group = 'Module color' | 'Background color' | 'Pupil color';
 
 const MODULE_SWATCHES = [
   'Black #000000',
@@ -254,7 +254,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
     expect(await previewFills(page)).toEqual(['#fff6dc', '#ffffff']);
   });
 
-  test('Tab goes swatches → picker → hex code per group, then Reset colors, Swap colors and the Dot shape group', async ({
+  test('Tab goes swatches → picker → hex code per group, then Reset colors, Swap colors, the Dot shape and Corner eyes groups', async ({
     page,
   }) => {
     await showCurrent(page);
@@ -266,10 +266,17 @@ test.describe('AC-10: keyboard and screen reader', () => {
       radio(page, 'Background color', 'White #ffffff'),
       group(page, 'Background color').getByLabel('Pick background color'),
       hexField(page, 'Background color'),
+      // eye-style: the Pupil color group follows; Tab enters it on «Same as module color».
+      group(page, 'Pupil color').getByRole('radio', { name: /^Same as module color/ }),
+      group(page, 'Pupil color').getByLabel('Pick pupil color'),
+      group(page, 'Pupil color').getByRole('textbox', { name: 'Hex code' }),
       page.getByRole('button', { name: 'Reset colors' }),
       page.getByRole('button', { name: 'Swap colors' }),
       // dot-shape: the Dot shape group follows Colors; Tab enters it on the checked shape.
       page.getByRole('group', { name: 'Dot shape' }).getByRole('radio', { name: 'Square' }),
+      // eye-style: then the Frame shape and Pupil shape groups, each entered on its checked shape.
+      page.getByRole('group', { name: 'Frame shape' }).getByRole('radio', { name: 'Square' }),
+      page.getByRole('group', { name: 'Pupil shape' }).getByRole('radio', { name: 'Square' }),
       page.getByRole('button', { name: 'Download SVG' }),
     ];
     for (const [i, control] of order.entries()) {

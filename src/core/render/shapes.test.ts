@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DOT_SHAPES, type DotShape } from '@/core/style';
+import { DOT_SHAPES, EYE_FRAME_SHAPES, EYE_PUPIL_SHAPES, type DotShape } from '@/core/style';
 import { dotRun, eyeFrame, eyePupil } from './shapes';
 
 interface Arc {
@@ -185,4 +185,174 @@ describe('eyePupil', () => {
     expect(eyePupil('square', 4, 4)).toBe('M6 6h3v3h-3z');
     expect(Math.abs(signedArea(eyePupil('square', 4, 4)))).toBe(9);
   });
+});
+
+/** Winding number of (px, py) around a closed polygon (the arc-sampled outline of a subpath). */
+function winding(points: readonly (readonly [number, number])[], px: number, py: number): number {
+  let wn = 0;
+  points.forEach(([x0, y0], i) => {
+    const [x1, y1] = points[(i + 1) % points.length]!;
+    const cross = (x1 - x0) * (py - y0) - (px - x0) * (y1 - y0);
+    if (y0 <= py && y1 > py && cross > 0) wn++;
+    else if (y0 > py && y1 <= py && cross < 0) wn--;
+  });
+  return wn;
+}
+
+/** Whether the figure `d` paints (px, py) under the nonzero fill rule. */
+function paints(d: string, px: number, py: number): boolean {
+  return parse(d).reduce((sum, sub) => sum + winding(sub.points, px, py), 0) !== 0;
+}
+
+/** The eye under test sits at (4, 4); points below are in eye-local module units. */
+const EYE_X = 4;
+const EYE_Y = 4;
+const at = (d: string, x: number, y: number) => paints(d, EYE_X + x, EYE_Y + y);
+
+describe('eyeFrame geometry', () => {
+  it.each([
+    // [shape, point, painted]
+    ['square', [0.1, 0.1], true],
+    ['square', [0.9, 0.9], true],
+    ['square', [1.1, 1.1], false],
+    ['square', [0.5, 3.5], true],
+    ['square', [3.5, 3.5], false],
+    ['square', [1.5, 1.5], false],
+    ['rounded', [0.1, 0.1], false],
+    ['rounded', [0.8, 0.8], true],
+    ['rounded', [1.1, 1.1], true],
+    ['rounded', [0.5, 3.5], true],
+    ['rounded', [3.5, 0.5], true],
+    ['rounded', [1.5, 1.5], false],
+    ['rounded', [3.5, 3.5], false],
+    ['rounded', [6.9, 6.9], false],
+    ['circle', [0.8, 0.8], false],
+    ['circle', [1.1, 1.1], true],
+    ['circle', [0.5, 3.5], true],
+    ['circle', [3.5, 6.5], true],
+    ['circle', [1.5, 1.5], true],
+    ['circle', [2, 2], false],
+    ['circle', [3.5, 3.5], false],
+    ['circle', [1.2, 3.5], false],
+  ] as const)('%s frame paints (%j) → %s', (shape, [x, y], painted) => {
+    expect(at(eyeFrame(shape, EYE_X, EYE_Y), x, y)).toBe(painted);
+  });
+
+  it.each(EYE_FRAME_SHAPES)('keeps the %s frame inside the 7×7 eye', (shape) => {
+    for (const sub of parse(eyeFrame(shape, EYE_X, EYE_Y))) {
+      for (const [px, py] of sub.points) {
+        expect(px).toBeGreaterThanOrEqual(EYE_X - EPS);
+        expect(px).toBeLessThanOrEqual(EYE_X + 7 + EPS);
+        expect(py).toBeGreaterThanOrEqual(EYE_Y - EPS);
+        expect(py).toBeLessThanOrEqual(EYE_Y + 7 + EPS);
+      }
+    }
+  });
+
+  it.each(['rounded', 'circle'] as const)('draws the %s frame with explicit arcs', (shape) => {
+    const subpaths = parse(eyeFrame(shape, EYE_X, EYE_Y));
+
+    expect(subpaths).toHaveLength(2);
+    expect(subpaths.every((sub) => sub.arcs.length > 0)).toBe(true);
+  });
+
+  it('gives the rounded frame an outer corner radius of 1.75 and an inner one of 0.75', () => {
+    const [outer, inner] = parse(eyeFrame('rounded', EYE_X, EYE_Y));
+
+    expect(new Set(outer!.arcs.map(({ r }) => r))).toEqual(new Set([1.75]));
+    expect(new Set(inner!.arcs.map(({ r }) => r))).toEqual(new Set([0.75]));
+  });
+
+  it('gives the circle frame diameters 7 and 5 around the eye centre', () => {
+    const [outer, inner] = parse(eyeFrame('circle', EYE_X, EYE_Y));
+
+    for (const [sub, r] of [
+      [outer!, 3.5],
+      [inner!, 2.5],
+    ] as const) {
+      for (const arc of sub.arcs) {
+        expect(arc.r).toBe(r);
+        expect(arc.cx).toBeCloseTo(EYE_X + 3.5, 9);
+        expect(arc.cy).toBeCloseTo(EYE_Y + 3.5, 9);
+      }
+    }
+  });
+});
+
+describe('eyePupil geometry', () => {
+  it.each([
+    ['square', [2.1, 2.1], true],
+    ['square', [4.9, 4.9], true],
+    ['square', [1.9, 3.5], false],
+    ['rounded', [2.1, 2.1], false],
+    ['rounded', [2.5, 2.5], true],
+    ['rounded', [3.5, 2.05], true],
+    ['rounded', [4.9, 4.9], false],
+    ['circle', [2.1, 2.1], false],
+    ['circle', [2.5, 2.5], true],
+    ['circle', [3.5, 2.05], true],
+    ['circle', [4.9, 3.5], true],
+    ['circle', [4.6, 4.6], false],
+  ] as const)('%s pupil paints (%j) → %s', (shape, [x, y], painted) => {
+    expect(at(eyePupil(shape, EYE_X, EYE_Y), x, y)).toBe(painted);
+  });
+
+  it.each(EYE_PUPIL_SHAPES)(
+    'keeps the %s pupil inside the centre 3×3 and paints its centre',
+    (shape) => {
+      const d = eyePupil(shape, EYE_X, EYE_Y);
+
+      expect(at(d, 3.5, 3.5)).toBe(true);
+      for (const sub of parse(d)) {
+        for (const [px, py] of sub.points) {
+          expect(px).toBeGreaterThanOrEqual(EYE_X + 2 - EPS);
+          expect(px).toBeLessThanOrEqual(EYE_X + 5 + EPS);
+          expect(py).toBeGreaterThanOrEqual(EYE_Y + 2 - EPS);
+          expect(py).toBeLessThanOrEqual(EYE_Y + 5 + EPS);
+        }
+      }
+    },
+  );
+
+  it('gives the rounded pupil a corner radius of 0.75 and the circle pupil a diameter of 3', () => {
+    expect(new Set(parse(eyePupil('rounded', EYE_X, EYE_Y))[0]!.arcs.map(({ r }) => r))).toEqual(
+      new Set([0.75]),
+    );
+    for (const arc of parse(eyePupil('circle', EYE_X, EYE_Y))[0]!.arcs) {
+      expect(arc.r).toBe(1.5);
+      expect(arc.cx).toBeCloseTo(EYE_X + 3.5, 9);
+      expect(arc.cy).toBeCloseTo(EYE_Y + 3.5, 9);
+    }
+  });
+});
+
+describe('eye frame and pupil together', () => {
+  const combinations = EYE_FRAME_SHAPES.flatMap((frame) =>
+    EYE_PUPIL_SHAPES.map((pupil) => [frame, pupil] as const),
+  );
+
+  it.each(combinations)(
+    'keeps a background band between a %s frame and a %s pupil',
+    (frame, pupil) => {
+      const frameD = eyeFrame(frame, EYE_X, EYE_Y);
+      const pupilD = eyePupil(pupil, EYE_X, EYE_Y);
+
+      // No point of the pupil outline lies in the frame …
+      for (const sub of parse(pupilD)) {
+        for (const [px, py] of sub.points) {
+          expect(paints(frameD, px, py)).toBe(false);
+        }
+      }
+      // … and a point just outside the pupil, towards the frame, is painted by neither.
+      for (const [x, y] of [
+        [1.9, 3.5],
+        [3.5, 1.9],
+        [5.1, 3.5],
+        [3.5, 5.1],
+      ] as const) {
+        expect(at(frameD, x, y)).toBe(false);
+        expect(at(pupilD, x, y)).toBe(false);
+      }
+    },
+  );
 });

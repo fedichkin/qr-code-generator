@@ -19,9 +19,9 @@ function field(page: Page) {
   return page.getByRole('textbox', { name: 'Text or link' });
 }
 
-/** The last Tab stop of the settings: the checked shape of the Dot shape group (dot-shape). */
+/** The last Tab stop of the settings: the checked shape of the Pupil shape group (eye-style). */
 function lastSetting(page: Page) {
-  return page.getByRole('group', { name: 'Dot shape' }).getByRole('radio', { checked: true });
+  return page.getByRole('group', { name: 'Pupil shape' }).getByRole('radio', { checked: true });
 }
 
 function button(page: Page, format: 'SVG' | 'PNG') {
@@ -130,7 +130,7 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   const downloads = countDownloads(page);
   const announced = await recordAnnouncements(page);
 
-  // Since dot-shape the settings end with the Dot shape group, whose Tab stop is the checked
+  // Since eye-style the settings end with the Pupil shape group, whose Tab stop is the checked
   // shape; the next stop is the first action.
   await lastSetting(page).focus();
   await page.keyboard.press('Tab');
