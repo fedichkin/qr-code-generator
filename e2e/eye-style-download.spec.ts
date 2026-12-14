@@ -27,6 +27,7 @@ import {
   type EyeColours,
   type EyeShape,
 } from './support/eyes';
+import { SQUARE_REFERENCE } from './support/reference';
 
 /*
  * eye-style spec §5 AC-08, AC-01 + §6 «Точність кольорів у файлах», «Відповідність файлу прев'ю»
@@ -221,9 +222,7 @@ for (const [dots, suffix] of [
       const bytes = (await download(page, 'PNG')).bytes;
 
       const actual = PNG.sync.read(bytes);
-      const reference = PNG.sync.read(
-        await readFile(new URL(`./fixtures/square-reference/${file}`, import.meta.url)),
-      );
+      const reference = PNG.sync.read(await readFile(new URL(file, SQUARE_REFERENCE)));
       expect([actual.width, actual.height]).toEqual([reference.width, reference.height]);
       expect(Buffer.compare(actual.data, reference.data), 'pixels differ from the reference').toBe(
         0,

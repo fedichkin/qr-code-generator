@@ -5,6 +5,7 @@ import { PNG } from 'pngjs';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { download, type ColourPair } from './support/download';
 import { chooseShape, type ShapeName } from './support/dot-shape';
+import { SQUARE_REFERENCE } from './support/reference';
 
 /*
  * dot-shape spec §5 AC-01 (the square sentence), ADR-0002 «Квадрат піксель у піксель»: the PNG for
@@ -18,7 +19,7 @@ import { chooseShape, type ShapeName } from './support/dot-shape';
  * `process.platform` (`darwin/` locally, `linux/` in CI).
  */
 
-const FIXTURES = new URL(`./fixtures/square-reference/${process.platform}/`, import.meta.url);
+const FIXTURES = SQUARE_REFERENCE;
 const UPDATE = process.env.SQUARE_REFERENCE_UPDATE === '1';
 
 const CONTENTS = [

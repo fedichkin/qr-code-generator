@@ -25,6 +25,7 @@ import { SHAPES } from './support/dot-shape';
 import { TOO_LONG } from './support/content';
 import { decodeLikeCamera } from './support/decode';
 import { eyeProbe } from './support/eyes';
+import { SQUARE_REFERENCE } from './support/reference';
 
 /*
  * dot-shape spec §5 AC-01, AC-03, AC-04 + §6 «Точність кольорів у файлах», «Відповідність файлу
@@ -224,9 +225,7 @@ for (const [file, pair] of [
       [`${pair.module}ff`, `${pair.background}ff`].sort(),
     );
     const actual = PNG.sync.read(bytes);
-    const reference = PNG.sync.read(
-      await readFile(new URL(`./fixtures/square-reference/${file}`, import.meta.url)),
-    );
+    const reference = PNG.sync.read(await readFile(new URL(file, SQUARE_REFERENCE)));
     expect([actual.width, actual.height]).toEqual([reference.width, reference.height]);
     expect(Buffer.compare(actual.data, reference.data), 'pixels differ from the reference').toBe(0);
   });
