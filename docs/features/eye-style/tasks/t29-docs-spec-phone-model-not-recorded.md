@@ -9,8 +9,8 @@ files_hint: ["docs/features/eye-style/spec.md", "docs/features/eye-style/changel
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "SELECT"
+status: "done"
+step: "COMMIT"
 ---
 
 # T29 — Правка spec §6 «Сканування телефонами»: модель і версію ОС телефонів для цього кроку не записують (рішення власника 2026-12-14); changelog посилається на правку (рев'ю R6-1)
