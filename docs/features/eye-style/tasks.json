@@ -553,6 +553,90 @@
       ],
       "file": "docs/features/eye-style/tasks/t28-tests-decode-surfaces-one-source.md",
       "status": "done"
+    },
+    {
+      "id": "T29",
+      "title": "Правка spec §6 «Сканування телефонами»: модель і версію ОС телефонів для цього кроку не записують (рішення власника 2026-12-14); changelog посилається на правку (рев'ю R6-1)",
+      "layer": "docs",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "У `docs/features/eye-style/spec.md` рядок §6 «Сканування телефонами» більше не вимагає записувати модель і версію ОС кожного телефона: власник вирішив їх не записувати (2026-12-14, як у dot-shape). У `docs/features/eye-style/changelog.md` речення про незаписані моделі посилається на цю правку spec. Решта методу (штатні камери, 100%, 10 секунд) не змінена. `pnpm format:check` чистий.",
+      "files_hint": [
+        "docs/features/eye-style/spec.md",
+        "docs/features/eye-style/changelog.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t29-docs-spec-phone-model-not-recorded.md",
+      "status": "todo"
+    },
+    {
+      "id": "T30",
+      "title": "Changelog: AC-01 «піксель у піксель … в тому самому браузері на тій самій ОС» замість «байт у байт», дата гейту 2026-12-14, посилання на fix-record і зелений CI-прогін 49262377058 (рев'ю R6-2)",
+      "layer": "docs",
+      "deps": [
+        "T29"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "У `docs/features/eye-style/changelog.md` про `Square` × `Square` написано «піксель у піксель збігається з PNG збірки до кроку в тому самому браузері на тій самій ОС», а не «байт у байт». У тому числі в рядку AC-01 розділу «Перевірено перед ship». Гейт датовано 2026-12-14. Є посилання на `_fixes/2026-12-14-linux-e2e-subpixel.md` (еталони окремо для кожної ОС) і на зелений CI PR #5, run 49262377058 (e2e 465 passed). `pnpm format:check` чистий.",
+      "files_hint": [
+        "docs/features/eye-style/changelog.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t30-docs-changelog-ac01-gate-fix.md",
+      "status": "todo"
+    },
+    {
+      "id": "T31",
+      "title": "README еталонів: чотири Linux-файли квадратних крапок знято з `dbfe072` і прийнято, бо вони піксель у піксель збігаються з `darwin/`-еталонами з `fe1df61` (рев'ю R6-3)",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "У `e2e/fixtures/square-reference/README.md` в описі `linux/` прямо сказано таке. `link-standard.png`, `link-warm.png`, `max-standard.png` і `max-warm.png` знято з `dbfe072`, тобто зі збірки після dot-shape, а не з `fe1df61`. Їх прийнято, бо їхні пікселі повністю збігаються з `darwin/`-еталонами з `fe1df61`, а квадрати не мають згладжених країв. Правило «never regenerate from a build that includes the step» лишається в силі. Еталони не змінено. `pnpm format:check` чистий.",
+      "files_hint": [
+        "e2e/fixtures/square-reference/README.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t31-docs-readme-linux-square-dot-origin.md",
+      "status": "todo"
+    },
+    {
+      "id": "T32",
+      "title": "README еталонів: процедура генерації `linux/` у CI тимчасовою гілкою з повним текстом workflow (рев'ю R6-4)",
+      "layer": "docs",
+      "deps": [
+        "T31"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "У `e2e/fixtures/square-reference/README.md` є розділ про генерацію `linux/` у CI. Кроки: тимчасова гілка від коміту до кроку; скопіювати в неї поточні `e2e/square-reference.spec.ts` і `e2e/support/`; додати workflow, що запускає тест із `SQUARE_REFERENCE_UPDATE=1`, потім повторно без нього (перевірка детермінованості) і вивантажує PNG як artifact; завантажити artifact у `linux/`; видалити гілку. Повний текст workflow з `11cfafa` наведено в README. `pnpm format:check` чистий.",
+      "files_hint": [
+        "e2e/fixtures/square-reference/README.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t32-docs-readme-linux-regeneration.md",
+      "status": "todo"
+    },
+    {
+      "id": "T33",
+      "title": "Оновити поле `step` у T11 відповідно до tracker: «COMMIT — phone scans 36/36 (AC-09); the 14 jsQR misses are `test.fail`» (рев'ю R6-5)",
+      "layer": "docs",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "У frontmatter `docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combinations.md` поле `step` дорівнює Step у рядку T11 файлу `tasks/tracker.md`. `pnpm format:check` чистий.",
+      "files_hint": [
+        "docs/features/eye-style/tasks/t11-tests-e2e-decode-eye-combinations.md"
+      ],
+      "file": "docs/features/eye-style/tasks/t33-docs-t11-step-field.md",
+      "status": "todo"
     }
   ]
 }
