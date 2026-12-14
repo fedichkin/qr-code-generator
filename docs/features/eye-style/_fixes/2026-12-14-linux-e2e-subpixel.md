@@ -3,7 +3,7 @@ slug: eye-style
 date: 2026-12-14
 triage: spec-bug
 acs: [AC-01, AC-13]
-commit: 5ba20ca
+commit: 5ba20ca, c8ce73d
 recurrence_of: none
 ---
 
@@ -57,8 +57,13 @@ CI для PR #5 (run 49256379612, `ubuntu-latest`): очікували зеле�
 - Перевірка «картка на екрані» допускає 1 px (`SUBPIXEL`). Перевірки того, що код повністю на екрані,
   не змінювалися.
 
-Green: локально (macOS, `darwin/`) `square-reference` і `eye-style-a11y` — 28/28. На Linux green
-підтверджує CI PR #5 після push.
+Перший push (run 49260760442) закрив усі 4 початкові провали, але дав 8 нових: `dot-shape-download` і
+`eye-style-download` теж читають еталони й досі вказували на стару пласку теку (`ENOENT`). Локально
+перед push тоді проганялися лише дві змінені специфікації. `c8ce73d` переводить усіх трьох читачів на
+спільний `e2e/support/reference.ts`, тож шлях до теки ОС задано в одному місці.
+
+Green: локально (macOS, `darwin/`) повний гейт — typecheck, lint, format, 684/684 unit, build, e2e
+465/465 (з них 14 очікуваних провалів декодера). На Linux green підтверджує CI PR #5.
 
 ## Spec patch
 
