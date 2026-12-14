@@ -40,6 +40,6 @@
 | T30 | Changelog: AC-01 «піксель у піксель … в тому самому браузері на тій самій ОС» замість «байт у байт», дата гейту 2026-12-14, посилання на fix-record і зелений CI-прогін 49262377058 (рев'ю R6-2) | docs | Fedichkin Denis | XS | T29 | done | COMMIT |
 | T31 | README еталонів: чотири Linux-файли квадратних крапок знято з `dbfe072` і прийнято, бо вони піксель у піксель збігаються з `darwin/`-еталонами з `fe1df61` (рев'ю R6-3) | docs | Fedichkin Denis | XS | — | done | COMMIT |
 | T32 | README еталонів: процедура генерації `linux/` у CI тимчасовою гілкою з повним текстом workflow (рев'ю R6-4) | docs | Fedichkin Denis | XS | T31 | done | COMMIT |
-| T33 | Оновити поле `step` у T11 відповідно до tracker: «COMMIT — phone scans 36/36 (AC-09); the 14 jsQR misses are `test.fail`» (рев'ю R6-5) | docs | Fedichkin Denis | XS | T11 | todo | SELECT |
+| T33 | Оновити поле `step` у T11 відповідно до tracker: «COMMIT — phone scans 36/36 (AC-09); the 14 jsQR misses are `test.fail`» (рев'ю R6-5) | docs | Fedichkin Denis | XS | T11 | done | COMMIT |
 
 **Total:** 33 tasks (T17–T21 — follow-up з рев'ю 2026-12-13, T22–T24 — раунд 2, T25–T26 — раунд 3, T27–T28 — раунд 4, T29–T33 — раунд 6, `review-2026-12-14.md`), ~8 person-days.

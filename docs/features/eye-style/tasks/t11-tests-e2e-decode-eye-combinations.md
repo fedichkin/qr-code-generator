@@ -10,7 +10,7 @@ owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "S"
 status: "done"
-step: "GATE — jsQR misses 6 of 27 combinations (14 of 108 tests); owner decision + phone scans (AC-09)"
+step: "COMMIT — phone scans 36/36 (AC-09); the 14 jsQR misses are `test.fail`"
 ---
 
 <!-- To the executing agent: work from what is inlined here. If a slice is insufficient, ambiguous,
