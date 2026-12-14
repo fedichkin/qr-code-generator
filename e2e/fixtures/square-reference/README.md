@@ -71,11 +71,16 @@ from `dbfe072`, run 49260218905):
    `git worktree add -b tmp/linux-square-reference ../qr-linux-ref <commit>`.
 2. Copy the current test and helpers into it, so it can write the per-OS folder:
    `e2e/square-reference.spec.ts` and the whole `e2e/support/` folder. Do not touch `src/`.
-3. Add the workflow below as `.github/workflows/linux-square-reference.yml`, commit and push the
-   branch. The push starts the run.
+3. Add the workflow below as `.github/workflows/linux-square-reference.yml`, replace both
+   `<pattern>` placeholders with the pattern of that commit — `"Square dots"` for `fe1df61`,
+   `"Rounded dots|Circle dots"` for `dbfe072` — then commit and push the branch. The push starts
+   the run. Without `--grep` the run fails on `fe1df61` (it has no dot-shape picker, so the
+   Rounded and Circle tests time out) and rewrites the four square-dot files on `dbfe072`.
 4. When it is green, download the artifact into an empty folder
    (`gh run download <run-id> -n linux-square-reference -D <dir>`), compare it with `darwin/`
-   value by value (only smoothed edges may differ) and copy the PNGs into `linux/`.
+   value by value (only smoothed edges may differ) and copy into `linux/` only the files of
+   that commit: the four without a suffix for `fe1df61`, the eight `-rounded` / `-circle` files
+   for `dbfe072`.
 5. Delete the branch (`git push origin --delete tmp/linux-square-reference`) and the worktree.
 
 ```yaml
@@ -102,9 +107,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Generate references from the pre-step build
-        run: SQUARE_REFERENCE_UPDATE=1 pnpm exec playwright test e2e/square-reference.spec.ts --project=chromium --retries=0
+        run: SQUARE_REFERENCE_UPDATE=1 pnpm exec playwright test e2e/square-reference.spec.ts --project=chromium --retries=0 --grep "<pattern>"
       - name: Compare a second run with them (determinism)
-        run: pnpm exec playwright test e2e/square-reference.spec.ts --project=chromium --retries=0
+        run: pnpm exec playwright test e2e/square-reference.spec.ts --project=chromium --retries=0 --grep "<pattern>"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-square-reference
@@ -112,7 +117,8 @@ jobs:
           retention-days: 7
 ```
 
-This is the workflow of commit `11cfafa` (run 49260218905) with one change: that run copied the
+This is the workflow of commit `11cfafa` (run 49260218905) with two changes. That run copied the
 test from before the per-OS folders, so it wrote and uploaded the flat folder; the current test
-writes `linux/`. Add `--grep "<Square|Rounded|Circle> dots"` to both test commands to regenerate only the files of
-one commit, as locally.
+writes `linux/`. And it ran all 12 tests on `dbfe072`, which is how the four square-dot files in
+`linux/` came from that build (see the exception above); the required `--grep` keeps each run to
+the files of its own commit.

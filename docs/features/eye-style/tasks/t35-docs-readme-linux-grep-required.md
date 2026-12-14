@@ -9,8 +9,8 @@ files_hint: ["e2e/fixtures/square-reference/README.md"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "SELECT"
+status: "done"
+step: "COMMIT"
 ---
 
 # T35 — README еталонів: `--grep` обов'язковий в обох командах workflow для `linux/`, крок 4 копіює лише файли цього коміту (рев'ю R7-2)

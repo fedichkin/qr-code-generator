@@ -670,7 +670,7 @@
         "e2e/fixtures/square-reference/README.md"
       ],
       "file": "docs/features/eye-style/tasks/t35-docs-readme-linux-grep-required.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T36",
