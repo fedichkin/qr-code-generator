@@ -90,4 +90,4 @@ flowchart LR
 | 3 · Завантаження QR у SVG і PNG (`download-qr`) | 2026-12-07 | [changelog](features/download-qr/changelog.md) · [PR #2](https://github.com/fedichkin/qr-code-generator/pull/2) |
 | 4 · Кольори QR — модулі й фон (`qr-colors`) | 2026-12-08 | [changelog](features/qr-colors/changelog.md) · [PR #3](https://github.com/fedichkin/qr-code-generator/pull/3) |
 | 5 · Форма крапок — квадрат, заокруглений квадрат, коло (`dot-shape`) | 2026-12-12 | [changelog](features/dot-shape/changelog.md) · [PR #4](https://github.com/fedichkin/qr-code-generator/pull/4) |
-| 6 · Кутові очі — форма рамки, форма зіниці, колір зіниці (`eye-style`) | 2026-12-14 | [changelog](features/eye-style/changelog.md) |
+| 6 · Кутові очі — форма рамки, форма зіниці, колір зіниці (`eye-style`) | 2026-12-14 | [changelog](features/eye-style/changelog.md) · [PR #5](https://github.com/fedichkin/qr-code-generator/pull/5) |
