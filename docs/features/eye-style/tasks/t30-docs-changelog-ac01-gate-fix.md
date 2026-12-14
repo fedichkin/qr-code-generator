@@ -9,8 +9,8 @@ files_hint: ["docs/features/eye-style/changelog.md"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "SELECT"
+status: "done"
+step: "COMMIT"
 ---
 
 # T30 — Changelog: AC-01 «піксель у піксель … в тому самому браузері на тій самій ОС» замість «байт у байт», дата гейту 2026-12-14, посилання на fix-record і зелений CI-прогін 49262377058 (рев'ю R6-2)
