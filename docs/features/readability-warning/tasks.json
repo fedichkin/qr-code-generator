@@ -1,0 +1,306 @@
+{
+  "slug": "readability-warning",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "`src/core/readability`: `relativeLuminance` / `contrastRatio` за WCAG 2 (переїзд із `src/test/contrast.ts`), `READABILITY_THRESHOLD = 4` і тест AC-10 «поріг = рядок `Threshold: N:1` у changelog»",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "Юніт-тести `contrast.test.ts` (21:1, 1,15:1, 5,09:1, симетрія) і `threshold.test.ts` (`READABILITY_THRESHOLD` = рядок `Threshold: N:1` у changelog, без рядка — 4, межі 3–5) проходять; `tokens.test.ts` зелений без правок.",
+      "files_hint": [
+        "src/core/readability/contrast.ts",
+        "src/core/readability/contrast.test.ts",
+        "src/core/readability/threshold.ts",
+        "src/core/readability/threshold.test.ts",
+        "src/core/readability/index.ts",
+        "src/test/contrast.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t01-domain-readability-contrast-and-threshold.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "`src/core/readability`: правило `assessReadability(style, threshold)` → впорядковані `ReadabilityReason` з боком; юніт-тести прикладів AC-01…AC-03 за 4:1, межі порогу й 216 комбінацій зразків",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-08"
+      ],
+      "dod": "`rule.test.ts` проходить: приклади AC-01…AC-03 і AC-05 за порогу 4 дають рівно названі причини в порядку, межа порогу на числовому контрасті, 216 комбінацій зразків з `READABILITY_THRESHOLD` → 0 причин.",
+      "files_hint": [
+        "src/core/readability/rule.ts",
+        "src/core/readability/rule.test.ts",
+        "src/core/readability/index.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t02-domain-readability-rule.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "`src/core/preview`: `EditorState.settledStyle`, `styleChanged { interim? }` оновлює `settledStyle` лише для завершеної зміни, `initialEditorState` / `reset` ставлять і зберігають його",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-09",
+        "AC-12"
+      ],
+      "dod": "`preview.test.ts` проходить: `interim` не змінює `settledStyle`, завершена зміна змінює, `initialEditorState` / `reset` ставлять `settledStyle = style`; наявні тести редуктора зелені.",
+      "files_hint": [
+        "src/core/preview/preview.ts",
+        "src/core/preview/preview.test.ts",
+        "src/core/preview/index.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t03-domain-preview-settled-style.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "`ColorSettings`: `onStyleChange(style, { interim: true })` для `pickerInput`; `pickerChange` завжди повідомляє завершену зміну, з тим самим об'єктом `style`, коли колір не змінився чи відхилений",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-09"
+      ],
+      "dod": "`ColorSettings.test.tsx` проходить: `input` → `{ interim: true }`, `change` → завершена зміна, з тим самим об'єктом `style` для того самого чи відхиленого кольору; наявні тести кроків 4 і 6 зелені без правок.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t04-ui-colors-interim-picker-changes.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Нова фіча `readability-warning`: `messages.ts` (тексти за видом і боком) і видимий банер `ReadabilityWarning` — `<section>` з `<h2>` і списком причин, без live-області, фокусу й зупинки Tab",
+      "layer": "ui",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03"
+      ],
+      "dod": "`ReadabilityWarning.test.tsx` проходить: точні тексти для 8 комбінацій виду й боку, сталий порядок, банера немає за 0 причин, у банері немає live-області, фокусу й зупинки Tab.",
+      "files_hint": [
+        "src/features/readability-warning/messages.ts",
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/ReadabilityWarning.test.tsx",
+        "src/features/readability-warning/index.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t05-ui-readability-warning-banner.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "`ReadabilityWarning`: прихована ввічлива область оголошень — пише повний текст чи «No readability risks now.» лише коли набір `settledReasons` (вид + бік) відрізняється від останнього озвученого",
+      "layer": "ui",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-12"
+      ],
+      "dod": "Компонентний тест проходить таблицю «Оголошення» `screens.md` (рядки 1–10): кількість і текст записів у приховану `aria-live` область збігаються, область є в DOM з першого рендера.",
+      "files_hint": [
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/ReadabilityWarning.test.tsx",
+        "src/features/readability-warning/messages.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t06-ui-readability-warning-announcements.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "`App`: `reasons` / `settledReasons` у двох `useMemo` з `READABILITY_THRESHOLD`, слот `warning` між `preview` і `settings`, `ColorSettings` диспатчить `styleChanged` з `interim`; інтеграційні тести `App.test.tsx`",
+      "layer": "wiring",
+      "deps": [
+        "T2",
+        "T3",
+        "T4",
+        "T6"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "`App.test.tsx` проходить для AC-01, AC-05, AC-06, AC-07: попередження з'являється й зникає разом із прев'ю, не реагує на незастосований чи недійсний колір і лишається тим самим у станах прев'ю; без попередження розкладка кроку 6 незмінна.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t07-wiring-app-readability-warning-slot.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Розкладка банера: на телефоні накладка під закріпленим прев'ю, на десктопі слот під діями; токен `--actions-block-size`, `--warning-height` через `ResizeObserver` і CSSOM у `scroll-padding-top`, банер visually-hidden, поки поле hex-коду у фокусі; контраст токенів попередження",
+      "layer": "ui",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "Тести вимірювання `--warning-height` і контрасту токенів попередження (≥ 4.5:1) проходять; наявні тести й e2e розкладки кроків 3–6 зелені; у розмітці немає inline `style=`.",
+      "files_hint": [
+        "src/app/App.module.css",
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/features/download-qr/DownloadActions.module.css",
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/ReadabilityWarning.test.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t08-ui-warning-layout-phone-desktop.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "e2e `readability-flows.spec.ts`: поява й зникнення попередження з прикладами AC-01…AC-03, «#fefefe» / «#ffffff» (AC-05), незавершений і недійсний hex (AC-06), стани прев'ю (AC-07)",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "`e2e/readability-flows.spec.ts` проходить у Chromium проти production-збірки з тестом на кожен із AC-01, AC-02, AC-03, AC-05, AC-06, AC-07.",
+      "files_hint": [
+        "e2e/readability-flows.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t09-tests-e2e-readability-flows.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "e2e `readability-download.spec.ts`: SVG і PNG завантажуються з видимим попередженням без підтвердження, файли — точна копія прев'ю без тексту чи позначки попередження, банер після завантаження той самий (AC-04)",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-04"
+      ],
+      "dod": "`e2e/readability-download.spec.ts` проходить: SVG і PNG завантажуються з попередженням без підтвердження, збігаються з прев'ю й не містять тексту попередження; банер після завантаження той самий.",
+      "files_hint": [
+        "e2e/readability-download.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t10-tests-e2e-readability-download.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "e2e `readability-a11y.spec.ts`: 0 px зсуву прев'ю й дій з 1–4 причинами, код і банер повністю видні на 360×640 і 390×844, Tab не відвідує банер, фокус не ховається під ним, axe 0 serious/critical",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-a11y.spec.ts` проходить: 0 px зсуву прев'ю й дій з 1–4 причинами, код і банер у `viewport` на 360×640 і 390×844, банер поза Tab, фокус не перекритий, axe 0 serious/critical.",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t11-tests-e2e-readability-layout-a11y-phone.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "e2e `readability-privacy.spec.ts`: перезавантаження → чорне на білому без попередження, нічого в адресі й сховищі, 0 мережевих запитів і 0 порушень CSP; відновлення з bfcache — банер за кольорами без нового оголошення",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "`e2e/readability-privacy.spec.ts` проходить: після перезавантаження чорне на білому без попередження, нічого в адресі й сховищі, 0 запитів і 0 порушень CSP, відновлення з bfcache без нового оголошення.",
+      "files_hint": [
+        "e2e/readability-privacy.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t12-tests-e2e-readability-privacy-bfcache-csp.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "e2e `readability-latency.spec.ts`: ≤ 100 мс p95 від застосування кольору до видимого попередження на 504 байтах при 4× сповільненні CPU (20 застосувань); наявні latency-e2e кроків 2 і 4 з кольорами, що дають попередження; довгі задачі ≤ 100 мс",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "`e2e/readability-latency.spec.ts` проходить: p95 ≤ 100 мс від застосування кольору до видимого попередження на 504 байтах при 4× CPU, довгих задач > 100 мс немає; наявні latency-e2e зелені.",
+      "files_hint": [
+        "e2e/readability-latency.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t13-tests-e2e-readability-latency.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Документи: зареєструвати `ReadabilityWarning` і токен `--actions-block-size` у `docs/design-system.md` (інвентар, App shell з областю `warning`), позначити компонент зареєстрованим у `screens.md`, звірити зону кроку 7 у `docs/roadmap.md` §Execution path (R8)",
+      "layer": "docs",
+      "deps": [
+        "T8"
+      ],
+      "acs": [],
+      "dod": "`docs/design-system.md` має рядок `ReadabilityWarning`, область `warning` і токен `--actions-block-size`; `screens.md` §New components без `pending`; рядок хвилі 4 у `docs/roadmap.md` називає фактичну зону.",
+      "files_hint": [
+        "docs/design-system.md",
+        "docs/roadmap.md",
+        "docs/features/readability-warning/screens.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t14-docs-design-system-roadmap-sync.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Сходинка контрасту: підібрати 7 пар «теплі модулі на кремовому фоні» (1,5…4,5:1 ±0,1) і пастельну зіницю (1,5:1 ±0,1), записати їх із контрастом і порожньою таблицею 18 результатів у `changelog.md`; юніт-тест, що кожна пара в межах ±0,1",
+      "layer": "docs",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`changelog.md` містить 9 пар сходинки з обчисленим контрастом і бланк 18 результатів без рядка `Threshold`; `ladder.test.ts` (кожна пара в межах ±0,1) і `threshold.test.ts` проходять.",
+      "files_hint": [
+        "docs/features/readability-warning/changelog.md",
+        "src/core/readability/ladder.test.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t15-docs-contrast-ladder-changelog.md",
+      "status": "todo"
+    }
+  ]
+}
