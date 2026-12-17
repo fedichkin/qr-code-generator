@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Контраст WCAG, `READABILITY_THRESHOLD`, тест AC-10 | domain | Fedichkin Denis | S | — | todo | — |
+| T1 | Контраст WCAG, `READABILITY_THRESHOLD`, тест AC-10 | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T2 | Правило `assessReadability` | domain | Fedichkin Denis | M | T1 | todo | — |
 | T3 | `settledStyle` у редукторі `src/core/preview` | domain | Fedichkin Denis | S | — | todo | — |
 | T4 | `ColorSettings`: `interim` і завершений `change` | ui | Fedichkin Denis | S | — | todo | — |

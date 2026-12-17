@@ -19,7 +19,7 @@
         "src/test/contrast.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t01-domain-readability-contrast-and-threshold.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

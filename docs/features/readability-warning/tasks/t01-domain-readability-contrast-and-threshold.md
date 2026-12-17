@@ -9,8 +9,8 @@ files_hint: ["src/core/readability/contrast.ts", "src/core/readability/contrast.
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — `src/core/readability`: контраст WCAG, `READABILITY_THRESHOLD` і тест AC-10
