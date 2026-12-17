@@ -9,8 +9,8 @@ files_hint: ["src/app/App.test.tsx"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — Компонентні тести App: відхилений колір (модулі й зіниця) і недійсний hex не змінюють область оголошень (рев'ю F4)

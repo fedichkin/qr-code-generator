@@ -336,7 +336,7 @@
         "src/app/App.test.tsx"
       ],
       "file": "docs/features/readability-warning/tasks/t17-tests-app-announcements-unchanged.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",

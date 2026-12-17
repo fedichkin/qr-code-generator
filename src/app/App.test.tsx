@@ -742,6 +742,7 @@ describe('App readability warning (readability-warning)', () => {
   const PUPIL_LIGHTER =
     'Pupils and background are close in brightness. Lighten the pupils or choose Same as module color.';
   const SAME = 'Module and background colors must be different.';
+  const PUPIL_SAME = 'Pupil and background colors must be different.';
   const FORMAT = 'Enter 3 or 6 hex digits, with or without #, like #ff6633.';
 
   type Group = 'Module color' | 'Background color' | 'Pupil color';
@@ -754,6 +755,19 @@ describe('App readability warning (readability-warning)', () => {
       .map((item) => item.textContent);
   const live = (container: HTMLElement) =>
     container.querySelector<HTMLElement>('.warning [aria-live="polite"]');
+
+  /** Records every text written into the warning's live region until the returned stop is awaited. */
+  function watchAnnouncements(container: HTMLElement) {
+    const region = live(container)!;
+    const writes: string[] = [];
+    const observer = new MutationObserver(() => writes.push(region.textContent ?? ''));
+    observer.observe(region, { childList: true, characterData: true, subtree: true });
+    return async () => {
+      await act(async () => {});
+      observer.disconnect();
+      return writes;
+    };
+  }
 
   async function typeHex(user: ReturnType<typeof userEvent.setup>, name: Group, text: string) {
     await user.clear(hexField(name));
@@ -820,17 +834,28 @@ describe('App readability warning (readability-warning)', () => {
     expect(reasons()).toEqual([INVERSION, PUPIL_LIGHTER]);
   });
 
-  it('AC-05: #fefefe on white warns; #ffffff is refused next to the field and the banner stays', async () => {
+  it('AC-05: #fefefe on white warns; #ffffff is refused next to the field, banner and announcement stay', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    const { container } = render(<App />);
 
     await typeHex(user, 'Module color', '#fefefe');
     expect(reasons()).toEqual([MODULE_LOW]);
+    await act(async () => {});
     const before = banner()!.outerHTML;
+    const announced = live(container)!.textContent;
+    const stop = watchAnnouncements(container);
 
     await typeHex(user, 'Module color', '#ffffff');
     expect(group('Module color').getByText(SAME)).toBeInTheDocument();
     expect(banner()!.outerHTML).toBe(before);
+
+    // The same for a pupil color equal to the background.
+    await typeHex(user, 'Pupil color', '#ffffff');
+    expect(group('Pupil color').getByText(PUPIL_SAME)).toBeInTheDocument();
+    expect(banner()!.outerHTML).toBe(before);
+
+    expect(await stop()).toEqual([]);
+    expect(live(container)!.textContent).toBe(announced);
   });
 
   it('AC-06: unfinished and invalid hex codes leave the warning alone', async () => {
@@ -846,6 +871,27 @@ describe('App readability warning (readability-warning)', () => {
     await user.tab();
     expect(group('Module color').getByText(FORMAT)).toBeInTheDocument();
     expect(banner()).toBeNull();
+  });
+
+  it('AC-06: an invalid or blank hex code keeps a shown warning and announces nothing new', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+    await act(async () => {});
+    const before = banner()!.outerHTML;
+    const announced = live(container)!.textContent;
+    const stop = watchAnnouncements(container);
+
+    await typeHex(user, 'Module color', '#fbe1');
+    expect(group('Module color').getByText(FORMAT)).toBeInTheDocument();
+    expect(banner()!.outerHTML).toBe(before);
+
+    await user.clear(hexField('Background color'));
+    await user.type(hexField('Background color'), '{Enter}');
+    expect(banner()!.outerHTML).toBe(before);
+
+    expect(await stop()).toEqual([]);
+    expect(live(container)!.textContent).toBe(announced);
   });
 
   it('AC-07: the same warning in every preview state, with no new announcement', async () => {
