@@ -1,0 +1,661 @@
+{
+  "slug": "readability-warning",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "`src/core/readability`: `relativeLuminance` / `contrastRatio` за WCAG 2 (переїзд із `src/test/contrast.ts`), `READABILITY_THRESHOLD = 4` і тест AC-10 «поріг = рядок `Threshold: N:1` у changelog»",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "Юніт-тести `contrast.test.ts` (21:1, 1,15:1, 5,09:1, симетрія) і `threshold.test.ts` (`READABILITY_THRESHOLD` = рядок `Threshold: N:1` у changelog, без рядка — 4, межі 3–5) проходять; `tokens.test.ts` зелений без правок.",
+      "files_hint": [
+        "src/core/readability/contrast.ts",
+        "src/core/readability/contrast.test.ts",
+        "src/core/readability/threshold.ts",
+        "src/core/readability/threshold.test.ts",
+        "src/core/readability/index.ts",
+        "src/test/contrast.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t01-domain-readability-contrast-and-threshold.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "`src/core/readability`: правило `assessReadability(style, threshold)` → впорядковані `ReadabilityReason` з боком; юніт-тести прикладів AC-01…AC-03 за 4:1, межі порогу й 216 комбінацій зразків",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-08"
+      ],
+      "dod": "`rule.test.ts` проходить: приклади AC-01…AC-03 і AC-05 за порогу 4 дають рівно названі причини в порядку, межа порогу на числовому контрасті, 216 комбінацій зразків з `READABILITY_THRESHOLD` → 0 причин.",
+      "files_hint": [
+        "src/core/readability/rule.ts",
+        "src/core/readability/rule.test.ts",
+        "src/core/readability/index.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t02-domain-readability-rule.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "`src/core/preview`: `EditorState.settledStyle`, `styleChanged { interim? }` оновлює `settledStyle` лише для завершеної зміни, `initialEditorState` / `reset` ставлять і зберігають його",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-09",
+        "AC-12"
+      ],
+      "dod": "`preview.test.ts` проходить: `interim` не змінює `settledStyle`, завершена зміна змінює, `initialEditorState` / `reset` ставлять `settledStyle = style`; наявні тести редуктора зелені.",
+      "files_hint": [
+        "src/core/preview/preview.ts",
+        "src/core/preview/preview.test.ts",
+        "src/core/preview/index.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t03-domain-preview-settled-style.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "`ColorSettings`: `onStyleChange(style, { interim: true })` для `pickerInput`; `pickerChange` завжди повідомляє завершену зміну, з тим самим об'єктом `style`, коли колір не змінився чи відхилений",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-09"
+      ],
+      "dod": "`ColorSettings.test.tsx` проходить: `input` → `{ interim: true }`, `change` → завершена зміна, з тим самим об'єктом `style` для того самого чи відхиленого кольору; наявні тести кроків 4 і 6 зелені без правок.",
+      "files_hint": [
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t04-ui-colors-interim-picker-changes.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Нова фіча `readability-warning`: `messages.ts` (тексти за видом і боком) і видимий банер `ReadabilityWarning` — `<section>` з `<h2>` і списком причин, без live-області, фокусу й зупинки Tab",
+      "layer": "ui",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03"
+      ],
+      "dod": "`ReadabilityWarning.test.tsx` проходить: точні тексти для 8 комбінацій виду й боку, сталий порядок, банера немає за 0 причин, у банері немає live-області, фокусу й зупинки Tab.",
+      "files_hint": [
+        "src/features/readability-warning/messages.ts",
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/ReadabilityWarning.test.tsx",
+        "src/features/readability-warning/index.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t05-ui-readability-warning-banner.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "`ReadabilityWarning`: прихована ввічлива область оголошень — пише повний текст чи «No readability risks now.» лише коли набір `settledReasons` (вид + бік) відрізняється від останнього озвученого",
+      "layer": "ui",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-12"
+      ],
+      "dod": "Компонентний тест проходить таблицю «Оголошення» `screens.md` (рядки 1–10): кількість і текст записів у приховану `aria-live` область збігаються, область є в DOM з першого рендера.",
+      "files_hint": [
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/ReadabilityWarning.test.tsx",
+        "src/features/readability-warning/messages.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t06-ui-readability-warning-announcements.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "`App`: `reasons` / `settledReasons` у двох `useMemo` з `READABILITY_THRESHOLD`, слот `warning` між `preview` і `settings`, `ColorSettings` диспатчить `styleChanged` з `interim`; інтеграційні тести `App.test.tsx`",
+      "layer": "wiring",
+      "deps": [
+        "T2",
+        "T3",
+        "T4",
+        "T6"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "`App.test.tsx` проходить для AC-01, AC-05, AC-06, AC-07: попередження з'являється й зникає разом із прев'ю, не реагує на незастосований чи недійсний колір і лишається тим самим у станах прев'ю; без попередження розкладка кроку 6 незмінна.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t07-wiring-app-readability-warning-slot.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Розкладка банера: на телефоні накладка під закріпленим прев'ю, на десктопі слот під діями; токен `--actions-block-size`, `--warning-height` через `ResizeObserver` і CSSOM у `scroll-padding-top`, банер visually-hidden, поки поле hex-коду у фокусі; контраст токенів попередження",
+      "layer": "ui",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "Тести вимірювання `--warning-height` і контрасту токенів попередження (≥ 4.5:1) проходять; наявні тести й e2e розкладки кроків 3–6 зелені; у розмітці немає inline `style=`.",
+      "files_hint": [
+        "src/app/App.module.css",
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/features/download-qr/DownloadActions.module.css",
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/ReadabilityWarning.test.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t08-ui-warning-layout-phone-desktop.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "e2e `readability-flows.spec.ts`: поява й зникнення попередження з прикладами AC-01…AC-03, «#fefefe» / «#ffffff» (AC-05), незавершений і недійсний hex (AC-06), стани прев'ю (AC-07)",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "`e2e/readability-flows.spec.ts` проходить у Chromium проти production-збірки з тестом на кожен із AC-01, AC-02, AC-03, AC-05, AC-06, AC-07.",
+      "files_hint": [
+        "e2e/readability-flows.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t09-tests-e2e-readability-flows.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "e2e `readability-download.spec.ts`: SVG і PNG завантажуються з видимим попередженням без підтвердження, файли — точна копія прев'ю без тексту чи позначки попередження, банер після завантаження той самий (AC-04)",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-04"
+      ],
+      "dod": "`e2e/readability-download.spec.ts` проходить: SVG і PNG завантажуються з попередженням без підтвердження, збігаються з прев'ю й не містять тексту попередження; банер після завантаження той самий.",
+      "files_hint": [
+        "e2e/readability-download.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t10-tests-e2e-readability-download.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "e2e `readability-a11y.spec.ts`: 0 px зсуву прев'ю й дій з 1–4 причинами, код і банер повністю видні на 360×640 і 390×844, Tab не відвідує банер, фокус не ховається під ним, axe 0 serious/critical",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-a11y.spec.ts` проходить: 0 px зсуву прев'ю й дій з 1–4 причинами, код і банер у `viewport` на 360×640 і 390×844, банер поза Tab, фокус не перекритий, axe 0 serious/critical.",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t11-tests-e2e-readability-layout-a11y-phone.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "e2e `readability-privacy.spec.ts`: перезавантаження → чорне на білому без попередження, нічого в адресі й сховищі, 0 мережевих запитів і 0 порушень CSP; відновлення з bfcache — банер за кольорами без нового оголошення",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "`e2e/readability-privacy.spec.ts` проходить: після перезавантаження чорне на білому без попередження, нічого в адресі й сховищі, 0 запитів і 0 порушень CSP, відновлення з bfcache без нового оголошення.",
+      "files_hint": [
+        "e2e/readability-privacy.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t12-tests-e2e-readability-privacy-bfcache-csp.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "e2e `readability-latency.spec.ts`: ≤ 100 мс p95 від застосування кольору до видимого попередження на 504 байтах при 4× сповільненні CPU (20 застосувань); наявні latency-e2e кроків 2 і 4 з кольорами, що дають попередження; довгі задачі ≤ 100 мс",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "`e2e/readability-latency.spec.ts` проходить: p95 ≤ 100 мс від застосування кольору до видимого попередження на 504 байтах при 4× CPU, довгих задач > 100 мс немає; наявні latency-e2e зелені.",
+      "files_hint": [
+        "e2e/readability-latency.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t13-tests-e2e-readability-latency.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Документи: зареєструвати `ReadabilityWarning` і токен `--actions-block-size` у `docs/design-system.md` (інвентар, App shell з областю `warning`), позначити компонент зареєстрованим у `screens.md`, звірити зону кроку 7 у `docs/roadmap.md` §Execution path (R8)",
+      "layer": "docs",
+      "deps": [
+        "T8"
+      ],
+      "acs": [],
+      "dod": "`docs/design-system.md` має рядок `ReadabilityWarning`, область `warning` і токен `--actions-block-size`; `screens.md` §New components без `pending`; рядок хвилі 4 у `docs/roadmap.md` називає фактичну зону.",
+      "files_hint": [
+        "docs/design-system.md",
+        "docs/roadmap.md",
+        "docs/features/readability-warning/screens.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t14-docs-design-system-roadmap-sync.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Сходинка контрасту: підібрати 7 пар «теплі модулі на кремовому фоні» (1,5…4,5:1 ±0,1) і пастельну зіницю (1,5:1 ±0,1), записати їх із контрастом і порожньою таблицею 18 результатів у `changelog.md`; юніт-тест, що кожна пара в межах ±0,1",
+      "layer": "docs",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`changelog.md` містить 9 пар сходинки з обчисленим контрастом і бланк 18 результатів без рядка `Threshold`; `ladder.test.ts` (кожна пара в межах ±0,1) і `threshold.test.ts` проходять.",
+      "files_hint": [
+        "docs/features/readability-warning/changelog.md",
+        "src/core/readability/ladder.test.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t15-docs-contrast-ladder-changelog.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Тест «ladder steps below the final threshold are warned»: кожна пара сходинки через `assessReadability` (рев'ю F1)",
+      "layer": "tests",
+      "deps": [
+        "T2",
+        "T15"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`ladder.test.ts` має `it.each` по 9 парах сходинки: пара з номінальним контрастом нижче `READABILITY_THRESHOLD` дає `module-contrast`, пара на порозі й вище — без `module-contrast`; «Інверсія» — рівно `[inversion]`; «Пастельна зіниця» — містить `pupil-contrast`. Тест читає поріг із `READABILITY_THRESHOLD`, тож перевіряє й остаточний поріг після сканувань.",
+      "files_hint": [
+        "src/core/readability/ladder.test.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t16-tests-ladder-steps-warned.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Компонентні тести App: відхилений колір (модулі й зіниця) і недійсний hex не змінюють область оголошень (рев'ю F4)",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06"
+      ],
+      "dod": "`App.test.tsx`: тести AC-05 і AC-06 спостерігають `live(container)` через `MutationObserver` (як тест AC-07) і очікують 0 записів; тест AC-05 також застосовує hex зіниці `#ffffff` на білому фоні — пояснення `pupil-background`, банер і область оголошень без змін.",
+      "files_hint": [
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t17-tests-app-announcements-unchanged.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "`firePicker(…, 'change')` шле `input`, потім `change`; строгий компонентний тест завершеного вибору (рев'ю F8)",
+      "layer": "tests",
+      "deps": [
+        "T4",
+        "T9"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`e2e/support/readability.ts`: для `'change'` спершу `input`, потім `change` з тим самим значенням. `ColorSettings.test.tsx` («finishing the picker on a new color…»): `fireEvent.input` → `fireEvent.change`, точна перевірка `calls` — рівно один interim і рівно одна завершена зміна з тим самим кольором. Зачеплені e2e зелені.",
+      "files_hint": [
+        "e2e/support/readability.ts",
+        "src/features/colors/ColorSettings.test.tsx",
+        "src/features/colors/ColorSettings.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t18-tests-picker-input-then-change.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "Телефон: поки фокус у текстовому полі, `scroll-padding-top` без висоти банера й прев'ю (рев'ю F6)",
+      "layer": "ui",
+      "deps": [
+        "T8",
+        "T11"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`App.module.css`: на `< 48rem`, коли текстове поле у фокусі, `html` має `scroll-padding-top` без `--warning-height` і без висоти відкріпленого прев'ю. e2e на 360×640 з 4 причинами: Tab (клавіатурою) до поля hex-коду → поле у верхніх 300 px в'юпорта. Решта e2e розкладки зелена.",
+      "files_hint": [
+        "src/app/App.module.css",
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t19-ui-phone-hex-focus-scroll-padding.md",
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Десктоп: банер іде за виміряним низом дій (`--actions-height` через `ResizeObserver`), порядок DOM ADR-0002 збережено; `min-block-size` замість `block-size` (рев'ю F7)",
+      "layer": "ui",
+      "deps": [
+        "T8",
+        "T11"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "На `≥ 48rem` `App` спостерігає слот дій `ResizeObserver` і пише `--actions-height` на `document.documentElement` через CSSOM; десктопний банер позиціонується від `var(--actions-height, var(--actions-block-size))`, токен — запасне значення до першого виміру; порядок DOM ADR-0002 не змінено (уточнення власника замість flex-обгортки). `DownloadActions.module.css` — `min-block-size`. e2e: з override-ом text-spacing WCAG 1.4.12 банер не перекриває рядок стану; e2e стабільності (0 px зсуву) зелений. sad.md / ADR-0002 / `docs/design-system.md` узгоджено з новою розкладкою.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/features/download-qr/DownloadActions.module.css",
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "e2e/readability-a11y.spec.ts",
+        "docs/features/readability-warning/sad.md",
+        "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t20-ui-desktop-actions-warning-column.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "e2e latency: кроки 2, 5 і 6 з видимим попередженням при 4× CPU (рев'ю F2)",
+      "layer": "tests",
+      "deps": [
+        "T13"
+      ],
+      "acs": [],
+      "dod": "`e2e/readability-latency.spec.ts`: з кольорами, що дають попередження, набір/вставка 504 байтів (крок 2) і зміна форми крапок та рамки ока (кроки 5–6) — p95 ≤ 100 мс до оновленого прев'ю, жодної довгої задачі > 100 мс; банер видно протягом усього вимірювання.",
+      "files_hint": [
+        "e2e/readability-latency.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t21-tests-e2e-latency-steps-2-5-6-with-warning.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "e2e latency: цикл Swap / зразок / Reset на 360×640 (`isMobile`) (рев'ю F3)",
+      "layer": "tests",
+      "deps": [
+        "T13",
+        "T19"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-latency.spec.ts`: той самий цикл Swap / зразок / Reset (без hex) на в'юпорті 360×640 з `isMobile` і 4× CPU — p95 ≤ 100 мс до видимого попередження, одне оновлення банера на зміну.",
+      "files_hint": [
+        "e2e/readability-latency.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t22-tests-e2e-latency-phone-viewport.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Changelog: прибрати рядок «Пристрої й версії ОС», додати таблиці ручних перевірок (браузери, зчитувачі, телефони) (рев'ю F5)",
+      "layer": "docs",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "`changelog.md`: рядка «Пристрої й версії ОС» немає; є порожні таблиці «Браузери (5)», «Зчитувачі екрана (VoiceOver, TalkBack)», «Телефони (iOS, Android), AC-11»; таблиця 18 результатів і відсутність рядка `Threshold` без змін (`threshold.test.ts` зелений).",
+      "files_hint": [
+        "docs/features/readability-warning/changelog.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t23-docs-changelog-manual-checks.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "e2e F7: перед порівнянням перевірити, що override text-spacing справді збільшив блок дій (рев'ю R2-1)",
+      "layer": "tests",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`e2e/readability-a11y.spec.ts`, тест «banner hangs below the real bottom of the download actions»: перед порівнянням `bannerTop` — передумова, що висота кореня дій більша за числове значення `--actions-block-size` (зчитане тимчасовим елементом з `block-size: var(--actions-block-size)`). Тест червоніє, якщо повернути `block-size` і банер від токена; зелений на поточному коді.",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t24-tests-e2e-actions-grew-precondition.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "e2e F6: дійти до поля hex-коду модулів клавішею Tab, а не `.focus()` (рев'ю R2-2)",
+      "layer": "tests",
+      "deps": [
+        "T19",
+        "T24"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-a11y.spec.ts`, тест «a hex field near the top stays there on focus»: фокус на «Pick module color», `page.keyboard.press('Tab')` → поле hex-коду модулів `toBeFocused()`; верх ≥ 0, низ ≤ 300 px. Тест червоніє зі старим `scroll-padding-top` (з `--warning-height`).",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t25-tests-e2e-hex-field-tab-focus.md",
+      "status": "done"
+    },
+    {
+      "id": "T26",
+      "title": "e2e latency: кожен крок циклу чекає точну пару «фон + модулі», щоб «одне оновлення» перевірялось для всіх 20 застосувань (рев'ю R2-3)",
+      "layer": "tests",
+      "deps": [
+        "T13",
+        "T22"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-latency.spec.ts`: `Step` задає пару `bg` + `module`; `previewDone` порівнює заливки прев'ю з цією парою (а не `includes` одного кольору) — для `CYCLE` і `PHONE_CYCLE`. Перед кожним застосуванням пара ще не показана (перевірка в тесті). Коментар про «одне оновлення» відповідає перевірці. p95 ≤ 100 мс і `split === []` на обох в'юпортах.",
+      "files_hint": [
+        "e2e/readability-latency.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t26-tests-e2e-latency-exact-colour-pair.md",
+      "status": "done"
+    },
+    {
+      "id": "T27",
+      "title": "Документи після F6/F7: коментар токена, ADR-0002, screens, design-system і T20 у tasks.json (рев'ю R2-4)",
+      "layer": "docs",
+      "deps": [
+        "T19",
+        "T20"
+      ],
+      "acs": [],
+      "dod": "`tokens.css`: коментар `--actions-block-size` — мінімальна висота й запасне значення до першого виміру `--actions-height`. ADR-0002, стан `focus · hex-field (phone)` у screens.md і рядок App shell у design-system.md: поки текстове поле у фокусі, `scroll-padding-top` — лише `--space-2`. Посилання на рядки `App.module.css` у design-system.md актуальні. Назва й DoD T20 у `tasks.json` і t20-*.md описують рішення з `--actions-height`.",
+      "files_hint": [
+        "src/shared/styles/tokens.css",
+        "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md",
+        "docs/features/readability-warning/screens.md",
+        "docs/design-system.md",
+        "docs/features/readability-warning/tasks.json",
+        "docs/features/readability-warning/tasks/t20-ui-desktop-actions-warning-column.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t27-docs-sync-focus-padding-actions-height.md",
+      "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "Згорнуту висоту банера вимірює фіча, правила згортання — у `ReadabilityWarning` (рев'ю R4-6)",
+      "layer": "ui",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`ReadabilityWarning` пише `--warning-collapsed-height` на `html` через CSSOM: виміряна висота заголовка плюс padding і border банера з `getComputedStyle`; без банера й після прибирання — `0px`; `--warning-title-height` більше немає. Правила згортання (`margin` заголовка, visually-hidden списку причин) — у `ReadabilityWarning.module.css`, на `< 48rem`, коли фокус клавіатури (`:focus-visible`) в області з атрибутом, який фіча експортує з `index.ts`; `App` ставить цей атрибут на налаштування. `App.module.css` не має `2px`, `--space-3` банера, `:global(h2)` / `:global(ul)` фічі; `scroll-padding-top` посилається на `--warning-collapsed-height`. Юніт-тест у `ReadabilityWarning.test.tsx`: заголовок 24 px + padding і border банера → очікуване значення, 0 px без банера. e2e AC-09 на 360×640 і 390×844 (з інтервалами WCAG 1.4.12) лишається зеленим.",
+      "files_hint": [
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/ReadabilityWarning.test.tsx",
+        "src/features/readability-warning/index.ts",
+        "src/app/App.tsx",
+        "src/app/App.module.css"
+      ],
+      "file": "docs/features/readability-warning/tasks/t28-ui-warning-owns-collapse.md",
+      "status": "done"
+    },
+    {
+      "id": "T29",
+      "title": "Телефон: банер згортається до заголовка, поки дії завантаження на екрані чи у фокусі клавіатури (рев'ю R4-3)",
+      "layer": "ui",
+      "deps": [
+        "T28"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "Рішення власника (2026-12-17, під час implement): запас прокрутки не допомагає — з інтервалами WCAG 1.4.12 на 360×640 банер (240→655 px) виходить за низ екрана й накриває все нижче прев'ю за будь-якої прокрутки. Тому на `< 48rem` банер згортається до заголовка (причини лишаються в дереві доступності), поки дії завантаження на екрані: хук фічі `useCollapseWarningWhileVisible` спостерігає блок дій `IntersectionObserver` і ставить `data-warning-collapsed` на `html` (атрибут, не style — CSP); після прибирання атрибута немає. Фокус клавіатури в діях згортає банер так само, як у налаштуваннях (`COLLAPSES_WARNING` на діях). Юніт-тест хука (видно → атрибут є, не видно → немає, unmount → немає, observer відключено). e2e на 360×640 і 390×844, без і з інтервалами WCAG 1.4.12, з 4 причинами: прокрутка до кінця → `elementFromPoint` у центрі «Download SVG» і «Download PNG» влучає в кнопку, заголовок банера видно, 4 причини в дереві доступності (червоніє на старому коді: на 360×640 кнопки під `LI` банера); Tab на «Download SVG» → кнопка не перекрита. e2e 0 px зсуву (AC-09) і CLS лишаються зеленими. AC-09 у spec §5 і рядок тест-плану доповнено діями завантаження; ADR-0002 «Деталі» — згортанням біля дій.",
+      "files_hint": [
+        "src/features/readability-warning/collapse.ts",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/ReadabilityWarning.test.tsx",
+        "src/features/readability-warning/index.ts",
+        "src/app/App.tsx",
+        "e2e/readability-a11y.spec.ts",
+        "docs/features/readability-warning/spec.md",
+        "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t29-ui-phone-actions-clear-of-banner.md",
+      "status": "done"
+    },
+    {
+      "id": "T30",
+      "title": "e2e AC-09: згортання до заголовка, дотик не згортає, Tab справді дійшов до зразка (рев'ю R4-1, R4-2)",
+      "layer": "tests",
+      "deps": [
+        "T28",
+        "T29"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`expectFocusedSwatchClear`: після циклу Tab `document.activeElement` — радіо групи «Background color»; список причин у банері візуально згорнутий (≈ 1×1 px), заголовок видно, 4 причини в дереві доступності. Тест AC-11 після `burgundy.tap()`: зразок `toBeFocused()`, остання причина має висоту > 1 px і лежить у межах банера. Кожна нова перевірка червоніє на навмисній мутації (`:focus` замість `:focus-visible`; без згортання на 390×844).",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t30-tests-e2e-collapse-and-tap.md",
+      "status": "done"
+    },
+    {
+      "id": "T31",
+      "title": "Документи: стан згорнутого банера, запас прокрутки дій, `--warning-collapsed-height` (рев'ю R4-4, R4-5)",
+      "layer": "docs",
+      "deps": [
+        "T28",
+        "T29"
+      ],
+      "acs": [],
+      "dod": "`screens.md` SCR-01: стан `focus · keyboard (phone, collapsed)` — згортання від `:focus-visible` у налаштуваннях і діях, дотик не згортає, запас прокрутки для дій; формула `scroll-padding-top` з `--warning-collapsed-height`. `sad.md` §8 «Розкладка й телефон» і пом'якшення R3 описують те саме. `docs/design-system.md`: `--warning-collapsed-height` поруч із `--warning-height` / `--actions-height` (не токен, пише фіча через CSSOM), стан згортання в рядках App shell і ReadabilityWarning, усі посилання на рядки звірено з поточними файлами. ADR-0002 і follow-ups запису фіксу не суперечать коду.",
+      "files_hint": [
+        "docs/features/readability-warning/screens.md",
+        "docs/features/readability-warning/sad.md",
+        "docs/design-system.md",
+        "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md",
+        "docs/features/readability-warning/_fixes/2026-12-17-phone-focus-under-banner.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t31-docs-sync-collapsed-banner.md",
+      "status": "done"
+    },
+    {
+      "id": "T32",
+      "title": "e2e AC-11: повний банер у момент дотику; AC-09 — перевага згортання біля дій (рев'ю R5-1)",
+      "layer": "tests",
+      "deps": [
+        "T29",
+        "T30"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-a11y.spec.ts`, тест AC-11 «after a tap that gives 1, 2 and 4 reasons»: одразу після кожного `Swap colors`.tap() і `burgundy.tap()` — на `html` немає `data-warning-collapsed`, а остання причина банера має висоту > 1 px і лежить у межах банера (до будь-якої прокрутки). Перевірка після `scrollTo(0,0)` лишається ізольованою «дотик сам по собі не згортає». Нова перевірка червоніє на мутації «банер завжди згорнутий від хука». AC-09 у spec §5: поки дії завантаження на екрані (кінець сторінки), згорнутий банер має перевагу над повним банером AC-11.",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts",
+        "docs/features/readability-warning/spec.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t32-tests-e2e-full-banner-at-tap.md",
+      "status": "done"
+    },
+    {
+      "id": "T33",
+      "title": "e2e AC-11: повний банер доводить список причин, а не висота останньої причини (рев'ю R6-1)",
+      "layer": "tests",
+      "deps": [
+        "T32"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-a11y.spec.ts`: у перевірці моменту дотику (`expectOnScreen` у блоці «AC-11: phone») і в ізольованій перевірці після `scrollTo(0,0)` замість висоти `li:last-child` міряється список причин (`ul` банера): висота > 1 px і не 1×1. Перевірки `inside` і атрибута `data-warning-collapsed` лишаються. Нова перевірка червоніє на мутації CSS, що згортає банер від дотику (`:focus` замість `:focus-visible`), — сама, без опори на `inside`.",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t33-tests-e2e-reasons-list-not-li.md",
+      "status": "done"
+    }
+  ]
+}

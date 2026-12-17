@@ -16,19 +16,24 @@ export type PreviewState =
 export interface EditorState {
   readonly content: string;
   readonly style: StyleSettings;
+  /**
+   * The style of the last finished change (readability-warning ADR-0003): an interim change, such
+   * as dragging in the system color picker, moves `style` but not this.
+   */
+  readonly settledStyle: StyleSettings;
   readonly preview: PreviewState;
 }
 
 export type EditorAction =
   | { readonly type: 'contentChanged'; readonly content: string }
-  | { readonly type: 'styleChanged'; readonly style: StyleSettings }
+  | { readonly type: 'styleChanged'; readonly style: StyleSettings; readonly interim?: boolean }
   | { readonly type: 'reset' };
 
 const DEMO: PreviewState = { kind: 'demo' };
 const NONE: PreviewState = { kind: 'none' };
 
 export function initialEditorState(style: StyleSettings = DEFAULT_STYLE): EditorState {
-  return { content: '', style, preview: DEMO };
+  return { content: '', style, settledStyle: style, preview: DEMO };
 }
 
 /** The too-long explanation is derived from the preview, never stored beside it. */
@@ -64,7 +69,9 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         preview: nextPreview(state.preview, action.content),
       };
     case 'styleChanged':
-      return { ...state, style: action.style };
+      return action.interim
+        ? { ...state, style: action.style }
+        : { ...state, style: action.style, settledStyle: action.style };
     case 'reset':
       return initialEditorState(state.style);
   }

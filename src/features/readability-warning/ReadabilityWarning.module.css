@@ -1,0 +1,75 @@
+/*
+ * Appears and disappears without animation. On a phone it hangs from App's zero-height slot over
+ * the settings (ADR-0002); from 48rem it sits in the slot's flow under the download actions.
+ */
+.banner {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  padding: var(--space-3);
+  color: var(--color-warning-text);
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+@media (min-width: 48rem) {
+  .banner {
+    position: static;
+  }
+}
+
+/*
+ * On a phone the banner shows only its title, the reasons visually hidden and still read, while
+ * keyboard focus is in a region marked COLLAPSES_WARNING (the focused control fits under it, AC-09,
+ * WCAG 2.2 SC 2.4.11) or while the download actions are on screen (data-warning-collapsed, from
+ * useCollapseWarningWhileVisible: they are reachable at every text size, review R4-3). A tap gives
+ * no :focus-visible, so it collapses nothing by itself (AC-11). Its height then is
+ * --warning-collapsed-height, which App keeps focus clear of.
+ */
+@media (width < 48rem) {
+  :global(html):is([data-warning-collapsed], :has([data-collapses-warning] :focus-visible)) .title {
+    margin-bottom: 0;
+  }
+
+  :global(html):is([data-warning-collapsed], :has([data-collapses-warning] :focus-visible))
+    .reasons {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-base);
+}
+
+.reasons {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+  list-style: none;
+}
+
+/* Visually hidden, still read: the same rule as `.live` in download-qr (features never import). */
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

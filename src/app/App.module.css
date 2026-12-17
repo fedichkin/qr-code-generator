@@ -21,6 +21,7 @@
   grid-template-areas:
     'input'
     'preview'
+    'warning'
     'settings'
     'actions';
   gap: var(--space-4);
@@ -47,12 +48,58 @@
  * to a focused control keeps clear of the preview square, its padding and a small gap.
  */
 :global(html) {
-  scroll-padding-top: calc(var(--preview-size-sm) + 3 * var(--space-2));
+  scroll-padding-top: calc(
+    var(--preview-size-sm) + 3 * var(--space-2) + var(--warning-height, 0px)
+  );
+}
+
+/*
+ * Keyboard focus in a region that collapses the warning (readability-warning COLLAPSES_WARNING) on a
+ * phone: four reasons can leave too little room under the full banner for the focused control
+ * (WCAG 2.2 SC 2.4.11; fix 2026-12-17-phone-focus-under-banner), so the banner shows only its title
+ * and focus keeps clear of its --warning-collapsed-height, measured by the feature ahead of time:
+ * focus scrolls in the same step as the collapse. Before the hex-field rule below, which shares its
+ * specificity and wins while a hex field is focused.
+ */
+@media (width < 48rem) {
+  :global(html):has([data-collapses-warning] :focus-visible):has(.warning section) {
+    scroll-padding-top: calc(
+      var(--preview-size-sm) + 3 * var(--space-2) + var(--warning-collapsed-height, 0px)
+    );
+  }
 }
 
 /* Over the on-screen keyboard the focused hex field must stay visible, not the preview. */
 .editor:has(input[type='text']:focus) .preview {
   position: static;
+}
+
+/*
+ * Then nothing is pinned at the top: neither the unpinned preview nor the visually hidden banner
+ * may push the focused field down under the on-screen keyboard (review F6, WCAG 2.2 SC 2.4.11).
+ */
+:global(html):has(.editor input[type='text']:focus) {
+  scroll-padding-top: var(--space-2);
+}
+
+/*
+ * The readability warning (readability-warning ADR-0002): a zero-height row whose negative margin
+ * cancels its grid gap, so without a banner the layout is step 6's. Sticky right under the pinned
+ * preview; the banner hangs from it over the top of the settings, taking no room in the flow.
+ */
+.warning {
+  grid-area: warning;
+  position: sticky;
+  top: calc(var(--preview-size-sm) + 2 * var(--space-2));
+  z-index: 2;
+  min-width: 0;
+  block-size: 0;
+  margin-top: calc(-1 * var(--space-4));
+}
+
+/* Over the on-screen keyboard: visually hidden, still read (not display: none). */
+.editor:has(input[type='text']:focus) .warning {
+  clip-path: inset(50%);
 }
 
 .settings {
@@ -97,6 +144,26 @@
     top: var(--space-6);
     padding-block: 0;
     background-color: transparent;
+  }
+
+  /*
+   * The warning shares the right column too, sticky right under the actions' measured height
+   * (--actions-height from App; the step-3 --actions-block-size until the first measure): nothing
+   * sits below it, so it shifts nothing when it appears, and it never covers wrapped action text.
+   */
+  .warning,
+  .editor:has(input[type='text']:focus) .warning {
+    --actions-bottom: calc(
+      var(--preview-size-lg) + var(--space-4) + var(--actions-height, var(--actions-block-size)) +
+        var(--space-4)
+    );
+
+    grid-area: preview;
+    top: calc(var(--space-6) + var(--actions-bottom));
+    z-index: auto;
+    block-size: auto;
+    margin-top: var(--actions-bottom);
+    clip-path: none;
   }
 
   .actions {

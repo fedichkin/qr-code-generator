@@ -44,3 +44,14 @@ describe('--color-text-muted on eye thumbnails (eye-style sad §8, WCAG 1.4.11)'
     },
   );
 });
+
+describe('readability warning tokens (readability-warning screens.md SCR-01)', () => {
+  it('--color-warning-text has at least 4.5:1 against --color-warning-bg (WCAG 1.4.3)', () => {
+    const ratio = contrastRatio(token('--color-warning-text'), token('--color-warning-bg'));
+    expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('defines --actions-block-size from the step-3 action rules', () => {
+    expect(css).toMatch(/--actions-block-size:\s*calc\(/);
+  });
+});

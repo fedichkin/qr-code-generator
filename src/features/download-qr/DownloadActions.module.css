@@ -2,8 +2,14 @@
 .root {
   position: relative;
   display: grid;
+  grid-template-rows: auto 1fr;
   gap: var(--space-2);
   width: 100%;
+  /*
+   * At least the step-3 block, so the desktop readability warning below keeps its place; it grows
+   * with wrapped text (WCAG 1.4.12), and the warning follows its measured height (readability-warning).
+   */
+  min-block-size: var(--actions-block-size);
 }
 
 .buttons {

@@ -43,7 +43,13 @@ function countDownloads(page: Page) {
 async function recordRegion(page: Page) {
   await page.evaluate(() => {
     const w = window as unknown as TestWindow;
-    const region = document.querySelector('[aria-live="polite"][aria-atomic="true"]')!;
+    // The download actions' own region: the readability warning has one too, earlier in the DOM.
+    const svgButton = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Download SVG',
+    )!;
+    const region = svgButton
+      .closest('div:has(> [aria-live])')!
+      .querySelector('[aria-live="polite"][aria-atomic="true"]')!;
     w.__regionTexts = [];
     new MutationObserver(() => w.__regionTexts.push(region.textContent ?? '')).observe(region, {
       childList: true,

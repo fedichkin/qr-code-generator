@@ -18,13 +18,20 @@ import styles from './ColorSettings.module.css';
 import type { ColorMessage } from './messages';
 import { COMMITS_DRAFTS_ITSELF } from './useCommitOnOutsidePointer';
 
+/** How a style change was made (readability-warning ADR-0003). */
+export interface StyleChangeOptions {
+  /** A drag in the system color picker: not a finished change. */
+  readonly interim?: boolean;
+}
+
 export interface ColorSettingsProps {
   readonly style: StyleSettings;
   /**
    * Only ever called with a style made by `applyColor` / `swapColors` / `resetColors` /
-   * `followModuleColor` (ADR-0001, eye-style ADR-0002).
+   * `followModuleColor` (ADR-0001, eye-style ADR-0002) — or with the `style` prop itself, when a
+   * finished picker choice changed nothing (readability-warning ADR-0003).
    */
-  readonly onStyleChange: (style: StyleSettings) => void;
+  readonly onStyleChange: (style: StyleSettings, options?: StyleChangeOptions) => void;
 }
 
 interface FieldState {
@@ -119,7 +126,12 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   });
 
   /** Clears this field's text and explanation, and the explanations a real change makes stale. */
-  function settle(target: ColorTarget, before: StyleSettings, after: StyleSettings) {
+  function settle(
+    target: ColorTarget,
+    before: StyleSettings,
+    after: StyleSettings,
+    interim = false,
+  ) {
     const cleared = clearedBy(before, after);
     setFields((current) => {
       const next = { ...current };
@@ -131,7 +143,9 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
       }
       return next;
     });
-    if (colorsChanged(before, after)) onStyleChange(after);
+    if (!colorsChanged(before, after)) return;
+    if (interim) onStyleChange(after, { interim: true });
+    else onStyleChange(after);
   }
 
   /** Applies `color` to `target`; returns the new style, or `null` when it was refused. */
@@ -140,6 +154,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
     color: HexColor,
     source: Source,
     base: StyleSettings = style,
+    interim = false,
   ): StyleSettings | null {
     // Confirming the module color shown in a following pupil field changes nothing (AC-03); a
     // swatch or the picker of that color makes it custom.
@@ -166,7 +181,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
     }
     // Success: this field's text and explanation go. Explanations in other fields go only with a
     // real change — choosing the applied color again changes nothing (slot rule 3).
-    settle(target, base, result.value);
+    settle(target, base, result.value, interim);
     return result.value;
   }
 
@@ -224,13 +239,19 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   function pickerInput(target: ColorTarget, value: string) {
     const parsed = parseHexColor(value);
     if (parsed.ok && applyColor(style, target, parsed.value).ok) {
-      tryApply(target, parsed.value, 'picker');
+      tryApply(target, parsed.value, 'picker', style, true);
     }
   }
 
+  /**
+   * The end of a picker choice is always a finished change, so the end of a drag reaches the
+   * announcement (readability-warning ADR-0003). When it changes nothing — the same or a refused
+   * color — the `style` prop itself goes up, so the download status line stays (F8).
+   */
   function pickerChange(target: ColorTarget, value: string) {
     const parsed = parseHexColor(value);
-    if (parsed.ok) tryApply(target, parsed.value, 'picker');
+    const next = parsed.ok ? tryApply(target, parsed.value, 'picker') : null;
+    if (next === null || !colorsChanged(style, next)) onStyleChange(style);
   }
 
   return (
