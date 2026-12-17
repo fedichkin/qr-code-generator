@@ -318,7 +318,7 @@
         "src/core/readability/ladder.test.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t16-tests-ladder-steps-warned.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",

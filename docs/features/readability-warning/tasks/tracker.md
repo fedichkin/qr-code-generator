@@ -23,7 +23,7 @@
 | T13 | e2e: затримка попередження | tests | Fedichkin Denis | M | T7 | done | COMMIT |
 | T14 | Документи: дизайн-канон і зона кроку 7 в роадмапі | docs | Fedichkin Denis | S | T8 | done | COMMIT |
 | T15 | Сходинка контрасту: кольори й бланк у changelog | docs | Fedichkin Denis | S | T1 | done | COMMIT |
-| T16 | Тест: сходинки нижче порогу попереджаються (рев'ю F1) | tests | Fedichkin Denis | XS | T2, T15 | todo | — |
+| T16 | Тест: сходинки нижче порогу попереджаються (рев'ю F1) | tests | Fedichkin Denis | XS | T2, T15 | done | COMMIT |
 | T17 | Тести App: оголошення не змінюються (AC-05/06) (рев'ю F4) | tests | Fedichkin Denis | XS | T7 | todo | — |
 | T18 | `firePicker`: input → change, строгий тест (рев'ю F8) | tests | Fedichkin Denis | XS | T4, T9 | todo | — |
 | T19 | Телефон: scroll-padding при фокусі поля (рев'ю F6) | ui | Fedichkin Denis | S | T8, T11 | todo | — |

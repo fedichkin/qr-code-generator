@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { HexColor } from '@/core/style';
+import { DEFAULT_STYLE, type HexColor } from '@/core/style';
 import { contrastRatio } from './contrast';
+import { assessReadability } from './rule';
+import { READABILITY_THRESHOLD } from './threshold';
 
 /*
  * readability-warning AC-10, spec §8 q.1: the scan ladder in the changelog. Every pair is checked
@@ -93,5 +95,51 @@ describe('the contrast ladder in changelog.md (AC-10)', () => {
     const ratio = contrastRatio(pastelPupil!.pupil!, pastelPupil!.background);
     expect(Math.abs(ratio - 1.5)).toBeLessThanOrEqual(0.1);
     expect(pastelPupil!.written).toBe(Math.round(ratio * 100) / 100);
+  });
+});
+
+/*
+ * AC-10's Then: with the final threshold, every ladder step below it draws the module-contrast
+ * warning, and the inversion and the pastel pupil are warned whatever the scans show. The test
+ * reads READABILITY_THRESHOLD, so it keeps holding after the scans move the threshold.
+ */
+describe('ladder steps below the final threshold are warned (AC-10)', () => {
+  const kinds = (row: LadderRow) =>
+    assessReadability(
+      {
+        ...DEFAULT_STYLE,
+        moduleColor: row.modules,
+        backgroundColor: row.background,
+        eyePupilColor: row.pupil,
+      },
+      READABILITY_THRESHOLD,
+    ).map((reason) => reason.kind);
+
+  it.each(NOMINALS)('step %s:1 is warned exactly when it lies below the threshold', (nominal) => {
+    const row = steps.find((r) => Number(r.label.replace(',', '.')) === nominal)!;
+    if (nominal < READABILITY_THRESHOLD) {
+      expect(kinds(row)).toEqual(['module-contrast']);
+    } else if (nominal >= READABILITY_THRESHOLD + 0.5) {
+      expect(kinds(row)).toEqual([]);
+    } else {
+      // Within ±0.1 of the threshold the computed contrast decides; no other reason is possible.
+      expect(kinds(row)).toEqual(
+        contrastRatio(row.modules, row.background) < READABILITY_THRESHOLD
+          ? ['module-contrast']
+          : [],
+      );
+    }
+  });
+
+  it('warns at least one step below the threshold', () => {
+    expect(NOMINALS.filter((nominal) => nominal < READABILITY_THRESHOLD).length).toBeGreaterThan(0);
+  });
+
+  it('warns the inversion with the inversion reason alone', () => {
+    expect(kinds(inversion!)).toEqual(['inversion']);
+  });
+
+  it('warns the pastel pupil with low pupil contrast', () => {
+    expect(kinds(pastelPupil!)).toEqual(['pupil-contrast']);
   });
 });

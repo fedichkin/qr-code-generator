@@ -9,8 +9,8 @@ files_hint: ["src/core/readability/ladder.test.ts"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T16 — Тест «ladder steps below the final threshold are warned»: кожна пара сходинки через `assessReadability` (рев'ю F1)
