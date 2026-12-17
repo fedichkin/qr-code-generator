@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-latency.spec.ts", "e2e/support/readability.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T21 — e2e latency: кроки 2, 5 і 6 з видимим попередженням при 4× CPU (рев'ю F2)

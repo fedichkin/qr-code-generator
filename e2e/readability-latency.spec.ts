@@ -1,6 +1,8 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
 import { MAX_CONTENT_BYTES } from './support/content';
+import { shapeRadio, type ShapeName } from './support/dot-shape';
+import { frameRadio } from './support/eyes';
 import { TITLE, firePicker, hexField, picker } from './support/readability';
 
 /*
@@ -13,7 +15,9 @@ import { TITLE, firePicker, hexField, picker } from './support/readability';
  * banner is already updated. Hex codes are applied on the desktop viewport (sad.md §1 ¶4).
  *
  * The step-4 live budgets are re-run with colours that warn: swatches and a hex code (Event Timing,
- * as in colors-latency.spec.ts) and a picker drag; no long task may exceed 100 ms.
+ * as in colors-latency.spec.ts) and a picker drag; no long task may exceed 100 ms. So are steps 2,
+ * 5 and 6 (review F2): typing up to 504 bytes and choosing dot and eye-frame shapes, with the banner
+ * on screen the whole time.
  */
 
 const BUDGET_MS = 100;
@@ -242,4 +246,133 @@ test('a picker drag across the threshold: the newest colour shows within 100 ms 
   expect(result.finalFill).toBe(result.last);
   expect(p95(result.delays)).toBeLessThanOrEqual(BUDGET_MS);
   expect(result.longTasks.filter((d) => d > BUDGET_MS)).toEqual([]);
+});
+
+type TimedWindow = {
+  __timed: PerformanceEventTiming[];
+  __timedObserver: PerformanceObserver;
+  __longTasks: number[];
+  __longTaskObserver: PerformanceObserver;
+};
+
+/** Starts recording Event Timing entries and long tasks; returns when recording began. */
+async function startTiming(page: Page): Promise<number> {
+  return page.evaluate((threshold) => {
+    const w = window as unknown as TimedWindow;
+    w.__timed = [];
+    w.__longTasks = [];
+    w.__timedObserver = new PerformanceObserver((list) => {
+      w.__timed.push(...(list.getEntries() as PerformanceEventTiming[]));
+    });
+    w.__timedObserver.observe({
+      type: 'event',
+      durationThreshold: threshold,
+      buffered: false,
+    } as PerformanceObserverInit);
+    w.__longTaskObserver = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) w.__longTasks.push(entry.duration);
+    });
+    w.__longTaskObserver.observe({ type: 'longtask', buffered: false });
+    return performance.now();
+  }, MIN_REPORTED_MS);
+}
+
+/** The longest entry per interaction since `since`, and every long task recorded. */
+async function stopTiming(page: Page, since: number) {
+  return page.evaluate(async (start) => {
+    const w = window as unknown as TimedWindow;
+    await new Promise<void>((resolve) => requestIdleCallback(() => resolve(), { timeout: 1000 }));
+    w.__timed.push(...(w.__timedObserver.takeRecords() as PerformanceEventTiming[]));
+    w.__longTaskObserver.takeRecords().forEach((entry) => w.__longTasks.push(entry.duration));
+    w.__timedObserver.disconnect();
+    w.__longTaskObserver.disconnect();
+    const longest = new Map<number, number>();
+    for (const entry of w.__timed) {
+      if (!entry.interactionId || entry.startTime < start) continue;
+      longest.set(
+        entry.interactionId,
+        Math.max(longest.get(entry.interactionId) ?? 0, entry.duration),
+      );
+    }
+    return { reported: [...longest.values()], longTasks: w.__longTasks };
+  }, since);
+}
+
+function expectBudget(
+  label: string,
+  { reported, longTasks }: { reported: number[]; longTasks: number[] },
+  interactions: number,
+) {
+  const durations = [
+    ...reported,
+    ...Array<number>(Math.max(0, interactions - reported.length)).fill(MIN_REPORTED_MS),
+  ];
+  console.log(
+    `${label} with the warning shown p95: ${p95(durations).toFixed(1)} ms (${reported.length}/${interactions} reported), long tasks [${longTasks.map((d) => d.toFixed(0)).join(', ')}] ms`,
+  );
+  expect(reported.length).toBeGreaterThanOrEqual(Math.ceil(MIN_COVERAGE * interactions));
+  expect(reported.length).toBeLessThanOrEqual(interactions);
+  expect(p95(durations)).toBeLessThanOrEqual(BUDGET_MS);
+  expect(longTasks.filter((d) => d > BUDGET_MS)).toEqual([]);
+}
+
+const nextFrame = (page: Page) =>
+  page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve))),
+  );
+
+/** Swap colors: white modules on black give the inversion warning, which stays on screen. */
+async function showInversion(page: Page) {
+  await page.getByRole('button', { name: 'Swap colors', exact: true }).click();
+  await expect(page.getByRole('region', { name: TITLE })).toBeVisible();
+}
+
+test('step 2: typing up to 504 bytes keeps p95 ≤ 100 ms while the warning shows, no long task > 100 ms', async ({
+  page,
+}) => {
+  const KEYSTROKES = 50;
+  await page.goto('./');
+  const field = page.getByRole('textbox', { name: 'Text or link' });
+  await field.fill('w'.repeat(MAX_CONTENT_BYTES - KEYSTROKES));
+  await showInversion(page);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await field.focus();
+  await field.press('End');
+
+  const since = await startTiming(page);
+  for (let i = 0; i < KEYSTROKES; i++) {
+    await page.keyboard.press('abcdefghij'[i % 10]!);
+    await nextFrame(page);
+  }
+  await nextFrame(page);
+  const timing = await stopTiming(page, since);
+
+  expect(await field.inputValue()).toHaveLength(MAX_CONTENT_BYTES);
+  await expect(page.getByRole('img', { name: 'QR code for your text', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: TITLE })).toBeVisible();
+  expectBudget('typing to 504 bytes', timing, KEYSTROKES);
+});
+
+test('steps 5 and 6: choosing dot and eye-frame shapes keeps p95 ≤ 100 ms while the warning shows, 504 bytes', async ({
+  page,
+}) => {
+  await openThrottled(page);
+  await showInversion(page);
+  const dots: ShapeName[] = ['Rounded', 'Circle', 'Square'];
+  const frames: ShapeName[] = ['Rounded', 'Circle', 'Square'];
+
+  const since = await startTiming(page);
+  for (let i = 0; i < APPLICATIONS; i++) {
+    const radio =
+      i % 2 === 0
+        ? shapeRadio(page, dots[(i / 2) % 3]!)
+        : frameRadio(page, frames[((i - 1) / 2) % 3]!);
+    await radio.click();
+    await expect(radio).toBeChecked();
+    await expect(page.getByRole('region', { name: TITLE })).toBeVisible();
+  }
+  const timing = await stopTiming(page, since);
+
+  expectBudget('dot and eye-frame shapes', timing, APPLICATIONS);
 });

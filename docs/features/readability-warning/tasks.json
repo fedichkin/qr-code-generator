@@ -418,7 +418,7 @@
         "e2e/support/readability.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t21-tests-e2e-latency-steps-2-5-6-with-warning.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T22",
