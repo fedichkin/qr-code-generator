@@ -9,8 +9,8 @@ files_hint: ["src/core/readability/rule.ts", "src/core/readability/rule.test.ts"
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — `src/core/readability`: правило `assessReadability`

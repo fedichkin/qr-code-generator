@@ -41,7 +41,7 @@
         "src/core/readability/index.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t02-domain-readability-rule.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
