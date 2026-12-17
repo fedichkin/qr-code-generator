@@ -29,6 +29,7 @@ describe('initialEditorState', () => {
     expect(initialEditorState()).toEqual({
       content: '',
       style: DEFAULT_STYLE,
+      settledStyle: DEFAULT_STYLE,
       preview: { kind: 'demo' },
     });
     expect(isTooLong(initialEditorState())).toBe(false);
@@ -158,7 +159,7 @@ describe('editorReducer — invariants', () => {
     }
   });
 
-  it('styleChanged replaces only the style', () => {
+  it('a finished styleChanged replaces only the style and settled style', () => {
     const before = run(type(FITS));
     const moduleColor = '#3d322b';
     if (!isHexColor(moduleColor)) throw new Error();
@@ -166,7 +167,7 @@ describe('editorReducer — invariants', () => {
 
     const state = editorReducer(before, { type: 'styleChanged', style });
 
-    expect(state).toEqual({ ...before, style });
+    expect(state).toEqual({ ...before, style, settledStyle: style });
     expect(state.preview).toBe(before.preview);
   });
 
@@ -186,6 +187,7 @@ describe('editorReducer — invariants', () => {
     expect(editorReducer(before, { type: 'reset' })).toEqual({
       content: '',
       style,
+      settledStyle: style,
       preview: { kind: 'demo' },
     });
   });
@@ -196,5 +198,74 @@ describe('editorReducer — invariants', () => {
 
     expect(editorReducer(before, type('next'))).toEqual(editorReducer(before, type('next')));
     expect(before).toEqual(snapshot);
+  });
+});
+
+describe('editorReducer — settledStyle (readability-warning AC-09, AC-12)', () => {
+  function styleWith(moduleColor: string): StyleSettings {
+    if (!isHexColor(moduleColor)) throw new Error('fixture must be a hex color');
+    return { ...DEFAULT_STYLE, moduleColor };
+  }
+
+  it('initialEditorState settles the starting style', () => {
+    const start = initialEditorState();
+    expect(start.settledStyle).toBe(start.style);
+
+    const style = styleWith('#3d322b');
+    expect(initialEditorState(style).settledStyle).toBe(style);
+  });
+
+  it('an interim change replaces the style but not the settled style', () => {
+    const before = initialEditorState();
+    const style = styleWith('#fbe1e1');
+
+    const state = editorReducer(before, { type: 'styleChanged', style, interim: true });
+
+    expect(state.style).toBe(style);
+    expect(state.settledStyle).toBe(DEFAULT_STYLE);
+  });
+
+  it('a finished change replaces both', () => {
+    const style = styleWith('#fbe1e1');
+
+    const state = editorReducer(initialEditorState(), { type: 'styleChanged', style });
+
+    expect(state.style).toBe(style);
+    expect(state.settledStyle).toBe(style);
+  });
+
+  it('interim changes then a finished change with the same style object settle it', () => {
+    const first = styleWith('#fbe1e1');
+    const last = styleWith('#7a1f2b');
+
+    const actions: EditorAction[] = [
+      { type: 'styleChanged', style: first, interim: true },
+      { type: 'styleChanged', style: last, interim: true },
+      { type: 'styleChanged', style: last },
+    ];
+    const state = actions.reduce(editorReducer, initialEditorState());
+
+    expect(state.settledStyle).toBe(last);
+    expect(state.style).toBe(state.settledStyle);
+  });
+
+  it('a content change leaves the settled style alone', () => {
+    const before = editorReducer(initialEditorState(), {
+      type: 'styleChanged',
+      style: styleWith('#fbe1e1'),
+      interim: true,
+    });
+
+    expect(editorReducer(before, type(FITS)).settledStyle).toBe(DEFAULT_STYLE);
+  });
+
+  it('reset after a finished change keeps both style and settled style', () => {
+    const style = styleWith('#3d322b');
+    const before = editorReducer(run(type(FITS)), { type: 'styleChanged', style });
+
+    const state = editorReducer(before, { type: 'reset' });
+
+    expect(state.style).toBe(style);
+    expect(state.settledStyle).toBe(style);
   });
 });

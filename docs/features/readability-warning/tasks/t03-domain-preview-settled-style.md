@@ -9,8 +9,8 @@ files_hint: ["src/core/preview/preview.ts", "src/core/preview/preview.test.ts", 
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — `src/core/preview`: завершений стиль `settledStyle`
