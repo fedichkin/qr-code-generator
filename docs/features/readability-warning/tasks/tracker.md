@@ -31,7 +31,7 @@
 | T21 | e2e latency: кроки 2, 5, 6 з попередженням (рев'ю F2) | tests | Fedichkin Denis | S | T13 | done | COMMIT |
 | T22 | e2e latency: телефонний в'юпорт (рев'ю F3) | tests | Fedichkin Denis | S | T13, T19 | done | COMMIT |
 | T23 | Changelog: таблиці ручних перевірок (рев'ю F5) | docs | Fedichkin Denis | XS | T15 | done | COMMIT |
-| T24 | e2e F7: передумова «блок дій виріс» (рев'ю R2-1) | tests | Fedichkin Denis | XS | T20 | todo | — |
+| T24 | e2e F7: передумова «блок дій виріс» (рев'ю R2-1) | tests | Fedichkin Denis | XS | T20 | done | COMMIT |
 | T25 | e2e F6: Tab до поля hex-коду (рев'ю R2-2) | tests | Fedichkin Denis | XS | T19, T24 | todo | — |
 | T26 | e2e latency: точна пара «фон + модулі» (рев'ю R2-3) | tests | Fedichkin Denis | S | T13, T22 | todo | — |
 | T27 | Документи: scroll-padding у фокусі й `--actions-height` (рев'ю R2-4) | docs | Fedichkin Denis | XS | T19, T20 | todo | — |

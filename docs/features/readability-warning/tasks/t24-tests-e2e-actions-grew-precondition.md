@@ -9,6 +9,8 @@ files_hint: ["e2e/readability-a11y.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
+status: "done"
+step: "COMMIT"
 ---
 
 # T24 — e2e F7: перед порівнянням перевірити, що override text-spacing справді збільшив блок дій (рев'ю R2-1)

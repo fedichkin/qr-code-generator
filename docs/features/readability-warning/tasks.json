@@ -472,7 +472,8 @@
       "files_hint": [
         "e2e/readability-a11y.spec.ts"
       ],
-      "file": "docs/features/readability-warning/tasks/t24-tests-e2e-actions-grew-precondition.md"
+      "file": "docs/features/readability-warning/tasks/t24-tests-e2e-actions-grew-precondition.md",
+      "status": "done"
     },
     {
       "id": "T25",

@@ -273,7 +273,7 @@ test.describe('1280×800 with WCAG 1.4.12 text spacing', () => {
     });
     await fourReasons(page);
 
-    const { actionsBottom, bannerTop } = await page.evaluate(() => {
+    const { actionsHeight, fallbackHeight, actionsBottom, bannerTop } = await page.evaluate(() => {
       const svg = [...document.querySelectorAll('button')].find(
         (b) => b.textContent === 'Download SVG',
       )!;
@@ -281,12 +281,27 @@ test.describe('1280×800 with WCAG 1.4.12 text spacing', () => {
       const bottoms = [root, ...root.querySelectorAll('*')].map(
         (el) => el.getBoundingClientRect().bottom,
       );
+      // The step-3 token in pixels, as a box of exactly that block size reports it.
+      const probe = document.createElement('div');
+      probe.style.setProperty('block-size', 'var(--actions-block-size)');
+      document.body.append(probe);
+      const fallbackHeight = probe.getBoundingClientRect().height;
+      probe.remove();
       const banner = document.querySelector('section[aria-labelledby]')!;
       return {
+        actionsHeight: Math.max(...bottoms) - root.getBoundingClientRect().top,
+        fallbackHeight,
         actionsBottom: Math.max(...bottoms),
         bannerTop: banner.getBoundingClientRect().top,
       };
     });
+    // Review R2-1: without this the check below proves nothing on a machine whose fonts keep the
+    // spaced-out labels on one line — a banner hung from the token would pass it too.
+    expect(fallbackHeight, 'the --actions-block-size token resolves').toBeGreaterThan(0);
+    expect(
+      actionsHeight,
+      `the text-spacing override grows the actions (${actionsHeight} px) past --actions-block-size (${fallbackHeight} px)`,
+    ).toBeGreaterThan(fallbackHeight);
     expect(
       bannerTop,
       `banner at ${bannerTop}, actions end at ${actionsBottom}`,
