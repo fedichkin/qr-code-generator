@@ -199,3 +199,97 @@ feature_size: "S"
 
 - [ ] Які точні кольори сходинки контрасту (7 пар із контрастом 1,5…4,5:1 ±0,1) і пастельної зіниці? Default now: обирається один теплий відтінок модулів на одному світлому теплому фоні (наприклад, кремовому), а змінюється лише яскравість модулів, щоб сходинка вимірювала саме контраст; кольори й обчислений контраст записуються в changelog до сканувань. — owner: Fedichkin Denis, due: before `sdd:ship readability-warning`
 - [ ] Які точні англійські тексти причин, підказок і короткого повідомлення про зникнення ризику, і де стоїть попередження на телефоні поруч із закріпленим прев'ю кроку 4? Default now: design визначає тексти за тоном Microcopy дизайн-канону й місце банера так, щоб виконувалися AC-09 і AC-11, і оновлює `docs/design-system.md`. — owner: Fedichkin Denis, due: before `sdd:design`
+
+## Test plan
+
+Попередження про читабельність обчислюється з уже застосованих кольорів у тому самому оновленні, що й прев'ю. Воно називає рівно актуальні причини в сталому порядку, ніколи не блокує завантаження, озвучується не частіше за раз на завершену зміну й ніде не зберігається (§5, §6).
+
+> Джерела: §5 (AC-01…AC-12), §6, §6.1, §7; `sad.md` §6 (runtime-потоки); `ux-flows.md` (шляхи e2e-through-UI); `screens.md` (стани SCR-01 і таблиця оголошень — для component-тестів); `tasks.json` (T1–T15). Конкретні команди й інструменти визначає `implement` за тим, що вже є в репо.
+
+### Levels
+
+| Level | Scope | Strategy (generic — no tool names) |
+|---|---|---|
+| Unit | Чисте ядро `src/core`: `contrastRatio` / `relativeLuminance`, `READABILITY_THRESHOLD`, правило `assessReadability` (причини, порядок, бік), `settledStyle` у редукторі прев'ю, пари сходинки. | У пам'яті, без браузера. Поріг передається параметром, тож приклади перевіряються за 4:1 незалежно від остаточного порогу. |
+| Integration | <!-- N/A: фіча не має власної зовнішньої залежності (сховища, кешу, черги) — стан лише в пам'яті сторінки, data-model відсутній --> N/A | — |
+| Contract | <!-- N/A: зовнішнього інтерфейсу немає (`contracts/api-sync-report.md`) --> N/A | — |
+| E2E | Покривається рівнем e2e-through-UI: окремої точки входу без UI немає. | — |
+| Load | Числові NFR §6: затримка до видимого попередження й довгі задачі головного потоку. | Інструмент вимірювання, що вже є в репо, або, наприклад, k6 чи Locust. |
+| Component | `ReadabilityWarning` (банер, тексти за видом і боком, прихована область оголошень), `ColorSettings` (`interim`), зібраний `App` у станах зі `screens.md`. | Рендер в імітації браузера, запити за роллю й підписом, перевірка видимої поведінки й кількості оголошень; без розкладки й пікселів. |
+| Visual-regression | <!-- N/A: власник обрав не вводити еталонні знімки (як у кроці 2); контраст токенів банера перевіряє unit, розкладку — e2e-through-UI --> N/A | — |
+| E2E-through-UI | Шляхи з `ux-flows.md` (US-01…US-06) на production-збірці: поява й зникнення банера, завантаження з попередженням, розкладка на мобільних в'юпортах, Tab, автоматичний аудит доступності, приватність і кеш «назад/вперед». | Справжній браузер проти локально запущеної production-збірки з CSP; кожен тест у новому контексті браузера. |
+
+### AC coverage
+
+| AC (spec.md §5) | Test name (intent-based) | Level | Expected outcome |
+|---|---|---|---|
+| AC-01 (happy) | `module and background pair below the threshold yields a single module-contrast reason on the darker side` | unit | Для «#fbe1e1» на «#fff6dc» (1,15:1) за порогу 4:1 правило повертає одну причину `module-contrast` з боком «модулі темніші» |
+| AC-01 (happy) | `contrast exactly at the threshold yields no reason and 0.01 below yields module-contrast` | unit | Неокруглений контраст, рівний порогу, — порожній список; на 0,01 нижче — `module-contrast` |
+| AC-01 (happy) | `banner shows the heading and one module-contrast reason with the darken hint` | component | Видно `<section>` із заголовком «Some scanners may not read this code» і одним пунктом «…Darken the modules, lighten the background or reset colors.» |
+| AC-01 (happy) | `low-contrast colors show the warning with the preview and reset colors removes it` | e2e-through-UI | Після застосування кольорів банер видно разом з оновленим прев'ю; після «Reset colors» банер зникає, а прев'ю — чорне на білому |
+| AC-02 (happy) | `swapped black and white yields only inversion with no pupil reason` | unit | Білі модулі на чорному фоні, зіниця «як колір модулів» → рівно `[inversion]` |
+| AC-02 (happy) | `swap colors shows the inversion warning and a second swap clears it` | e2e-through-UI | Перше «Swap colors» показує банер з однією причиною інверсії; друге — прибирає банер |
+| AC-03 (happy) | `custom light pupil on black-on-white yields only pupil-contrast on the darker side` | unit | (а) Зіниця «#fbe1e1» на білому → рівно `[pupil-contrast/darker]`, без причини про модулі |
+| AC-03 (happy) | `swapped colors with a dark red pupil yield inversion then pupil-contrast on the lighter side` | unit | (б) Рівно `[inversion, pupil-contrast/lighter]` у цьому порядку |
+| AC-03 (happy) | `white pupil with black modules on grey yields only mixed-polarity` | unit | (в) Чорні модулі, фон «#777777», біла зіниця → рівно `[mixed-polarity/lighter]` (бік зіниці) |
+| AC-03 (happy) | `pupil equal to the module color never yields a pupil reason` | unit | Зіниця «як колір модулів» чи власний колір, рівний кольору модулів, → жодної причини `pupil-contrast` чи `mixed-polarity` |
+| AC-03 (happy) | `banner lists every current reason once in the fixed order with side-specific hints` | component | Пункти йдуть у порядку `module-contrast` → `inversion` → `pupil-contrast` → `mixed-polarity`, кожен один раз, текст підказки відповідає боку |
+| AC-04 (cross-context) | `svg and png download with a visible warning without confirmation` | e2e-through-UI | Обидва файли завантажуються з тими самими станами дій кроку 3, без додаткового підтвердження |
+| AC-04 (cross-context) | `downloaded files match the preview and carry no warning text or mark` | e2e-through-UI | SVG — та сама розмітка коду, що в прев'ю, без тексту попередження; PNG декодується в той самий вміст, без позначки |
+| AC-04 (cross-context) | `warning stays the same after downloading` | e2e-through-UI | Банер після завантаження має той самий заголовок і ті самі причини |
+| AC-05 (invariant) | `near-white modules on white yield module-contrast and are not blocked by the rule` | unit | «#fefefe» на білому (1,01:1) → `[module-contrast/lighter]`; правило не повертає помилку |
+| AC-05 (invariant) | `rejected same-as-background color leaves the warning and downloads unchanged` | component | `App`: «#fefefe» застосовано, банер видно, дії доступні; «#ffffff» відхилено з поясненням кроку 4, а банер і оголошення не змінюються. Так само для кольору зіниці, рівного фону |
+| AC-05 (invariant) | `near-white modules apply with a warning and pure white is rejected without touching it` | e2e-through-UI | Прев'ю малює «#fefefe» на білому з банером; «#ffffff» не застосовано, пояснення під полем, банер той самий |
+| AC-06 (error) | `unfinished hex input does not change the warning` | component | Поки «fbe1e1» лише набирається в полі, застосований стиль і банер не змінюються |
+| AC-06 (error) | `invalid hex shows the field error below the field and no warning` | component | Після завершення «#fbe1» під полем — пояснення формату кроку 4, прев'ю й кольори ті самі, банера немає |
+| AC-06 (error) | `field error and warning appear in different places and never replace each other` | e2e-through-UI | Помилка стоїть під полем, банер — біля прев'ю; набір і недійсне значення не показують попередження |
+| AC-07 (cross-context) | `warning persists through demo stale and no-code preview states without re-announcing` | component | `App`: у станах «демо-код», «застарілий код» і «немає коду» банер той самий, пояснення кроку 2 поруч, нового оголошення немає |
+| AC-07 (cross-context) | `warning stays visible across preview states while downloads stay disabled` | e2e-through-UI | Банер видно в кожному стані з тим самим змістом; дії завантаження в неактуальних станах недоступні, як у кроці 3 |
+| AC-08 (happy) | `no built-in swatch combination yields any reason` | unit | 0 причин на всіх 216 комбінаціях (6 модулів × 6 фонів × 6 варіантів зіниці) за стартовим і остаточним порогом |
+| AC-09 (happy) | `interim style changes do not update the settled style` | unit | `styleChanged { interim: true }` змінює `style`, але не `settledStyle`; завершена зміна оновлює обидва |
+| AC-09 (happy) | `color picker input reports interim changes and change reports a settled one` | component | `ColorSettings`: `input` → `onStyleChange(style, { interim: true })`; `change` завжди повідомляє завершену зміну, з тим самим об'єктом `style`, якщо колір не змінився чи відхилений |
+| AC-09 (happy) | `live region announces only when the settled reason set differs from the last announced` | component | Послідовність подій із таблиці оголошень `screens.md` (рядки 1–10) дає рівно очікувані записи: повний текст при появі чи зміні набору, «No readability risks now.» при зникненні, нічого — під час перетягування, за того самого набору чи переходу станів прев'ю |
+| AC-09 (happy) | `banner takes no focus and is not a tab stop` | component | Банер не має `tabindex`, не забирає фокус і не є live-областю; прихована область оголошень — ввічлива |
+| AC-09 (happy) | `showing changing and clearing one to four reasons shifts neither the preview nor the downloads` | e2e-through-UI | Межі прев'ю й дій завантаження до й після зміни відрізняються на 0 CSS-пікселів, зокрема з 4 причинами |
+| AC-09 (happy) | `tab order skips the banner and the focused control is never hidden under it` | e2e-through-UI | Tab не відвідує банер; сфокусований елемент налаштувань видно під банером на телефоні |
+| AC-09 (happy) | `page with a warning has no serious or critical accessibility violations` | e2e-through-UI | Автоматичний аудит доступності — 0 порушень serious/critical |
+| AC-10 (happy) | `rule threshold equals the threshold recorded in the changelog` | unit | `READABILITY_THRESHOLD` дорівнює значенню рядка `Threshold: N:1` у `changelog.md` і лежить у межах 3…5 |
+| AC-10 (happy) | `every ladder pair and the pastel pupil are within 0.1 of their nominal contrast` | unit | Кожна з 7 пар сходинки (1,5…4,5:1) і пастельна зіниця (1,5:1) мають контраст у межах ±0,1 від номіналу |
+| AC-10 (happy) | `ladder steps below the final threshold are warned` | unit | Кожна пара сходинки з номіналом нижче остаточного порогу дає `module-contrast`, інверсія — `inversion`, пастельна зіниця — `pupil-contrast` |
+| AC-11 (happy) | `code and four-reason banner are fully visible on phone viewports after a swatch tap` | e2e-through-UI | На 360×640 і 390×844 після дотику на зразок чи «Swap colors» код і банер з 1–4 причинами повністю у видимій області без прокручування |
+| AC-12 (authorization) | `initial editor state has black on white and no reasons` | unit | `initialEditorState` дає чорне на білому, `settledStyle` = `style`, причин немає |
+| AC-12 (authorization) | `reset on page restore keeps the settled style so nothing is re-announced` | unit | `reset` зберігає `settledStyle`, тож набір `settledReasons` не змінюється |
+| AC-12 (authorization) | `fresh app renders no banner and an empty live region` | component | Початковий рендер `App` — банера немає, прихована область порожня |
+| AC-12 (authorization) | `reload resets colors and removes the warning with nothing stored or sent` | e2e-through-UI | Після перезавантаження — чорне на білому без банера; адреса сторінки й сховища браузера без кольорів і факту попередження; 0 мережевих запитів і 0 порушень CSP під час зміни кольорів |
+| AC-12 (authorization) | `back-forward cache restore shows the warning for the kept colors without announcing it` | e2e-through-UI | Після відновлення з кешу «назад/вперед» кольори ті самі, банер відповідає їм, прихована область не отримує нового запису |
+
+> Вручну перед ship (spec §6, §7 — не рівень автотестів): 18 сканувань сходинки AC-10 штатними камерами iOS і Android; мовлення VoiceOver і TalkBack (AC-09); дотики на справжніх iOS і Android (AC-11); прогін у 5 браузерах.
+
+### Edge cases / error paths
+
+- Незавершене введення hex-коду (AC-06) → expected: попередження описує лише застосовані кольори, банер не з'являється й не змінюється.
+- Недійсний hex-код «#fbe1» чи порожнє поле (AC-06) → expected: пояснення формату кроку 4 під полем; кольори, прев'ю й попередження без змін; нового оголошення немає.
+- Колір модулів, рівний кольору фону, чи колір зіниці, рівний фону (AC-05) → expected: колір відхилено блокуючим інваріантом кроку 4 чи 6; банер описує попередні застосовані кольори й не змінюється.
+- Контраст рівно на порозі / на 0,01 нижче (§6 «Точність правила») → expected: без причини / з причиною `module-contrast`.
+- Перетягування в системному виборі кольору, що кілька разів перетинає поріг і закінчується без причин (AC-09) → expected: банер змінюється наживо, але оголошень немає.
+- Завершення вибору тим самим чи відхиленим кольором (AC-09) → expected: завершена зміна повідомляється з тим самим об'єктом `style`; рядок стану завантаження не скидається; оголошення лише якщо набір відрізняється від останнього озвученого.
+- Чотири причини водночас («#999999» на «#777777», зіниця «#555555») → expected: усі чотири в сталому порядку; на 360×640 код і банер видно повністю, зсуву 0 px.
+- Перезавантаження чи нове відкриття іншою людиною на тому самому пристрої (AC-12) → expected: чорне на білому без попередження; нічого не прочитано з адреси чи сховища.
+- Відновлення з кешу «назад/вперед» (AC-12) → expected: банер за збереженими кольорами, без нового оголошення.
+- Поріг після сходинки вище ~4,58:1 → expected: приклад AC-03 (в) перераховується до ship; тести прикладів лишаються за порогу 4:1, бо поріг — параметр правила.
+
+### Test data
+
+- Seed strategy: фіксовані пари hex-кодів з §5 (AC-01…AC-05), повний перебір вбудованих зразків із `src/core/colors/swatches.ts` (216 комбінацій), пари сходинки й пастельна зіниця з `changelog.md`, найгірший випадок із 4 причинами зі `screens.md`; найдовший вміст 504 байти — для вимірювань затримки й розкладки.
+- Integration dependency: N/A — фіча не має власного сховища чи іншої зовнішньої залежності; стан лише в пам'яті сторінки.
+- Cleanup boundary: per-test — кожен component-тест рендерить новий `App`; кожен e2e-тест іде в новому контексті браузера з порожніми сховищами, тож кольори й оголошення не переходять між тестами.
+
+### NFR validation (load)
+
+- Час від застосування кольору до оновленого попередження, p95 ≤ 100 мс → scenario: 20 застосувань (зразок, hex-код, «Swap colors», «Reset colors»), що вмикають, змінюють і вимикають попередження, на вмісті 504 байти при 4× сповільненні CPU; assert p95 часу до видимого банера ≤ 100 мс. Інструмент вимірювання, що вже є в репо, або, наприклад, k6 чи Locust.
+- «Наживо» з попередженням → scenario: наявні вимірювання затримки кроків 2 і 4 (≤ 100 мс p95 до оновленого прев'ю), запущені з кольорами, що дають попередження, при 4× сповільненні CPU; assert p95 ≤ 100 мс і жодна довга задача головного потоку > 100 мс.
+
+### CI placement
+
+- On every PR: unit і component — швидкі набори; e2e-through-UI — як уже заведено в CI репо (після збірки, на production-збірці).
+- On schedule / pre-release: вимірювання затримки (NFR validation) — разом з e2e, але їх результат перевіряється перед ship; ручні сканування сходинки, зчитувачі екрана, телефони й 5 браузерів — перед ship.
