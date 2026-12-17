@@ -9,8 +9,8 @@ files_hint: ["docs/features/readability-warning/changelog.md", "src/core/readabi
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Сходинка контрасту: кольори й бланк результатів у changelog

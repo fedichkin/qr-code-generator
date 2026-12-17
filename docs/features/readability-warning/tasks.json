@@ -300,7 +300,7 @@
         "src/core/readability/ladder.test.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t15-docs-contrast-ladder-changelog.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

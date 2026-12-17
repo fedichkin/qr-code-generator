@@ -22,6 +22,6 @@
 | T12 | e2e: приватність, bfcache і CSP | tests | Fedichkin Denis | S | T7 | done | COMMIT |
 | T13 | e2e: затримка попередження | tests | Fedichkin Denis | M | T7 | done | COMMIT |
 | T14 | Документи: дизайн-канон і зона кроку 7 в роадмапі | docs | Fedichkin Denis | S | T8 | todo | — |
-| T15 | Сходинка контрасту: кольори й бланк у changelog | docs | Fedichkin Denis | S | T1 | todo | — |
+| T15 | Сходинка контрасту: кольори й бланк у changelog | docs | Fedichkin Denis | S | T1 | done | COMMIT |
 
 **Total:** 15 tasks, ~7 person-days (S ≈ 0,3 дня, M ≈ 0,6 дня).
