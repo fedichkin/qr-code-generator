@@ -9,8 +9,8 @@ files_hint: ["docs/features/readability-warning/screens.md", "docs/features/read
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T31 — Документи: стан згорнутого банера, запас прокрутки дій, `--warning-collapsed-height` (рев'ю R4-4, R4-5)
