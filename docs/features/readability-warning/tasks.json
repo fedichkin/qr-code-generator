@@ -356,7 +356,7 @@
         "src/features/colors/ColorSettings.tsx"
       ],
       "file": "docs/features/readability-warning/tasks/t18-tests-picker-input-then-change.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",

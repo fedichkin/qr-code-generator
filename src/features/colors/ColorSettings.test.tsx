@@ -1087,14 +1087,19 @@ describe('ColorSettings — interim and finished changes (readability-warning AD
     expect(calls[0]?.options).toEqual({ interim: true });
   });
 
-  it('finishing the picker on a new color reports a finished change', () => {
+  it('a drag over several colors, finished on the last one, reports interims then one finished change', () => {
     start();
-    fireEvent.change(picker('module'), { target: { value: '#fbe1e1' } });
+    // A browser always fires `input` for the final value before `change`.
+    fireEvent.input(picker('module'), { target: { value: '#fbe1e1' } });
+    fireEvent.input(picker('module'), { target: { value: '#f0c0c0' } });
+    fireEvent.change(picker('module'), { target: { value: '#f0c0c0' } });
 
-    // jsdom's `change` also reaches React's onChange (the drag handler), unlike a real browser.
-    expect(
-      calls.some((call) => call.style.moduleColor === '#fbe1e1' && finished(call.options)),
-    ).toBe(true);
+    expect(calls.map((call) => [call.style.moduleColor, finished(call.options)])).toEqual([
+      ['#fbe1e1', false],
+      ['#f0c0c0', false],
+      ['#f0c0c0', true],
+    ]);
+    expect(calls[2]?.style).toBe(calls[1]?.style);
   });
 
   it('drag then finish on the dragged color reports a finished change with the same style object', () => {

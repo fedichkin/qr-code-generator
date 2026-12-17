@@ -9,8 +9,8 @@ files_hint: ["e2e/support/readability.ts", "src/features/colors/ColorSettings.te
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T18 — `firePicker(…, 'change')` шле `input`, потім `change`; строгий компонентний тест завершеного вибору (рев'ю F8)

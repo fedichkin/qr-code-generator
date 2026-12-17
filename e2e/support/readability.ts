@@ -76,8 +76,9 @@ export function picker(page: Page, name: ColorGroup): Locator {
 }
 
 /**
- * Sets a native `<input type="color">` value and fires `input` (dragging) or `change` (the pick is
- * finished). The native setter makes React's value tracker see the change.
+ * Sets a native `<input type="color">` value and fires `input` (dragging), or finishes the pick the
+ * way a browser does: `input` for the final value, then `change` in a later task, so the page
+ * renders in between. The native setter makes React's value tracker see the change.
  */
 export async function firePicker(
   locator: Locator,
@@ -85,10 +86,20 @@ export async function firePicker(
   type: 'input' | 'change',
 ): Promise<void> {
   await locator.evaluate(
-    (element, [value, type]) => {
+    async (element, [value, type]) => {
       const input = element as HTMLInputElement;
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
-      input.dispatchEvent(new Event(type!, { bubbles: true }));
+      const fire = (name: string) => input.dispatchEvent(new Event(name, { bubbles: true }));
+      if (input.value !== value) {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+          input,
+          value,
+        );
+        fire('input');
+      }
+      if (type === 'change') {
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        fire('change');
+      }
     },
     [value, type] as const,
   );
