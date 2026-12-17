@@ -9,8 +9,8 @@ files_hint: ["src/features/readability-warning/messages.ts", "src/features/reada
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Фіча `readability-warning`: тексти й видимий банер

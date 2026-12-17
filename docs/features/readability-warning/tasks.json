@@ -99,7 +99,7 @@
         "src/features/readability-warning/index.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t05-ui-readability-warning-banner.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
