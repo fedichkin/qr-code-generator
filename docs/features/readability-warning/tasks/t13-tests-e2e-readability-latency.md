@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-latency.spec.ts", "e2e/support/readability.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T13 — e2e: затримка попередження

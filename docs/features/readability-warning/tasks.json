@@ -265,7 +265,7 @@
         "e2e/support/readability.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t13-tests-e2e-readability-latency.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
