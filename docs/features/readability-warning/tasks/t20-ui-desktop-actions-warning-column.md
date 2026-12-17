@@ -3,7 +3,7 @@ id: "T20"
 title: "Десктоп: дії й банер в одній sticky-колонці, банер іде за фактичним низом дій; `min-block-size` замість `block-size` (рев'ю F7)"
 layer: "ui"
 deps: ["T8", "T11"]
-blocks: []
+blocks: ["T24", "T27"]
 acs: ["AC-09"]
 files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/features/download-qr/DownloadActions.module.css", "src/shared/styles/tokens.css", "src/shared/styles/tokens.test.ts", "e2e/readability-a11y.spec.ts", "docs/features/readability-warning/sad.md", "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md", "docs/design-system.md"]
 owner: "Fedichkin Denis"

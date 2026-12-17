@@ -3,7 +3,7 @@ id: "T22"
 title: "e2e latency: цикл Swap / зразок / Reset на 360×640 (`isMobile`) (рев'ю F3)"
 layer: "tests"
 deps: ["T13", "T19"]
-blocks: []
+blocks: ["T26"]
 acs: ["AC-01", "AC-11"]
 files_hint: ["e2e/readability-latency.spec.ts"]
 owner: "Fedichkin Denis"

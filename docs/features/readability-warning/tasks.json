@@ -457,6 +457,78 @@
       ],
       "file": "docs/features/readability-warning/tasks/t23-docs-changelog-manual-checks.md",
       "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "e2e F7: перед порівнянням перевірити, що override text-spacing справді збільшив блок дій (рев'ю R2-1)",
+      "layer": "tests",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`e2e/readability-a11y.spec.ts`, тест «banner hangs below the real bottom of the download actions»: перед порівнянням `bannerTop` — передумова, що висота кореня дій більша за числове значення `--actions-block-size` (зчитане тимчасовим елементом з `block-size: var(--actions-block-size)`). Тест червоніє, якщо повернути `block-size` і банер від токена; зелений на поточному коді.",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t24-tests-e2e-actions-grew-precondition.md"
+    },
+    {
+      "id": "T25",
+      "title": "e2e F6: дійти до поля hex-коду модулів клавішею Tab, а не `.focus()` (рев'ю R2-2)",
+      "layer": "tests",
+      "deps": [
+        "T19",
+        "T24"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-a11y.spec.ts`, тест «a hex field near the top stays there on focus»: фокус на «Pick module color», `page.keyboard.press('Tab')` → поле hex-коду модулів `toBeFocused()`; верх ≥ 0, низ ≤ 300 px. Тест червоніє зі старим `scroll-padding-top` (з `--warning-height`).",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t25-tests-e2e-hex-field-tab-focus.md"
+    },
+    {
+      "id": "T26",
+      "title": "e2e latency: кожен крок циклу чекає точну пару «фон + модулі», щоб «одне оновлення» перевірялось для всіх 20 застосувань (рев'ю R2-3)",
+      "layer": "tests",
+      "deps": [
+        "T13",
+        "T22"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-latency.spec.ts`: `Step` задає пару `bg` + `module`; `previewDone` порівнює заливки прев'ю з цією парою (а не `includes` одного кольору) — для `CYCLE` і `PHONE_CYCLE`. Перед кожним застосуванням пара ще не показана (перевірка в тесті). Коментар про «одне оновлення» відповідає перевірці. p95 ≤ 100 мс і `split === []` на обох в'юпортах.",
+      "files_hint": [
+        "e2e/readability-latency.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t26-tests-e2e-latency-exact-colour-pair.md"
+    },
+    {
+      "id": "T27",
+      "title": "Документи після F6/F7: коментар токена, ADR-0002, screens, design-system і T20 у tasks.json (рев'ю R2-4)",
+      "layer": "docs",
+      "deps": [
+        "T19",
+        "T20"
+      ],
+      "acs": [],
+      "dod": "`tokens.css`: коментар `--actions-block-size` — мінімальна висота й запасне значення до першого виміру `--actions-height`. ADR-0002, стан `focus · hex-field (phone)` у screens.md і рядок App shell у design-system.md: поки текстове поле у фокусі, `scroll-padding-top` — лише `--space-2`. Посилання на рядки `App.module.css` у design-system.md актуальні. Назва й DoD T20 у `tasks.json` і t20-*.md описують рішення з `--actions-height`.",
+      "files_hint": [
+        "src/shared/styles/tokens.css",
+        "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md",
+        "docs/features/readability-warning/screens.md",
+        "docs/design-system.md",
+        "docs/features/readability-warning/tasks.json",
+        "docs/features/readability-warning/tasks/t20-ui-desktop-actions-warning-column.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t27-docs-sync-focus-padding-actions-height.md"
     }
   ]
 }

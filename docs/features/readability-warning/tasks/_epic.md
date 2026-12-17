@@ -38,6 +38,10 @@ flowchart LR
     T21["T21 tests: F2"]
     T22["T22 tests: F3"]
     T23["T23 docs: F5"]
+    T24["T24 tests: R2-1"]
+    T25["T25 tests: R2-2"]
+    T26["T26 tests: R2-3"]
+    T27["T27 docs: R2-4"]
     T1 --> T2
     T1 --> T15
     T2 --> T16
@@ -53,6 +57,13 @@ flowchart LR
     T13 --> T22
     T19 --> T22
     T15 --> T23
+    T20 --> T24
+    T19 --> T25
+    T24 --> T25
+    T13 --> T26
+    T22 --> T26
+    T19 --> T27
+    T20 --> T27
     T2 --> T5
     T5 --> T6
     T2 --> T7
@@ -100,6 +111,10 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T21 | [e2e latency: кроки 2, 5, 6 з попередженням](./t21-tests-e2e-latency-steps-2-5-6-with-warning.md) | tests | T13 | рев'ю F2 |
 | T22 | [e2e latency: телефонний в'юпорт](./t22-tests-e2e-latency-phone-viewport.md) | tests | T13, T19 | рев'ю F3 |
 | T23 | [Changelog: таблиці ручних перевірок](./t23-docs-changelog-manual-checks.md) | docs | T15 | рев'ю F5 |
+| T24 | [e2e F7: передумова «блок дій виріс»](./t24-tests-e2e-actions-grew-precondition.md) | tests | T20 | рев'ю R2-1 |
+| T25 | [e2e F6: Tab до поля hex-коду](./t25-tests-e2e-hex-field-tab-focus.md) | tests | T19, T24 | рев'ю R2-2 |
+| T26 | [e2e latency: точна пара «фон + модулі»](./t26-tests-e2e-latency-exact-colour-pair.md) | tests | T13, T22 | рев'ю R2-3 |
+| T27 | [Документи: scroll-padding у фокусі й `--actions-height`](./t27-docs-sync-focus-padding-actions-height.md) | docs | T19, T20 | рев'ю R2-4 |
 
 ## Risks / Hard rules
 

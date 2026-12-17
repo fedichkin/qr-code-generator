@@ -3,7 +3,7 @@ id: "T19"
 title: "Телефон: поки фокус у текстовому полі, `scroll-padding-top` без висоти банера й прев'ю (рев'ю F6)"
 layer: "ui"
 deps: ["T8", "T11"]
-blocks: ["T22"]
+blocks: ["T22", "T25", "T27"]
 acs: ["AC-09", "AC-11"]
 files_hint: ["src/app/App.module.css", "e2e/readability-a11y.spec.ts"]
 owner: "Fedichkin Denis"

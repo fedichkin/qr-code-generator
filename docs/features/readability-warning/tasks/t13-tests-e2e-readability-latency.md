@@ -3,7 +3,7 @@ id: "T13"
 title: "e2e `readability-latency.spec.ts`: ≤ 100 мс p95 від застосування кольору до видимого попередження на 504 байтах при 4× сповільненні CPU (20 застосувань); наявні latency-e2e кроків 2 і 4 з кольорами, що дають попередження; довгі задачі ≤ 100 мс"
 layer: "tests"
 deps: ["T7"]
-blocks: ["T21", "T22"]
+blocks: ["T21", "T22", "T26"]
 acs: ["AC-01"]
 files_hint: ["e2e/readability-latency.spec.ts", "e2e/support/readability.ts"]
 owner: "Fedichkin Denis"
