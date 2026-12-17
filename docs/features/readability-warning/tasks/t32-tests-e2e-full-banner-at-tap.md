@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-a11y.spec.ts", "docs/features/readability-warning/
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T32 — e2e AC-11: повний банер у момент дотику; AC-09 — перевага згортання біля дій (рев'ю R5-1)

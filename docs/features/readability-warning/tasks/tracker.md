@@ -39,6 +39,6 @@
 | T29 | Телефон: банер згортається біля дій завантаження (рев'ю R4-3) | ui | Fedichkin Denis | S | T28 | done | COMMIT |
 | T30 | e2e: згортання, дотик, Tab до зразка (рев'ю R4-1, R4-2) | tests | Fedichkin Denis | XS | T28, T29 | done | COMMIT |
 | T31 | Документи: згорнутий банер і запас прокрутки (рев'ю R4-4, R4-5) | docs | Fedichkin Denis | XS | T28, T29 | done | COMMIT |
-| T32 | e2e AC-11: повний банер у момент дотику (рев'ю R5-1) | tests | Fedichkin Denis | XS | T29, T30 | todo |  |
+| T32 | e2e AC-11: повний банер у момент дотику (рев'ю R5-1) | tests | Fedichkin Denis | XS | T29, T30 | done | COMMIT |
 
 **Total:** 32 tasks (T16–T23 — follow-up з рев'ю 2026-12-17, T24–T27 — з раунду 2, T28–T31 — з раунду 4, T32 — з раунду 5), ~11,6 person-days (S ≈ 0,3 дня, M ≈ 0,6 дня).

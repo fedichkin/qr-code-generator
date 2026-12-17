@@ -249,6 +249,20 @@ for (const viewport of [
         );
         expect(box!.x + box!.width, `${label}: ${name} right`).toBeLessThanOrEqual(viewport.width);
       }
+      // Right after the tap, before any scrolling: the banner shows in full, not collapsed to its
+      // title (AC-11; the download actions are still below the screen, review R5-1).
+      const full = await warningRegion(page).evaluate((banner) => {
+        const b = banner.getBoundingClientRect();
+        const last = banner.querySelector('li:last-child')!.getBoundingClientRect();
+        return {
+          collapsed: document.documentElement.hasAttribute('data-warning-collapsed'),
+          height: last.height,
+          inside: last.top >= b.top && last.bottom <= b.bottom,
+        };
+      });
+      expect(full.collapsed, `${label}: banner collapsed at the tap`).toBe(false);
+      expect(full.height, `${label}: last reason height at the tap`).toBeGreaterThan(1);
+      expect(full.inside, `${label}: last reason inside the banner at the tap`).toBe(true);
     }
 
     test('after a tap that gives 1, 2 and 4 reasons, the code and the banner are both on screen', async ({

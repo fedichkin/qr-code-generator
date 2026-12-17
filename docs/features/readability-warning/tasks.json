@@ -638,7 +638,7 @@
         "docs/features/readability-warning/spec.md"
       ],
       "file": "docs/features/readability-warning/tasks/t32-tests-e2e-full-banner-at-tap.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }
