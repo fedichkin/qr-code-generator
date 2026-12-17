@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-latency.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T22 — e2e latency: цикл Swap / зразок / Reset на 360×640 (`isMobile`) (рев'ю F3)

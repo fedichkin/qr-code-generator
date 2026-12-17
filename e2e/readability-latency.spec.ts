@@ -59,15 +59,16 @@ const CYCLE: Step[] = [
   { kind: 'button', name: 'Reset colors', fill: '#000000', reasons: 0 }, // off
 ];
 
-test('p95 ≤ 100 ms from applying a colour to the updated warning, in the same update as the preview', async ({
-  page,
-}) => {
-  await openThrottled(page);
+/**
+ * Applies `cycle` round-robin, APPLICATIONS times, and checks p95 ≤ 100 ms from each application to
+ * the first frame with the new preview and the expected banner, all in one update.
+ */
+async function measureCycle(page: Page, cycle: readonly Step[], label: string) {
   const delays: number[] = [];
   const split: string[] = [];
 
   for (let i = 0; i < APPLICATIONS; i++) {
-    const step = CYCLE[i % CYCLE.length]!;
+    const step = cycle[i % cycle.length]!;
     if (step.kind === 'hex') await hexField(page, step.group).fill(step.value);
 
     const result = await page.evaluate(
@@ -120,11 +121,42 @@ test('p95 ≤ 100 ms from applying a colour to the updated warning, in the same 
   }
 
   console.log(
-    `readability warning latency p95: ${p95(delays).toFixed(1)} ms over ${delays.length} applications`,
+    `readability warning latency (${label}) p95: ${p95(delays).toFixed(1)} ms over ${delays.length} applications`,
   );
   expect(delays).toHaveLength(APPLICATIONS);
   expect(split, 'the preview showed new colours before the warning caught up').toEqual([]);
   expect(p95(delays)).toBeLessThanOrEqual(BUDGET_MS);
+}
+
+test('p95 ≤ 100 ms from applying a colour to the updated warning, in the same update as the preview', async ({
+  page,
+}) => {
+  await openThrottled(page);
+  await measureCycle(page, CYCLE, 'desktop');
+});
+
+/*
+ * sad.md §1 ¶4 and §10 QG-2 (review F3): every path but the hex code is also timed on a phone, where
+ * the banner hangs from the sticky slot under the pinned preview and its height goes through a
+ * ResizeObserver into --warning-height on each appearance and change.
+ */
+const PHONE_CYCLE: Step[] = [
+  { kind: 'button', name: 'Swap colors', fill: '#ffffff', reasons: 1 }, // inversion on
+  { kind: 'swatch', group: 'Background color', name: 'Sage #e3eedb', fill: '#e3eedb', reasons: 2 }, // + low contrast
+  { kind: 'button', name: 'Reset colors', fill: '#ffffff', reasons: 0 }, // off
+  { kind: 'swatch', group: 'Background color', name: 'Sage #e3eedb', fill: '#e3eedb', reasons: 0 }, // still off
+  { kind: 'button', name: 'Reset colors', fill: '#ffffff', reasons: 0 }, // back to white
+];
+
+test.describe('phone 360×640', () => {
+  test.use({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
+
+  test('p95 ≤ 100 ms from Swap / swatch / Reset to the updated warning, in the same update as the preview', async ({
+    page,
+  }) => {
+    await openThrottled(page);
+    await measureCycle(page, PHONE_CYCLE, 'phone 360×640');
+  });
 });
 
 type LatencyWindow = { __entries: PerformanceEventTiming[]; __observer: PerformanceObserver };

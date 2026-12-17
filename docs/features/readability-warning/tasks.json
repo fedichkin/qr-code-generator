@@ -437,7 +437,7 @@
         "e2e/readability-latency.spec.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t22-tests-e2e-latency-phone-viewport.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T23",
