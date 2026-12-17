@@ -491,7 +491,8 @@
       "files_hint": [
         "e2e/readability-a11y.spec.ts"
       ],
-      "file": "docs/features/readability-warning/tasks/t25-tests-e2e-hex-field-tab-focus.md"
+      "file": "docs/features/readability-warning/tasks/t25-tests-e2e-hex-field-tab-focus.md",
+      "status": "done"
     },
     {
       "id": "T26",

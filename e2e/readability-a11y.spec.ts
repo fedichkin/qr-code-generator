@@ -228,9 +228,13 @@ for (const viewport of [
       await showCurrent(page);
       await fourReasons(page);
       const field = hexField(page, 'Module color');
-      // The visitor has scrolled the field up near the top of the screen, then focuses it.
+      // The visitor has scrolled the field up near the top of the screen, with focus still on the
+      // module color picker they used last, then reaches the field with Tab (review R2-2).
       await field.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 60));
-      await field.focus();
+      await picker(page, 'Module color').evaluate((el) =>
+        (el as HTMLElement).focus({ preventScroll: true }),
+      );
+      await page.keyboard.press('Tab');
       await expect(field).toBeFocused();
       const box = await field.evaluate((el) => {
         const r = el.getBoundingClientRect();

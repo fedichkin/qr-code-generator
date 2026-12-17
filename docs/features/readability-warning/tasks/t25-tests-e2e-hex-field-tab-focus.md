@@ -9,6 +9,8 @@ files_hint: ["e2e/readability-a11y.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
+status: "done"
+step: "COMMIT"
 ---
 
 # T25 — e2e F6: дійти до поля hex-коду модулів клавішею Tab, а не `.focus()` (рев'ю R2-2)
