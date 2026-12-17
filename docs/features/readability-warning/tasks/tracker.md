@@ -27,13 +27,13 @@
 | T17 | Тести App: оголошення не змінюються (AC-05/06) (рев'ю F4) | tests | Fedichkin Denis | XS | T7 | done | COMMIT |
 | T18 | `firePicker`: input → change, строгий тест (рев'ю F8) | tests | Fedichkin Denis | XS | T4, T9 | done | COMMIT |
 | T19 | Телефон: scroll-padding при фокусі поля (рев'ю F6) | ui | Fedichkin Denis | S | T8, T11 | done | COMMIT |
-| T20 | Десктоп: дії й банер в одній колонці (рев'ю F7) | ui | Fedichkin Denis | M | T8, T11 | done | COMMIT |
+| T20 | Десктоп: банер за виміряним низом дій (рев'ю F7) | ui | Fedichkin Denis | M | T8, T11 | done | COMMIT |
 | T21 | e2e latency: кроки 2, 5, 6 з попередженням (рев'ю F2) | tests | Fedichkin Denis | S | T13 | done | COMMIT |
 | T22 | e2e latency: телефонний в'юпорт (рев'ю F3) | tests | Fedichkin Denis | S | T13, T19 | done | COMMIT |
 | T23 | Changelog: таблиці ручних перевірок (рев'ю F5) | docs | Fedichkin Denis | XS | T15 | done | COMMIT |
 | T24 | e2e F7: передумова «блок дій виріс» (рев'ю R2-1) | tests | Fedichkin Denis | XS | T20 | done | COMMIT |
 | T25 | e2e F6: Tab до поля hex-коду (рев'ю R2-2) | tests | Fedichkin Denis | XS | T19, T24 | done | COMMIT |
 | T26 | e2e latency: точна пара «фон + модулі» (рев'ю R2-3) | tests | Fedichkin Denis | S | T13, T22 | done | COMMIT |
-| T27 | Документи: scroll-padding у фокусі й `--actions-height` (рев'ю R2-4) | docs | Fedichkin Denis | XS | T19, T20 | todo | — |
+| T27 | Документи: scroll-padding у фокусі й `--actions-height` (рев'ю R2-4) | docs | Fedichkin Denis | XS | T19, T20 | done | COMMIT |
 
 **Total:** 27 tasks (T16–T23 — follow-up з рев'ю 2026-12-17, T24–T27 — з раунду 2), ~10,5 person-days (S ≈ 0,3 дня, M ≈ 0,6 дня).

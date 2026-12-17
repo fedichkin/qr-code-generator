@@ -107,7 +107,7 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T17 | [Тести App: оголошення не змінюються (AC-05/06)](./t17-tests-app-announcements-unchanged.md) | tests | T7 | рев'ю F4 |
 | T18 | [`firePicker`: input → change, строгий тест](./t18-tests-picker-input-then-change.md) | tests | T4, T9 | рев'ю F8 |
 | T19 | [Телефон: scroll-padding при фокусі поля](./t19-ui-phone-hex-focus-scroll-padding.md) | ui | T8, T11 | рев'ю F6 |
-| T20 | [Десктоп: дії й банер в одній колонці](./t20-ui-desktop-actions-warning-column.md) | ui | T8, T11 | рев'ю F7 |
+| T20 | [Десктоп: банер за виміряним низом дій](./t20-ui-desktop-actions-warning-column.md) | ui | T8, T11 | рев'ю F7 |
 | T21 | [e2e latency: кроки 2, 5, 6 з попередженням](./t21-tests-e2e-latency-steps-2-5-6-with-warning.md) | tests | T13 | рев'ю F2 |
 | T22 | [e2e latency: телефонний в'юпорт](./t22-tests-e2e-latency-phone-viewport.md) | tests | T13, T19 | рев'ю F3 |
 | T23 | [Changelog: таблиці ручних перевірок](./t23-docs-changelog-manual-checks.md) | docs | T15 | рев'ю F5 |

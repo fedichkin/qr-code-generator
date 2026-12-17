@@ -380,7 +380,7 @@
     },
     {
       "id": "T20",
-      "title": "Десктоп: дії й банер в одній sticky-колонці, банер іде за фактичним низом дій; `min-block-size` замість `block-size` (рев'ю F7)",
+      "title": "Десктоп: банер іде за виміряним низом дій (`--actions-height` через `ResizeObserver`), порядок DOM ADR-0002 збережено; `min-block-size` замість `block-size` (рев'ю F7)",
       "layer": "ui",
       "deps": [
         "T8",
@@ -389,7 +389,7 @@
       "acs": [
         "AC-09"
       ],
-      "dod": "На `≥ 48rem` блок дій і слот попередження в одній sticky-колонці (flex column), банер позиціонується за фактичним низом дій, а не від `--actions-block-size`; `DownloadActions.module.css` — `min-block-size`. e2e: з override-ом text-spacing WCAG 1.4.12 банер не перекриває рядок стану; e2e стабільності (0 px зсуву) зелений. sad.md / ADR-0002 / `docs/design-system.md` узгоджено з новою розкладкою.",
+      "dod": "На `≥ 48rem` `App` спостерігає слот дій `ResizeObserver` і пише `--actions-height` на `document.documentElement` через CSSOM; десктопний банер позиціонується від `var(--actions-height, var(--actions-block-size))`, токен — запасне значення до першого виміру; порядок DOM ADR-0002 не змінено (уточнення власника замість flex-обгортки). `DownloadActions.module.css` — `min-block-size`. e2e: з override-ом text-spacing WCAG 1.4.12 банер не перекриває рядок стану; e2e стабільності (0 px зсуву) зелений. sad.md / ADR-0002 / `docs/design-system.md` узгоджено з новою розкладкою.",
       "files_hint": [
         "src/app/App.tsx",
         "src/app/App.module.css",
@@ -531,7 +531,8 @@
         "docs/features/readability-warning/tasks.json",
         "docs/features/readability-warning/tasks/t20-ui-desktop-actions-warning-column.md"
       ],
-      "file": "docs/features/readability-warning/tasks/t27-docs-sync-focus-padding-actions-height.md"
+      "file": "docs/features/readability-warning/tasks/t27-docs-sync-focus-padding-actions-height.md",
+      "status": "done"
     }
   ]
 }

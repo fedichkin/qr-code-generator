@@ -9,6 +9,8 @@ files_hint: ["src/shared/styles/tokens.css", "docs/features/readability-warning/
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
+status: "done"
+step: "COMMIT"
 ---
 
 # T27 — Документи після F6/F7: коментар токена, ADR-0002, screens, design-system і T20 у tasks.json (рев'ю R2-4)
