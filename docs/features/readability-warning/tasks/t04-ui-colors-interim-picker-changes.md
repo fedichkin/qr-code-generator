@@ -3,7 +3,7 @@ id: "T4"
 title: "`ColorSettings`: `onStyleChange(style, { interim: true })` для `pickerInput`; `pickerChange` завжди повідомляє завершену зміну, з тим самим об'єктом `style`, коли колір не змінився чи відхилений"
 layer: "ui"
 deps: []
-blocks: ["T7"]
+blocks: ["T7", "T18"]
 acs: ["AC-05", "AC-09"]
 files_hint: ["src/features/colors/ColorSettings.tsx", "src/features/colors/ColorSettings.test.tsx"]
 owner: "Fedichkin Denis"

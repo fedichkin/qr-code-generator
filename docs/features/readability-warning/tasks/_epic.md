@@ -30,8 +30,29 @@ flowchart LR
     T13["T13 tests: e2e затримка"]
     T14["T14 docs: канон і роадмап"]
     T15["T15 docs: сходинка в changelog"]
+    T16["T16 tests: F1"]
+    T17["T17 tests: F4"]
+    T18["T18 tests: F8"]
+    T19["T19 ui: F6"]
+    T20["T20 ui: F7"]
+    T21["T21 tests: F2"]
+    T22["T22 tests: F3"]
+    T23["T23 docs: F5"]
     T1 --> T2
     T1 --> T15
+    T2 --> T16
+    T15 --> T16
+    T7 --> T17
+    T4 --> T18
+    T9 --> T18
+    T8 --> T19
+    T11 --> T19
+    T8 --> T20
+    T11 --> T20
+    T13 --> T21
+    T13 --> T22
+    T19 --> T22
+    T15 --> T23
     T2 --> T5
     T5 --> T6
     T2 --> T7
@@ -71,6 +92,14 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T13 | [e2e: затримка](./t13-tests-e2e-readability-latency.md) | tests | T7 | p95 ≤ 100 мс при 4× CPU |
 | T14 | [Дизайн-канон і роадмап](./t14-docs-design-system-roadmap-sync.md) | docs | T8 | компонент, область, токен, зона R8 |
 | T15 | [Сходинка контрасту в changelog](./t15-docs-contrast-ladder-changelog.md) | docs | T1 | 9 пар ±0,1, бланк 18 результатів |
+| T16 | [Тест: сходинки нижче порогу попереджаються](./t16-tests-ladder-steps-warned.md) | tests | T2, T15 | рев'ю F1 |
+| T17 | [Тести App: оголошення не змінюються (AC-05/06)](./t17-tests-app-announcements-unchanged.md) | tests | T7 | рев'ю F4 |
+| T18 | [`firePicker`: input → change, строгий тест](./t18-tests-picker-input-then-change.md) | tests | T4, T9 | рев'ю F8 |
+| T19 | [Телефон: scroll-padding при фокусі поля](./t19-ui-phone-hex-focus-scroll-padding.md) | ui | T8, T11 | рев'ю F6 |
+| T20 | [Десктоп: дії й банер в одній колонці](./t20-ui-desktop-actions-warning-column.md) | ui | T8, T11 | рев'ю F7 |
+| T21 | [e2e latency: кроки 2, 5, 6 з попередженням](./t21-tests-e2e-latency-steps-2-5-6-with-warning.md) | tests | T13 | рев'ю F2 |
+| T22 | [e2e latency: телефонний в'юпорт](./t22-tests-e2e-latency-phone-viewport.md) | tests | T13, T19 | рев'ю F3 |
+| T23 | [Changelog: таблиці ручних перевірок](./t23-docs-changelog-manual-checks.md) | docs | T15 | рев'ю F5 |
 
 ## Risks / Hard rules
 

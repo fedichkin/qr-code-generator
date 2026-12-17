@@ -3,7 +3,7 @@ id: "T15"
 title: "Сходинка контрасту: підібрати 7 пар «теплі модулі на кремовому фоні» (1,5…4,5:1 ±0,1) і пастельну зіницю (1,5:1 ±0,1), записати їх із контрастом і порожньою таблицею 18 результатів у `changelog.md`; юніт-тест, що кожна пара в межах ±0,1"
 layer: "docs"
 deps: ["T1"]
-blocks: []
+blocks: ["T16", "T23"]
 acs: ["AC-10"]
 files_hint: ["docs/features/readability-warning/changelog.md", "src/core/readability/ladder.test.ts"]
 owner: "Fedichkin Denis"

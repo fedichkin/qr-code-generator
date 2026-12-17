@@ -3,7 +3,7 @@ id: "T2"
 title: "`src/core/readability`: правило `assessReadability(style, threshold)` → впорядковані `ReadabilityReason` з боком; юніт-тести прикладів AC-01…AC-03 за 4:1, межі порогу й 216 комбінацій зразків"
 layer: "domain"
 deps: ["T1"]
-blocks: ["T5", "T7"]
+blocks: ["T5", "T7", "T16"]
 acs: ["AC-01", "AC-02", "AC-03", "AC-08"]
 files_hint: ["src/core/readability/rule.ts", "src/core/readability/rule.test.ts", "src/core/readability/index.ts"]
 owner: "Fedichkin Denis"

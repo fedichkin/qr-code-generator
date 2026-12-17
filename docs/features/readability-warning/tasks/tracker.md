@@ -23,5 +23,13 @@
 | T13 | e2e: затримка попередження | tests | Fedichkin Denis | M | T7 | done | COMMIT |
 | T14 | Документи: дизайн-канон і зона кроку 7 в роадмапі | docs | Fedichkin Denis | S | T8 | done | COMMIT |
 | T15 | Сходинка контрасту: кольори й бланк у changelog | docs | Fedichkin Denis | S | T1 | done | COMMIT |
+| T16 | Тест: сходинки нижче порогу попереджаються (рев'ю F1) | tests | Fedichkin Denis | XS | T2, T15 | todo | — |
+| T17 | Тести App: оголошення не змінюються (AC-05/06) (рев'ю F4) | tests | Fedichkin Denis | XS | T7 | todo | — |
+| T18 | `firePicker`: input → change, строгий тест (рев'ю F8) | tests | Fedichkin Denis | XS | T4, T9 | todo | — |
+| T19 | Телефон: scroll-padding при фокусі поля (рев'ю F6) | ui | Fedichkin Denis | S | T8, T11 | todo | — |
+| T20 | Десктоп: дії й банер в одній колонці (рев'ю F7) | ui | Fedichkin Denis | M | T8, T11 | todo | — |
+| T21 | e2e latency: кроки 2, 5, 6 з попередженням (рев'ю F2) | tests | Fedichkin Denis | S | T13 | todo | — |
+| T22 | e2e latency: телефонний в'юпорт (рев'ю F3) | tests | Fedichkin Denis | S | T13, T19 | todo | — |
+| T23 | Changelog: таблиці ручних перевірок (рев'ю F5) | docs | Fedichkin Denis | XS | T15 | todo | — |
 
-**Total:** 15 tasks, ~7 person-days (S ≈ 0,3 дня, M ≈ 0,6 дня).
+**Total:** 23 tasks (T16–T23 — follow-up з рев'ю 2026-12-17), ~10 person-days (S ≈ 0,3 дня, M ≈ 0,6 дня).

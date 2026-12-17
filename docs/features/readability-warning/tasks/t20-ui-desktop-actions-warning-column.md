@@ -1,0 +1,24 @@
+---
+id: "T20"
+title: "Десктоп: дії й банер в одній sticky-колонці, банер іде за фактичним низом дій; `min-block-size` замість `block-size` (рев'ю F7)"
+layer: "ui"
+deps: ["T8", "T11"]
+blocks: []
+acs: ["AC-09"]
+files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/features/download-qr/DownloadActions.module.css", "src/shared/styles/tokens.css", "src/shared/styles/tokens.test.ts", "e2e/readability-a11y.spec.ts", "docs/features/readability-warning/sad.md", "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md", "docs/design-system.md"]
+owner: "Fedichkin Denis"
+estimate: "M"
+context_budget: "S"
+status: "todo"
+step: "—"
+---
+
+# T20 — Десктоп: дії й банер в одній sticky-колонці, банер іде за фактичним низом дій; `min-block-size` замість `block-size` (рев'ю F7)
+
+## Origin
+
+Follow-up задача з рев'ю `docs/features/readability-warning/_review/review-2026-12-17.md` (F7; рішення власника — Fix now).
+
+## Definition of Done
+
+На `≥ 48rem` блок дій і слот попередження в одній sticky-колонці (flex column), банер позиціонується за фактичним низом дій, а не від `--actions-block-size`; `DownloadActions.module.css` — `min-block-size`. e2e: з override-ом text-spacing WCAG 1.4.12 банер не перекриває рядок стану; e2e стабільності (0 px зсуву) зелений. sad.md / ADR-0002 / `docs/design-system.md` узгоджено з новою розкладкою.

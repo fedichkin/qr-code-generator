@@ -3,7 +3,7 @@ id: "T9"
 title: "e2e `readability-flows.spec.ts`: поява й зникнення попередження з прикладами AC-01…AC-03, «#fefefe» / «#ffffff» (AC-05), незавершений і недійсний hex (AC-06), стани прев'ю (AC-07)"
 layer: "tests"
 deps: ["T7"]
-blocks: []
+blocks: ["T18"]
 acs: ["AC-01", "AC-02", "AC-03", "AC-05", "AC-06", "AC-07"]
 files_hint: ["e2e/readability-flows.spec.ts", "e2e/support/readability.ts"]
 owner: "Fedichkin Denis"

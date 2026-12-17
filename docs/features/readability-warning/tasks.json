@@ -301,6 +301,162 @@
       ],
       "file": "docs/features/readability-warning/tasks/t15-docs-contrast-ladder-changelog.md",
       "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Тест «ladder steps below the final threshold are warned»: кожна пара сходинки через `assessReadability` (рев'ю F1)",
+      "layer": "tests",
+      "deps": [
+        "T2",
+        "T15"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "`ladder.test.ts` має `it.each` по 9 парах сходинки: пара з номінальним контрастом нижче `READABILITY_THRESHOLD` дає `module-contrast`, пара на порозі й вище — без `module-contrast`; «Інверсія» — рівно `[inversion]`; «Пастельна зіниця» — містить `pupil-contrast`. Тест читає поріг із `READABILITY_THRESHOLD`, тож перевіряє й остаточний поріг після сканувань.",
+      "files_hint": [
+        "src/core/readability/ladder.test.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t16-tests-ladder-steps-warned.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Компонентні тести App: відхилений колір (модулі й зіниця) і недійсний hex не змінюють область оголошень (рев'ю F4)",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06"
+      ],
+      "dod": "`App.test.tsx`: тести AC-05 і AC-06 спостерігають `live(container)` через `MutationObserver` (як тест AC-07) і очікують 0 записів; тест AC-05 також застосовує hex зіниці `#ffffff` на білому фоні — пояснення `pupil-background`, банер і область оголошень без змін.",
+      "files_hint": [
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t17-tests-app-announcements-unchanged.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "`firePicker(…, 'change')` шле `input`, потім `change`; строгий компонентний тест завершеного вибору (рев'ю F8)",
+      "layer": "tests",
+      "deps": [
+        "T4",
+        "T9"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`e2e/support/readability.ts`: для `'change'` спершу `input`, потім `change` з тим самим значенням. `ColorSettings.test.tsx` («finishing the picker on a new color…»): `fireEvent.input` → `fireEvent.change`, точна перевірка `calls` — рівно один interim і рівно одна завершена зміна з тим самим кольором. Зачеплені e2e зелені.",
+      "files_hint": [
+        "e2e/support/readability.ts",
+        "src/features/colors/ColorSettings.test.tsx",
+        "src/features/colors/ColorSettings.tsx"
+      ],
+      "file": "docs/features/readability-warning/tasks/t18-tests-picker-input-then-change.md",
+      "status": "todo"
+    },
+    {
+      "id": "T19",
+      "title": "Телефон: поки фокус у текстовому полі, `scroll-padding-top` без висоти банера й прев'ю (рев'ю F6)",
+      "layer": "ui",
+      "deps": [
+        "T8",
+        "T11"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`App.module.css`: на `< 48rem`, коли текстове поле у фокусі, `html` має `scroll-padding-top` без `--warning-height` і без висоти відкріпленого прев'ю. e2e на 360×640 з 4 причинами: Tab (клавіатурою) до поля hex-коду → поле у верхніх 300 px в'юпорта. Решта e2e розкладки зелена.",
+      "files_hint": [
+        "src/app/App.module.css",
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t19-ui-phone-hex-focus-scroll-padding.md",
+      "status": "todo"
+    },
+    {
+      "id": "T20",
+      "title": "Десктоп: дії й банер в одній sticky-колонці, банер іде за фактичним низом дій; `min-block-size` замість `block-size` (рев'ю F7)",
+      "layer": "ui",
+      "deps": [
+        "T8",
+        "T11"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "На `≥ 48rem` блок дій і слот попередження в одній sticky-колонці (flex column), банер позиціонується за фактичним низом дій, а не від `--actions-block-size`; `DownloadActions.module.css` — `min-block-size`. e2e: з override-ом text-spacing WCAG 1.4.12 банер не перекриває рядок стану; e2e стабільності (0 px зсуву) зелений. sad.md / ADR-0002 / `docs/design-system.md` узгоджено з новою розкладкою.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/features/download-qr/DownloadActions.module.css",
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "e2e/readability-a11y.spec.ts",
+        "docs/features/readability-warning/sad.md",
+        "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t20-ui-desktop-actions-warning-column.md",
+      "status": "todo"
+    },
+    {
+      "id": "T21",
+      "title": "e2e latency: кроки 2, 5 і 6 з видимим попередженням при 4× CPU (рев'ю F2)",
+      "layer": "tests",
+      "deps": [
+        "T13"
+      ],
+      "acs": [],
+      "dod": "`e2e/readability-latency.spec.ts`: з кольорами, що дають попередження, набір/вставка 504 байтів (крок 2) і зміна форми крапок та рамки ока (кроки 5–6) — p95 ≤ 100 мс до оновленого прев'ю, жодної довгої задачі > 100 мс; банер видно протягом усього вимірювання.",
+      "files_hint": [
+        "e2e/readability-latency.spec.ts",
+        "e2e/support/readability.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t21-tests-e2e-latency-steps-2-5-6-with-warning.md",
+      "status": "todo"
+    },
+    {
+      "id": "T22",
+      "title": "e2e latency: цикл Swap / зразок / Reset на 360×640 (`isMobile`) (рев'ю F3)",
+      "layer": "tests",
+      "deps": [
+        "T13",
+        "T19"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-latency.spec.ts`: той самий цикл Swap / зразок / Reset (без hex) на в'юпорті 360×640 з `isMobile` і 4× CPU — p95 ≤ 100 мс до видимого попередження, одне оновлення банера на зміну.",
+      "files_hint": [
+        "e2e/readability-latency.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t22-tests-e2e-latency-phone-viewport.md",
+      "status": "todo"
+    },
+    {
+      "id": "T23",
+      "title": "Changelog: прибрати рядок «Пристрої й версії ОС», додати таблиці ручних перевірок (браузери, зчитувачі, телефони) (рев'ю F5)",
+      "layer": "docs",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "`changelog.md`: рядка «Пристрої й версії ОС» немає; є порожні таблиці «Браузери (5)», «Зчитувачі екрана (VoiceOver, TalkBack)», «Телефони (iOS, Android), AC-11»; таблиця 18 результатів і відсутність рядка `Threshold` без змін (`threshold.test.ts` зелений).",
+      "files_hint": [
+        "docs/features/readability-warning/changelog.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t23-docs-changelog-manual-checks.md",
+      "status": "todo"
     }
   ]
 }

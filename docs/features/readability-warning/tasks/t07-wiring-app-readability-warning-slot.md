@@ -3,7 +3,7 @@ id: "T7"
 title: "`App`: `reasons` / `settledReasons` у двох `useMemo` з `READABILITY_THRESHOLD`, слот `warning` між `preview` і `settings`, `ColorSettings` диспатчить `styleChanged` з `interim`; інтеграційні тести `App.test.tsx`"
 layer: "wiring"
 deps: ["T2", "T3", "T4", "T6"]
-blocks: ["T8", "T9", "T10", "T12", "T13"]
+blocks: ["T8", "T9", "T10", "T12", "T13", "T17"]
 acs: ["AC-01", "AC-05", "AC-06", "AC-07"]
 files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/app/App.test.tsx"]
 owner: "Fedichkin Denis"

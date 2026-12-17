@@ -3,7 +3,7 @@ id: "T8"
 title: "Розкладка банера: на телефоні накладка під закріпленим прев'ю, на десктопі слот під діями; токен `--actions-block-size`, `--warning-height` через `ResizeObserver` і CSSOM у `scroll-padding-top`, банер visually-hidden, поки поле hex-коду у фокусі; контраст токенів попередження"
 layer: "ui"
 deps: ["T7"]
-blocks: ["T11", "T14"]
+blocks: ["T11", "T14", "T19", "T20"]
 acs: ["AC-09", "AC-11"]
 files_hint: ["src/app/App.module.css", "src/shared/styles/tokens.css", "src/shared/styles/tokens.test.ts", "src/features/download-qr/DownloadActions.module.css", "src/features/readability-warning/ReadabilityWarning.tsx", "src/features/readability-warning/ReadabilityWarning.module.css", "src/features/readability-warning/ReadabilityWarning.test.tsx"]
 owner: "Fedichkin Denis"

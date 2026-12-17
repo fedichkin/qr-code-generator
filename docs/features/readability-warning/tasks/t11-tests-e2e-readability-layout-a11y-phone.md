@@ -3,7 +3,7 @@ id: "T11"
 title: "e2e `readability-a11y.spec.ts`: 0 px зсуву прев'ю й дій з 1–4 причинами, код і банер повністю видні на 360×640 і 390×844, Tab не відвідує банер, фокус не ховається під ним, axe 0 serious/critical"
 layer: "tests"
 deps: ["T8"]
-blocks: []
+blocks: ["T19", "T20"]
 acs: ["AC-09", "AC-11"]
 files_hint: ["e2e/readability-a11y.spec.ts", "e2e/support/readability.ts"]
 owner: "Fedichkin Denis"
