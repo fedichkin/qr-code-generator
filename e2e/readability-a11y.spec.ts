@@ -189,12 +189,14 @@ for (const viewport of [
       await button(page, 'Reset colors').tap();
       await pick(page, 'Background color', '#777777');
       await pick(page, 'Module color', '#999999');
-      const espresso = colorGroup(page, 'Pupil color').getByRole('radio', {
-        name: 'Espresso #2a1e16',
+      // Burgundy on #777777 is 2.28:1: a pupil-contrast reason at any threshold the ladder may set
+      // (3–5:1, spec AC-10). Espresso (3.62:1) gives one only above 3.62:1.
+      const burgundy = colorGroup(page, 'Pupil color').getByRole('radio', {
+        name: 'Burgundy #7a1f2b',
         exact: true,
       });
-      await espresso.scrollIntoViewIfNeeded();
-      await espresso.tap();
+      await burgundy.scrollIntoViewIfNeeded();
+      await burgundy.tap();
       await expect(warningItems(page)).toHaveCount(4);
       await expectOnScreen(page, '4 reasons');
     });
