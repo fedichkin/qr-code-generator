@@ -75,6 +75,30 @@ async function fourReasons(page: Page) {
   ]);
 }
 
+/**
+ * Tabs from the module hex field onto the background group's swatches and checks the focused
+ * swatch is fully on screen and not under the banner (WCAG 2.2 SC 2.4.11). On a phone the banner
+ * then shows only its title; all four reasons stay in the accessibility tree.
+ */
+async function expectFocusedSwatchClear(page: Page, viewportHeight: number) {
+  const radios = colorGroup(page, 'Background color').getByRole('radio');
+  await hexField(page, 'Module color').focus();
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    if (await radios.evaluateAll((els) => els.some((el) => el === document.activeElement))) break;
+  }
+  const cell = page.locator(':focus').locator('xpath=..');
+  const hit = await cell.evaluate((element) => {
+    const r = element.getBoundingClientRect();
+    const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return { covered: !element.contains(at), top: r.top, bottom: r.bottom };
+  });
+  expect(hit.covered, `focused swatch at ${hit.top}–${hit.bottom}`).toBe(false);
+  expect(hit.bottom).toBeLessThanOrEqual(viewportHeight + 1);
+  await expect(warningRegion(page).getByRole('heading', { name: TITLE })).toBeVisible();
+  await expect(warningItems(page)).toHaveCount(4);
+}
+
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 360, height: 640 },
@@ -206,22 +230,7 @@ for (const viewport of [
     }) => {
       await showCurrent(page);
       await fourReasons(page);
-      // Tab from the hex field before the background group's swatches onto its checked radio.
-      const radios = colorGroup(page, 'Background color').getByRole('radio');
-      await hexField(page, 'Module color').focus();
-      for (let i = 0; i < 40; i++) {
-        await page.keyboard.press('Tab');
-        if (await radios.evaluateAll((els) => els.some((el) => el === document.activeElement)))
-          break;
-      }
-      const cell = page.locator(':focus').locator('xpath=..');
-      const hit = await cell.evaluate((element) => {
-        const r = element.getBoundingClientRect();
-        const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-        return { covered: !element.contains(at), top: r.top, bottom: r.bottom };
-      });
-      expect(hit.covered, `focused swatch at ${hit.top}–${hit.bottom}`).toBe(false);
-      expect(hit.bottom).toBeLessThanOrEqual(viewport.height + 1);
+      await expectFocusedSwatchClear(page, viewport.height);
     });
 
     test('with 4 reasons, a hex field near the top stays there on focus, clear of the on-screen keyboard', async ({
@@ -261,6 +270,29 @@ for (const viewport of [
       });
       expect(covered, 'the banner still paints over the page').toBe(false);
       await expect(hexField(page, 'Background color')).toBeInViewport();
+    });
+  });
+}
+
+/** WCAG 1.4.12 text spacing: taller text, as other fonts give (the Linux CI runner, review fix). */
+const TEXT_SPACING = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`;
+
+for (const viewport of [
+  { width: 360, height: 640 },
+  { width: 390, height: 844 },
+]) {
+  test.describe(`AC-09: phone ${viewport.width}×${viewport.height} with WCAG 1.4.12 text spacing`, () => {
+    // The override is injected as a <style> tag, which the page's CSP would refuse.
+    test.use({ viewport, hasTouch: true, isMobile: true, bypassCSP: true });
+
+    test('with 4 reasons, a swatch focused from the keyboard is not under the banner', async ({
+      page,
+    }) => {
+      await showCurrent(page);
+      await page.addStyleTag({ content: TEXT_SPACING });
+      await fourReasons(page);
+      await expectFocusedSwatchClear(page, viewport.height);
     });
   });
 }

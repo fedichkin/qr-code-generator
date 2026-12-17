@@ -25,6 +25,7 @@ export function ReadabilityWarning({ reasons, settledReasons }: ReadabilityWarni
   const headingId = useId();
   const liveRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const hasBanner = reasons.length > 0;
   /** The last announced set; the page starts with "no warning" announced. */
   const announcedKey = useRef('');
@@ -39,22 +40,37 @@ export function ReadabilityWarning({ reasons, settledReasons }: ReadabilityWarni
   }, [settledKey, settledText]);
 
   // The banner's height keeps keyboard focus clear of it on a phone (scroll-padding-top in App).
+  // The title's height alone does the same while the banner is collapsed to its title, which
+  // happens in the very step that focus moves, before any resize is observed (App.module.css).
   // Written through the CSSOM, never as a style attribute, so the CSP stays strict.
   useEffect(() => {
     const root = document.documentElement.style;
-    const setHeight = (px: number) => root.setProperty('--warning-height', `${px}px`);
+    const setHeight = (name: string, px: number) => root.setProperty(name, `${px}px`);
     const banner = bannerRef.current;
-    if (!hasBanner || !banner || typeof ResizeObserver === 'undefined') {
-      setHeight(0);
+    const title = titleRef.current;
+    if (!hasBanner || !banner || !title || typeof ResizeObserver === 'undefined') {
+      setHeight('--warning-height', 0);
+      setHeight('--warning-title-height', 0);
       return;
     }
-    const observer = new ResizeObserver(([entry]) => {
-      setHeight(entry?.borderBoxSize?.[0]?.blockSize ?? banner.getBoundingClientRect().height);
-    });
-    observer.observe(banner);
+    const observe = (element: HTMLElement, name: string) => {
+      const observer = new ResizeObserver(([entry]) => {
+        setHeight(
+          name,
+          entry?.borderBoxSize?.[0]?.blockSize ?? element.getBoundingClientRect().height,
+        );
+      });
+      observer.observe(element);
+      return observer;
+    };
+    const observers = [
+      observe(banner, '--warning-height'),
+      observe(title, '--warning-title-height'),
+    ];
     return () => {
-      observer.disconnect();
-      setHeight(0);
+      for (const observer of observers) observer.disconnect();
+      setHeight('--warning-height', 0);
+      setHeight('--warning-title-height', 0);
     };
   }, [hasBanner]);
 
@@ -62,7 +78,7 @@ export function ReadabilityWarning({ reasons, settledReasons }: ReadabilityWarni
     <>
       {hasBanner && (
         <section ref={bannerRef} className={styles.banner} aria-labelledby={headingId}>
-          <h2 id={headingId} className={styles.title}>
+          <h2 ref={titleRef} id={headingId} className={styles.title}>
             {WARNING_TITLE}
           </h2>
           {/* `role` restores list semantics in VoiceOver Safari under `list-style: none`. */}
