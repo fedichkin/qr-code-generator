@@ -9,8 +9,8 @@ files_hint: ["src/app/App.module.css", "e2e/readability-a11y.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T19 — Телефон: поки фокус у текстовому полі, `scroll-padding-top` без висоти банера й прев'ю (рев'ю F6)

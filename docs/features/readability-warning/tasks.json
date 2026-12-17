@@ -376,7 +376,7 @@
         "e2e/readability-a11y.spec.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t19-ui-phone-hex-focus-scroll-padding.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T20",

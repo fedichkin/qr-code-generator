@@ -222,6 +222,24 @@ for (const viewport of [
       expect(hit.bottom).toBeLessThanOrEqual(viewport.height + 1);
     });
 
+    test('with 4 reasons, a hex field near the top stays there on focus, clear of the on-screen keyboard', async ({
+      page,
+    }) => {
+      await showCurrent(page);
+      await fourReasons(page);
+      const field = hexField(page, 'Module color');
+      // The visitor has scrolled the field up near the top of the screen, then focuses it.
+      await field.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 60));
+      await field.focus();
+      await expect(field).toBeFocused();
+      const box = await field.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom };
+      });
+      expect(box.top, `hex field at ${box.top}–${box.bottom}`).toBeGreaterThanOrEqual(0);
+      expect(box.bottom, `hex field at ${box.top}–${box.bottom}`).toBeLessThanOrEqual(300);
+    });
+
     test('with focus in a hex field the banner is visually hidden but still in the accessibility tree', async ({
       page,
     }) => {
