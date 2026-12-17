@@ -35,5 +35,9 @@
 | T25 | e2e F6: Tab до поля hex-коду (рев'ю R2-2) | tests | Fedichkin Denis | XS | T19, T24 | done | COMMIT |
 | T26 | e2e latency: точна пара «фон + модулі» (рев'ю R2-3) | tests | Fedichkin Denis | S | T13, T22 | done | COMMIT |
 | T27 | Документи: scroll-padding у фокусі й `--actions-height` (рев'ю R2-4) | docs | Fedichkin Denis | XS | T19, T20 | done | COMMIT |
+| T28 | Фіча вимірює згорнуту висоту банера (рев'ю R4-6) | ui | Fedichkin Denis | S | T19 | todo |  |
+| T29 | Телефон: дії завантаження не під банером (рев'ю R4-3) | ui | Fedichkin Denis | S | T28 | todo |  |
+| T30 | e2e: згортання, дотик, Tab до зразка (рев'ю R4-1, R4-2) | tests | Fedichkin Denis | XS | T28, T29 | todo |  |
+| T31 | Документи: згорнутий банер і запас прокрутки (рев'ю R4-4, R4-5) | docs | Fedichkin Denis | XS | T28, T29 | todo |  |
 
-**Total:** 27 tasks (T16–T23 — follow-up з рев'ю 2026-12-17, T24–T27 — з раунду 2), ~10,5 person-days (S ≈ 0,3 дня, M ≈ 0,6 дня).
+**Total:** 31 tasks (T16–T23 — follow-up з рев'ю 2026-12-17, T24–T27 — з раунду 2, T28–T31 — з раунду 4), ~11,4 person-days (S ≈ 0,3 дня, M ≈ 0,6 дня).

@@ -533,6 +533,89 @@
       ],
       "file": "docs/features/readability-warning/tasks/t27-docs-sync-focus-padding-actions-height.md",
       "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "Згорнуту висоту банера вимірює фіча, правила згортання — у `ReadabilityWarning` (рев'ю R4-6)",
+      "layer": "ui",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`ReadabilityWarning` пише `--warning-collapsed-height` на `html` через CSSOM: виміряна висота заголовка плюс padding і border банера з `getComputedStyle`; без банера й після прибирання — `0px`; `--warning-title-height` більше немає. Правила згортання (`margin` заголовка, visually-hidden списку причин) — у `ReadabilityWarning.module.css`, на `< 48rem`, коли фокус клавіатури (`:focus-visible`) в області з атрибутом, який фіча експортує з `index.ts`; `App` ставить цей атрибут на налаштування. `App.module.css` не має `2px`, `--space-3` банера, `:global(h2)` / `:global(ul)` фічі; `scroll-padding-top` посилається на `--warning-collapsed-height`. Юніт-тест у `ReadabilityWarning.test.tsx`: заголовок 24 px + padding і border банера → очікуване значення, 0 px без банера. e2e AC-09 на 360×640 і 390×844 (з інтервалами WCAG 1.4.12) лишається зеленим.",
+      "files_hint": [
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/ReadabilityWarning.test.tsx",
+        "src/features/readability-warning/index.ts",
+        "src/app/App.tsx",
+        "src/app/App.module.css"
+      ],
+      "file": "docs/features/readability-warning/tasks/t28-ui-warning-owns-collapse.md",
+      "status": "todo"
+    },
+    {
+      "id": "T29",
+      "title": "Телефон: дії завантаження прокручуються з-під банера, фокус клавіатури в діях згортає банер (рев'ю R4-3)",
+      "layer": "ui",
+      "deps": [
+        "T28"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "На `< 48rem` сторінка має запас прокрутки знизу на висоту банера (`--warning-height`), тож дії завантаження можна прокрутити з-під нього; фокус клавіатури в діях згортає банер так само, як у налаштуваннях. e2e на 360×640 з 4 причинами: прокрутка до кінця → `elementFromPoint` у центрі «Download SVG» і «Download PNG» влучає в кнопку (червоніє на старому коді: 491.95–541.95 px під `LI` банера); Tab на «Download SVG» → кнопка не перекрита, банер згорнутий. e2e 0 px зсуву (AC-09) і CLS лишаються зеленими. AC-09 у spec §5 і рядок тест-плану доповнено діями завантаження; ADR-0002 «Деталі» — запасом прокрутки.",
+      "files_hint": [
+        "src/app/App.module.css",
+        "src/app/App.tsx",
+        "e2e/readability-a11y.spec.ts",
+        "docs/features/readability-warning/spec.md",
+        "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t29-ui-phone-actions-clear-of-banner.md",
+      "status": "todo"
+    },
+    {
+      "id": "T30",
+      "title": "e2e AC-09: згортання до заголовка, дотик не згортає, Tab справді дійшов до зразка (рев'ю R4-1, R4-2)",
+      "layer": "tests",
+      "deps": [
+        "T28",
+        "T29"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`expectFocusedSwatchClear`: після циклу Tab `document.activeElement` — радіо групи «Background color»; список причин у банері візуально згорнутий (≈ 1×1 px), заголовок видно, 4 причини в дереві доступності. Тест AC-11 після `burgundy.tap()`: зразок `toBeFocused()`, остання причина має висоту > 1 px і лежить у межах банера. Кожна нова перевірка червоніє на навмисній мутації (`:focus` замість `:focus-visible`; без згортання на 390×844).",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t30-tests-e2e-collapse-and-tap.md",
+      "status": "todo"
+    },
+    {
+      "id": "T31",
+      "title": "Документи: стан згорнутого банера, запас прокрутки дій, `--warning-collapsed-height` (рев'ю R4-4, R4-5)",
+      "layer": "docs",
+      "deps": [
+        "T28",
+        "T29"
+      ],
+      "acs": [],
+      "dod": "`screens.md` SCR-01: стан `focus · keyboard (phone, collapsed)` — згортання від `:focus-visible` у налаштуваннях і діях, дотик не згортає, запас прокрутки для дій; формула `scroll-padding-top` з `--warning-collapsed-height`. `sad.md` §8 «Розкладка й телефон» і пом'якшення R3 описують те саме. `docs/design-system.md`: `--warning-collapsed-height` поруч із `--warning-height` / `--actions-height` (не токен, пише фіча через CSSOM), стан згортання в рядках App shell і ReadabilityWarning, усі посилання на рядки звірено з поточними файлами. ADR-0002 і follow-ups запису фіксу не суперечать коду.",
+      "files_hint": [
+        "docs/features/readability-warning/screens.md",
+        "docs/features/readability-warning/sad.md",
+        "docs/design-system.md",
+        "docs/features/readability-warning/adr/0002-hang-warning-as-overlay-under-pinned-preview.md",
+        "docs/features/readability-warning/_fixes/2026-12-17-phone-focus-under-banner.md"
+      ],
+      "file": "docs/features/readability-warning/tasks/t31-docs-sync-collapsed-banner.md",
+      "status": "todo"
     }
   ]
 }
