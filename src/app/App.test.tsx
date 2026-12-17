@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_CONTENT_BYTES } from '@/core/qr';
 import { saveBlob } from '@/features/download-qr/browserDownload';
 import { App } from './App';
@@ -983,5 +983,65 @@ describe('App readability warning (readability-warning)', () => {
     await act(async () => {});
     observer.disconnect();
     expect(writes).toEqual([`${TITLE}. ${MODULE_LOW}`]);
+  });
+});
+
+describe('App --actions-height (readability-warning review F7)', () => {
+  type Callback = (entries: { borderBoxSize: { blockSize: number }[] }[]) => void;
+  const observers: { callback: Callback; targets: Set<Element>; disconnected: boolean }[] = [];
+
+  class FakeResizeObserver {
+    private readonly record: (typeof observers)[number];
+    constructor(callback: Callback) {
+      this.record = { callback, targets: new Set(), disconnected: false };
+      observers.push(this.record);
+    }
+    observe(target: Element) {
+      this.record.targets.add(target);
+    }
+    unobserve(target: Element) {
+      this.record.targets.delete(target);
+    }
+    disconnect() {
+      this.record.disconnected = true;
+      this.record.targets.clear();
+    }
+  }
+
+  const height = () => document.documentElement.style.getPropertyValue('--actions-height');
+  const actionsObserver = (container: HTMLElement) =>
+    observers.find((o) => o.targets.has(container.querySelector('.editor > .actions')!));
+
+  beforeEach(() => {
+    observers.length = 0;
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    document.documentElement.style.removeProperty('--actions-height');
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('follows the measured height of the download actions slot', () => {
+    const { container } = render(<App />);
+    const observer = actionsObserver(container);
+    expect(observer).toBeDefined();
+
+    act(() => observer!.callback([{ borderBoxSize: [{ blockSize: 132 }] }]));
+    expect(height()).toBe('132px');
+    act(() => observer!.callback([{ borderBoxSize: [{ blockSize: 171 }] }]));
+    expect(height()).toBe('171px');
+  });
+
+  it('stops observing and removes the height on unmount, writing no style attribute (CSP)', () => {
+    const view = render(<App />);
+    const observer = actionsObserver(view.container)!;
+    act(() => observer.callback([{ borderBoxSize: [{ blockSize: 132 }] }]));
+    expect(view.container.querySelector('.editor > .actions')!.hasAttribute('style')).toBe(false);
+    expect(document.documentElement.getAttribute('style')).toContain('--actions-height');
+
+    view.unmount();
+    expect(height()).toBe('');
+    expect(observer.disconnected).toBe(true);
   });
 });

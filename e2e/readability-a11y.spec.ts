@@ -258,3 +258,38 @@ for (const viewport of [
     });
   });
 }
+
+test.describe('1280×800 with WCAG 1.4.12 text spacing', () => {
+  // The override is injected as a <style> tag, which the page's CSP would refuse.
+  test.use({ viewport: { width: 1280, height: 800 }, bypassCSP: true });
+
+  test('the banner hangs below the real bottom of the download actions, never over them', async ({
+    page,
+  }) => {
+    await showCurrent(page);
+    await page.addStyleTag({
+      content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important;
+        word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`,
+    });
+    await fourReasons(page);
+
+    const { actionsBottom, bannerTop } = await page.evaluate(() => {
+      const svg = [...document.querySelectorAll('button')].find(
+        (b) => b.textContent === 'Download SVG',
+      )!;
+      const root = svg.parentElement!.parentElement!;
+      const bottoms = [root, ...root.querySelectorAll('*')].map(
+        (el) => el.getBoundingClientRect().bottom,
+      );
+      const banner = document.querySelector('section[aria-labelledby]')!;
+      return {
+        actionsBottom: Math.max(...bottoms),
+        bannerTop: banner.getBoundingClientRect().top,
+      };
+    });
+    expect(
+      bannerTop,
+      `banner at ${bannerTop}, actions end at ${actionsBottom}`,
+    ).toBeGreaterThanOrEqual(actionsBottom);
+  });
+});

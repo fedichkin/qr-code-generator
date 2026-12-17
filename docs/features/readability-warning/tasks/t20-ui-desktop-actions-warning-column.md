@@ -9,8 +9,8 @@ files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/features/download
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T20 — Десктоп: дії й банер в одній sticky-колонці, банер іде за фактичним низом дій; `min-block-size` замість `block-size` (рев'ю F7)
@@ -22,3 +22,10 @@ Follow-up задача з рев'ю `docs/features/readability-warning/_review/r
 ## Definition of Done
 
 На `≥ 48rem` блок дій і слот попередження в одній sticky-колонці (flex column), банер позиціонується за фактичним низом дій, а не від `--actions-block-size`; `DownloadActions.module.css` — `min-block-size`. e2e: з override-ом text-spacing WCAG 1.4.12 банер не перекриває рядок стану; e2e стабільності (0 px зсуву) зелений. sad.md / ADR-0002 / `docs/design-system.md` узгоджено з новою розкладкою.
+
+## Decision (implement, 2026-12-17)
+
+Власник обрав «міряти висоту дій» замість буквальної flex-обгортки: обгортка змінила б порядок DOM,
+зафіксований ADR-0002 (прев'ю → банер → налаштування → дії). `App` спостерігає `.actions`
+через `ResizeObserver` і пише `--actions-height` на `document.documentElement` через CSSOM;
+десктопний банер рахує `top` / `margin-top` від `var(--actions-height, var(--actions-block-size))`.

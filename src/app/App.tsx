@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer, useRef } from 'react';
 import { editorReducer, initialEditorState, isTooLong } from '@/core/preview';
 import { encodeContent } from '@/core/qr';
 import { assessReadability, READABILITY_THRESHOLD } from '@/core/readability';
@@ -50,6 +50,25 @@ export function App() {
     return () => window.removeEventListener('pageshow', onPageShow);
   }, []);
 
+  // The desktop warning hangs below the real bottom of the download actions (review F7): their
+  // height goes to --actions-height through the CSSOM, never a style attribute, so the CSP stays
+  // strict. Until the first measure the CSS falls back to --actions-block-size.
+  const actionsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const actions = actionsRef.current;
+    if (!actions || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement.style;
+    const observer = new ResizeObserver(([entry]) => {
+      const height = entry?.borderBoxSize?.[0]?.blockSize ?? actions.getBoundingClientRect().height;
+      root.setProperty('--actions-height', `${height}px`);
+    });
+    observer.observe(actions);
+    return () => {
+      observer.disconnect();
+      root.removeProperty('--actions-height');
+    };
+  }, []);
+
   return (
     <main className={styles.app}>
       <h1 className={styles.title}>QR Code Generator</h1>
@@ -87,7 +106,7 @@ export function App() {
             onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
           />
         </div>
-        <div className={styles.actions}>
+        <div ref={actionsRef} className={styles.actions}>
           <DownloadActions preview={preview} style={style} />
         </div>
       </div>

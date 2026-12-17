@@ -27,7 +27,7 @@
 | T17 | Тести App: оголошення не змінюються (AC-05/06) (рев'ю F4) | tests | Fedichkin Denis | XS | T7 | done | COMMIT |
 | T18 | `firePicker`: input → change, строгий тест (рев'ю F8) | tests | Fedichkin Denis | XS | T4, T9 | done | COMMIT |
 | T19 | Телефон: scroll-padding при фокусі поля (рев'ю F6) | ui | Fedichkin Denis | S | T8, T11 | done | COMMIT |
-| T20 | Десктоп: дії й банер в одній колонці (рев'ю F7) | ui | Fedichkin Denis | M | T8, T11 | todo | — |
+| T20 | Десктоп: дії й банер в одній колонці (рев'ю F7) | ui | Fedichkin Denis | M | T8, T11 | done | COMMIT |
 | T21 | e2e latency: кроки 2, 5, 6 з попередженням (рев'ю F2) | tests | Fedichkin Denis | S | T13 | todo | — |
 | T22 | e2e latency: телефонний в'юпорт (рев'ю F3) | tests | Fedichkin Denis | S | T13, T19 | todo | — |
 | T23 | Changelog: таблиці ручних перевірок (рев'ю F5) | docs | Fedichkin Denis | XS | T15 | done | COMMIT |

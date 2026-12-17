@@ -155,9 +155,9 @@ read this code' })`, `within(region).getAllByRole('listitem')`; область �
   без відступу зліва, між пунктами `--space-2`. Кожна причина ≤ 3 рядки на ширині 304 px (≤ 107
   символів, ≈ 39 символів на рядок для найширшого шрифту CI).
 - Поява й зникнення без анімації, тож немає проміжних кадрів, що зсували б щось чи блимали (CLS = 0).
-- `--actions-block-size` — стала висота блоку DownloadActions (кнопки + проміжок + рядок стану на два
-  рядки). `DownloadActions.module.css` резервує саме її (`block-size`), щоб відступ банера на десктопі
-  не залежав від вмісту рядка стану. Значення обчислює `implement` з наявної розкладки кроку 3.
+- `--actions-block-size` — мінімальна висота блоку DownloadActions (кнопки + проміжок + рядок стану на
+  два рядки). `DownloadActions.module.css` резервує її (`min-block-size`); банер на десктопі йде за
+  виміряною висотою слоту дій (`--actions-height`, CSSOM), до першого виміру — за цим токеном (рев'ю F7).
 
 **Розкладка (canon §Platform posture, qr-colors ADR-0003, ADR-0002 цього кроку; mobile-first):**
 
@@ -168,12 +168,12 @@ read this code' })`, `within(region).getAllByRole('listitem')`; область �
   360), `z-index` вище за налаштування (`2`, прев'ю — `1`). Поки фокус у полі hex-коду — банер
   visually-hidden (`focus · hex-field (phone)`).
 - `≥ 48rem`: слот ділить область `preview` з прев'ю й діями (як `.actions` у кроці 3), sticky під
-  діями: `top` і `margin-top` = `--preview-size-lg` + `--space-4` + `--actions-block-size` +
+  діями: `top` і `margin-top` = `--preview-size-lg` + `--space-4` + `--actions-height` +
   `--space-4` (на десктопі `top` ще + `--space-6`). Ширина — колонка `--preview-size-lg` (320 px).
   Під банером у колонці нічого немає, тож його поява нічого не зсуває. Низьке вікно (1366×768) може
   обрізати низ банера з 4 причинами — ручна перевірка перед ship (`sad.md` §11 R5).
 - Стабільність (0 px зсуву коду й дій, AC-09): банер не займає місця в потоці на обох ширинах; дії
-  мають сталу висоту `--actions-block-size`; квадрат прев'ю не залежить від попередження.
+  мають мінімальну висоту `--actions-block-size`; квадрат прев'ю не залежить від попередження.
 
 #### W1 — `default` / `success · cleared`, телефон (< 48rem), прокручено до «Colors»
 
@@ -282,7 +282,7 @@ read this code' })`, `within(region).getAllByRole('listitem')`; область �
 | Module color                              '-------------' '-------------'|
 | ( ● ) ( ● ) …                              Shorten the text to download  |
 | …                                          your code. (рядок стану, к.3) |
-|                                           ↕ --actions-block-size (стала) |
+|                                           ↕ --actions-height (виміряна)  |
 |                                           +===========================+  |
 |                                           | Some scanners may not     |  |
 |                                           | read this code            |  |

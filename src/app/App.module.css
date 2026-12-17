@@ -131,21 +131,22 @@
   }
 
   /*
-   * The warning shares the right column too, sticky right under the fixed-height actions: nothing
-   * sits below it, so it shifts nothing when it appears.
+   * The warning shares the right column too, sticky right under the actions' measured height
+   * (--actions-height from App; the step-3 --actions-block-size until the first measure): nothing
+   * sits below it, so it shifts nothing when it appears, and it never covers wrapped action text.
    */
   .warning,
   .editor:has(input[type='text']:focus) .warning {
-    grid-area: preview;
-    top: calc(
-      var(--space-6) + var(--preview-size-lg) + var(--space-4) + var(--actions-block-size) +
+    --actions-bottom: calc(
+      var(--preview-size-lg) + var(--space-4) + var(--actions-height, var(--actions-block-size)) +
         var(--space-4)
     );
+
+    grid-area: preview;
+    top: calc(var(--space-6) + var(--actions-bottom));
     z-index: auto;
     block-size: auto;
-    margin-top: calc(
-      var(--preview-size-lg) + var(--space-4) + var(--actions-block-size) + var(--space-4)
-    );
+    margin-top: var(--actions-bottom);
     clip-path: none;
   }
 
