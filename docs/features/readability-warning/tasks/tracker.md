@@ -14,7 +14,7 @@
 | T4 | `ColorSettings`: `interim` і завершений `change` | ui | Fedichkin Denis | S | — | done | COMMIT |
 | T5 | Фіча `readability-warning`: `messages.ts` і банер | ui | Fedichkin Denis | M | T2 | done | COMMIT |
 | T6 | `ReadabilityWarning`: прихована область оголошень | ui | Fedichkin Denis | M | T5 | done | COMMIT |
-| T7 | `App`: проводка попередження | wiring | Fedichkin Denis | M | T2, T3, T4, T6 | todo | — |
+| T7 | `App`: проводка попередження | wiring | Fedichkin Denis | M | T2, T3, T4, T6 | done | COMMIT |
 | T8 | Розкладка банера на телефоні й десктопі | ui | Fedichkin Denis | M | T7 | todo | — |
 | T9 | e2e: потоки попередження | tests | Fedichkin Denis | M | T7 | todo | — |
 | T10 | e2e: завантаження попри попередження | tests | Fedichkin Denis | S | T7 | todo | — |

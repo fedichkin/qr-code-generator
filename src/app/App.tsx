@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import { editorReducer, initialEditorState, isTooLong } from '@/core/preview';
 import { encodeContent } from '@/core/qr';
+import { assessReadability, READABILITY_THRESHOLD } from '@/core/readability';
 import { renderSvg } from '@/core/render';
 import { ColorSettings } from '@/features/colors';
 import { ContentInput } from '@/features/content-input';
@@ -8,6 +9,7 @@ import { DotShapeSettings } from '@/features/dot-shape';
 import { DownloadActions } from '@/features/download-qr';
 import { EyeShapeSettings } from '@/features/eye-shape';
 import { QrPreview } from '@/features/qr-preview';
+import { ReadabilityWarning } from '@/features/readability-warning';
 import styles from './App.module.css';
 
 /** The demo code encodes this page's own address; encoded once per load (sad.md §8). */
@@ -17,7 +19,7 @@ const DEMO_CODE = demo.ok ? demo.value : null;
 export function App() {
   // The field and the preview change in one dispatch, so in one React commit (ADR-0003).
   const [state, dispatch] = useReducer(editorReducer, undefined, () => initialEditorState());
-  const { preview, style } = state;
+  const { preview, style, settledStyle } = state;
 
   const svg = useMemo(() => {
     switch (preview.kind) {
@@ -31,6 +33,14 @@ export function App() {
     }
   }, [preview, style]);
 
+  // The rule runs in the same render as the preview (readability-warning sad.md §4): the banner
+  // follows `style`, the announcement only the finished change (ADR-0003).
+  const reasons = useMemo(() => assessReadability(style, READABILITY_THRESHOLD), [style]);
+  const settledReasons = useMemo(
+    () => assessReadability(settledStyle, READABILITY_THRESHOLD),
+    [settledStyle],
+  );
+
   // A back/forward restore from the bfcache must not bring the content back (AC-10).
   useEffect(() => {
     const onPageShow = (event: PageTransitionEvent) => {
@@ -43,7 +53,10 @@ export function App() {
   return (
     <main className={styles.app}>
       <h1 className={styles.title}>QR Code Generator</h1>
-      {/* DOM order = phone order (qr-colors ADR-0003): input → preview → settings → actions. */}
+      {/*
+        DOM order = phone order (qr-colors ADR-0003): input → preview → warning → settings →
+        actions; the warning follows the code it is about (readability-warning ADR-0002).
+      */}
       <div className={styles.editor}>
         <div className={styles.input}>
           <ContentInput
@@ -55,10 +68,15 @@ export function App() {
         <div className={styles.preview}>
           <QrPreview state={preview.kind} svg={svg} />
         </div>
+        <div className={styles.warning}>
+          <ReadabilityWarning reasons={reasons} settledReasons={settledReasons} />
+        </div>
         <div className={styles.settings}>
           <ColorSettings
             style={style}
-            onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
+            onStyleChange={(next, options) =>
+              dispatch({ type: 'styleChanged', style: next, interim: options?.interim })
+            }
           />
           <DotShapeSettings
             style={style}

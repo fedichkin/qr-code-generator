@@ -21,6 +21,7 @@
   grid-template-areas:
     'input'
     'preview'
+    'warning'
     'settings'
     'actions';
   gap: var(--space-4);
@@ -53,6 +54,16 @@
 /* Over the on-screen keyboard the focused hex field must stay visible, not the preview. */
 .editor:has(input[type='text']:focus) .preview {
   position: static;
+}
+
+/*
+ * Placed only, not positioned, for now (readability-warning T8 hangs it as an overlay). Without a
+ * banner the row is empty: the negative margin cancels its extra grid gap, so step 6 is unchanged.
+ */
+.warning {
+  grid-area: warning;
+  min-width: 0;
+  margin-top: calc(-1 * var(--space-4));
 }
 
 .settings {
@@ -97,6 +108,13 @@
     top: var(--space-6);
     padding-block: 0;
     background-color: transparent;
+  }
+
+  /* Shares the right column with the preview and actions, below them (T8 sets its offset). */
+  .warning {
+    grid-area: preview;
+    align-self: end;
+    margin-top: 0;
   }
 
   .actions {

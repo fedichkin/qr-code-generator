@@ -732,3 +732,210 @@ describe('App corner eyes (eye-style)', () => {
     expect(setItem).not.toHaveBeenCalled();
   });
 });
+
+describe('App readability warning (readability-warning)', () => {
+  const TITLE = 'Some scanners may not read this code';
+  const MODULE_LOW =
+    'Modules and background are close in brightness. Darken the modules, lighten the background or reset colors.';
+  const INVERSION =
+    "Light modules on a dark background aren't read by every scanner. Swap colors or make the modules darker.";
+  const PUPIL_LIGHTER =
+    'Pupils and background are close in brightness. Lighten the pupils or choose Same as module color.';
+  const SAME = 'Module and background colors must be different.';
+  const FORMAT = 'Enter 3 or 6 hex digits, with or without #, like #ff6633.';
+
+  type Group = 'Module color' | 'Background color' | 'Pupil color';
+  const group = (name: Group) => within(screen.getByRole('group', { name }));
+  const hexField = (name: Group) => group(name).getByRole('textbox', { name: 'Hex code' });
+  const banner = () => screen.queryByRole('region', { name: TITLE });
+  const reasons = () =>
+    within(banner()!)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+  const live = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('.warning [aria-live="polite"]');
+
+  async function typeHex(user: ReturnType<typeof userEvent.setup>, name: Group, text: string) {
+    await user.clear(hexField(name));
+    await user.type(hexField(name), `${text}{Enter}`);
+  }
+
+  it('shows no warning for black on white', () => {
+    render(<App />);
+    expect(banner()).toBeNull();
+  });
+
+  it('places the warning between the preview and the settings in the DOM (ADR-0002)', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+
+    const order = [
+      screen.getByRole('img', { name: 'Example QR code' }),
+      banner()!,
+      container.querySelector('.settings')!,
+    ];
+    for (let i = 1; i < order.length; i++) {
+      expect(
+        order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    expect(banner()!.closest('.warning')).not.toBeNull();
+  });
+
+  it('AC-01: #fbe1e1 on #fff6dc warns with one reason; Reset colors removes it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.type(field(), 'https://example.com');
+
+    await typeHex(user, 'Background color', '#fff6dc');
+    expect(banner()).toBeNull();
+    await typeHex(user, 'Module color', '#fbe1e1');
+
+    expect(reasons()).toEqual([MODULE_LOW]);
+    expect(previewSvg('QR code for your text')).toContain('#fbe1e1');
+
+    await user.click(screen.getByRole('button', { name: 'Reset colors' }));
+    expect(banner()).toBeNull();
+  });
+
+  it('AC-02: Swap colors warns about inversion only; swapping back removes it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+    expect(reasons()).toEqual([INVERSION]);
+
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+    expect(banner()).toBeNull();
+  });
+
+  it('AC-03 (б): Swap colors with own pupil #7a1f2b gives inversion and a lighter pupil', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await typeHex(user, 'Pupil color', '#7a1f2b');
+    expect(banner()).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+    expect(reasons()).toEqual([INVERSION, PUPIL_LIGHTER]);
+  });
+
+  it('AC-05: #fefefe on white warns; #ffffff is refused next to the field and the banner stays', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await typeHex(user, 'Module color', '#fefefe');
+    expect(reasons()).toEqual([MODULE_LOW]);
+    const before = banner()!.outerHTML;
+
+    await typeHex(user, 'Module color', '#ffffff');
+    expect(group('Module color').getByText(SAME)).toBeInTheDocument();
+    expect(banner()!.outerHTML).toBe(before);
+  });
+
+  it('AC-06: unfinished and invalid hex codes leave the warning alone', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.clear(hexField('Module color'));
+    await user.type(hexField('Module color'), 'fbe1e1');
+    expect(banner()).toBeNull();
+
+    await user.clear(hexField('Module color'));
+    await user.type(hexField('Module color'), '#fbe1');
+    await user.tab();
+    expect(group('Module color').getByText(FORMAT)).toBeInTheDocument();
+    expect(banner()).toBeNull();
+  });
+
+  it('AC-07: the same warning in every preview state, with no new announcement', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+    const region = live(container)!;
+    expect(region).toHaveTextContent(`${TITLE}. ${INVERSION}`);
+    const shown = banner()!.outerHTML;
+    const writes: string[] = [];
+    const observer = new MutationObserver(() => writes.push(region.textContent ?? ''));
+    observer.observe(region, { childList: true, characterData: true, subtree: true });
+
+    // demo → current → stale (with the step-2 explanation) → current → demo
+    await user.type(field(), 'hi');
+    expect(banner()!.outerHTML).toBe(shown);
+    await user.paste('a'.repeat(MAX_CONTENT_BYTES));
+    expect(screen.getByText(TOO_LONG_TEXT)).toBeInTheDocument();
+    expect(banner()!.outerHTML).toBe(shown);
+    await user.clear(field());
+    expect(banner()!.outerHTML).toBe(shown);
+
+    // none: too long from empty
+    field().focus();
+    await user.paste('a'.repeat(MAX_CONTENT_BYTES + 1));
+    expect(screen.getByRole('img', { name: 'No QR code' })).toBeInTheDocument();
+    expect(banner()!.outerHTML).toBe(shown);
+
+    await act(async () => {});
+    observer.disconnect();
+    expect(writes).toEqual([]);
+  });
+
+  it('keeps the warning, unannounced, on a back/forward restore (AC-12)', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+    const region = live(container)!;
+    const writes: string[] = [];
+    const observer = new MutationObserver(() => writes.push(region.textContent ?? ''));
+    observer.observe(region, { childList: true, characterData: true, subtree: true });
+
+    firePageshow(true);
+    await act(async () => {});
+    observer.disconnect();
+
+    expect(reasons()).toEqual([INVERSION]);
+    expect(writes).toEqual([]);
+  });
+
+  it('a shape change keeps the warning and announces nothing new', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+    const region = live(container)!;
+    const writes: string[] = [];
+    const observer = new MutationObserver(() => writes.push(region.textContent ?? ''));
+    observer.observe(region, { childList: true, characterData: true, subtree: true });
+
+    await user.click(
+      within(screen.getByRole('group', { name: 'Dot shape' })).getByRole('radio', {
+        name: 'Circle',
+      }),
+    );
+    await act(async () => {});
+    observer.disconnect();
+
+    expect(reasons()).toEqual([INVERSION]);
+    expect(writes).toEqual([]);
+  });
+
+  it('announces the end of a picker drag once, not the drag itself (AC-09)', async () => {
+    const { container } = render(<App />);
+    const region = live(container)!;
+    const writes: string[] = [];
+    const observer = new MutationObserver(() => writes.push(region.textContent ?? ''));
+    observer.observe(region, { childList: true, characterData: true, subtree: true });
+    const picker = group('Module color').getByLabelText('Pick module color');
+
+    fireEvent.input(picker, { target: { value: '#fbe1e1' } });
+    expect(reasons()).toEqual([MODULE_LOW]);
+    fireEvent.input(picker, { target: { value: '#222222' } });
+    expect(banner()).toBeNull();
+    fireEvent.input(picker, { target: { value: '#fefefe' } });
+    await act(async () => {});
+    expect(writes).toEqual([]);
+
+    fireEvent(picker, new Event('change', { bubbles: true }));
+    await act(async () => {});
+    observer.disconnect();
+    expect(writes).toEqual([`${TITLE}. ${MODULE_LOW}`]);
+  });
+});

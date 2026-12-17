@@ -145,7 +145,7 @@
         "src/app/App.test.tsx"
       ],
       "file": "docs/features/readability-warning/tasks/t07-wiring-app-readability-warning-slot.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

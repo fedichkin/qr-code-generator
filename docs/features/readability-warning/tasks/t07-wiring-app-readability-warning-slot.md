@@ -9,8 +9,8 @@ files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/app/App.test.tsx"
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — `App`: проводка попередження
