@@ -17,7 +17,7 @@
 | T7 | `App`: проводка попередження | wiring | Fedichkin Denis | M | T2, T3, T4, T6 | done | COMMIT |
 | T8 | Розкладка банера на телефоні й десктопі | ui | Fedichkin Denis | M | T7 | done | COMMIT |
 | T9 | e2e: потоки попередження | tests | Fedichkin Denis | M | T7 | done | COMMIT |
-| T10 | e2e: завантаження попри попередження | tests | Fedichkin Denis | S | T7 | todo | — |
+| T10 | e2e: завантаження попри попередження | tests | Fedichkin Denis | S | T7 | done | COMMIT |
 | T11 | e2e: розкладка, телефон і доступність | tests | Fedichkin Denis | M | T8 | todo | — |
 | T12 | e2e: приватність, bfcache і CSP | tests | Fedichkin Denis | S | T7 | todo | — |
 | T13 | e2e: затримка попередження | tests | Fedichkin Denis | M | T7 | todo | — |

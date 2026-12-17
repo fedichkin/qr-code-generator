@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-download.spec.ts", "e2e/support/readability.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — e2e: завантаження попри попередження
