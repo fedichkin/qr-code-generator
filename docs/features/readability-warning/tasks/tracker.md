@@ -30,6 +30,6 @@
 | T20 | Десктоп: дії й банер в одній колонці (рев'ю F7) | ui | Fedichkin Denis | M | T8, T11 | todo | — |
 | T21 | e2e latency: кроки 2, 5, 6 з попередженням (рев'ю F2) | tests | Fedichkin Denis | S | T13 | todo | — |
 | T22 | e2e latency: телефонний в'юпорт (рев'ю F3) | tests | Fedichkin Denis | S | T13, T19 | todo | — |
-| T23 | Changelog: таблиці ручних перевірок (рев'ю F5) | docs | Fedichkin Denis | XS | T15 | todo | — |
+| T23 | Changelog: таблиці ручних перевірок (рев'ю F5) | docs | Fedichkin Denis | XS | T15 | done | COMMIT |
 
 **Total:** 23 tasks (T16–T23 — follow-up з рев'ю 2026-12-17), ~10 person-days (S ≈ 0,3 дня, M ≈ 0,6 дня).

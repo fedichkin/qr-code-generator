@@ -9,8 +9,8 @@ files_hint: ["docs/features/readability-warning/changelog.md"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T23 — Changelog: прибрати рядок «Пристрої й версії ОС», додати таблиці ручних перевірок (браузери, зчитувачі, телефони) (рев'ю F5)
