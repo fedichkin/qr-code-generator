@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-a11y.spec.ts", "e2e/support/readability.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — e2e: розкладка, телефон і доступність

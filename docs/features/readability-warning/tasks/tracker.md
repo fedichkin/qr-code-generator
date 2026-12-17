@@ -18,7 +18,7 @@
 | T8 | Розкладка банера на телефоні й десктопі | ui | Fedichkin Denis | M | T7 | done | COMMIT |
 | T9 | e2e: потоки попередження | tests | Fedichkin Denis | M | T7 | done | COMMIT |
 | T10 | e2e: завантаження попри попередження | tests | Fedichkin Denis | S | T7 | done | COMMIT |
-| T11 | e2e: розкладка, телефон і доступність | tests | Fedichkin Denis | M | T8 | todo | — |
+| T11 | e2e: розкладка, телефон і доступність | tests | Fedichkin Denis | M | T8 | done | COMMIT |
 | T12 | e2e: приватність, bfcache і CSP | tests | Fedichkin Denis | S | T7 | done | COMMIT |
 | T13 | e2e: затримка попередження | tests | Fedichkin Denis | M | T7 | done | COMMIT |
 | T14 | Документи: дизайн-канон і зона кроку 7 в роадмапі | docs | Fedichkin Denis | S | T8 | todo | — |

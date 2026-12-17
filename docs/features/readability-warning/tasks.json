@@ -229,7 +229,7 @@
         "e2e/support/readability.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t11-tests-e2e-readability-layout-a11y-phone.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",

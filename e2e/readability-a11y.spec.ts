@@ -1,0 +1,242 @@
+/// <reference lib="dom" />
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  TEXT,
+  TITLE,
+  colorGroup,
+  firePicker,
+  hexField,
+  picker,
+  warningItems,
+  warningRegion,
+} from './support/readability';
+
+/*
+ * readability-warning spec §5 AC-09, AC-11 (screens.md SCR-01 «Розкладка», W3): the warning never
+ * moves the code or the download actions, the code and the banner both fit a phone screen, Tab
+ * never visits the banner, focus is never hidden under it, and axe finds nothing serious. Against
+ * the production build.
+ */
+
+const CONTENT = 'https://example.com';
+
+const preview = (page: Page) =>
+  page.getByRole('img', { name: 'QR code for your text', exact: true });
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+async function showCurrent(page: Page) {
+  await page.goto('./');
+  await page.getByRole('textbox', { name: 'Text or link' }).fill(CONTENT);
+  await expect(preview(page)).toBeVisible();
+  await page.getByRole('textbox', { name: 'Text or link' }).blur();
+}
+
+/** Clicks a button from the page itself: no scrolling, no focus move. */
+async function clickInPage(page: Page, name: string) {
+  await button(page, name).evaluate((b) => (b as HTMLButtonElement).click());
+}
+
+/** Applies a color as a finished picker choice: no focus, no scrolling. */
+async function pick(
+  page: Page,
+  group: 'Module color' | 'Background color' | 'Pupil color',
+  value: string,
+) {
+  await firePicker(picker(page, group), value, 'change');
+}
+
+/** Document positions of the preview and both download buttons. */
+async function positions(page: Page) {
+  return page.evaluate(() => {
+    const box = (el: Element | null | undefined) => {
+      const r = el!.getBoundingClientRect();
+      return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height };
+    };
+    const buttons = [...document.querySelectorAll('button')];
+    return {
+      preview: box(document.querySelector('[role="img"]')),
+      svg: box(buttons.find((b) => b.textContent === 'Download SVG')),
+      png: box(buttons.find((b) => b.textContent === 'Download PNG')),
+    };
+  });
+}
+
+/** The W3 worst case on a phone: four reasons. */
+async function fourReasons(page: Page) {
+  await pick(page, 'Background color', '#777777');
+  await pick(page, 'Module color', '#999999');
+  await pick(page, 'Pupil color', '#555555');
+  await expect(warningItems(page)).toHaveText([
+    TEXT.moduleLighter,
+    TEXT.inversion,
+    TEXT.pupilDarker,
+    TEXT.mixedPupilDarker,
+  ]);
+}
+
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 360, height: 640 },
+]) {
+  test.describe(`${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test('0 px shift of the preview and the download actions as the warning appears, changes and goes (AC-09)', async ({
+      page,
+    }) => {
+      await showCurrent(page);
+      const base = await positions(page);
+      const steps: [string, () => Promise<void>, number][] = [
+        ['1 reason (Swap colors)', () => clickInPage(page, 'Swap colors'), 1],
+        ['none (Swap back)', () => clickInPage(page, 'Swap colors'), 0],
+        ['background #777777', () => pick(page, 'Background color', '#777777'), 0],
+        ['2 reasons', () => pick(page, 'Module color', '#999999'), 2],
+        ['4 reasons', () => pick(page, 'Pupil color', '#555555'), 4],
+        ['none (Reset colors)', () => clickInPage(page, 'Reset colors'), 0],
+      ];
+      for (const [label, step, count] of steps) {
+        await step();
+        if (count === 0) await expect(warningRegion(page), label).toHaveCount(0);
+        else await expect(warningItems(page), label).toHaveCount(count);
+        expect(await positions(page), label).toEqual(base);
+      }
+    });
+
+    for (const reasons of [0, 1, 4] as const) {
+      test(`axe finds no serious or critical violation with ${reasons} reasons`, async ({
+        page,
+      }) => {
+        await showCurrent(page);
+        if (reasons === 1) await clickInPage(page, 'Swap colors');
+        if (reasons === 4) await fourReasons(page);
+        await expect(warningRegion(page)).toHaveCount(reasons === 0 ? 0 : 1);
+
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(
+          violations
+            .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+            .map((v) => `${v.impact} ${v.id}: ${v.help}`),
+        ).toEqual([]);
+      });
+    }
+  });
+}
+
+test('Tab never visits the banner, and its appearance leaves focus where it was (AC-09)', async ({
+  page,
+}) => {
+  await showCurrent(page);
+  await button(page, 'Swap colors').focus();
+  await page.keyboard.press('Enter');
+  await expect(warningItems(page)).toHaveText([TEXT.inversion]);
+  await expect(button(page, 'Swap colors')).toBeFocused();
+  await fourReasons(page);
+
+  await page.getByRole('textbox', { name: 'Text or link' }).focus();
+  for (let i = 0; i < 200; i++) {
+    await page.keyboard.press('Tab');
+    const where = await page.evaluate(() => {
+      const active = document.activeElement!;
+      return {
+        inBanner: !!active.closest('section h2 + ul, section:has(> h2 + ul)'),
+        isPng: active.textContent === 'Download PNG',
+      };
+    });
+    expect(where.inBanner, `Tab stop ${i + 1}`).toBe(false);
+    if (where.isPng) return;
+  }
+  throw new Error('Tab never reached Download PNG');
+});
+
+for (const viewport of [
+  { width: 360, height: 640 },
+  { width: 390, height: 844 },
+]) {
+  test.describe(`AC-11: phone ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+
+    async function expectOnScreen(page: Page, label: string) {
+      for (const [name, locator] of [
+        ['preview', preview(page)],
+        ['banner', warningRegion(page)],
+      ] as const) {
+        const box = await locator.boundingBox();
+        expect(box, `${label}: ${name}`).not.toBeNull();
+        expect(box!.y, `${label}: ${name} top`).toBeGreaterThanOrEqual(0);
+        expect(box!.x, `${label}: ${name} left`).toBeGreaterThanOrEqual(0);
+        expect(box!.y + box!.height, `${label}: ${name} bottom`).toBeLessThanOrEqual(
+          viewport.height,
+        );
+        expect(box!.x + box!.width, `${label}: ${name} right`).toBeLessThanOrEqual(viewport.width);
+      }
+    }
+
+    test('after a tap that gives 1, 2 and 4 reasons, the code and the banner are both on screen', async ({
+      page,
+    }) => {
+      await showCurrent(page);
+      await button(page, 'Swap colors').tap();
+      await expect(warningItems(page)).toHaveCount(1);
+      await expectOnScreen(page, '1 reason');
+
+      await button(page, 'Reset colors').tap();
+      await pick(page, 'Pupil color', '#7a1f2b');
+      await button(page, 'Swap colors').tap();
+      await expect(warningItems(page)).toHaveText([TEXT.inversion, TEXT.pupilLighter]);
+      await expectOnScreen(page, '2 reasons');
+
+      await button(page, 'Reset colors').tap();
+      await pick(page, 'Background color', '#777777');
+      await pick(page, 'Module color', '#999999');
+      const espresso = colorGroup(page, 'Pupil color').getByRole('radio', {
+        name: 'Espresso #2a1e16',
+        exact: true,
+      });
+      await espresso.scrollIntoViewIfNeeded();
+      await espresso.tap();
+      await expect(warningItems(page)).toHaveCount(4);
+      await expectOnScreen(page, '4 reasons');
+    });
+
+    test('with 4 reasons, a swatch focused from the keyboard is not under the banner', async ({
+      page,
+    }) => {
+      await showCurrent(page);
+      await fourReasons(page);
+      // Tab from the hex field before the background group's swatches onto its checked radio.
+      const radios = colorGroup(page, 'Background color').getByRole('radio');
+      await hexField(page, 'Module color').focus();
+      for (let i = 0; i < 40; i++) {
+        await page.keyboard.press('Tab');
+        if (await radios.evaluateAll((els) => els.some((el) => el === document.activeElement)))
+          break;
+      }
+      const cell = page.locator(':focus').locator('xpath=..');
+      const hit = await cell.evaluate((element) => {
+        const r = element.getBoundingClientRect();
+        const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return { covered: !element.contains(at), top: r.top, bottom: r.bottom };
+      });
+      expect(hit.covered, `focused swatch at ${hit.top}–${hit.bottom}`).toBe(false);
+      expect(hit.bottom).toBeLessThanOrEqual(viewport.height + 1);
+    });
+
+    test('with focus in a hex field the banner is visually hidden but still in the accessibility tree', async ({
+      page,
+    }) => {
+      await showCurrent(page);
+      await fourReasons(page);
+      await hexField(page, 'Background color').focus();
+
+      await expect(page.getByRole('region', { name: TITLE })).toHaveCount(1);
+      const covered = await warningRegion(page).evaluate((banner) => {
+        const r = banner.getBoundingClientRect();
+        const at = document.elementFromPoint(r.x + r.width / 2, r.y + Math.min(r.height / 2, 20));
+        return banner.contains(at);
+      });
+      expect(covered, 'the banner still paints over the page').toBe(false);
+      await expect(hexField(page, 'Background color')).toBeInViewport();
+    });
+  });
+}
