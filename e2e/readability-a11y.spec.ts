@@ -262,7 +262,8 @@ for (const viewport of [
         };
       });
       // Collapsed, the list is visually hidden at 1×1 px while each reason keeps its own height
-      // (review R6-1): only the list tells a full banner from a collapsed one.
+      // (review R6-1): unlike a reason's own height, the list's size tells a full banner from a
+      // collapsed one. The `inside` check below catches the collapse too; keep both.
       expect(full.collapsed, `${label}: banner collapsed at the tap`).toBe(false);
       expect(full.list.height, `${label}: reasons list height at the tap`).toBeGreaterThan(1);
       expect(full.list, `${label}: reasons list visually hidden at the tap`).not.toEqual({
