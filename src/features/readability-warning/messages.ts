@@ -46,3 +46,28 @@ export function reasonText(reason: ReadabilityReason): string {
       return TEXT['mixed-polarity'][reason.pupilSide];
   }
 }
+
+/** Said once when the settled reasons become empty after an announced non-empty set. */
+export const NO_RISKS_ANNOUNCEMENT = 'No readability risks now.';
+
+/** The whole current warning as one polite announcement: the title, then every reason in order. */
+export function announcement(reasons: readonly ReadabilityReason[]): string {
+  return `${WARNING_TITLE}. ${reasons.map(reasonText).join(' ')}`;
+}
+
+/** The identity of a set of reasons for announcing: kinds and sides, in order. */
+export function reasonsKey(reasons: readonly ReadabilityReason[]): string {
+  return reasons
+    .map((reason) => {
+      switch (reason.kind) {
+        case 'module-contrast':
+        case 'pupil-contrast':
+          return `${reason.kind}/${reason.side}`;
+        case 'inversion':
+          return reason.kind;
+        case 'mixed-polarity':
+          return `${reason.kind}/${reason.pupilSide}`;
+      }
+    })
+    .join(',');
+}

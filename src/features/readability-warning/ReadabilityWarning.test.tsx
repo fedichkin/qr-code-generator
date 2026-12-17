@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { ReadabilityReason } from '@/core/readability';
 import { ReadabilityWarning } from './index';
@@ -40,19 +40,19 @@ const banner = () => screen.queryByRole('region', { name: TITLE });
 
 describe('ReadabilityWarning — visible banner', () => {
   it('renders no banner without reasons', () => {
-    render(<ReadabilityWarning reasons={[]} />);
+    render(<ReadabilityWarning reasons={[]} settledReasons={[]} />);
     expect(banner()).toBeNull();
   });
 
   it('is a region named by its h2', () => {
-    render(<ReadabilityWarning reasons={[{ kind: 'inversion' }]} />);
+    render(<ReadabilityWarning reasons={[{ kind: 'inversion' }]} settledReasons={[]} />);
     const region = banner();
     expect(region).not.toBeNull();
     expect(within(region!).getByRole('heading', { level: 2, name: TITLE })).toBeInTheDocument();
   });
 
   it.each(TEXTS)('%o → its exact text', (reason, text) => {
-    render(<ReadabilityWarning reasons={[reason]} />);
+    render(<ReadabilityWarning reasons={[reason]} settledReasons={[]} />);
     const items = within(banner()!).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual([text]);
   });
@@ -64,7 +64,7 @@ describe('ReadabilityWarning — visible banner', () => {
       { kind: 'pupil-contrast', side: 'darker' },
       { kind: 'mixed-polarity', pupilSide: 'darker' },
     ];
-    render(<ReadabilityWarning reasons={reasons} />);
+    render(<ReadabilityWarning reasons={reasons} settledReasons={[]} />);
     const list = within(banner()!).getByRole('list');
     expect(
       within(list)
@@ -82,6 +82,7 @@ describe('ReadabilityWarning — visible banner', () => {
     render(
       <ReadabilityWarning
         reasons={[{ kind: 'module-contrast', side: 'darker' }, { kind: 'inversion' }]}
+        settledReasons={[]}
       />,
     );
     const region = banner()!;
@@ -96,7 +97,108 @@ describe('ReadabilityWarning — visible banner', () => {
   });
 
   it('shows only the closed set of texts — no numbers or hex codes', () => {
-    render(<ReadabilityWarning reasons={TEXTS.map(([reason]) => reason)} />);
+    render(<ReadabilityWarning reasons={TEXTS.map(([reason]) => reason)} settledReasons={[]} />);
     expect(banner()!.textContent).not.toMatch(/#[0-9a-f]{3,6}|\d/i);
+  });
+});
+
+describe('ReadabilityWarning — announcements (screens.md «Оголошення», AC-09, AC-12)', () => {
+  const INVERSION: ReadabilityReason = { kind: 'inversion' };
+  const PUPIL_LIGHTER: ReadabilityReason = { kind: 'pupil-contrast', side: 'lighter' };
+  const MODULE_DARKER: ReadabilityReason = { kind: 'module-contrast', side: 'darker' };
+  const MODULE_LIGHTER: ReadabilityReason = { kind: 'module-contrast', side: 'lighter' };
+  const text = (reason: ReadabilityReason) =>
+    TEXTS.find(([r]) => JSON.stringify(r) === JSON.stringify(reason))![1];
+  const full = (...reasons: ReadabilityReason[]) => `${TITLE}. ${reasons.map(text).join(' ')}`;
+
+  /** Renders and records every text written into the hidden live region. */
+  function setup(
+    reasons: readonly ReadabilityReason[],
+    settledReasons: readonly ReadabilityReason[],
+  ) {
+    const view = render(<ReadabilityWarning reasons={reasons} settledReasons={settledReasons} />);
+    const live = view.container.querySelector<HTMLElement>('[aria-live]');
+    if (!live) throw new Error('no live region');
+    const writes: string[] = [];
+    if (live.textContent) writes.push(live.textContent);
+    const observer = new MutationObserver(() => writes.push(live.textContent ?? ''));
+    observer.observe(live, { childList: true, characterData: true, subtree: true });
+    const update = async (
+      next: readonly ReadabilityReason[],
+      nextSettled: readonly ReadabilityReason[],
+    ) => {
+      view.rerender(<ReadabilityWarning reasons={next} settledReasons={nextSettled} />);
+      await act(async () => {}); // flush MutationObserver records
+    };
+    return { live, writes, update };
+  }
+
+  it('has an empty polite, atomic live region from the first render, outside the banner', () => {
+    const { live } = setup([], []);
+    expect(live).toHaveAttribute('aria-live', 'polite');
+    expect(live).toHaveAttribute('aria-atomic', 'true');
+    expect(live).toBeEmptyDOMElement();
+    expect(screen.queryByRole('region', { name: TITLE })).toBeNull();
+  });
+
+  it('follows the announcement table, rows 1–10', async () => {
+    // 1. Page opens, black on white.
+    const { writes, update, live } = setup([], []);
+    expect(writes).toEqual([]);
+
+    // 2. Dragging the modules light → dark → light (interim): the banner follows, nothing is said.
+    await update([MODULE_DARKER], []);
+    expect(screen.getByRole('region', { name: TITLE })).toBeInTheDocument();
+    await update([], []);
+    await update([MODULE_DARKER], []);
+    expect(writes).toEqual([]);
+
+    // 3. `change` at the end of the drag on a dark color: no reasons, the set equals the last one.
+    await update([], []);
+    expect(writes).toEqual([]);
+
+    // 4. Swap colors.
+    await update([INVERSION], [INVERSION]);
+    expect(writes).toEqual([full(INVERSION)]);
+
+    // 5. Content change → demo → stale → current: same props, a new array each time.
+    await update([INVERSION], [{ kind: 'inversion' }]);
+    await update([{ kind: 'inversion' }], [{ kind: 'inversion' }]);
+    // 6. A background swatch with the same set.
+    await update([INVERSION], [INVERSION]);
+    expect(writes).toHaveLength(1);
+
+    // 7. Own pupil #7a1f2b.
+    await update([INVERSION, PUPIL_LIGHTER], [INVERSION, PUPIL_LIGHTER]);
+    expect(writes).toEqual([full(INVERSION), full(INVERSION, PUPIL_LIGHTER)]);
+
+    // 8. Restored from bfcache (reset keeps the settled style).
+    await update([INVERSION, PUPIL_LIGHTER], [INVERSION, PUPIL_LIGHTER]);
+    expect(writes).toHaveLength(2);
+
+    // 9. Reset colors.
+    await update([], []);
+    expect(writes.at(-1)).toBe('No readability risks now.');
+    expect(writes).toHaveLength(3);
+
+    // 10. Dragging the background across the threshold several times, then `change`.
+    await update([MODULE_DARKER], []);
+    await update([], []);
+    await update([MODULE_DARKER], []);
+    expect(writes).toHaveLength(3);
+    await update([MODULE_DARKER], [MODULE_DARKER]);
+    expect(writes.slice(3)).toEqual([full(MODULE_DARKER)]);
+    expect(live).toHaveTextContent(full(MODULE_DARKER));
+  });
+
+  it('announces a change of side for the same kind', async () => {
+    const { writes, update } = setup([MODULE_DARKER], [MODULE_DARKER]);
+    await update([MODULE_LIGHTER], [MODULE_LIGHTER]);
+    expect(writes).toEqual([full(MODULE_DARKER), full(MODULE_LIGHTER)]);
+  });
+
+  it('announces non-empty settled reasons on the first render (the last announced set starts empty)', () => {
+    const { writes } = setup([INVERSION], [INVERSION]);
+    expect(writes).toEqual([full(INVERSION)]);
   });
 });

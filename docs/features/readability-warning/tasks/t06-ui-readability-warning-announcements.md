@@ -9,8 +9,8 @@ files_hint: ["src/features/readability-warning/ReadabilityWarning.tsx", "src/fea
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — `ReadabilityWarning`: оголошення лише для завершеного стилю

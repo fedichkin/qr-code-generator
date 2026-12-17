@@ -120,7 +120,7 @@
         "src/features/readability-warning/messages.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t06-ui-readability-warning-announcements.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

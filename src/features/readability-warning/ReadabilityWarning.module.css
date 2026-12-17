@@ -25,3 +25,14 @@
   line-height: var(--line-height-base);
   list-style: none;
 }
+
+/* Visually hidden, still read: the same rule as `.live` in download-qr (features never import). */
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
