@@ -192,7 +192,7 @@
         "e2e/support/readability.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t09-tests-e2e-readability-flows.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

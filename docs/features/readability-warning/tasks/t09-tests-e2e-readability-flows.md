@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-flows.spec.ts", "e2e/support/readability.ts"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — e2e: потоки попередження в справжньому браузері
