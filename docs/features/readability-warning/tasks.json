@@ -510,7 +510,8 @@
       "files_hint": [
         "e2e/readability-latency.spec.ts"
       ],
-      "file": "docs/features/readability-warning/tasks/t26-tests-e2e-latency-exact-colour-pair.md"
+      "file": "docs/features/readability-warning/tasks/t26-tests-e2e-latency-exact-colour-pair.md",
+      "status": "done"
     },
     {
       "id": "T27",

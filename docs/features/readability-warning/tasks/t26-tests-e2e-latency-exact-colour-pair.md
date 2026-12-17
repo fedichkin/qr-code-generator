@@ -9,6 +9,8 @@ files_hint: ["e2e/readability-latency.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
+status: "done"
+step: "COMMIT"
 ---
 
 # T26 — e2e latency: кожен крок циклу чекає точну пару «фон + модулі», щоб «одне оновлення» перевірялось для всіх 20 застосувань (рев'ю R2-3)

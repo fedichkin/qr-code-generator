@@ -44,28 +44,50 @@ async function openThrottled(page: Page) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 }
 
-/** What an application changes, and what preview fill and number of reasons it must produce. */
+/**
+ * What an application changes, and the exact background + module colours of the preview and the
+ * number of reasons it must produce. Each pair differs from the one before it in the cycle, so the
+ * preview cannot look «done» before the application (review R2-3).
+ */
+type Shown = { bg: string; module: string; reasons: number };
 type Step =
-  | { kind: 'button'; name: 'Swap colors' | 'Reset colors'; fill: string; reasons: number }
-  | { kind: 'swatch'; group: string; name: string; fill: string; reasons: number }
-  | { kind: 'hex'; group: 'Module color'; value: string; fill: string; reasons: number };
+  | ({ kind: 'button'; name: 'Swap colors' | 'Reset colors' } & Shown)
+  | ({ kind: 'swatch'; group: string; name: string; value: string } & Shown)
+  | ({ kind: 'hex'; group: 'Module color'; value: string } & Shown);
 
 /** Turns the warning on, changes it and turns it off, four times over: 20 applications. */
 const CYCLE: Step[] = [
-  { kind: 'button', name: 'Swap colors', fill: '#ffffff', reasons: 1 }, // inversion on
-  { kind: 'button', name: 'Swap colors', fill: '#000000', reasons: 0 }, // off
-  { kind: 'hex', group: 'Module color', value: '#fbe1e1', fill: '#fbe1e1', reasons: 1 }, // low contrast on
-  { kind: 'swatch', group: 'Background color', name: 'Sage #e3eedb', fill: '#e3eedb', reasons: 1 }, // changed
-  { kind: 'button', name: 'Reset colors', fill: '#000000', reasons: 0 }, // off
+  { kind: 'button', name: 'Swap colors', bg: '#000000', module: '#ffffff', reasons: 1 }, // inversion on
+  { kind: 'button', name: 'Swap colors', bg: '#ffffff', module: '#000000', reasons: 0 }, // off
+  {
+    kind: 'hex',
+    group: 'Module color',
+    value: '#fbe1e1',
+    bg: '#ffffff',
+    module: '#fbe1e1',
+    reasons: 1,
+  }, // low contrast on
+  {
+    kind: 'swatch',
+    group: 'Background color',
+    name: 'Sage #e3eedb',
+    value: '#e3eedb',
+    bg: '#e3eedb',
+    module: '#fbe1e1',
+    reasons: 1,
+  }, // changed
+  { kind: 'button', name: 'Reset colors', bg: '#ffffff', module: '#000000', reasons: 0 }, // off
 ];
 
 /**
  * Applies `cycle` round-robin, APPLICATIONS times, and checks p95 ≤ 100 ms from each application to
- * the first frame with the new preview and the expected banner, all in one update.
+ * the first frame with the new preview (its exact background + module pair, not yet shown before
+ * the application) and the expected banner, all in one update.
  */
 async function measureCycle(page: Page, cycle: readonly Step[], label: string) {
   const delays: number[] = [];
   const split: string[] = [];
+  const early: string[] = [];
 
   for (let i = 0; i < APPLICATIONS; i++) {
     const step = cycle[i % cycle.length]!;
@@ -81,7 +103,13 @@ async function measureCycle(page: Page, cycle: readonly Step[], label: string) {
         const reasons = () => banner()?.querySelectorAll('li').length ?? 0;
         const fills = () =>
           [...svgHost.querySelectorAll('svg > [fill]')].map((el) => el.getAttribute('fill'));
-        const previewDone = () => fills().includes(step.fill);
+        // The background rect, then the dot path: the exact pair, not one colour that may already
+        // be on screen as the old background or modules.
+        const previewDone = () => {
+          const [bg, module] = fills();
+          return bg === step.bg && module === step.module;
+        };
+        const shownBefore = previewDone();
         const done = () => previewDone() && reasons() === step.reasons;
         let splitUpdate = false;
         const observer = new MutationObserver(() => {
@@ -99,7 +127,7 @@ async function measureCycle(page: Page, cycle: readonly Step[], label: string) {
             f.querySelector('legend')?.textContent?.includes(step.group),
           )!;
           group
-            .querySelector<HTMLInputElement>(`input[type="radio"][value="${step.fill}"]`)!
+            .querySelector<HTMLInputElement>(`input[type="radio"][value="${step.value}"]`)!
             .click();
         } else {
           const field = document.activeElement as HTMLInputElement;
@@ -112,18 +140,22 @@ async function measureCycle(page: Page, cycle: readonly Step[], label: string) {
           requestAnimationFrame(check);
         });
         observer.disconnect();
-        return { delay: shownAt - start, splitUpdate };
+        return { delay: shownAt - start, splitUpdate, shownBefore };
       },
       { step, title: TITLE },
     );
     delays.push(result.delay);
     if (result.splitUpdate) split.push(`application ${i + 1}`);
+    if (result.shownBefore) early.push(`application ${i + 1}`);
   }
 
   console.log(
     `readability warning latency (${label}) p95: ${p95(delays).toFixed(1)} ms over ${delays.length} applications`,
   );
   expect(delays).toHaveLength(APPLICATIONS);
+  expect(early, 'the preview already showed the expected colours before the application').toEqual(
+    [],
+  );
   expect(split, 'the preview showed new colours before the warning caught up').toEqual([]);
   expect(p95(delays)).toBeLessThanOrEqual(BUDGET_MS);
 }
@@ -141,11 +173,27 @@ test('p95 ≤ 100 ms from applying a colour to the updated warning, in the same 
  * ResizeObserver into --warning-height on each appearance and change.
  */
 const PHONE_CYCLE: Step[] = [
-  { kind: 'button', name: 'Swap colors', fill: '#ffffff', reasons: 1 }, // inversion on
-  { kind: 'swatch', group: 'Background color', name: 'Sage #e3eedb', fill: '#e3eedb', reasons: 2 }, // + low contrast
-  { kind: 'button', name: 'Reset colors', fill: '#ffffff', reasons: 0 }, // off
-  { kind: 'swatch', group: 'Background color', name: 'Sage #e3eedb', fill: '#e3eedb', reasons: 0 }, // still off
-  { kind: 'button', name: 'Reset colors', fill: '#ffffff', reasons: 0 }, // back to white
+  { kind: 'button', name: 'Swap colors', bg: '#000000', module: '#ffffff', reasons: 1 }, // inversion on
+  {
+    kind: 'swatch',
+    group: 'Background color',
+    name: 'Sage #e3eedb',
+    value: '#e3eedb',
+    bg: '#e3eedb',
+    module: '#ffffff',
+    reasons: 2,
+  }, // + low contrast
+  { kind: 'button', name: 'Reset colors', bg: '#ffffff', module: '#000000', reasons: 0 }, // off
+  {
+    kind: 'swatch',
+    group: 'Background color',
+    name: 'Sage #e3eedb',
+    value: '#e3eedb',
+    bg: '#e3eedb',
+    module: '#000000',
+    reasons: 0,
+  }, // still off
+  { kind: 'button', name: 'Reset colors', bg: '#ffffff', module: '#000000', reasons: 0 }, // back to white
 ];
 
 test.describe('phone 360×640', () => {
