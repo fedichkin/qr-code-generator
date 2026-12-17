@@ -99,6 +99,48 @@ async function expectFocusedSwatchClear(page: Page, viewportHeight: number) {
   await expect(warningItems(page)).toHaveCount(4);
 }
 
+/**
+ * Scrolled to the end of the page, both download buttons can be tapped: a hit-test at each centre
+ * lands on the button, not the banner (review R4-3). The banner then shows only its title and all
+ * four reasons stay in the accessibility tree. Then Tab onto «Download SVG» from the control before
+ * it leaves the focused button clear of the banner too.
+ */
+async function expectDownloadsClear(page: Page) {
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  for (const name of ['Download SVG', 'Download PNG']) {
+    await expect
+      .poll(
+        () =>
+          button(page, name).evaluate((b) => {
+            const r = b.getBoundingClientRect();
+            return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+          }),
+        { message: `${name} under the banner at the end of the page`, timeout: 2000 },
+      )
+      .toBe(true);
+  }
+  await expect(warningRegion(page).getByRole('heading', { name: TITLE })).toBeVisible();
+  await expect(warningItems(page)).toHaveCount(4);
+
+  const svg = button(page, 'Download SVG');
+  await page.evaluate(() => scrollTo(0, 0));
+  await svg.evaluate((b) => {
+    const controls = [...document.querySelectorAll<HTMLElement>('input, button, [tabindex]')];
+    controls[controls.indexOf(b as HTMLElement) - 1]!.focus({ preventScroll: true });
+  });
+  await page.keyboard.press('Tab');
+  await expect(svg).toBeFocused();
+  const hit = await svg.evaluate((b) => {
+    const r = b.getBoundingClientRect();
+    return {
+      clear: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
+      top: r.top,
+      bottom: r.bottom,
+    };
+  });
+  expect(hit.clear, `focused Download SVG at ${hit.top}–${hit.bottom}`).toBe(true);
+}
+
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 360, height: 640 },
@@ -271,6 +313,14 @@ for (const viewport of [
       expect(covered, 'the banner still paints over the page').toBe(false);
       await expect(hexField(page, 'Background color')).toBeInViewport();
     });
+
+    test('with 4 reasons, the download buttons are tappable at the end of the page and clear of the banner on Tab (AC-09)', async ({
+      page,
+    }) => {
+      await showCurrent(page);
+      await fourReasons(page);
+      await expectDownloadsClear(page);
+    });
   });
 }
 
@@ -293,6 +343,15 @@ for (const viewport of [
       await page.addStyleTag({ content: TEXT_SPACING });
       await fourReasons(page);
       await expectFocusedSwatchClear(page, viewport.height);
+    });
+
+    test('with 4 reasons, the download buttons are tappable at the end of the page and clear of the banner on Tab', async ({
+      page,
+    }) => {
+      await showCurrent(page);
+      await page.addStyleTag({ content: TEXT_SPACING });
+      await fourReasons(page);
+      await expectDownloadsClear(page);
     });
   });
 }

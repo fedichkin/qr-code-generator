@@ -9,7 +9,11 @@ import { DotShapeSettings } from '@/features/dot-shape';
 import { DownloadActions } from '@/features/download-qr';
 import { EyeShapeSettings } from '@/features/eye-shape';
 import { QrPreview } from '@/features/qr-preview';
-import { COLLAPSES_WARNING, ReadabilityWarning } from '@/features/readability-warning';
+import {
+  COLLAPSES_WARNING,
+  ReadabilityWarning,
+  useCollapseWarningWhileVisible,
+} from '@/features/readability-warning';
 import styles from './App.module.css';
 
 /** The demo code encodes this page's own address; encoded once per load (sad.md §8). */
@@ -68,6 +72,9 @@ export function App() {
       root.removeProperty('--actions-height');
     };
   }, []);
+  // On a phone the warning collapses to its title while the download actions are on screen, so it
+  // never covers them (readability-warning ADR-0002, review R4-3).
+  useCollapseWarningWhileVisible(actionsRef);
 
   return (
     <main className={styles.app}>
@@ -106,7 +113,7 @@ export function App() {
             onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
           />
         </div>
-        <div ref={actionsRef} className={styles.actions}>
+        <div ref={actionsRef} className={styles.actions} {...COLLAPSES_WARNING}>
           <DownloadActions preview={preview} style={style} />
         </div>
       </div>

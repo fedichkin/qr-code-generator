@@ -1,2 +1,2 @@
-export { COLLAPSES_WARNING } from './collapse';
+export { COLLAPSES_WARNING, useCollapseWarningWhileVisible } from './collapse';
 export { ReadabilityWarning, type ReadabilityWarningProps } from './ReadabilityWarning';
