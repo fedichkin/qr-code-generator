@@ -247,7 +247,7 @@
         "e2e/support/readability.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t12-tests-e2e-readability-privacy-bfcache-csp.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",

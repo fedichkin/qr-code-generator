@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-privacy.spec.ts", "e2e/support/readability.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T12 — e2e: приватність, кеш «назад/вперед» і CSP
