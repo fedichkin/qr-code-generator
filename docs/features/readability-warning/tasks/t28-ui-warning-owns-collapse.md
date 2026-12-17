@@ -9,8 +9,8 @@ files_hint: ["src/features/readability-warning/ReadabilityWarning.tsx", "src/fea
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T28 — Згорнуту висоту банера вимірює фіча, правила згортання — у `ReadabilityWarning` (рев'ю R4-6)

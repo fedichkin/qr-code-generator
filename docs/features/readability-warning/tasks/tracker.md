@@ -35,7 +35,7 @@
 | T25 | e2e F6: Tab до поля hex-коду (рев'ю R2-2) | tests | Fedichkin Denis | XS | T19, T24 | done | COMMIT |
 | T26 | e2e latency: точна пара «фон + модулі» (рев'ю R2-3) | tests | Fedichkin Denis | S | T13, T22 | done | COMMIT |
 | T27 | Документи: scroll-padding у фокусі й `--actions-height` (рев'ю R2-4) | docs | Fedichkin Denis | XS | T19, T20 | done | COMMIT |
-| T28 | Фіча вимірює згорнуту висоту банера (рев'ю R4-6) | ui | Fedichkin Denis | S | T19 | todo |  |
+| T28 | Фіча вимірює згорнуту висоту банера (рев'ю R4-6) | ui | Fedichkin Denis | S | T19 | done | COMMIT |
 | T29 | Телефон: дії завантаження не під банером (рев'ю R4-3) | ui | Fedichkin Denis | S | T28 | todo |  |
 | T30 | e2e: згортання, дотик, Tab до зразка (рев'ю R4-1, R4-2) | tests | Fedichkin Denis | XS | T28, T29 | todo |  |
 | T31 | Документи: згорнутий банер і запас прокрутки (рев'ю R4-4, R4-5) | docs | Fedichkin Denis | XS | T28, T29 | todo |  |

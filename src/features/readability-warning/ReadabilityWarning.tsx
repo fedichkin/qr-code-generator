@@ -40,9 +40,10 @@ export function ReadabilityWarning({ reasons, settledReasons }: ReadabilityWarni
   }, [settledKey, settledText]);
 
   // The banner's height keeps keyboard focus clear of it on a phone (scroll-padding-top in App).
-  // The title's height alone does the same while the banner is collapsed to its title, which
-  // happens in the very step that focus moves, before any resize is observed (App.module.css).
-  // Written through the CSSOM, never as a style attribute, so the CSP stays strict.
+  // So does its collapsed height while keyboard focus collapses it to its title: the title's
+  // measured height plus the banner's own padding and border, known here and nowhere else. Focus
+  // scrolls in the very step the banner collapses, before any resize is observed, so this is kept
+  // ready in advance. Written through the CSSOM, never as a style attribute, so the CSP stays strict.
   useEffect(() => {
     const root = document.documentElement.style;
     const setHeight = (name: string, px: number) => root.setProperty(name, `${px}px`);
@@ -50,27 +51,31 @@ export function ReadabilityWarning({ reasons, settledReasons }: ReadabilityWarni
     const title = titleRef.current;
     if (!hasBanner || !banner || !title || typeof ResizeObserver === 'undefined') {
       setHeight('--warning-height', 0);
-      setHeight('--warning-title-height', 0);
+      setHeight('--warning-collapsed-height', 0);
       return;
     }
-    const observe = (element: HTMLElement, name: string) => {
+    const observe = (element: HTMLElement, write: (blockSize: number) => void) => {
       const observer = new ResizeObserver(([entry]) => {
-        setHeight(
-          name,
-          entry?.borderBoxSize?.[0]?.blockSize ?? element.getBoundingClientRect().height,
-        );
+        write(entry?.borderBoxSize?.[0]?.blockSize ?? element.getBoundingClientRect().height);
       });
       observer.observe(element);
       return observer;
     };
+    const frame = (box: CSSStyleDeclaration) =>
+      [box.paddingTop, box.paddingBottom, box.borderTopWidth, box.borderBottomWidth].reduce(
+        (sum, value) => sum + (Number.parseFloat(value) || 0),
+        0,
+      );
     const observers = [
-      observe(banner, '--warning-height'),
-      observe(title, '--warning-title-height'),
+      observe(banner, (px) => setHeight('--warning-height', px)),
+      observe(title, (px) =>
+        setHeight('--warning-collapsed-height', px + frame(getComputedStyle(banner))),
+      ),
     ];
     return () => {
       for (const observer of observers) observer.disconnect();
       setHeight('--warning-height', 0);
-      setHeight('--warning-title-height', 0);
+      setHeight('--warning-collapsed-height', 0);
     };
   }, [hasBanner]);
 

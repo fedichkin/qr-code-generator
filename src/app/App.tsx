@@ -9,7 +9,7 @@ import { DotShapeSettings } from '@/features/dot-shape';
 import { DownloadActions } from '@/features/download-qr';
 import { EyeShapeSettings } from '@/features/eye-shape';
 import { QrPreview } from '@/features/qr-preview';
-import { ReadabilityWarning } from '@/features/readability-warning';
+import { COLLAPSES_WARNING, ReadabilityWarning } from '@/features/readability-warning';
 import styles from './App.module.css';
 
 /** The demo code encodes this page's own address; encoded once per load (sad.md §8). */
@@ -90,7 +90,7 @@ export function App() {
         <div className={styles.warning}>
           <ReadabilityWarning reasons={reasons} settledReasons={settledReasons} />
         </div>
-        <div className={styles.settings}>
+        <div className={styles.settings} {...COLLAPSES_WARNING}>
           <ColorSettings
             style={style}
             onStyleChange={(next, options) =>

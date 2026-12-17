@@ -54,32 +54,18 @@
 }
 
 /*
- * Keyboard focus in the settings on a phone: four reasons can leave too little room under the
- * banner for the focused control (WCAG 2.2 SC 2.4.11; fix 2026-12-17-phone-focus-under-banner), so
- * the banner shows only its title and the reasons are visually hidden, still read. The padding is
- * reckoned from the title's measured height plus the banner's padding and 1px border
- * (ReadabilityWarning.module.css): focus scrolls in the same step, before a resize is observed.
- * Before the hex-field rules below, which share its specificity and win while a hex field is focused.
+ * Keyboard focus in a region that collapses the warning (readability-warning COLLAPSES_WARNING) on a
+ * phone: four reasons can leave too little room under the full banner for the focused control
+ * (WCAG 2.2 SC 2.4.11; fix 2026-12-17-phone-focus-under-banner), so the banner shows only its title
+ * and focus keeps clear of its --warning-collapsed-height, measured by the feature ahead of time:
+ * focus scrolls in the same step as the collapse. Before the hex-field rule below, which shares its
+ * specificity and wins while a hex field is focused.
  */
 @media (width < 48rem) {
-  :global(html):has(.settings :focus-visible):has(.warning section) {
+  :global(html):has([data-collapses-warning] :focus-visible):has(.warning section) {
     scroll-padding-top: calc(
-      var(--preview-size-sm) + 3 * var(--space-2) + 2 * var(--space-3) + 2px +
-        var(--warning-title-height, 0px)
+      var(--preview-size-sm) + 3 * var(--space-2) + var(--warning-collapsed-height, 0px)
     );
-  }
-
-  .editor:has(.settings :focus-visible) .warning :global(h2) {
-    margin-bottom: 0;
-  }
-
-  .editor:has(.settings :focus-visible) .warning :global(ul) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 

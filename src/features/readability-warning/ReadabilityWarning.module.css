@@ -20,6 +20,28 @@
   }
 }
 
+/*
+ * Keyboard focus in a region marked COLLAPSES_WARNING on a phone: the banner shows only its title
+ * and the reasons are visually hidden, still read, so the focused control fits under it (AC-09,
+ * WCAG 2.2 SC 2.4.11). A tap gives no :focus-visible, so it never collapses (AC-11). Its height
+ * then is --warning-collapsed-height, which App keeps focus clear of.
+ */
+@media (width < 48rem) {
+  :global(html):has([data-collapses-warning] :focus-visible) .title {
+    margin-bottom: 0;
+  }
+
+  :global(html):has([data-collapses-warning] :focus-visible) .reasons {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .title {
   margin: 0 0 var(--space-2);
   font-size: var(--font-size-sm);

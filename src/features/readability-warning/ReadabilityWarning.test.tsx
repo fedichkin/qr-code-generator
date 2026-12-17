@@ -281,3 +281,97 @@ describe('ReadabilityWarning — --warning-height (screens.md SCR-01, focus · k
     expect(view.container.querySelector('[style]')).toBeNull();
   });
 });
+
+describe('ReadabilityWarning — --warning-collapsed-height (screens.md SCR-01, focus · keyboard, phone)', () => {
+  type Callback = (entries: { borderBoxSize: { blockSize: number }[] }[]) => void;
+  const observers: { callback: Callback; targets: Set<Element>; disconnected: boolean }[] = [];
+
+  class FakeResizeObserver {
+    private readonly record: (typeof observers)[number];
+    constructor(callback: Callback) {
+      this.record = { callback, targets: new Set(), disconnected: false };
+      observers.push(this.record);
+    }
+    observe(target: Element) {
+      this.record.targets.add(target);
+    }
+    unobserve(target: Element) {
+      this.record.targets.delete(target);
+    }
+    disconnect() {
+      this.record.disconnected = true;
+      this.record.targets.clear();
+    }
+  }
+
+  const collapsed = () =>
+    document.documentElement.style.getPropertyValue('--warning-collapsed-height');
+  /** Resizes only the observer watching `target`: the banner and its title change apart. */
+  const resize = (target: Element, blockSize: number) => {
+    for (const o of observers) {
+      if (!o.disconnected && o.targets.has(target)) {
+        act(() => o.callback([{ borderBoxSize: [{ blockSize }] }]));
+      }
+    }
+  };
+  const realGetComputedStyle = window.getComputedStyle.bind(window);
+
+  beforeEach(() => {
+    observers.length = 0;
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    // jsdom applies no CSS-module rules: the banner's box is given here, as the browser computes it.
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = realGetComputedStyle(element, pseudo);
+      if (element.tagName !== 'SECTION') return style;
+      const box: Record<string, string> = {
+        paddingTop: '12px',
+        paddingBottom: '12px',
+        borderTopWidth: '1px',
+        borderBottomWidth: '1px',
+      };
+      return new Proxy(style, {
+        get: (target, key: string) => box[key] ?? Reflect.get(target, key),
+      });
+    });
+    document.documentElement.style.removeProperty('--warning-collapsed-height');
+    document.documentElement.style.removeProperty('--warning-title-height');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('is 0px without a banner', () => {
+    render(<ReadabilityWarning reasons={[]} settledReasons={[]} />);
+    expect(collapsed()).toBe('0px');
+  });
+
+  it("is the title's height plus the banner's padding and border, whatever the full banner's height", () => {
+    const view = render(
+      <ReadabilityWarning reasons={[{ kind: 'inversion' }]} settledReasons={[]} />,
+    );
+    const banner = view.container.querySelector('section')!;
+    const title = within(banner).getByRole('heading');
+    resize(banner, 331);
+    resize(title, 24);
+    expect(collapsed()).toBe('50px');
+    resize(title, 48);
+    expect(collapsed()).toBe('74px');
+    expect(document.documentElement.style.getPropertyValue('--warning-title-height')).toBe('');
+  });
+
+  it('goes back to 0px when the banner goes, and on unmount', () => {
+    const view = render(
+      <ReadabilityWarning reasons={[{ kind: 'inversion' }]} settledReasons={[]} />,
+    );
+    resize(within(view.container.querySelector('section')!).getByRole('heading'), 24);
+    view.rerender(<ReadabilityWarning reasons={[]} settledReasons={[]} />);
+    expect(collapsed()).toBe('0px');
+    view.rerender(<ReadabilityWarning reasons={[{ kind: 'inversion' }]} settledReasons={[]} />);
+    resize(within(view.container.querySelector('section')!).getByRole('heading'), 24);
+    view.unmount();
+    expect(collapsed()).toBe('0px');
+    expect(observers.every((o) => o.disconnected || o.targets.size === 0)).toBe(true);
+  });
+});

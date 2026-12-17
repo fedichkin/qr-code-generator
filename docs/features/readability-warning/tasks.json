@@ -554,7 +554,7 @@
         "src/app/App.module.css"
       ],
       "file": "docs/features/readability-warning/tasks/t28-ui-warning-owns-collapse.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T29",
