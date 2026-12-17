@@ -87,6 +87,11 @@ async function expectFocusedSwatchClear(page: Page, viewportHeight: number) {
     await page.keyboard.press('Tab');
     if (await radios.evaluateAll((els) => els.some((el) => el === document.activeElement))) break;
   }
+  // Tab really reached a background swatch: otherwise the checks below would measure another control.
+  expect(
+    await radios.evaluateAll((els) => els.some((el) => el === document.activeElement)),
+    'Tab reached a Background color swatch',
+  ).toBe(true);
   const cell = page.locator(':focus').locator('xpath=..');
   const hit = await cell.evaluate((element) => {
     const r = element.getBoundingClientRect();
@@ -96,6 +101,14 @@ async function expectFocusedSwatchClear(page: Page, viewportHeight: number) {
   expect(hit.covered, `focused swatch at ${hit.top}–${hit.bottom}`).toBe(false);
   expect(hit.bottom).toBeLessThanOrEqual(viewportHeight + 1);
   await expect(warningRegion(page).getByRole('heading', { name: TITLE })).toBeVisible();
+  // Collapsed to its title: the reasons are visually hidden (1×1 px), yet all four are still read.
+  const list = await warningRegion(page)
+    .getByRole('list')
+    .evaluate((ul) => {
+      const r = ul.getBoundingClientRect();
+      return { width: r.width, height: r.height };
+    });
+  expect(list, 'the reasons list is visually collapsed').toEqual({ width: 1, height: 1 });
   await expect(warningItems(page)).toHaveCount(4);
 }
 
@@ -265,6 +278,19 @@ for (const viewport of [
       await burgundy.tap();
       await expect(warningItems(page)).toHaveCount(4);
       await expectOnScreen(page, '4 reasons');
+
+      // A tap gives focus but no :focus-visible, so by itself it never collapses the banner (AC-09):
+      // with the download actions scrolled off screen, all four reasons still show in full.
+      await expect(burgundy).toBeFocused();
+      await page.evaluate(() => scrollTo(0, 0));
+      await expect(burgundy).toBeFocused();
+      const shown = await warningRegion(page).evaluate((banner) => {
+        const b = banner.getBoundingClientRect();
+        const last = banner.querySelector('li:last-child')!.getBoundingClientRect();
+        return { height: last.height, inside: last.top >= b.top && last.bottom <= b.bottom };
+      });
+      expect(shown.height, 'the last reason shows after a tap').toBeGreaterThan(1);
+      expect(shown.inside, 'the last reason is inside the banner').toBe(true);
     });
 
     test('with 4 reasons, a swatch focused from the keyboard is not under the banner', async ({

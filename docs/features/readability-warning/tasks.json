@@ -598,7 +598,7 @@
         "e2e/readability-a11y.spec.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t30-tests-e2e-collapse-and-tap.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T31",

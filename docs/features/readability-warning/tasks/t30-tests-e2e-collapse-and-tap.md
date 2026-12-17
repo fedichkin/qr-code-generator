@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-a11y.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T30 — e2e AC-09: згортання до заголовка, дотик не згортає, Tab справді дійшов до зразка (рев'ю R4-1, R4-2)
