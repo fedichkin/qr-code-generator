@@ -9,8 +9,8 @@ files_hint: ["docs/design-system.md", "docs/roadmap.md", "docs/features/readabil
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T14 — Документи: дизайн-канон і зона кроку 7 в роадмапі
