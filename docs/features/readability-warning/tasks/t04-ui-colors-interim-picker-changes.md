@@ -9,8 +9,8 @@ files_hint: ["src/features/colors/ColorSettings.tsx", "src/features/colors/Color
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — `ColorSettings`: проміжна й завершена зміна для системного вибору кольору

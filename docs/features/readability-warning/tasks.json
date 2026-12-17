@@ -76,7 +76,7 @@
         "src/features/colors/ColorSettings.test.tsx"
       ],
       "file": "docs/features/readability-warning/tasks/t04-ui-colors-interim-picker-changes.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

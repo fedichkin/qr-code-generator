@@ -287,7 +287,9 @@ describe('ColorSettings', () => {
     fireEvent.change(picker('background'), { target: { value: '#2a1e16' } });
     expect(slot('background')).toHaveTextContent(SAME);
     expect(picker('background').value).toBe('#ffffff');
-    expect(onStyleChange).not.toHaveBeenCalled();
+    // The finished pick is reported (readability-warning ADR-0003), but with the colors unchanged.
+    expect(onStyleChange).toHaveBeenCalledTimes(1);
+    expect(lastStyle()).toMatchObject({ moduleColor: '#2a1e16', backgroundColor: '#ffffff' });
   });
 
   it('clears same-colors in both fields after any successful change, without applying the refused color', async () => {
@@ -1041,5 +1043,106 @@ describe('ColorSettings — pupil color (eye-style AC-03…AC-07)', () => {
         eyePupilShape: 'circle',
       });
     }
+  });
+});
+
+describe('ColorSettings — interim and finished changes (readability-warning ADR-0003)', () => {
+  type Options = { readonly interim?: boolean } | undefined;
+  const calls: { style: StyleSettings; options: Options }[] = [];
+  afterEach(() => {
+    calls.length = 0;
+  });
+
+  function TrackingHarness({ initial }: { initial: StyleSettings }) {
+    const [style, setStyle] = useState(initial);
+    return (
+      <ColorSettings
+        style={style}
+        onStyleChange={(next, options?: Options) => {
+          calls.push({ style: next, options });
+          setStyle(next);
+        }}
+      />
+    );
+  }
+
+  function start(moduleColor = '#000000', backgroundColor = '#ffffff') {
+    const initial: StyleSettings = {
+      ...DEFAULT_STYLE,
+      moduleColor: moduleColor as HexColor,
+      backgroundColor: backgroundColor as HexColor,
+    };
+    render(<TrackingHarness initial={initial} />);
+    return { initial, user: userEvent.setup() };
+  }
+
+  const finished = (options: Options) => options?.interim !== true;
+
+  it('a picker drag (input) reports an interim change', () => {
+    start();
+    fireEvent.input(picker('module'), { target: { value: '#fbe1e1' } });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.style.moduleColor).toBe('#fbe1e1');
+    expect(calls[0]?.options).toEqual({ interim: true });
+  });
+
+  it('finishing the picker on a new color reports a finished change', () => {
+    start();
+    fireEvent.change(picker('module'), { target: { value: '#fbe1e1' } });
+
+    // jsdom's `change` also reaches React's onChange (the drag handler), unlike a real browser.
+    expect(
+      calls.some((call) => call.style.moduleColor === '#fbe1e1' && finished(call.options)),
+    ).toBe(true);
+  });
+
+  it('drag then finish on the dragged color reports a finished change with the same style object', () => {
+    start();
+    fireEvent.input(picker('module'), { target: { value: '#fbe1e1' } });
+    const dragged = calls[0]?.style;
+    fireEvent.change(picker('module'), { target: { value: '#fbe1e1' } });
+
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.style).toBe(dragged);
+    expect(finished(calls[1]?.options)).toBe(true);
+  });
+
+  it('finishing the picker on the applied color, with no drag, reports the same style object', () => {
+    const { initial } = start();
+    fireEvent.change(picker('module'), { target: { value: '#000000' } });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.style).toBe(initial);
+    expect(finished(calls[0]?.options)).toBe(true);
+  });
+
+  it('finishing the picker on a refused color reports the same style object and explains it', () => {
+    const { initial } = start('#2a1e16', '#ffffff');
+    fireEvent.input(picker('background'), { target: { value: '#2a1e16' } });
+    fireEvent.change(picker('background'), { target: { value: '#2a1e16' } });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.style).toBe(initial);
+    expect(finished(calls[0]?.options)).toBe(true);
+    expect(slot('background')).toHaveTextContent(SAME);
+  });
+
+  it('a passing refused color while dragging is still skipped silently', () => {
+    start('#2a1e16', '#ffffff');
+    fireEvent.input(picker('background'), { target: { value: '#2a1e16' } });
+
+    expect(calls).toHaveLength(0);
+  });
+
+  it('swatches, hex codes, swap and reset report finished changes without options', async () => {
+    const { user } = start();
+    await user.click(radio('module', 'Rust #9a3b12'));
+    await typeAndEnter(user, 'background', '#fcd5b5');
+    await user.click(screen.getByRole('button', { name: 'Swap colors' }));
+    await user.click(screen.getByRole('button', { name: 'Reset colors' }));
+
+    expect(calls).toHaveLength(4);
+    for (const call of calls) expect(call.options).toBeUndefined();
   });
 });

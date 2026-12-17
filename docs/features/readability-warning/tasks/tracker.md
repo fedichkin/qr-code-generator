@@ -11,7 +11,7 @@
 | T1 | Контраст WCAG, `READABILITY_THRESHOLD`, тест AC-10 | domain | Fedichkin Denis | S | — | done | COMMIT |
 | T2 | Правило `assessReadability` | domain | Fedichkin Denis | M | T1 | done | COMMIT |
 | T3 | `settledStyle` у редукторі `src/core/preview` | domain | Fedichkin Denis | S | — | done | COMMIT |
-| T4 | `ColorSettings`: `interim` і завершений `change` | ui | Fedichkin Denis | S | — | todo | — |
+| T4 | `ColorSettings`: `interim` і завершений `change` | ui | Fedichkin Denis | S | — | done | COMMIT |
 | T5 | Фіча `readability-warning`: `messages.ts` і банер | ui | Fedichkin Denis | M | T2 | todo | — |
 | T6 | `ReadabilityWarning`: прихована область оголошень | ui | Fedichkin Denis | M | T5 | todo | — |
 | T7 | `App`: проводка попередження | wiring | Fedichkin Denis | M | T2, T3, T4, T6 | todo | — |
