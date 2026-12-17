@@ -655,7 +655,7 @@
         "e2e/readability-a11y.spec.ts"
       ],
       "file": "docs/features/readability-warning/tasks/t33-tests-e2e-reasons-list-not-li.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

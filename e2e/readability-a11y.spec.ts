@@ -253,15 +253,22 @@ for (const viewport of [
       // title (AC-11; the download actions are still below the screen, review R5-1).
       const full = await warningRegion(page).evaluate((banner) => {
         const b = banner.getBoundingClientRect();
+        const list = banner.querySelector('ul')!.getBoundingClientRect();
         const last = banner.querySelector('li:last-child')!.getBoundingClientRect();
         return {
           collapsed: document.documentElement.hasAttribute('data-warning-collapsed'),
-          height: last.height,
+          list: { width: list.width, height: list.height },
           inside: last.top >= b.top && last.bottom <= b.bottom,
         };
       });
+      // Collapsed, the list is visually hidden at 1×1 px while each reason keeps its own height
+      // (review R6-1): only the list tells a full banner from a collapsed one.
       expect(full.collapsed, `${label}: banner collapsed at the tap`).toBe(false);
-      expect(full.height, `${label}: last reason height at the tap`).toBeGreaterThan(1);
+      expect(full.list.height, `${label}: reasons list height at the tap`).toBeGreaterThan(1);
+      expect(full.list, `${label}: reasons list visually hidden at the tap`).not.toEqual({
+        width: 1,
+        height: 1,
+      });
       expect(full.inside, `${label}: last reason inside the banner at the tap`).toBe(true);
     }
 
@@ -300,10 +307,18 @@ for (const viewport of [
       await expect(burgundy).toBeFocused();
       const shown = await warningRegion(page).evaluate((banner) => {
         const b = banner.getBoundingClientRect();
+        const list = banner.querySelector('ul')!.getBoundingClientRect();
         const last = banner.querySelector('li:last-child')!.getBoundingClientRect();
-        return { height: last.height, inside: last.top >= b.top && last.bottom <= b.bottom };
+        return {
+          list: { width: list.width, height: list.height },
+          inside: last.top >= b.top && last.bottom <= b.bottom,
+        };
       });
-      expect(shown.height, 'the last reason shows after a tap').toBeGreaterThan(1);
+      expect(shown.list.height, 'the reasons list shows after a tap').toBeGreaterThan(1);
+      expect(shown.list, 'the reasons list is not visually hidden').not.toEqual({
+        width: 1,
+        height: 1,
+      });
       expect(shown.inside, 'the last reason is inside the banner').toBe(true);
     });
 

@@ -9,8 +9,8 @@ files_hint: ["e2e/readability-a11y.spec.ts"]
 owner: "Fedichkin Denis"
 estimate: "XS"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T33 — e2e AC-11: повний банер доводить список причин, а не висота останньої причини (рев'ю R6-1)
