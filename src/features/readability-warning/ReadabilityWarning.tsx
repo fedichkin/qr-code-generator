@@ -24,6 +24,8 @@ export interface ReadabilityWarningProps {
 export function ReadabilityWarning({ reasons, settledReasons }: ReadabilityWarningProps) {
   const headingId = useId();
   const liveRef = useRef<HTMLDivElement>(null);
+  const bannerRef = useRef<HTMLElement>(null);
+  const hasBanner = reasons.length > 0;
   /** The last announced set; the page starts with "no warning" announced. */
   const announcedKey = useRef('');
   const settledKey = reasonsKey(settledReasons);
@@ -36,10 +38,30 @@ export function ReadabilityWarning({ reasons, settledReasons }: ReadabilityWarni
     live.textContent = settledText ?? NO_RISKS_ANNOUNCEMENT;
   }, [settledKey, settledText]);
 
+  // The banner's height keeps keyboard focus clear of it on a phone (scroll-padding-top in App).
+  // Written through the CSSOM, never as a style attribute, so the CSP stays strict.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    const setHeight = (px: number) => root.setProperty('--warning-height', `${px}px`);
+    const banner = bannerRef.current;
+    if (!hasBanner || !banner || typeof ResizeObserver === 'undefined') {
+      setHeight(0);
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      setHeight(entry?.borderBoxSize?.[0]?.blockSize ?? banner.getBoundingClientRect().height);
+    });
+    observer.observe(banner);
+    return () => {
+      observer.disconnect();
+      setHeight(0);
+    };
+  }, [hasBanner]);
+
   return (
     <>
-      {reasons.length > 0 && (
-        <section className={styles.banner} aria-labelledby={headingId}>
+      {hasBanner && (
+        <section ref={bannerRef} className={styles.banner} aria-labelledby={headingId}>
           <h2 id={headingId} className={styles.title}>
             {WARNING_TITLE}
           </h2>

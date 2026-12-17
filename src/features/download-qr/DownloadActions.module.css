@@ -2,8 +2,11 @@
 .root {
   position: relative;
   display: grid;
+  grid-template-rows: auto 1fr;
   gap: var(--space-2);
   width: 100%;
+  /* A fixed block, so the desktop readability warning below never moves (readability-warning). */
+  block-size: var(--actions-block-size);
 }
 
 .buttons {

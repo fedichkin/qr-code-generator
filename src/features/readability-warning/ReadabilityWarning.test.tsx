@@ -1,5 +1,5 @@
 import { act, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReadabilityReason } from '@/core/readability';
 import { ReadabilityWarning } from './index';
 
@@ -200,5 +200,84 @@ describe('ReadabilityWarning — announcements (screens.md «Оголошенн�
   it('announces non-empty settled reasons on the first render (the last announced set starts empty)', () => {
     const { writes } = setup([INVERSION], [INVERSION]);
     expect(writes).toEqual([full(INVERSION)]);
+  });
+});
+
+describe('ReadabilityWarning — --warning-height (screens.md SCR-01, focus · keyboard)', () => {
+  type Callback = (entries: { borderBoxSize: { blockSize: number }[] }[]) => void;
+  const observers: { callback: Callback; targets: Set<Element>; disconnected: boolean }[] = [];
+
+  class FakeResizeObserver {
+    private readonly record: (typeof observers)[number];
+    constructor(callback: Callback) {
+      this.record = { callback, targets: new Set(), disconnected: false };
+      observers.push(this.record);
+    }
+    observe(target: Element) {
+      this.record.targets.add(target);
+    }
+    unobserve(target: Element) {
+      this.record.targets.delete(target);
+    }
+    disconnect() {
+      this.record.disconnected = true;
+      this.record.targets.clear();
+    }
+  }
+
+  const height = () => document.documentElement.style.getPropertyValue('--warning-height');
+  const resize = (blockSize: number) => {
+    for (const o of observers) {
+      if (!o.disconnected && o.targets.size > 0) {
+        act(() => o.callback([{ borderBoxSize: [{ blockSize }] }]));
+      }
+    }
+  };
+
+  beforeEach(() => {
+    observers.length = 0;
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    document.documentElement.style.removeProperty('--warning-height');
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('is 0px without a banner', () => {
+    render(<ReadabilityWarning reasons={[]} settledReasons={[]} />);
+    expect(height()).toBe('0px');
+  });
+
+  it('follows the banner height, and goes back to 0px when the banner goes', () => {
+    const view = render(
+      <ReadabilityWarning reasons={[{ kind: 'inversion' }]} settledReasons={[]} />,
+    );
+    resize(118);
+    expect(height()).toBe('118px');
+    resize(189);
+    expect(height()).toBe('189px');
+
+    view.rerender(<ReadabilityWarning reasons={[]} settledReasons={[]} />);
+    expect(height()).toBe('0px');
+    expect(observers.every((o) => o.targets.size === 0)).toBe(true);
+  });
+
+  it('stops observing and resets the height on unmount', () => {
+    const view = render(
+      <ReadabilityWarning reasons={[{ kind: 'inversion' }]} settledReasons={[]} />,
+    );
+    resize(118);
+    view.unmount();
+    expect(height()).toBe('0px');
+    expect(observers.every((o) => o.disconnected || o.targets.size === 0)).toBe(true);
+  });
+
+  it('writes no style attribute into the markup (CSP)', () => {
+    const view = render(
+      <ReadabilityWarning reasons={[{ kind: 'inversion' }]} settledReasons={[]} />,
+    );
+    resize(118);
+    expect(view.container.querySelector('[style]')).toBeNull();
   });
 });

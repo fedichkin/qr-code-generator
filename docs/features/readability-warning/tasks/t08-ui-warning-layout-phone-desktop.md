@@ -9,8 +9,8 @@ files_hint: ["src/app/App.module.css", "src/shared/styles/tokens.css", "src/shar
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Розкладка банера на телефоні й десктопі

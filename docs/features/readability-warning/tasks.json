@@ -169,7 +169,7 @@
         "src/features/readability-warning/ReadabilityWarning.test.tsx"
       ],
       "file": "docs/features/readability-warning/tasks/t08-ui-warning-layout-phone-desktop.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

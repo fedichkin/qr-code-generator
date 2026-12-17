@@ -1,11 +1,23 @@
-/* Appears and disappears without animation; its place in the layout is App's (T8). */
+/*
+ * Appears and disappears without animation. On a phone it hangs from App's zero-height slot over
+ * the settings (ADR-0002); from 48rem it sits in the slot's flow under the download actions.
+ */
 .banner {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
   padding: var(--space-3);
   color: var(--color-warning-text);
   background-color: var(--color-warning-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
+}
+
+@media (min-width: 48rem) {
+  .banner {
+    position: static;
+  }
 }
 
 .title {

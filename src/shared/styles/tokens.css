@@ -74,4 +74,13 @@
   --content-max-width: 72rem;
   --preview-size-sm: 14rem;
   --preview-size-lg: 20rem;
+  /*
+   * The download actions' fixed height (step 3 rules): a button row (padding, one line, 1px
+   * borders), the gap, and the status line reserved for two lines. The desktop warning hangs
+   * this far below the actions' top, so its place never depends on the status text.
+   */
+  --actions-block-size: calc(
+    2 * var(--space-3) + var(--font-size-md) * var(--line-height-base) + 2px + var(--space-2) + 2 *
+      var(--line-height-base) * var(--font-size-sm) + 2 * var(--space-2)
+  );
 }
