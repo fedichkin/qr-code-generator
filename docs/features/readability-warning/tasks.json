@@ -639,6 +639,23 @@
       ],
       "file": "docs/features/readability-warning/tasks/t32-tests-e2e-full-banner-at-tap.md",
       "status": "done"
+    },
+    {
+      "id": "T33",
+      "title": "e2e AC-11: повний банер доводить список причин, а не висота останньої причини (рев'ю R6-1)",
+      "layer": "tests",
+      "deps": [
+        "T32"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`e2e/readability-a11y.spec.ts`: у перевірці моменту дотику (`expectOnScreen` у блоці «AC-11: phone») і в ізольованій перевірці після `scrollTo(0,0)` замість висоти `li:last-child` міряється список причин (`ul` банера): висота > 1 px і не 1×1. Перевірки `inside` і атрибута `data-warning-collapsed` лишаються. Нова перевірка червоніє на мутації CSS, що згортає банер від дотику (`:focus` замість `:focus-visible`), — сама, без опори на `inside`.",
+      "files_hint": [
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/readability-warning/tasks/t33-tests-e2e-reasons-list-not-li.md",
+      "status": "todo"
     }
   ]
 }
