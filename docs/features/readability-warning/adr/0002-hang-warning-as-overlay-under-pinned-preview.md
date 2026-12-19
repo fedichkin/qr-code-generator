@@ -9,7 +9,7 @@ ticket: ""
 
 # 0002 — Тримати попередження накладкою під закріпленим прев'ю на телефоні й під діями завантаження на десктопі
 
-- **Status:** Accepted
+- **Status:** Accepted — Superseded in part by [c3-redesign ADR-0001](../../c3-redesign/adr/0001-replace-phone-sticky-preview-with-overlay-preview-bar.md) (phone: попередження під смужкою прев'ю, правила згортання скасовано) і [c3-redesign ADR-0002](../../c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md) (картка прев'ю: попередження під діями завантаження), 2026-12-19. Мета «попередження поруч із кодом і нічого не зсуває» лишається.
 - **Date:** 2026-12-16
 - **Deciders:** Fedichkin Denis (owner), Claude (design)
 
