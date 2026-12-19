@@ -1,0 +1,14 @@
+<!-- @dsCard group="Ввід" height=260 -->
+<!doctype html>
+<html lang="uk">
+<head><meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<script src="../lib/react.production.min.js"></script><script src="../lib/react-dom.production.min.js"></script><script src="../lib/qrcode.js"></script><script src="../bundle.js"></script><title>TextField</title></head>
+<body>
+<div id="root" class="qr-col"></div>
+<script>
+  var Q = window.QRDS, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'qr-grid'},h(Q.TextField,{label:'Назва мережі (SSID)',required:true,value:'Casa_Norte'}),h(Q.TextField,{label:'Пароль',value:'naranja2025',toggle:['Показати','Сховати']}),h(Q.TextField,{label:'Email',value:'hola@',error:'Введіть email, наприклад name@example.com.'}),h(Q.TextField,{label:'Нотатка',multiline:true,wide:true,value:'Зустріч о 10:00'})));
+</script>
+</body>
+</html>

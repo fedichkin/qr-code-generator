@@ -1,0 +1,14 @@
+<!-- @dsCard group="Вибір" height=120 -->
+<!doctype html>
+<html lang="uk">
+<head><meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css"><link rel="stylesheet" href="../bundle.css">
+<script src="../lib/react.production.min.js"></script><script src="../lib/react-dom.production.min.js"></script><script src="../lib/qrcode.js"></script><script src="../bundle.js"></script><title>Segmented</title></head>
+<body>
+<div id="root" class="qr-col"></div>
+<script>
+  var Q = window.QRDS, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment,null,h(Q.Segmented,{label:'Одиниці',value:'mm',options:[['px','px'],['mm','мм'],['cm','см'],['in','in']]}),h(Q.Segmented,{label:'Якість',value:'300',options:[['150','150 dpi'],['300','300 dpi'],['600','600 dpi']]})));
+</script>
+</body>
+</html>

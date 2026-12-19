@@ -1,0 +1,95 @@
+/* QR Code Generator — generated from tokens.json */
+:root, [data-theme="light"] {
+  --hero: #b8461f;
+  --hero-sub: #fde3d6;
+  --hero-alert: #fff1a8;
+  --hero-line: rgba(255, 255, 255, 0.45);
+  --ink: #22252b;
+  --accent: var(--ink);
+  --on-ink: #ffffff;
+  --surface: #ffffff;
+  --surface-tint: #faf5f2;
+  --chip: #f6e9e2;
+  --line: #f0e2da;
+  --border: #e2cbbf;
+  --border-dashed: #9a7a6a;
+  --dropzone-border: #c9ab9c;
+  --label: #4b3d36;
+  --muted: #6e5a50;
+  --danger: #b42318;
+  --caution: #b54708;
+  --warning-bg: #fff1dc;
+  --warning-ink: #4d2c00;
+  --focus-halo: #ffd6c4;
+  --scrollbar: #d9b8a8;
+  --checker: #e9e1dc;
+  --qr-disabled: #9a9a9a;
+  --qr-disabled-bg: #f2f2f2;
+  --qr-black: #000000;
+  --qr-espresso: #2a1e16;
+  --qr-burgundy: #7a1f2b;
+  --qr-rust: #9a3b12;
+  --qr-olive: #4a5a1c;
+  --qr-plum: #4b2a4f;
+  --qr-white: #ffffff;
+  --qr-cream: #fff6dc;
+  --qr-peach: #fde8d7;
+  --qr-apricot: #fcd5b5;
+  --qr-blush: #fbe1e1;
+  --qr-sage: #e3eedb;
+  --shadow-card: 0 16px 40px rgba(60, 20, 5, 0.3);
+  --shadow-card-focus: 0 0 0 3px #ffd6c4, 0 16px 40px rgba(60, 20, 5, 0.3);
+  --shadow-panel: 0 10px 40px rgba(34, 37, 43, 0.14);
+  --shadow-popover: 0 20px 48px rgba(34, 37, 43, 0.2);
+  --shadow-swatch-ring: 0 0 0 1px #e2cbbf;
+}
+:root {
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-28: 28px;
+  --space-48: 48px;
+  --space-72: 72px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-accordion: 18px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+  --control-sm: 36px;
+  --control-md: 40px;
+  --control: 44px;
+  --control-lg: 52px;
+  --row-accordion: 58px;
+  --swatch: 34px;
+  --icon: 18px;
+  --icon-sm: 16px;
+  --content-max: 1080px;
+  --preview-max: 420px;
+  --font-display: Unbounded, sans-serif;
+  --font-body: Onest, system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+}
+.display { font-family: var(--font-display); font-size: 40px; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
+.heading { font-family: var(--font-display); font-size: 22px; line-height: 1.2; font-weight: 700; }
+.ribbon { font-family: var(--font-display); font-size: 15px; line-height: 1.3; font-weight: 700; }
+.input-lg { font-family: var(--font-body); font-size: 18px; line-height: 1.4; font-weight: 400; }
+.lead { font-family: var(--font-body); font-size: 17px; line-height: 1.5; font-weight: 400; }
+.title { font-family: var(--font-body); font-size: 17px; line-height: 1.3; font-weight: 700; }
+.body { font-family: var(--font-body); font-size: 16px; line-height: 1.5; font-weight: 400; }
+.body-sm { font-family: var(--font-body); font-size: 15px; line-height: 1.45; font-weight: 400; }
+.label { font-family: var(--font-body); font-size: 14px; line-height: 1.3; font-weight: 600; }
+.caption { font-family: var(--font-body); font-size: 13px; line-height: 1.4; font-weight: 400; }
+.badge { font-family: var(--font-body); font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.03em; }
+.mono { font-family: var(--font-mono); font-size: 14px; line-height: 1.3; font-weight: 400; }

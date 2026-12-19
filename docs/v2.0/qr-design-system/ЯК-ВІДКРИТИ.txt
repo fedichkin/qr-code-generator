@@ -1,0 +1,13 @@
+QR Code Generator — дизайн-система C3
+
+Відкрийте index.html у браузері (подвійний клік). Інтернет не потрібен: шрифти, React і бібліотека QR лежать в архіві.
+
+Що де лежить:
+- index.html — уся система на одній сторінці: опис, кольори, типографіка, відступи, радіуси, тіні, розміри, живі компоненти, іконки.
+- README.md — правила бренду (тон, колір, типографіка, компонування, доступність). Для ШІ почніть з цього файлу.
+- tokens.json — усі токени як дані; tokens.css — ті самі токени як CSS-змінні.
+- components/bundle.js — компоненти (React 18, window.QRDS), bundle.css — їхні стилі, index.d.ts — пропси.
+- components/<Назва>/README.md і preview.html — правила й окремий приклад кожного компонента.
+- components/lib/ — React 18.3.1 і qrcode-generator 1.4.4 (MIT).
+- assets/Icons/ — іконки Tabler (MIT).
+- fonts/ — Onest і Unbounded (SIL Open Font License).

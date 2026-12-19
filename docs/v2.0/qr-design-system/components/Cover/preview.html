@@ -1,0 +1,97 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css"><link rel="stylesheet" href="../../fonts/fonts.css">
+<title>QR Code Generator</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--surface); color:var(--ink); font-family:var(--font-body); overflow:hidden; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; }
+  .band { position:absolute; top:0; left:0; width:960px; height:120px; }
+  .band svg { display:block; width:960px; height:120px; }
+  .hero { fill:var(--hero); }
+  .deep { fill:var(--ink); }
+  .tint { fill:var(--border); }
+  .soft { fill:var(--chip); }
+  .eye-ring { fill:var(--on-ink); }
+  .eye-pupil { fill:var(--on-ink); }
+  .mod { fill:var(--on-ink); opacity:.9; }
+  .mod-cut { fill:var(--hero); }
+  .words { position:absolute; left:var(--space-28); right:var(--space-28); bottom:var(--space-28); }
+  .name { margin:0; font-family:var(--font-display); font-weight:700; font-size:60px; line-height:.95; letter-spacing:-.02em; color:var(--ink); white-space:nowrap; }
+  .tag { margin:var(--space-12) 0 0 3px; font-size:14px; line-height:20px; color:var(--muted); max-width:440px; }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="band" aria-hidden="true">
+<svg viewBox="0 0 960 120" width="960" height="120">
+<!--
+  blocks      hero 520x136 bled off the top-left (the identity colour, largest) · ink 200x104 · border-tint 208x136 bled off the right · chip 64x40 relief tile; ~42% of the band
+  arrangement top-band skeleton (the name is too wide for a 440px zone in Unbounded): a strip of unequal slabs, space-16 gutters
+  pattern     the QR itself: a finder eye built from radius-xl/radius-md/radius-xs rings on the hero slab, then 16px modules (radius 4) at a 20px pitch thinning across it; a few modules cut out of the ink slab in hero
+  scales      gutters space-16; module 16 at pitch 20 (space-20); slab corners radius-panel 24; eye 72/48/24 with radius-xl 14, radius-md 10, radius-xs 6
+-->
+<rect class="hero" x="-24" y="-24" width="544" height="136" rx="24"/>
+<rect class="deep" x="536" y="0" width="200" height="104" rx="24"/>
+<rect class="tint" x="752" y="-24" width="232" height="136" rx="24"/>
+<rect class="soft" x="784" y="16" width="64" height="40" rx="20"/>
+<path class="eye-ring" fill-rule="evenodd" d="M30 18h48a14 14 0 0 1 14 14v48a14 14 0 0 1 -14 14h-48a14 14 0 0 1 -14 -14v-48a14 14 0 0 1 14 -14Z M36 30h36a6 6 0 0 1 6 6v36a6 6 0 0 1 -6 6h-36a6 6 0 0 1 -6 -6v-36a6 6 0 0 1 6 -6Z"/>
+<rect class="eye-pupil" x="42" y="42" width="24" height="24" rx="6"/>
+<rect class="mod" x="176" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="196" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="236" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="276" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="296" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="336" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="376" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="396" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="456" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="476" y="12" width="16" height="16" rx="4"/>
+<rect class="mod" x="236" y="32" width="16" height="16" rx="4"/>
+<rect class="mod" x="276" y="32" width="16" height="16" rx="4"/>
+<rect class="mod" x="316" y="32" width="16" height="16" rx="4"/>
+<rect class="mod" x="336" y="32" width="16" height="16" rx="4"/>
+<rect class="mod" x="356" y="32" width="16" height="16" rx="4"/>
+<rect class="mod" x="376" y="32" width="16" height="16" rx="4"/>
+<rect class="mod" x="416" y="32" width="16" height="16" rx="4"/>
+<rect class="mod" x="476" y="32" width="16" height="16" rx="4"/>
+<rect class="mod" x="196" y="52" width="16" height="16" rx="4"/>
+<rect class="mod" x="216" y="52" width="16" height="16" rx="4"/>
+<rect class="mod" x="236" y="52" width="16" height="16" rx="4"/>
+<rect class="mod" x="296" y="52" width="16" height="16" rx="4"/>
+<rect class="mod" x="356" y="52" width="16" height="16" rx="4"/>
+<rect class="mod" x="416" y="52" width="16" height="16" rx="4"/>
+<rect class="mod" x="196" y="72" width="16" height="16" rx="4"/>
+<rect class="mod" x="236" y="72" width="16" height="16" rx="4"/>
+<rect class="mod" x="256" y="72" width="16" height="16" rx="4"/>
+<rect class="mod" x="296" y="72" width="16" height="16" rx="4"/>
+<rect class="mod" x="336" y="72" width="16" height="16" rx="4"/>
+<rect class="mod" x="436" y="72" width="16" height="16" rx="4"/>
+<rect class="mod" x="296" y="92" width="16" height="16" rx="4"/>
+<rect class="mod" x="396" y="92" width="16" height="16" rx="4"/>
+<rect class="mod" x="416" y="92" width="16" height="16" rx="4"/>
+<rect class="mod" x="456" y="92" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="560" y="12" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="580" y="12" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="600" y="12" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="640" y="12" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="660" y="12" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="560" y="32" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="680" y="32" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="620" y="52" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="640" y="52" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="660" y="52" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="680" y="52" width="16" height="16" rx="4"/>
+<rect class="mod-cut" x="580" y="72" width="16" height="16" rx="4"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">QR Code Generator</h1>
+<p class="tag">Теракота й графіт: від тексту до готового коду за хвилину.</p>
+</div>
+</div>
+</body>
+</html>
