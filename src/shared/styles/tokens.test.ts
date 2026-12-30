@@ -1,11 +1,65 @@
 import { describe, expect, it } from 'vitest';
+import { BACKGROUND_SWATCHES, MODULE_SWATCHES } from '@/core/colors';
 import { contrastRatio } from '@/test/contrast';
+import json from '../../../docs/v2.0/qr-design-system/tokens.json?raw';
 import css from './tokens.css?raw';
 
-function token(name: string): string {
-  const match = new RegExp(`${name}:\\s*(#[0-9a-f]{3,6})\\b`, 'i').exec(css);
-  if (!match?.[1]) throw new Error(`Token ${name} is not defined as a hex color in tokens.css`);
-  return match[1];
+/*
+ * c3-redesign ADR-0004: every C3 token has exactly one variable in tokens.css, with the C3 name and
+ * value. The canon is docs/v2.0/qr-design-system/tokens.json.
+ */
+
+interface Token {
+  readonly name: string;
+  readonly value: string;
+}
+interface TextStyle {
+  readonly name: string;
+  readonly fontSize: string;
+  readonly lineHeight: number;
+  readonly fontWeight: number;
+}
+const c3 = JSON.parse(json) as {
+  color: { tokens: Token[] };
+  spacing: { tokens: Token[] };
+  radius: { tokens: Token[] };
+  shadow: { tokens: Token[] };
+  size: { tokens: Token[] };
+  type: {
+    families: Record<string, string>;
+    groups: { family: string; styles: TextStyle[] }[];
+  };
+};
+
+/**
+ * Values that differ from C3 on purpose, each written down in docs/design-system.md §Token source,
+ * «Відхилення від C3».
+ */
+const DEVIATIONS: Readonly<Record<string, string>> = {
+  // C3's #fde3d6 gives 4.36:1 on --hero; spec §6 asks for 4.5:1.
+  'hero-sub': '#ffe9df',
+};
+
+const normalize = (value: string) =>
+  value
+    .replace(/\{([\w-]+)\}/g, 'var(--$1)')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const declarations = [
+  ...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/--([\w-]+)\s*:\s*([^;]+);/g),
+].map(([, name, value]) => ({ name: name!, value: normalize(value!) }));
+
+function valuesOf(name: string): string[] {
+  return declarations.filter((d) => d.name === name).map((d) => d.value);
+}
+
+/** The hex color a token resolves to, following `var(--…)`. */
+function color(name: string): string {
+  const [value] = valuesOf(name);
+  if (!value) throw new Error(`--${name} is not defined in tokens.css`);
+  const reference = /^var\(--([\w-]+)\)$/.exec(value);
+  return reference ? color(reference[1]!) : value;
 }
 
 describe('contrastRatio', () => {
@@ -15,43 +69,94 @@ describe('contrastRatio', () => {
   });
 });
 
-describe('--color-swatch-border (WCAG 1.4.11)', () => {
-  it.each(['--color-bg', '--color-surface', '--color-surface-muted'])(
-    'has at least 3:1 against %s',
-    (surface) => {
-      const ratio = contrastRatio(token('--color-swatch-border'), token(surface));
-      expect(ratio, `${surface}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
-    },
-  );
-});
+describe('C3 tokens (ADR-0004)', () => {
+  const tokens: [string, string][] = [
+    ...[c3.color, c3.spacing, c3.radius, c3.shadow, c3.size]
+      .flatMap((group) => group.tokens)
+      .filter(({ name }) => !name.startsWith('qr-') || name.startsWith('qr-disabled'))
+      .map(({ name, value }): [string, string] => [name, normalize(value)]),
+    ...Object.entries(c3.type.families).map(([name, value]): [string, string] => [
+      `font-${name}`,
+      normalize(value),
+    ]),
+  ];
 
-describe('--color-text on dot-shape thumbnails and the chosen card (WCAG 1.4.11)', () => {
-  it.each(['--color-bg', '--color-surface', '--color-surface-muted'])(
-    'has at least 3:1 against %s',
-    (surface) => {
-      const ratio = contrastRatio(token('--color-text'), token(surface));
-      expect(ratio, `${surface}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
-    },
-  );
-});
-
-describe('--color-text-muted on eye thumbnails (eye-style sad §8, WCAG 1.4.11)', () => {
-  it.each(['--color-bg', '--color-surface', '--color-surface-muted'])(
-    'has at least 3:1 against %s',
-    (surface) => {
-      const ratio = contrastRatio(token('--color-text-muted'), token(surface));
-      expect(ratio, `${surface}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
-    },
-  );
-});
-
-describe('readability warning tokens (readability-warning screens.md SCR-01)', () => {
-  it('--color-warning-text has at least 4.5:1 against --color-warning-bg (WCAG 1.4.3)', () => {
-    const ratio = contrastRatio(token('--color-warning-text'), token('--color-warning-bg'));
-    expect(ratio, `${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  it.each(tokens)('--%s is declared once, with the C3 value', (name, value) => {
+    expect(valuesOf(name)).toEqual([DEVIATIONS[name] ?? value]);
   });
 
-  it('defines --actions-block-size from the step-3 action rules', () => {
-    expect(css).toMatch(/--actions-block-size:\s*calc\(/);
+  it.each(
+    c3.type.groups.flatMap(({ family, styles }) => styles.map((style) => ({ ...style, family }))),
+  )('--text-$name is the C3 text style as a font value', (style) => {
+    expect(valuesOf(`text-${style.name}`)).toEqual([
+      `${style.fontWeight} ${style.fontSize}/${style.lineHeight} var(--font-${style.family})`,
+    ]);
+  });
+
+  it('every variable of tokens.css is declared once', () => {
+    const names = declarations.map((d) => d.name);
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
+  });
+
+  it('every deviation names a C3 token', () => {
+    const names = tokens.map(([name]) => name);
+    expect(Object.keys(DEVIATIONS).filter((name) => !names.includes(name))).toEqual([]);
+  });
+
+  it('leaves the code palette in the core: qr-* equals the swatches, and is not a token', () => {
+    const palette = c3.color.tokens.filter(
+      ({ name }) => name.startsWith('qr-') && !name.startsWith('qr-disabled'),
+    );
+    expect(palette.map(({ name, value }) => [name, value])).toEqual(
+      [...MODULE_SWATCHES, ...BACKGROUND_SWATCHES].map((swatch) => [
+        `qr-${swatch.name.toLowerCase()}`,
+        swatch.color,
+      ]),
+    );
+    expect(palette.flatMap(({ name }) => valuesOf(name))).toEqual([]);
+  });
+});
+
+function expectContrast(foreground: string, background: string, minimum: number) {
+  const ratio = contrastRatio(color(foreground), color(background));
+  expect(ratio, `--${foreground} on --${background}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(
+    minimum,
+  );
+}
+
+describe('text has at least 4.5:1 on its background (WCAG 1.4.3, spec §6 «Доступність»)', () => {
+  it.each([
+    ['ink', 'surface'],
+    ['ink', 'surface-tint'],
+    ['ink', 'chip'],
+    ['label', 'surface'],
+    ['muted', 'surface'],
+    ['muted', 'surface-tint'],
+    ['danger', 'surface'],
+    ['on-ink', 'ink'],
+    ['on-ink', 'accent'],
+    ['on-ink', 'hero'],
+    ['hero-sub', 'hero'],
+    ['hero-alert', 'hero'],
+    ['warning-ink', 'warning-bg'],
+  ])('--%s on --%s', (foreground, background) => {
+    expectContrast(foreground, background, 4.5);
+  });
+});
+
+describe('controls and focus have at least 3:1 (WCAG 1.4.11)', () => {
+  it.each([
+    // Borders of swatches, shape pills and the color picker.
+    ['border-dashed', 'surface'],
+    // The two parts of a shape thumbnail (eye-style sad §8).
+    ['ink', 'surface'],
+    ['muted', 'surface'],
+    // The focus ring: --focus-ring is --ink, and --on-ink on the hero.
+    ['focus-ring', 'surface'],
+    ['focus-ring', 'surface-tint'],
+    ['focus-ring-on-hero', 'hero'],
+    ['focus-halo', 'hero'],
+  ])('--%s on --%s', (foreground, background) => {
+    expectContrast(foreground, background, 3);
   });
 });

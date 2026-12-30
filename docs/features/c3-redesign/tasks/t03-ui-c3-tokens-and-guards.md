@@ -9,8 +9,8 @@ files_hint: ["src/shared/styles/tokens.css", "src/shared/styles/tokens.test.ts",
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Перенести токени C3 у `tokens.css` і додати тест відповідності та сканер прямих значень
@@ -82,11 +82,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Механічно перейменувати змінні v1 на `--v1-*` у `tokens.css`, `global.css` і всіх `*.module.css` — перехідний блок, який видаляє T20. Саме перейменування вигляду не змінює.
-- [ ] Додати блок C3 (кожен токен `tokens.json`, крім `qr-*`) і блок «app»: `--hero-sub` ≥ 4,5:1, `--opacity-dimmed`, `--swatch-size`, `--line-height-tight` (його читає `e2e/dot-shape-a11y.spec.ts:155`), стилі тексту `--text-<назва>` як значення `font` для кожного рядка типографіки C3 (префікс потрібен, бо `--label` уже колір) — кожен із коментарем «чому не з C3».
-- [ ] Переписати `tokens.test.ts`: відповідність `tokens.json`, масив відхилень, пари контрасту C3 з тими самими порогами, збіг `qr-*` із `src/core/colors`.
-- [ ] Додати `raw-values.test.ts` з прикладами, що мають падати. Чинні порушення прибрати одразу.
-- [ ] Обвідка фокуса й `overflow-anchor: none` у `global.css`; відхилення записати в `docs/design-system.md` §Token source.
+- [x] Механічно перейменувати змінні v1 на `--v1-*` у `tokens.css`, `global.css` і всіх `*.module.css` — перехідний блок, який видаляє T20. Саме перейменування вигляду не змінює.
+- [x] Додати блок C3 (кожен токен `tokens.json`, крім `qr-*`) і блок «app»: `--hero-sub` ≥ 4,5:1, `--opacity-dimmed`, `--swatch-size`, `--line-height-tight` (його читає `e2e/dot-shape-a11y.spec.ts:155`), стилі тексту `--text-<назва>` як значення `font` для кожного рядка типографіки C3 (префікс потрібен, бо `--label` уже колір) — кожен із коментарем «чому не з C3».
+- [x] Переписати `tokens.test.ts`: відповідність `tokens.json`, масив відхилень, пари контрасту C3 з тими самими порогами, збіг `qr-*` із `src/core/colors`.
+- [x] Додати `raw-values.test.ts` з прикладами, що мають падати. Чинні порушення прибрати одразу.
+- [x] Обвідка фокуса й `overflow-anchor: none` у `global.css`; відхилення записати в `docs/design-system.md` §Token source.
 
 ## Edge cases
 
@@ -99,8 +99,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `tokens.test.ts` і `raw-values.test.ts` зелені, і кожен падає на своєму прикладі порушення
-- [ ] Пари тексту ≥ 4,5:1, зокрема `--hero-sub` на `--hero`; `--border-dashed` на `--surface` ≥ 3:1; обвідка фокуса ≥ 3:1 на `--hero` і `--surface`
-- [ ] `pnpm test:e2e` зелений без змін e2e
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `tokens.test.ts` і `raw-values.test.ts` зелені, і кожен падає на своєму прикладі порушення
+- [x] Пари тексту ≥ 4,5:1, зокрема `--hero-sub` на `--hero`; `--border-dashed` на `--surface` ≥ 3:1; обвідка фокуса ≥ 3:1 на `--hero` і `--surface`
+- [x] `pnpm test:e2e` зелений без змін e2e
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

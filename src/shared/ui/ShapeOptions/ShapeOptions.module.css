@@ -6,37 +6,37 @@
 }
 
 .legend {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--v1-space-3);
   padding: 0;
 }
 
 .title {
   margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--v1-font-size-lg);
+  font-weight: var(--v1-font-weight-bold);
   line-height: var(--line-height-tight);
-  color: var(--color-text);
+  color: var(--v1-color-text);
 }
 
 /* A group nested in a section (eye-style screens.md: h3 legend like the ColorField legends). */
 .legendNested {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--v1-space-2);
   padding: 0;
 }
 
 .titleNested {
   margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--v1-font-size-md);
+  font-weight: var(--v1-font-weight-medium);
   line-height: var(--line-height-tight);
-  color: var(--color-text);
+  color: var(--v1-color-text);
 }
 
 .options {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, calc(2 * var(--space-8)));
-  gap: var(--space-2);
+  grid-auto-columns: minmax(0, calc(2 * var(--v1-space-8)));
+  gap: var(--v1-space-2);
 }
 
 .cell {
@@ -60,53 +60,53 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--v1-space-2);
   height: 100%;
-  padding: var(--space-3);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-swatch-border);
-  border-radius: var(--radius-md);
+  padding: var(--v1-space-3);
+  background-color: var(--v1-color-surface);
+  border: 1px solid var(--v1-color-swatch-border);
+  border-radius: var(--v1-radius-md);
   cursor: pointer;
 }
 
 .name {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--v1-font-size-sm);
+  font-weight: var(--v1-font-weight-medium);
   line-height: var(--line-height-tight);
-  color: var(--color-text);
+  color: var(--v1-color-text);
   white-space: nowrap;
 }
 
 .check {
   position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
+  top: var(--v1-space-1);
+  right: var(--v1-space-1);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-5);
-  height: var(--space-5);
-  font-size: var(--font-size-sm);
+  width: var(--v1-space-5);
+  height: var(--v1-space-5);
+  font-size: var(--v1-font-size-sm);
   line-height: 1;
-  color: var(--color-text);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-text);
-  border-radius: var(--radius-pill);
+  color: var(--v1-color-text);
+  background-color: var(--v1-color-surface);
+  border: 1px solid var(--v1-color-text);
+  border-radius: var(--v1-radius-pill);
 }
 
 @media (hover: hover) {
   .radio:hover:not(:checked) + .card {
-    border-color: var(--color-text-muted);
+    border-color: var(--v1-color-text-muted);
   }
 }
 
 /* A 3 px look without changing the card's box (CLS = 0): a 2 px inset shadow over the 1 px border. */
 .radio:checked + .card {
-  border-color: var(--color-text);
-  box-shadow: inset 0 0 0 2px var(--color-text);
+  border-color: var(--v1-color-text);
+  box-shadow: inset 0 0 0 2px var(--v1-color-text);
 }
 
 .radio:focus-visible + .card {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 3px solid var(--v1-color-focus-ring);
   outline-offset: 2px;
 }

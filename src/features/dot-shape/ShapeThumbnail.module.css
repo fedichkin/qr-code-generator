@@ -1,7 +1,7 @@
 .thumbnail {
   display: block;
-  width: var(--space-6);
-  height: var(--space-6);
-  color: var(--color-text);
+  width: var(--v1-space-6);
+  height: var(--v1-space-6);
+  color: var(--v1-color-text);
   fill: currentColor;
 }

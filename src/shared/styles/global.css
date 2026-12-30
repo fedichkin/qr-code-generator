@@ -4,18 +4,20 @@
   box-sizing: border-box;
 }
 
+/* The page itself holds the scroll anchor (c3-redesign ADR-0002); the browser must not do it too. */
 html {
+  overflow-anchor: none;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: var(--font-family-base);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-base);
-  color: var(--color-text);
-  background-color: var(--color-bg);
+  font-family: var(--v1-font-family-base);
+  font-size: var(--v1-font-size-md);
+  line-height: var(--v1-line-height-base);
+  color: var(--v1-color-text);
+  background-color: var(--v1-color-bg);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -35,6 +37,6 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }

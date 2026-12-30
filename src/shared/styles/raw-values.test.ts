@@ -1,0 +1,67 @@
+/// <reference types="node" />
+import { globSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { rawValues } from '@/test/raw-values';
+
+/*
+ * c3-redesign ADR-0004 «Сканер прямих значень», spec §6 «Токени»: no color, font, spacing or radius
+ * is written into a stylesheet; it comes from src/shared/styles/tokens.css.
+ */
+
+const STYLESHEETS = globSync('src/**/*.css').filter((file) => !/\b(tokens|fonts)\.css$/.test(file));
+
+describe('raw values in stylesheets', () => {
+  it('scans global.css and the CSS Modules', () => {
+    expect(STYLESHEETS).toContain('src/shared/styles/global.css');
+    expect(STYLESHEETS.filter((file) => file.endsWith('.module.css')).length).toBeGreaterThan(5);
+  });
+
+  it.each(STYLESHEETS)('%s takes every design value from a token', (file) => {
+    expect(rawValues(readFileSync(file, 'utf8')).map((found) => `${file}:${found}`)).toEqual([]);
+  });
+});
+
+describe('rawValues', () => {
+  it.each([
+    ['color: #fff'],
+    ['background-color: #22252bcc'],
+    ['border: 1px solid rgb(0 0 0 / 0.5)'],
+    ['box-shadow: 0 1px 2px hsl(0 0% 0%)'],
+    ['fill: white'],
+    ['--ring: tomato'],
+    ['font-family: Arial'],
+    ['font: 700 16px/1.5 Onest'],
+    ['padding: 12px'],
+    ['padding: var(--space-8) 12px'],
+    ['margin-inline-start: -4px'],
+    ['gap: 1rem'],
+    ['inset: 4px 0 auto'],
+    ['top: calc(2 * 4px)'],
+    ['border-radius: 8px'],
+    ['border-top-left-radius: 0.5rem'],
+  ])('finds %s', (declaration) => {
+    expect(rawValues(`.a {\n  ${declaration};\n}\n`)).toEqual([`2: ${declaration}`]);
+  });
+
+  it.each([
+    ['padding: 0 auto'],
+    ['margin: 0 var(--space-8)'],
+    ['top: calc(-1 * (var(--space-8) + 2px))'],
+    ['inset: 30% 0'],
+    ['border-radius: var(--radius-pill)'],
+    ['border: 1px solid currentColor'],
+    ['background-color: transparent'],
+    ['color: inherit'],
+    ['font: inherit'],
+    ['font: var(--text-title)'],
+    ['box-shadow: inset 0 0 0 2px var(--ink)'],
+    ['grid-area: preview'],
+    ["grid-template-areas: 'red' 'tan'"],
+    ['width: 44px'],
+    ['color: var(--ink) /* #fff */'],
+  ])('allows %s', (declaration) => {
+    expect(
+      rawValues(`@media (width < 48rem) {\n  .a:hover {\n    ${declaration};\n  }\n}\n`),
+    ).toEqual([]);
+  });
+});

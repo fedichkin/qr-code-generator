@@ -1,48 +1,48 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--v1-space-2);
 }
 
 .label {
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
+  font-weight: var(--v1-font-weight-medium);
+  color: var(--v1-color-text);
 }
 
 .field {
   display: block;
   width: 100%;
-  height: calc(4 * var(--line-height-base) * var(--font-size-md) + 2 * var(--space-3));
-  padding: var(--space-3);
+  height: calc(4 * var(--v1-line-height-base) * var(--v1-font-size-md) + 2 * var(--v1-space-3));
+  padding: var(--v1-space-3);
   overflow-y: auto;
   resize: none;
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-base);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  font-size: var(--v1-font-size-md);
+  line-height: var(--v1-line-height-base);
+  background-color: var(--v1-color-surface);
+  border: 1px solid var(--v1-color-border);
+  border-radius: var(--v1-radius-md);
 }
 
 .field::placeholder {
-  color: var(--color-text-muted);
+  color: var(--v1-color-text-muted);
 }
 
 /* Height reserved for two lines whether or not it holds text: its appearance shifts nothing. */
 .slot {
-  min-height: calc(2 * var(--line-height-base) * var(--font-size-sm) + 2 * var(--space-2));
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-base);
-  border-radius: var(--radius-sm);
+  min-height: calc(2 * var(--v1-line-height-base) * var(--v1-font-size-sm) + 2 * var(--v1-space-2));
+  padding: var(--v1-space-2) var(--v1-space-3);
+  font-size: var(--v1-font-size-sm);
+  line-height: var(--v1-line-height-base);
+  border-radius: var(--v1-radius-sm);
 }
 
 .slotFilled {
-  background-color: var(--color-error-bg);
-  color: var(--color-error-text);
+  background-color: var(--v1-color-error-bg);
+  color: var(--v1-color-error-text);
 }
 
 @media (min-width: 48rem) {
   .field {
-    height: calc(6 * var(--line-height-base) * var(--font-size-md) + 2 * var(--space-3));
+    height: calc(6 * var(--v1-line-height-base) * var(--v1-font-size-md) + 2 * var(--v1-space-3));
   }
 }

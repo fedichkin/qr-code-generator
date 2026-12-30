@@ -1,14 +1,14 @@
 .app {
-  max-width: var(--content-max-width);
+  max-width: var(--v1-content-max-width);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--v1-space-6) var(--v1-space-4);
 }
 
 .title {
-  font-size: var(--font-size-xxl);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--v1-font-size-xxl);
+  font-weight: var(--v1-font-weight-bold);
   line-height: var(--line-height-tight);
-  color: var(--color-text);
+  color: var(--v1-color-text);
 }
 
 /*
@@ -24,8 +24,8 @@
     'warning'
     'settings'
     'actions';
-  gap: var(--space-4);
-  margin-top: var(--space-5);
+  gap: var(--v1-space-4);
+  margin-top: var(--v1-space-5);
 }
 
 .input {
@@ -39,8 +39,8 @@
   z-index: 1;
   display: flex;
   justify-content: center;
-  padding-block: var(--space-2);
-  background-color: var(--color-bg);
+  padding-block: var(--v1-space-2);
+  background-color: var(--v1-color-bg);
 }
 
 /*
@@ -49,7 +49,7 @@
  */
 :global(html) {
   scroll-padding-top: calc(
-    var(--preview-size-sm) + 3 * var(--space-2) + var(--warning-height, 0px)
+    var(--v1-preview-size-sm) + 3 * var(--v1-space-2) + var(--warning-height, 0px)
   );
 }
 
@@ -64,7 +64,7 @@
 @media (width < 48rem) {
   :global(html):has([data-collapses-warning] :focus-visible):has(.warning section) {
     scroll-padding-top: calc(
-      var(--preview-size-sm) + 3 * var(--space-2) + var(--warning-collapsed-height, 0px)
+      var(--v1-preview-size-sm) + 3 * var(--v1-space-2) + var(--warning-collapsed-height, 0px)
     );
   }
 }
@@ -79,7 +79,7 @@
  * may push the focused field down under the on-screen keyboard (review F6, WCAG 2.2 SC 2.4.11).
  */
 :global(html):has(.editor input[type='text']:focus) {
-  scroll-padding-top: var(--space-2);
+  scroll-padding-top: var(--v1-space-2);
 }
 
 /*
@@ -90,11 +90,11 @@
 .warning {
   grid-area: warning;
   position: sticky;
-  top: calc(var(--preview-size-sm) + 2 * var(--space-2));
+  top: calc(var(--v1-preview-size-sm) + 2 * var(--v1-space-2));
   z-index: 2;
   min-width: 0;
   block-size: 0;
-  margin-top: calc(-1 * var(--space-4));
+  margin-top: calc(-1 * var(--v1-space-4));
 }
 
 /* Over the on-screen keyboard: visually hidden, still read (not display: none). */
@@ -106,14 +106,14 @@
   grid-area: settings;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--v1-space-6);
   min-width: 0;
 }
 
 .actions {
   grid-area: actions;
   justify-self: center;
-  width: min(100%, var(--preview-size-lg));
+  width: min(100%, var(--v1-preview-size-lg));
 }
 
 /*
@@ -123,13 +123,13 @@
  */
 @media (min-width: 48rem) {
   .editor {
-    grid-template-columns: minmax(0, 1fr) var(--preview-size-lg);
+    grid-template-columns: minmax(0, 1fr) var(--v1-preview-size-lg);
     grid-template-rows: auto 1fr;
     grid-template-areas:
       'input preview'
       'settings preview';
-    column-gap: var(--space-6);
-    row-gap: var(--space-5);
+    column-gap: var(--v1-space-6);
+    row-gap: var(--v1-space-5);
     align-items: start;
   }
 
@@ -141,7 +141,7 @@
   .preview,
   .editor:has(input[type='text']:focus) .preview {
     position: sticky;
-    top: var(--space-6);
+    top: var(--v1-space-6);
     padding-block: 0;
     background-color: transparent;
   }
@@ -154,12 +154,12 @@
   .warning,
   .editor:has(input[type='text']:focus) .warning {
     --actions-bottom: calc(
-      var(--preview-size-lg) + var(--space-4) + var(--actions-height, var(--actions-block-size)) +
-        var(--space-4)
+      var(--v1-preview-size-lg) + var(--v1-space-4) +
+        var(--actions-height, var(--actions-block-size)) + var(--v1-space-4)
     );
 
     grid-area: preview;
-    top: calc(var(--space-6) + var(--actions-bottom));
+    top: calc(var(--v1-space-6) + var(--actions-bottom));
     z-index: auto;
     block-size: auto;
     margin-top: var(--actions-bottom);
@@ -169,8 +169,8 @@
   .actions {
     grid-area: preview;
     position: sticky;
-    top: calc(var(--space-6) + var(--preview-size-lg) + var(--space-4));
+    top: calc(var(--v1-space-6) + var(--v1-preview-size-lg) + var(--v1-space-4));
     width: 100%;
-    margin-top: calc(var(--preview-size-lg) + var(--space-4));
+    margin-top: calc(var(--v1-preview-size-lg) + var(--v1-space-4));
   }
 }
