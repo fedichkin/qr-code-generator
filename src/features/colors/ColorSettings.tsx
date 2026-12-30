@@ -13,9 +13,11 @@ import {
   type ColorTarget,
 } from '@/core/colors';
 import type { HexColor, StyleSettings } from '@/core/style';
+import { Button } from '@/shared/ui/Button';
 import { ColorField } from './ColorField';
 import styles from './ColorSettings.module.css';
 import type { ColorMessage } from './messages';
+import { SAME_AS_MODULE } from './summary';
 import { COMMITS_DRAFTS_ITSELF } from './useCommitOnOutsidePointer';
 
 /** How a style change was made (readability-warning ADR-0003). */
@@ -281,7 +283,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
             follow={
               target === 'pupil'
                 ? {
-                    label: 'Same as module color',
+                    label: SAME_AS_MODULE,
                     color: style.moduleColor,
                     selected: style.eyePupilColor === null,
                     onSelect: follow,
@@ -293,22 +295,12 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
       </div>
       {/* `act` commits both drafts before acting, so the outside-pointer commit stays out (F3). */}
       <div className={styles.actions}>
-        <button
-          type="button"
-          className={styles.button}
-          {...{ [COMMITS_DRAFTS_ITSELF]: '' }}
-          onClick={() => act(resetColors)}
-        >
+        <Button {...{ [COMMITS_DRAFTS_ITSELF]: '' }} onClick={() => act(resetColors)}>
           Reset colors
-        </button>
-        <button
-          type="button"
-          className={styles.button}
-          {...{ [COMMITS_DRAFTS_ITSELF]: '' }}
-          onClick={() => act(swapColors)}
-        >
+        </Button>
+        <Button {...{ [COMMITS_DRAFTS_ITSELF]: '' }} onClick={() => act(swapColors)}>
           Swap colors
-        </button>
+        </Button>
       </div>
     </section>
   );

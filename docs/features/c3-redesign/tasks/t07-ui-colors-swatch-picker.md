@@ -9,8 +9,8 @@ files_hint: ["src/features/colors/"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Надати `ColorSettings` вигляд SwatchPicker C3 і віддати дані підсумку «Colors»
@@ -115,10 +115,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Функція підсумку: `{ colors: [module, background, pupil], text }`, наприклад «Black, White, Same as module color»; власний колір — hex.
-- [ ] Вигляд зразків, пілюлі «Same as module color», системного вибору, поля hex і пояснень.
-- [ ] «Reset colors» / «Swap colors» через `Button` `plain` `md` зі збереженим атрибутом `COMMITS_DRAFTS_ITSELF`.
-- [ ] Прибрати `--v1-*` з модулів фічі.
+- [x] Функція підсумку: `{ colors: [module, background, pupil], text }`, наприклад «Black, White, Same as module color»; власний колір — hex.
+- [x] Вигляд зразків, пілюлі «Same as module color», системного вибору, поля hex і пояснень.
+- [x] «Reset colors» / «Swap colors» через `Button` `plain` `md` зі збереженим атрибутом `COMMITS_DRAFTS_ITSELF`.
+- [x] Прибрати `--v1-*` з модулів фічі.
 
 ## Edge cases
 
@@ -131,8 +131,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `ColorField.test.tsx` і `ColorSettings.test.tsx` зелені без змінених перевірок
-- [ ] Новий тест підсумку: зразок, власний колір, «як модулі»
-- [ ] Ціль дотику зразка 44×44
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `ColorField.test.tsx` і `ColorSettings.test.tsx` зелені без змінених перевірок
+- [x] Новий тест підсумку: зразок, власний колір, «як модулі»
+- [x] Ціль дотику зразка 44×44
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

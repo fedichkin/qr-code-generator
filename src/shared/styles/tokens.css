@@ -110,6 +110,8 @@
   --text-caption: 400 13px/1.4 var(--font-body);
   --text-badge: 700 11px/1.3 var(--font-body);
   --text-mono: 400 14px/1.3 var(--font-mono);
+  /* The hex field: C3's 14px mono makes iOS zoom the page on focus, 16px does not. */
+  --text-mono-field: 400 16px/1.3 var(--font-mono);
   /* `font` cannot carry letter-spacing, so the two styles that set it have it apart. */
   --tracking-display: -0.02em;
   --tracking-badge: 0.03em;

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type CSSProperties } from 'react';
 import { matchingSwatch, type Swatch } from '@/core/colors';
+import { relativeLuminance } from '@/core/readability';
 import type { HexColor } from '@/core/style';
 import styles from './ColorField.module.css';
 import { colorMessage, type ColorMessage } from './messages';
@@ -37,6 +38,9 @@ export interface FollowOption {
   /** Also called when the option is chosen again: the parent then discards typed text. */
   readonly onSelect: () => void;
 }
+
+/** A white ✓ reads better than a dark one below this luminance: both give 4.6:1 at it. */
+const DARK_SWATCH = 0.179;
 
 /**
  * One color of the pair (screens.md SCR-01): a radio group of swatches, the system color picker,
@@ -93,113 +97,115 @@ export function ColorField({
   return (
     <fieldset className={styles.root}>
       <legend className={styles.legend}>{legend}</legend>
-      <div className={styles.swatches}>
-        {follow && (
-          <div className={`${styles.cell} ${styles.followCell}`}>
-            <input
-              id={`${name}-follow`}
-              className={styles.radio}
-              type="radio"
-              name={name}
-              value="follow"
-              checked={following}
-              onChange={follow.onSelect}
-              // A checked radio fires no `change`: choosing it again still discards typed text.
-              onClick={following ? follow.onSelect : undefined}
-            />
-            <label
-              htmlFor={`${name}-follow`}
-              className={styles.follow}
-              style={{ '--swatch': follow.color } as CSSProperties}
-            >
-              <span className={styles.followDot} aria-hidden="true" />
-              <span className={styles.followName}>{follow.label}</span>
-              {following && (
-                <span className={styles.followCheck} aria-hidden="true" data-check>
-                  ✓
-                </span>
-              )}
-            </label>
-          </div>
-        )}
-        {swatches.map((swatch) => {
-          const id = `${name}-${swatch.color.slice(1)}`;
-          const isChecked = checked?.color === swatch.color;
-          return (
-            <div key={swatch.color} className={styles.cell}>
+      <div className={styles.controls}>
+        <div className={styles.swatches}>
+          {follow && (
+            <div className={`${styles.cell} ${styles.followCell}`}>
               <input
-                id={id}
+                id={`${name}-follow`}
                 className={styles.radio}
                 type="radio"
                 name={name}
-                value={swatch.color}
-                checked={isChecked}
-                onChange={() => onSwatch(swatch.color)}
-                // A checked radio fires no `change`: choosing it again still discards typed text
-                // and its explanation (AC-04). An unchecked one is handled by `onChange` alone.
-                onClick={isChecked ? () => onSwatch(swatch.color) : undefined}
+                value="follow"
+                checked={following}
+                onChange={follow.onSelect}
+                // A checked radio fires no `change`: choosing it again still discards typed text.
+                onClick={following ? follow.onSelect : undefined}
               />
               <label
-                htmlFor={id}
-                className={styles.swatch}
-                style={{ '--swatch': swatch.color } as CSSProperties}
+                htmlFor={`${name}-follow`}
+                className={styles.follow}
+                style={{ '--swatch': follow.color } as CSSProperties}
               >
-                <span className={styles.visuallyHidden}>
-                  {swatch.name} {swatch.color}
-                </span>
-                <span className={styles.check} aria-hidden="true">
-                  ✓
-                </span>
+                <span className={styles.followDot} aria-hidden="true" />
+                <span className={styles.followName}>{follow.label}</span>
+                {following && (
+                  <span className={styles.followCheck} aria-hidden="true" data-check>
+                    ✓
+                  </span>
+                )}
               </label>
             </div>
-          );
-        })}
-      </div>
-      <div className={styles.row}>
-        <input
-          ref={pickerRef}
-          className={styles.picker}
-          type="color"
-          aria-label={pickerLabel}
-          defaultValue={shown}
-          onChange={(event) => onPickerInput(event.target.value)}
-        />
-        <div className={styles.hex}>
-          <label className={styles.label} htmlFor={fieldId}>
-            Hex code
-          </label>
+          )}
+          {swatches.map((swatch) => {
+            const id = `${name}-${swatch.color.slice(1)}`;
+            const isChecked = checked?.color === swatch.color;
+            return (
+              <div key={swatch.color} className={styles.cell}>
+                <input
+                  id={id}
+                  className={styles.radio}
+                  type="radio"
+                  name={name}
+                  value={swatch.color}
+                  checked={isChecked}
+                  onChange={() => onSwatch(swatch.color)}
+                  // A checked radio fires no `change`: choosing it again still discards typed text
+                  // and its explanation (AC-04). An unchecked one is handled by `onChange` alone.
+                  onClick={isChecked ? () => onSwatch(swatch.color) : undefined}
+                />
+                <label
+                  htmlFor={id}
+                  className={
+                    relativeLuminance(swatch.color) < DARK_SWATCH
+                      ? `${styles.swatch} ${styles.dark}`
+                      : styles.swatch
+                  }
+                  style={{ '--swatch': swatch.color } as CSSProperties}
+                >
+                  <span className={styles.visuallyHidden}>
+                    {swatch.name} {swatch.color}
+                  </span>
+                  <span className={styles.check} aria-hidden="true">
+                    ✓
+                  </span>
+                </label>
+              </div>
+            );
+          })}
+        </div>
+        <div className={styles.row}>
           <input
-            ref={fieldRef}
-            id={fieldId}
-            className={styles.field}
-            type="text"
-            inputMode="text"
-            autoComplete="off"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            value={draft ?? shown}
-            aria-describedby={slotId}
-            aria-invalid={message === 'invalid-hex' ? true : undefined}
-            onChange={(event) => onDraftChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                onCommit(true);
-              }
-            }}
-            onBlur={() => {
-              // Focus moving to a pressed Reset / Swap: that button commits first itself (F3).
-              if (!isOwnCommitPressed()) onCommit();
-            }}
+            ref={pickerRef}
+            className={styles.picker}
+            type="color"
+            aria-label={pickerLabel}
+            defaultValue={shown}
+            onChange={(event) => onPickerInput(event.target.value)}
           />
+          <div className={styles.hex}>
+            <label className={styles.label} htmlFor={fieldId}>
+              Hex code
+            </label>
+            <input
+              ref={fieldRef}
+              id={fieldId}
+              className={styles.field}
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={draft ?? shown}
+              aria-describedby={slotId}
+              aria-invalid={message === 'invalid-hex' ? true : undefined}
+              onChange={(event) => onDraftChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  onCommit(true);
+                }
+              }}
+              onBlur={() => {
+                // Focus moving to a pressed Reset / Swap: that button commits first itself (F3).
+                if (!isOwnCommitPressed()) onCommit();
+              }}
+            />
+          </div>
         </div>
       </div>
-      <p
-        id={slotId}
-        className={message ? `${styles.slot} ${styles.slotFilled}` : styles.slot}
-        aria-live="polite"
-      >
+      <p id={slotId} className={styles.slot} aria-live="polite">
         {message ? <span key={messageKey}>{colorMessage(message)}</span> : null}
       </p>
     </fieldset>

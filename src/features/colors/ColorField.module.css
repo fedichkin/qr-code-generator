@@ -1,3 +1,4 @@
+/* The C3 SwatchPicker over native radios (c3-redesign spec §1, D9). */
 .root {
   display: flex;
   flex-direction: column;
@@ -8,18 +9,27 @@
 }
 
 .legend {
-  margin-bottom: var(--v1-space-2);
+  margin-bottom: var(--space-4);
   padding: 0;
-  font-size: var(--v1-font-size-md);
-  font-weight: var(--v1-font-weight-medium);
-  color: var(--v1-color-text);
+  font: var(--text-label);
+  font-weight: 700;
+  color: var(--ink);
 }
 
+/* The swatches and the custom color share a line where there is room for both. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10) var(--space-14);
+  align-items: flex-end;
+}
+
+/* Six 44 px targets and their gaps: exactly the panel's width on a 360 px phone. */
 .swatches {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, var(--v1-space-7)));
-  gap: var(--v1-space-2);
-  margin-bottom: var(--v1-space-3);
+  display: flex;
+  flex: 0 1 calc(6 * var(--control) + 5 * var(--space-6));
+  flex-wrap: wrap;
+  gap: var(--space-6);
 }
 
 .cell {
@@ -37,170 +47,171 @@
   opacity: 0;
 }
 
+/* The target is the 44 px label (WCAG 2.5.8, v1 check); the C3 circle is drawn inside it. */
 .swatch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  background-color: var(--swatch);
-  border: 1px solid var(--v1-color-swatch-border);
-  border-radius: var(--v1-radius-pill);
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: var(--radius-pill);
   cursor: pointer;
+}
+
+.swatch::before {
+  grid-area: 1 / 1;
+  width: var(--swatch-size);
+  height: var(--swatch-size);
+  content: '';
+  background-color: var(--swatch);
+  border: 1px solid var(--border-dashed);
+  border-radius: var(--radius-pill);
 }
 
 .check {
   display: none;
-  align-items: center;
-  justify-content: center;
-  width: 40%;
-  aspect-ratio: 1;
-  font-size: var(--v1-font-size-sm);
+  grid-area: 1 / 1;
+  font: var(--text-title);
   line-height: 1;
-  color: var(--v1-color-text);
-  background-color: var(--v1-color-surface);
-  border-radius: var(--v1-radius-pill);
+  color: var(--ink);
+}
+
+.dark .check {
+  color: var(--on-ink);
 }
 
 @media (hover: hover) {
-  .radio:hover:not(:checked) + .swatch {
-    border-color: var(--v1-color-text-muted);
+  .radio:hover:not(:checked) + .swatch::before {
+    border-color: var(--ink);
   }
 }
 
-.radio:checked + .swatch {
-  border: 3px solid var(--v1-color-text);
-}
-
-.radio:checked + .swatch .check {
-  display: flex;
-}
-
-.radio:focus-visible + .swatch {
-  outline: 3px solid var(--v1-color-focus-ring);
+.radio:checked + .swatch::before {
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
-/* "Same as module color" (eye-style SCR-01): a card over the whole first row of the grid. */
+.radio:checked + .swatch .check {
+  display: block;
+}
+
+.radio:focus-visible + .swatch {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* "Same as module color" (eye-style SCR-01): a pill over the whole first row. */
 .followCell {
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
 }
 
 .follow {
   display: flex;
+  gap: var(--space-8);
   align-items: center;
-  gap: var(--v1-space-2);
-  height: var(--v1-space-7);
-  padding: var(--v1-space-1) var(--v1-space-3);
-  background-color: var(--v1-color-surface);
-  border: 1px solid var(--v1-color-swatch-border);
-  border-radius: var(--v1-radius-pill);
+  min-height: var(--control);
+  padding: 0 var(--space-14);
   cursor: pointer;
+  background-color: var(--surface);
+  border: 1px solid var(--border-dashed);
+  border-radius: var(--radius-pill);
 }
 
 .followDot {
   flex: none;
-  width: var(--v1-space-5);
-  height: var(--v1-space-5);
+  width: var(--space-20);
+  height: var(--space-20);
   background-color: var(--swatch);
-  border: 1px solid var(--v1-color-swatch-border);
-  border-radius: var(--v1-radius-pill);
+  border: 1px solid var(--border-dashed);
+  border-radius: var(--radius-pill);
 }
 
 .followName {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: var(--v1-font-size-sm);
-  font-weight: var(--v1-font-weight-medium);
-  color: var(--v1-color-text);
-  white-space: nowrap;
+  font: var(--text-label);
+  color: var(--ink);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .followCheck {
   flex: none;
-  font-size: var(--v1-font-size-sm);
+  font: var(--text-title);
   line-height: 1;
-  color: var(--v1-color-text);
+  color: var(--ink);
 }
 
 @media (hover: hover) {
   .radio:hover:not(:checked) + .follow {
-    border-color: var(--v1-color-text-muted);
+    border-color: var(--ink);
   }
 }
 
-/* A 3 px look without changing the card's box (CLS = 0): a 2 px inset shadow over the 1 px border. */
+/* A 2 px ring without changing the pill's box (CLS = 0): 1 px of shadow inside the 1 px border. */
 .radio:checked + .follow {
-  border-color: var(--v1-color-text);
-  box-shadow: inset 0 0 0 2px var(--v1-color-text);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
 .radio:focus-visible + .follow {
-  outline: 3px solid var(--v1-color-focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .row {
   display: flex;
+  flex: 1 1 calc(4 * var(--control));
+  gap: var(--space-10);
   align-items: flex-end;
-  gap: var(--v1-space-3);
 }
 
 .picker {
   flex: none;
-  width: var(--v1-space-7);
-  height: var(--v1-space-7);
+  width: var(--control);
+  height: var(--control);
   padding: 0;
-  background-color: var(--v1-color-surface);
-  border: 1px solid var(--v1-color-swatch-border);
-  border-radius: var(--v1-radius-sm);
   cursor: pointer;
+  background-color: var(--surface);
+  border: 1px solid var(--border-dashed);
+  border-radius: var(--radius-md);
 }
 
 .hex {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--v1-space-1);
+  gap: var(--space-4);
   min-width: 0;
 }
 
 .label {
-  font-size: var(--v1-font-size-sm);
-  color: var(--v1-color-text-muted);
+  font: var(--text-label);
+  color: var(--label);
 }
 
-/* 16 px so iOS does not zoom the page on focus (AC-09). */
 .field {
   width: 100%;
-  height: var(--v1-space-7);
-  padding: var(--v1-space-2) var(--v1-space-3);
-  font-family: var(--v1-font-family-mono);
-  font-size: var(--v1-font-size-md);
-  color: var(--v1-color-text);
-  background-color: var(--v1-color-surface);
-  border: 1px solid var(--v1-color-border);
-  border-radius: var(--v1-radius-sm);
+  height: var(--control);
+  padding: 0 var(--space-12);
+  font: var(--text-mono-field);
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .field[aria-invalid='true'] {
-  border-color: var(--v1-color-error-text);
+  border-color: var(--danger);
 }
 
-/* Height reserved for two lines whether or not it holds text: its appearance shifts nothing. */
+/* Room for two lines whether or not it holds text: its appearance shifts nothing. */
 .slot {
-  min-height: calc(2 * var(--v1-line-height-base) * var(--v1-font-size-sm) + 2 * var(--v1-space-2));
-  margin: var(--v1-space-2) 0 0;
-  padding: var(--v1-space-2);
-  font-size: var(--v1-font-size-sm);
-  line-height: var(--v1-line-height-base);
-  border-radius: var(--v1-radius-sm);
-}
-
-.slotFilled {
-  background-color: var(--v1-color-error-bg);
-  color: var(--v1-color-error-text);
+  min-height: calc(2lh + 2 * var(--space-4));
+  padding: var(--space-4) 0;
+  font: var(--text-caption);
+  font-weight: 600;
+  color: var(--danger);
 }
 
 .visuallyHidden {

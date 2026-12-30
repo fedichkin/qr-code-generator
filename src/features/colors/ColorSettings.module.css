@@ -1,43 +1,24 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--v1-space-3);
+  gap: var(--space-12);
 }
 
 .title {
   margin: 0;
-  font-size: var(--v1-font-size-lg);
-  font-weight: var(--v1-font-weight-bold);
-  line-height: var(--line-height-tight);
-  color: var(--v1-color-text);
+  font: var(--text-title);
+  color: var(--ink);
 }
 
 .groups {
   display: flex;
   flex-direction: column;
-  gap: var(--v1-space-5);
+  gap: var(--space-12);
 }
 
 /* Secondary actions: they must not compete with the download buttons. */
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--v1-space-3);
-  margin-top: var(--v1-space-1);
-}
-
-.button {
-  padding: var(--v1-space-3) var(--v1-space-4);
-  font: inherit;
-  font-size: var(--v1-font-size-md);
-  font-weight: var(--v1-font-weight-medium);
-  color: var(--v1-color-text);
-  background-color: var(--v1-color-surface);
-  border: 1px solid var(--v1-color-border);
-  border-radius: var(--v1-radius-pill);
-  cursor: pointer;
-}
-
-.button:hover {
-  background-color: var(--v1-color-surface-muted);
+  gap: var(--space-10);
 }
