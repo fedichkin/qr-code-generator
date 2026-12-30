@@ -9,8 +9,8 @@ files_hint: ["src/test/raw-values.ts", "src/shared/styles/raw-values.test.ts", "
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T33 — Навчити перевірку прямих значень бачити calc(), вкладені var() і власні змінні модулів
@@ -61,8 +61,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: три приклади в `raw-values.test.ts`.
-- [ ] Сканер; дозвіл на компенсацію межі 1px з прикладом.
+- [x] RED: три приклади в `raw-values.test.ts`.
+- [x] Сканер; дозвіл на компенсацію межі 1px з прикладом.
 
 ## Edge cases
 
@@ -73,6 +73,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Сканер ловить три приклади з контексту, кожен є в тесті; у стилях компонентів прямих значень немає.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Сканер ловить три приклади з контексту, кожен є в тесті; у стилях компонентів прямих значень немає.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

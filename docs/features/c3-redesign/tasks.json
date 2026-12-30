@@ -740,7 +740,7 @@
         "src/shared/ui/ShapeOptions/ShapeOptions.module.css"
       ],
       "file": "docs/features/c3-redesign/tasks/t33-tests-scanner-nested-values.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T34",

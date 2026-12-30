@@ -60,6 +60,13 @@ describe('rawValues', () => {
     ['color: var(--ink, #22252b)'],
     ['background-color: var(--surface, var(--other, white))'],
     ['font-weight: var(--weight-bold, 700)'],
+    ['padding: calc(var(--space-8) + 12px)'],
+    ['margin-top: calc(-1 * (var(--space-8) + 0.5rem))'],
+    ['gap: max(var(--space-8), 3px)'],
+    ['padding: var(--a, var(--b, 12px))'],
+    ['padding: var(--a, calc(var(--b) + 12px))'],
+    ['--gap: 12px'],
+    ['--gap: var(--space-8, 1rem)'],
   ])('finds %s', (declaration) => {
     expect(rawValues(`.a {\n  ${declaration};\n}\n`)).toEqual([`2: ${declaration}`]);
   });
@@ -87,6 +94,13 @@ describe('rawValues', () => {
     ['scroll-padding-top: calc(var(--space-8) + var(--bar-warning-height, 0px))'],
     ['color: var(--ring, var(--ink))'],
     ['width: var(--size, 44px)'],
+    // What a border takes, given back by the padding: not a spacing of the design.
+    ['padding: 0 calc(var(--space-14) - 1px)'],
+    ['max-width: calc(var(--content-max) + 2 * var(--space-16))'],
+    ['padding-left: calc(3 * var(--control-md) + var(--space-12))'],
+    ['padding: calc(var(--space-48) + var(--scroll-anchor-room, 0px))'],
+    ['--gap: var(--space-8)'],
+    ['--ratio: 1.5'],
   ])('allows %s', (declaration) => {
     expect(
       rawValues(`@media (width < 48rem) {\n  .a:hover {\n    ${declaration};\n  }\n}\n`),

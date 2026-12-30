@@ -40,7 +40,7 @@
 | T30 | Застосовувати набраний hex-код до натиснутої дії, не губити дотик і не зсувати натиснутий заголовок | ui | Fedichkin Denis | M | T29 | done | COMMIT |
 | T31 | Не показувати смужку прев'ю під пальцем, поки не завершилося натискання | ui | Fedichkin Denis | S | T30 | done | COMMIT |
 | T32 | Не накладати назву групи кольору на перший зразок при збільшених інтервалах тексту | ui | Fedichkin Denis | S | — | done | COMMIT |
-| T33 | Навчити перевірку прямих значень бачити calc(), вкладені var() і власні змінні модулів | tests | Fedichkin Denis | S | T32 | todo | — |
+| T33 | Навчити перевірку прямих значень бачити calc(), вкладені var() і власні змінні модулів | tests | Fedichkin Denis | S | T32 | done | COMMIT |
 | T34 | Звести ADR-0002, sad.md, screens.md і design-system.md до коду й прибрати невживаний токен | ui | Fedichkin Denis | S | T29, T30, T31, T32, T33 | todo | — |
 
 **Total:** 34 tasks, up to ~27.5 person-days (S ≤ 0.5, M ≤ 1).

@@ -11,7 +11,7 @@ const FONT_PROPERTY = /^(font(-family|-size|-weight)?|line-height|letter-spacing
 
 /** Values that are never a design value of their own. */
 const FREE_VALUE =
-  /^(0[a-z]*|auto|none|normal|currentcolor|transparent|inherit|initial|unset|revert|-?\d*\.?\d+%|\/|,)$/i;
+  /^(0[a-z]*|auto|none|normal|currentcolor|transparent|inherit|initial|unset|revert|-?\d*\.?\d+%)$/i;
 
 const NAMED_COLORS = new RegExp(
   `(?<![\\w-])(${[
@@ -38,39 +38,61 @@ const NAMED_COLORS = new RegExp(
 const COLOR_LITERAL =
   /#[0-9a-f]{3,8}\b|(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\(/i;
 
-/** Drops every function call that reads a token — `var(…)`, `calc(… var(…) …)` — keeps the rest. */
-function withoutTokenCalls(value: string): string {
-  let rest = '';
-  for (let i = 0; i < value.length;) {
-    const call = /^[a-z-]+\(/i.exec(value.slice(i));
-    if (!call) {
-      rest += value[i++];
-      continue;
+/** Functions that only do sums with what stands inside them. */
+const MATH = /^(calc|min|max|clamp)?$/i;
+
+/** Inside a sum: a multiplier, an operator, or up to 2px that make up for a border or an outline. */
+const FREE_IN_MATH = /^([-+*]|-?\d*\.?\d+|-?[12]px)$/;
+
+/** A length in a variable of a component's own, whatever property will read it. */
+const LENGTH = /^-?\d*\.?\d+[a-z]+$/i;
+
+interface Part {
+  readonly text: string;
+  readonly inMath: boolean;
+}
+
+/**
+ * The words of a value, those inside `calc(…)` and after the comma in `var(--name, …)` included, at
+ * any depth; the tokens themselves are left out. A call of another function is one word.
+ */
+function parts(value: string, inMath = false): Part[] {
+  const found: Part[] = [];
+  let word = '';
+  const endWord = () => {
+    if (word) found.push({ text: word, inMath });
+    word = '';
+  };
+  for (let i = 0; i < value.length; i++) {
+    const char = value[i]!;
+    if (char === '(') {
+      const start = i + 1;
+      for (let depth = 1; depth > 0 && ++i < value.length;) {
+        if (value[i] === '(') depth++;
+        if (value[i] === ')') depth--;
+      }
+      const inside = value.slice(start, i);
+      if (word.toLowerCase() === 'var') {
+        const comma = inside.indexOf(',');
+        if (comma !== -1) found.push(...parts(inside.slice(comma + 1), inMath));
+      } else if (MATH.test(word)) {
+        found.push(...parts(inside, true));
+      } else {
+        found.push({ text: `${word}(${inside})`, inMath });
+      }
+      word = '';
+    } else if (/[\s/,]/.test(char)) {
+      endWord();
+    } else {
+      word += char;
     }
-    let end = i + call[0].length;
-    for (let depth = 1; depth > 0 && end < value.length; end++) {
-      if (value[end] === '(') depth++;
-      if (value[end] === ')') depth--;
-    }
-    const text = value.slice(i, end);
-    rest += text.includes('var(') ? ' ' : text;
-    i = end;
   }
-  return rest;
+  endWord();
+  return found;
 }
 
-/** What stands after the comma in each `var(--name, …)`: a raw value there is as raw as any other. */
-function fallbacks(value: string): string[] {
-  return [...value.matchAll(/var\(\s*--[\w-]+\s*,((?:[^()]|\([^()]*\))*)\)/g)].map(
-    (match) => match[1]!,
-  );
-}
-
-const hasRawPart = (value: string) =>
-  withoutTokenCalls(value)
-    .split(/\s+|(?=[/,])|(?<=[/,])/)
-    .filter(Boolean)
-    .some((part) => !FREE_VALUE.test(part));
+const isRawPart = ({ text, inMath }: Part) =>
+  !FREE_VALUE.test(text) && !(inMath && FREE_IN_MATH.test(text));
 
 /** Each raw design value of a stylesheet, as `line: property: value`. */
 export function rawValues(css: string): string[] {
@@ -90,9 +112,10 @@ export function rawValues(css: string): string[] {
     const isRaw =
       COLOR_LITERAL.test(colors) ||
       (!/^grid-(area|row|column)/.test(property) && NAMED_COLORS.test(colors)) ||
-      (!custom &&
-        (LENGTH_PROPERTY.test(property) || FONT_PROPERTY.test(property)) &&
-        [value, ...fallbacks(value)].some(hasRawPart));
+      (custom
+        ? parts(value).some((part) => LENGTH.test(part.text) && isRawPart(part))
+        : (LENGTH_PROPERTY.test(property) || FONT_PROPERTY.test(property)) &&
+          parts(value).some(isRawPart));
     if (isRaw) {
       const line = source.slice(0, match.index).split('\n').length;
       found.push(`${line}: ${custom ?? ''}${property}: ${value}`);
