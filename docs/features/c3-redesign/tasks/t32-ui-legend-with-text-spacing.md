@@ -9,8 +9,8 @@ files_hint: ["src/features/colors/ColorField.module.css", "src/shared/ui/ShapeOp
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T32 — Не накладати назву групи кольору на перший зразок при збільшених інтервалах тексту
@@ -57,8 +57,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: e2e зі збільшеними інтервалами на трьох ширинах.
-- [ ] Стилі.
+- [x] RED: e2e зі збільшеними інтервалами на трьох ширинах.
+- [x] Стилі.
 
 ## Edge cases
 
@@ -68,6 +68,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] На 1024, 1100 і 1280px з інтервалами WCAG 1.4.12 жодна назва групи не заходить на зразки; без них вигляд не змінюється.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] На 1024, 1100 і 1280px з інтервалами WCAG 1.4.12 жодна назва групи не заходить на зразки; без них вигляд не змінюється.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

@@ -84,16 +84,19 @@
     position: relative;
   }
 
-  /* Out of the flow: only so can a fieldset's legend stand on the line of its pills. */
+  /*
+   * Out of the flow: only so can a fieldset's legend stand on the line of its pills. With
+   * wider text spacing it wraps in its own column (WCAG 1.4.12).
+   */
   .legend {
     position: absolute;
     top: 0;
     left: 0;
     display: flex;
     align-items: center;
+    width: calc(3 * var(--control-md));
     height: var(--control);
     margin: 0;
-    white-space: nowrap;
   }
 
   .options {

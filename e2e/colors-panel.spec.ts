@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { applyHex, colorGroup, FORMAT, hexField, hexSlot, picker } from './support/readability';
 
 /*
@@ -123,4 +124,52 @@ test('forced colors leave the swatches and the summary dots their own colors (re
     .locator('[data-color]')
     .evaluateAll((all) => all.map((dot) => getComputedStyle(dot).backgroundColor));
   expect(dots).toEqual(['rgb(255, 107, 53)', 'rgb(255, 255, 255)', 'rgb(255, 107, 53)']);
+});
+
+test.describe('with WCAG 1.4.12 text spacing (review G5)', () => {
+  // The override is injected as a <style> tag, which the page's CSP would refuse.
+  test.use({ bypassCSP: true });
+
+  for (const width of [1024, 1100, 1280]) {
+    test(`at ${width} px no group name reaches its first option, and no line moves`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('./');
+      for (const [accordion, groups] of [
+        ['Colors', GROUPS],
+        ['Shapes', ['Dot shape', 'Frame shape', 'Pupil shape']],
+      ] as const) {
+        await openAccordion(page, accordion);
+        const look = () =>
+          Promise.all(
+            groups.map((name) =>
+              page.getByRole('group', { name, exact: true }).evaluate((group) => {
+                const text = document.createRange();
+                text.selectNodeContents(group.querySelector('legend')!);
+                const name = text.getBoundingClientRect();
+                const option = group.querySelector('input')!.getBoundingClientRect();
+                return {
+                  gap: option.left - name.right,
+                  above: name.top - option.top,
+                  below: option.bottom - name.bottom,
+                  height: group.getBoundingClientRect().height,
+                };
+              }),
+            ),
+          );
+        const before = await look();
+        const spacing = await page.addStyleTag({
+          content: '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+        });
+        for (const [i, now] of (await look()).entries()) {
+          expect(now.gap, groups[i]).toBeGreaterThanOrEqual(0);
+          expect(now.above, `${groups[i]}: top`).toBeGreaterThanOrEqual(-1);
+          expect(now.below, `${groups[i]}: bottom`).toBeGreaterThanOrEqual(-1);
+          expect(now.height, `${groups[i]}: height`).toBe(before[i]!.height);
+        }
+        await spacing.evaluate((tag) => (tag as HTMLStyleElement).remove());
+      }
+    });
+  }
 });

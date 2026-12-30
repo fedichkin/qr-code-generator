@@ -721,7 +721,7 @@
         "e2e/colors-panel.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t32-ui-legend-with-text-spacing.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T33",
