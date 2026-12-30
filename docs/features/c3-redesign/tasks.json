@@ -386,7 +386,7 @@
         "e2e/eye-style-a11y.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t17-wiring-preview-bar-in-app.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",

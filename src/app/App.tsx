@@ -7,10 +7,11 @@ import type { StyleSettings } from '@/core/style';
 import { ColorSettings, colorSummary } from '@/features/colors';
 import { ContentInput } from '@/features/content-input';
 import { DotShapeSettings, dotShapeName } from '@/features/dot-shape';
-import { DownloadActions, useDownloadController } from '@/features/download-qr';
+import { BarPngAction, DownloadActions, useDownloadController } from '@/features/download-qr';
 import { EyeShapeSettings, eyeShapeNames } from '@/features/eye-shape';
+import { PreviewBar, type PreviewBarPart } from '@/features/preview-bar';
 import { QrPreview } from '@/features/qr-preview';
-import { ReadabilityWarning } from '@/features/readability-warning';
+import { ReadabilityWarning, WarningSummary } from '@/features/readability-warning';
 import { Icon } from '@/shared/ui/Icon';
 import { Accordion, ColorDots } from './accordion';
 import styles from './App.module.css';
@@ -60,6 +61,8 @@ export function App() {
 
   const controller = useDownloadController(preview, style);
 
+  const cardRef = useRef<HTMLElement>(null);
+  const squareRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
   const restoreAnchor = useRef<(() => void) | null>(null);
@@ -88,6 +91,24 @@ export function App() {
     restoreAnchor.current = null;
   }, [style, openId]);
 
+  /**
+   * From the preview bar back to the card: its top, so the whole code shows — or, after a tap on the
+   * warning, every reason, which on a small screen means the bottom of a card taller than it.
+   * `scrollIntoView` would keep the room reserved for the bar (scroll-padding-top), and by then the
+   * bar is gone.
+   */
+  function showPreview(tapped: PreviewBarPart) {
+    const card = cardRef.current!;
+    const { top, bottom } = card.getBoundingClientRect();
+    const toBottom = bottom - document.documentElement.clientHeight;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({
+      top: tapped === 'warning' ? Math.max(top, toBottom) : top,
+      behavior: calm ? 'instant' : 'smooth',
+    });
+    card.focus({ preventScroll: true });
+  }
+
   const colors = colorSummary(style);
   const shapes = [dotShapeName(style), ...eyeShapeNames(style)].join(' · ');
 
@@ -112,8 +133,10 @@ export function App() {
       </div>
       <div className={styles.columns}>
         {/* Named and focusable by script, not by Tab: the preview bar brings the visitor back here. */}
-        <section className={styles.card} aria-label="Preview" tabIndex={-1}>
-          <QrPreview state={preview.kind} svg={svg} />
+        <section ref={cardRef} className={styles.card} aria-label="Preview" tabIndex={-1}>
+          <div ref={squareRef}>
+            <QrPreview state={preview.kind} svg={svg} />
+          </div>
           <div ref={actionsRef}>
             <DownloadActions preview={preview} style={style} controller={controller} />
           </div>
@@ -155,6 +178,13 @@ export function App() {
           </p>
         </div>
       </div>
+      <PreviewBar
+        target={squareRef}
+        thumbnail={<QrPreview state={preview.kind} svg={svg} variant="thumbnail" />}
+        action={<BarPngAction controller={controller} />}
+        warning={reasons.length > 0 ? <WarningSummary reasons={reasons} /> : null}
+        onShowPreview={showPreview}
+      />
     </main>
   );
 }

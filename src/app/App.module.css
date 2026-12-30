@@ -31,6 +31,20 @@
   scroll-padding-top: var(--space-8);
 }
 
+/*
+ * On a phone it also keeps clear of the preview bar and of the warning under it, whose height the bar
+ * measures (WCAG 2.2 SC 2.4.11) — whether the bar is there already or the scroll itself brings it.
+ * While a text field has focus there is no bar, and nothing may push the field down under the
+ * on-screen keyboard.
+ */
+@media (width < 48rem) {
+  :global(html):not(:has(input[type='text']:focus)) {
+    scroll-padding-top: calc(
+      var(--preview-bar-height) + var(--bar-warning-height, 0px) + var(--space-8)
+    );
+  }
+}
+
 /* One column in DOM order; the card reaches up onto the hero (screens.md W1). */
 .columns {
   display: grid;

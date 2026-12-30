@@ -9,8 +9,8 @@ files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/app/App.test.tsx"
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — Підключити смужку прев'ю в `App`: слоти, повернення до картки, утримання якоря
@@ -127,12 +127,12 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Коміт тестів, потім код.
-- [ ] Слоти: `QrPreview` `thumbnail`, `BarPngAction` з контролером картки, `WarningSummary` з `reasons`.
-- [ ] `onShowPreview`: мініатюра — картка від верху; попередження — видно всі причини, для високої картки низ до низу екрана; фокус на «Preview» з `preventScroll`; без плавності при `prefers-reduced-motion`.
-- [ ] `scroll-padding-top` = 105px + `--bar-warning-height` з відступом; базовий при фокусі в текстовому полі.
-- [ ] `holdScrollAnchor` для змін попередження — лише коли дії картки повністю поза екраном.
-- [ ] `e2e/preview-bar.spec.ts`: поява, зникнення, повернення, PNG зі смужки.
+- [x] Коміт тестів, потім код.
+- [x] Слоти: `QrPreview` `thumbnail`, `BarPngAction` з контролером картки, `WarningSummary` з `reasons`.
+- [x] `onShowPreview`: мініатюра — картка від верху; попередження — видно всі причини, для високої картки низ до низу екрана; фокус на «Preview» з `preventScroll`; без плавності при `prefers-reduced-motion`.
+- [x] `scroll-padding-top` = 105px + `--bar-warning-height` з відступом; базовий при фокусі в текстовому полі.
+- [x] `holdScrollAnchor` для змін попередження — лише коли дії картки повністю поза екраном.
+- [x] `e2e/preview-bar.spec.ts`: поява, зникнення, повернення, PNG зі смужки.
 
 ## Edge cases
 
@@ -145,8 +145,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `e2e/preview-bar.spec.ts` зелений на 360×640: поріг, повернення, фокус на «Preview», той самий PNG-файл
-- [ ] Після дотику до зразка він лишається на місці екрана, коли дії картки поза екраном
-- [ ] На десктопі смужки немає
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `e2e/preview-bar.spec.ts` зелений на 360×640: поріг, повернення, фокус на «Preview», той самий PNG-файл
+- [x] Після дотику до зразка він лишається на місці екрана, коли дії картки поза екраном
+- [x] На десктопі смужки немає
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
