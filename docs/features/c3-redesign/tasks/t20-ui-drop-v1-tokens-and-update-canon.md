@@ -9,8 +9,8 @@ files_hint: ["src/shared/styles/tokens.css", "src/shared/styles/tokens.test.ts",
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T20 — Видалити перехідні токени v1 і звести `docs/design-system.md` до коду C3
@@ -93,9 +93,9 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Тест: у `src/**/*.css` немає `--v1-`. Потім прибрати блок і залишки.
-- [ ] `docs/design-system.md`: рядки інвентаря C3 з `file:line`, таблиця відхилень, закрите D9, розкладка C3 як поточна.
-- [ ] Підготувати для опису PR зведений перелік змінених тестів за видами 1–3 з тіл комітів T2, T6, T8, T10, T15 і T16.
+- [x] Тест: у `src/**/*.css` немає `--v1-`. Потім прибрати блок і залишки.
+- [x] `docs/design-system.md`: рядки інвентаря C3 з `file:line`, таблиця відхилень, закрите D9, розкладка C3 як поточна.
+- [x] Підготувати для опису PR зведений перелік змінених тестів за видами 1–3 з тіл комітів T2, T6, T8, T10, T15 і T16.
 
 ## Edge cases
 
@@ -106,8 +106,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] У `src` немає `--v1-*`, тест це стереже
-- [ ] `tokens.test.ts` і `raw-values.test.ts` зелені, повний `pnpm test:e2e` зелений
-- [ ] Кожен компонент кроку 8 має `file:line` у каноні
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] У `src` немає `--v1-*`, тест це стереже
+- [x] `tokens.test.ts` і `raw-values.test.ts` зелені, повний `pnpm test:e2e` зелений
+- [x] Кожен компонент кроку 8 має `file:line` у каноні
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

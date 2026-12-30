@@ -21,6 +21,14 @@ describe('raw values in stylesheets', () => {
   });
 });
 
+describe('v1 tokens', () => {
+  it('are gone: nothing in src defines or reads a --v1-* variable (ADR-0004)', () => {
+    const files = globSync('src/**/*.{css,ts,tsx}').filter((file) => !file.includes('.test.'));
+    expect(files.length).toBeGreaterThan(20);
+    expect(files.filter((file) => /--v1-/.test(readFileSync(file, 'utf8')))).toEqual([]);
+  });
+});
+
 describe('rawValues', () => {
   it.each([
     ['color: #fff'],

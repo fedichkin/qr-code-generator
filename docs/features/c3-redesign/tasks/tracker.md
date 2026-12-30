@@ -27,6 +27,6 @@
 | T17 | Підключити смужку прев'ю в `App`: слоти, повернення до картки, утримання якоря | wiring | Fedichkin Denis | M | T10, T11, T12, T13, T14, T16 | done | COMMIT |
 | T18 | Перевірити в e2e перекриття фокуса, оголошення й затримку зі смужкою прев'ю | tests | Fedichkin Denis | M | T17 | done | COMMIT |
 | T19 | Перевірити в e2e сторінку C3: клавіатура, axe, приватність, CLS завантаження | tests | Fedichkin Denis | M | T4, T17 | done | COMMIT |
-| T20 | Видалити перехідні токени v1 і звести `docs/design-system.md` до коду C3 | ui | Fedichkin Denis | S | T4, T17 | todo | — |
+| T20 | Видалити перехідні токени v1 і звести `docs/design-system.md` до коду C3 | ui | Fedichkin Denis | S | T4, T17 | done | COMMIT |
 
 **Total:** 20 tasks, up to ~18 person-days (S ≤ 0.5, M ≤ 1).
