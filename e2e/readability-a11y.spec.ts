@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { accordionHeader } from './support/accordion';
 import {
   TEXT,
   TITLE,
@@ -240,11 +241,14 @@ test('Tab never visits the banner, and its appearance leaves focus where it was 
       () => !!document.activeElement!.closest('section h2 + ul, section:has(> h2 + ul)'),
     );
     expect(inBanner, `Tab stop ${i + 1}`).toBe(false);
+    // «Shapes» opens on the way (c3-redesign AC-13), so the walk passes its groups too.
+    if (await accordionHeader(page, 'Shapes').evaluate((b) => b === document.activeElement)) {
+      await page.keyboard.press('Enter');
+    }
     // The last control of the page: the walk passes every other one.
-    const isLast = await page
-      .getByRole('group', { name: 'Pupil shape' })
-      .getByRole('radio', { checked: true })
-      .evaluate((radio) => radio === document.activeElement);
+    const isLast = await page.evaluate(() =>
+      document.activeElement!.closest('fieldset')?.textContent?.startsWith('Pupil shape'),
+    );
     if (isLast) return;
   }
   throw new Error('Tab never reached the Pupil shape group');

@@ -106,11 +106,10 @@ function seenText(records: MutationRecord[]) {
 }
 
 describe('ColorSettings', () => {
-  it('renders a Colors section with the three color groups', () => {
+  it('renders the three color groups; the accordion gives them their heading (c3-redesign AC-13)', () => {
     setup();
-    const section = screen.getByRole('region', { name: 'Colors' });
-    expect(within(section).getByRole('heading', { level: 2, name: 'Colors' })).toBeInTheDocument();
-    const groups = within(section).getAllByRole('group');
+    expect(screen.queryByRole('heading')).toBeNull();
+    const groups = screen.getAllByRole('group');
     expect(groups).toHaveLength(3);
     expect(groups[0]).toHaveAccessibleName('Module color');
     expect(groups[1]).toHaveAccessibleName('Background color');

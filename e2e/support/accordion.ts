@@ -3,8 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 /*
  * c3-redesign spec §1 «Акордеони», AC-03: the style settings live in the accordions «Colors» and
- * «Shapes», at most one open at a time. The v1 tests open the one they need first; on a page
- * without accordions (the v1 build) the step does nothing.
+ * «Shapes», at most one open at a time. The v1 tests open the one they need first.
  */
 
 export type AccordionName = 'Colors' | 'Shapes';
@@ -15,7 +14,7 @@ export function accordionHeader(page: Page, name: AccordionName): Locator {
 }
 
 async function isClosed(header: Locator): Promise<boolean> {
-  if ((await header.count()) === 0) return false;
+  // Waits for the header: a page without it is an error, not an open accordion.
   return (await header.getAttribute('aria-expanded')) !== 'true';
 }
 

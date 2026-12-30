@@ -20,13 +20,10 @@ function previewSvg(name: string) {
   return screen.getByRole('img', { name }).querySelector('svg')?.outerHTML;
 }
 
-/**
- * Opens the accordion the settings live in (c3-redesign AC-03); does nothing when it is already
- * open, or when the page has no accordions yet.
- */
+/** Opens the accordion the settings live in (c3-redesign AC-03); does nothing when it is open. */
 function openAccordion(name: 'Colors' | 'Shapes') {
-  const header = screen.queryByRole('button', { name: new RegExp(`^${name}\\b`) });
-  if (header && header.getAttribute('aria-expanded') !== 'true') fireEvent.click(header);
+  const header = screen.getByRole('button', { name: new RegExp(`^${name}\\b`) });
+  if (header.getAttribute('aria-expanded') !== 'true') fireEvent.click(header);
 }
 
 /** A settings group, with its accordion opened first. */
@@ -106,13 +103,15 @@ describe('App', () => {
       expect(seen.has(svg!)).toBe(false);
       seen.add(svg!);
     }
-    // No button redraws the code: the only buttons on the page are the color actions (step 4) and
-    // the download actions (step 3).
+    // No button redraws the code: the only buttons on the page are the download actions (step
+    // 3), the accordion headers (c3-redesign AC-13) and the color actions (step 4).
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'PNG',
       'SVG',
+      expect.stringMatching(/^Colors /),
       'Reset colors',
       'Swap colors',
+      expect.stringMatching(/^Shapes /),
     ]);
   });
 
@@ -435,7 +434,7 @@ describe('App dot shape (dot-shape)', () => {
   it('sits in the settings area under Colors, after the download actions (c3-redesign AC-02)', () => {
     const { container } = render(<App />);
     const group = settingsGroup('Dot shape');
-    const colors = screen.getByRole('heading', { level: 2, name: 'Colors' });
+    const colors = screen.getByRole('heading', { level: 3, name: /^Colors / });
 
     expect(container.querySelector('.settings')?.contains(group)).toBe(true);
     expect(colors.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -627,8 +626,8 @@ describe('App corner eyes (eye-style)', () => {
 
   it('sits in the settings area after Dot shape and the download actions (c3-redesign AC-02)', () => {
     const { container } = render(<App />);
-    const eyes = screen.getByRole('region', { name: 'Corner eyes' });
     const dotShape = settingsGroup('Dot shape');
+    const eyes = screen.getByRole('region', { name: 'Corner eyes' });
 
     expect(container.querySelector('.settings')?.contains(eyes)).toBe(true);
     expect(dotShape.compareDocumentPosition(eyes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -682,8 +681,13 @@ describe('App corner eyes (eye-style)', () => {
     await user.type(field(), 'https://example.com');
     await user.click(field());
     await user.paste('a'.repeat(MAX_CONTENT_BYTES + 1));
-    // The ✓ moves to the chosen card; apart from it, no text appears or goes.
-    const text = () => document.body.textContent!.replace(/✓/g, '');
+    // The ✓ moves to the chosen card, and the summary of «Shapes» names it (c3-redesign AC-03);
+    // apart from them, no text appears or goes.
+    const text = () => {
+      const page = document.body.cloneNode(true) as HTMLElement;
+      for (const header of page.querySelectorAll('[aria-expanded]')) header.remove();
+      return page.textContent!.replace(/✓/g, '');
+    };
     const textBefore = text();
 
     await user.click(frameGroup().getByRole('radio', { name: 'Circle' }));
@@ -1009,6 +1013,96 @@ describe('App readability warning (readability-warning)', () => {
     await act(async () => {});
     observer.disconnect();
     expect(writes).toEqual([`${TITLE}. ${MODULE_LOW}`]);
+  });
+});
+
+describe('App accordions (c3-redesign AC-03, AC-04, AC-13, AC-14)', () => {
+  const header = (name: 'Colors' | 'Shapes') =>
+    screen.getByRole('button', { name: new RegExp(`^${name}\\b`) });
+  const open = () => [header('Colors'), header('Shapes')].map((b) => b.ariaExpanded);
+  const dots = () =>
+    [...header('Colors').querySelectorAll('[data-color]')].map((dot) =>
+      dot.getAttribute('data-color'),
+    );
+
+  it('opens with «Colors» open, «Shapes» closed and the default summaries', () => {
+    render(<App />);
+    expect(open()).toEqual(['true', 'false']);
+    expect(dots()).toEqual(['#000000', '#ffffff', '#000000']);
+    expect(header('Colors')).toHaveAccessibleName('Colors Black, White, Same as module color');
+    expect(header('Shapes')).toHaveAccessibleName('Shapes Square · Square · Square');
+  });
+
+  it('has the heading levels 1, 2, 3 and, inside «Shapes», 4 and 5', () => {
+    render(<App />);
+    openAccordion('Shapes');
+    expect(
+      screen.getAllByRole('heading').map((h) => `${h.tagName} ${h.textContent!.split(' ')[0]}`),
+    ).toEqual([
+      'H1 Make',
+      'H2 Pick',
+      'H3 Colors',
+      'H3 Shapes',
+      'H4 Dot',
+      'H4 Corner',
+      'H5 Frame',
+      'H5 Pupil',
+    ]);
+  });
+
+  it('changes a summary in the same update as the preview', () => {
+    render(<App />);
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => {
+      seen.push(`${dots()[0]} ${previewSvg('Example QR code')!.includes('#7a1f2b')}`);
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    fireEvent.click(
+      settingsGroup('Module color').querySelector<HTMLInputElement>('[value="#7a1f2b"]')!,
+    );
+    return Promise.resolve().then(() => {
+      observer.disconnect();
+      expect(seen).toEqual(['#7a1f2b true']);
+      expect(header('Colors')).toHaveAccessibleName('Colors Burgundy, White, Same as module color');
+      expect(dots()).toEqual(['#7a1f2b', '#ffffff', '#7a1f2b']);
+    });
+  });
+
+  it('names the chosen shapes in the summary of «Shapes»', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const choose = (group: string, name: string) =>
+      user.click(within(settingsGroup(group)).getByRole('radio', { name }));
+    await choose('Dot shape', 'Circle');
+    await choose('Frame shape', 'Rounded');
+    expect(header('Shapes')).toHaveAccessibleName('Shapes Circle · Rounded · Square');
+  });
+
+  it('keeps a refused hex code and its explanation while «Colors» is closed (AC-04)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const hexField = () =>
+      within(screen.getByRole('group', { name: 'Module color' })).getByRole('textbox');
+    await user.clear(hexField());
+    await user.type(hexField(), '12345g{Enter}');
+    const explanation = hexField().getAttribute('aria-describedby')!;
+    const text = document.getElementById(explanation)!.textContent;
+    expect(text).not.toBe('');
+
+    await user.click(header('Colors'));
+    expect(open()).toEqual(['false', 'false']);
+    expect(dots()).toEqual(['#000000', '#ffffff', '#000000']);
+    await user.click(header('Colors'));
+
+    expect(hexField()).toHaveValue('12345g');
+    expect(document.getElementById(explanation)).toHaveTextContent(text!);
+  });
+
+  it('keeps the open accordion on a restore from the back/forward cache', () => {
+    render(<App />);
+    openAccordion('Shapes');
+    firePageshow(true);
+    expect(open()).toEqual(['false', 'true']);
   });
 });
 

@@ -129,6 +129,8 @@ test.describe('AC-02: shape and colours are independent', () => {
 
     await page.getByRole('button', { name: 'Swap colors' }).focus();
     await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
     await page.keyboard.press('ArrowLeft');
 
     await expect(shapeRadio(page, 'Circle')).toBeChecked();

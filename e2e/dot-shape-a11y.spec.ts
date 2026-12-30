@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { openAccordion } from './support/accordion';
+import { accordionHeader, openAccordion } from './support/accordion';
 import { expectWhollyVisible, tapInPlace } from './support/layout';
 import { previewMarkup } from './support/download';
 import {
@@ -48,6 +48,9 @@ test.describe('AC-07: keyboard and screen reader', () => {
   }) => {
     await page.getByRole('button', { name: 'Swap colors' }).focus();
     await page.keyboard.press('Tab');
+    await expect(accordionHeader(page, 'Shapes')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
     await expect(shapeRadio(page, 'Square')).toBeFocused();
 
     await page.keyboard.press('ArrowRight');
@@ -80,7 +83,7 @@ test.describe('AC-07: keyboard and screen reader', () => {
     await page.keyboard.press('Shift+Tab');
     await expect(shapeRadio(page, 'Circle')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
-    await expect(page.getByRole('button', { name: 'Swap colors' })).toBeFocused();
+    await expect(accordionHeader(page, 'Shapes')).toBeFocused();
   });
 
   test('Space chooses the focused shape', async ({ page }) => {
@@ -242,7 +245,8 @@ for (const viewport of [
     }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
-      await page.getByRole('button', { name: 'Swap colors' }).focus();
+      await openAccordion(page, 'Shapes');
+      await accordionHeader(page, 'Shapes').focus();
       await page.keyboard.press('Tab');
 
       for (const name of ['Square', 'Rounded', 'Circle'] as const) {

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { accordionHeader, openAccordion } from './support/accordion';
 import { expectWhollyVisible, tapInPlace } from './support/layout';
 
 /*
@@ -60,13 +61,15 @@ async function previewFills(page: Page) {
     .evaluateAll((elements) => [...new Set(elements.map((el) => el.getAttribute('fill')))]);
 }
 
-/** From the content field through the two download actions (c3-redesign AC-02) to the next stop. */
+/** From the content field through the download actions and the «Colors» header (c3-redesign AC-13). */
 async function tabPastDownloads(page: Page) {
   await contentField(page).focus();
   for (const name of ['Download PNG', 'Download SVG']) {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
   }
+  await page.keyboard.press('Tab');
+  await expect(accordionHeader(page, 'Colors')).toBeFocused();
   await page.keyboard.press('Tab');
 }
 
@@ -144,28 +147,35 @@ test.describe('AC-10: keyboard on a phone-width screen (360×640)', () => {
     page,
   }) => {
     await showCurrent(page);
-    const lastSetting = page
-      .getByRole('group', { name: 'Pupil shape' })
-      .getByRole('radio', { checked: true });
-    await lastSetting.focus();
-
     const seen: string[] = [];
-    for (let i = 0; i < 40; i++) {
-      await page.keyboard.press('Shift+Tab');
-      const name = await page.evaluate(() => {
-        const element = document.activeElement as HTMLElement;
-        return (
-          element.getAttribute('aria-label') ??
-          element.getAttribute('value') ??
-          element.textContent?.trim() ??
-          element.tagName
-        );
-      });
-      if (name === 'Download SVG') break;
-      seen.push(name);
-      await expectWhollyVisible(page.locator(':focus'), name);
+    // One accordion is open at a time: walk back from the last stop of each to the preview card.
+    for (const [open, last] of [
+      [
+        'Shapes',
+        page.getByRole('group', { name: 'Pupil shape' }).getByRole('radio', { checked: true }),
+      ],
+      ['Colors', accordionHeader(page, 'Shapes')],
+    ] as const) {
+      await openAccordion(page, open);
+      await last.focus();
+      for (let i = 0; i < 40; i++) {
+        await page.keyboard.press('Shift+Tab');
+        const name = await page.evaluate(() => {
+          const element = document.activeElement as HTMLElement;
+          return (
+            element.getAttribute('aria-label') ??
+            element.getAttribute('value') ??
+            element.textContent?.trim() ??
+            element.tagName
+          );
+        });
+        if (name === 'Download SVG') break;
+        seen.push(name);
+        await expectWhollyVisible(page.locator(':focus'), name);
+      }
     }
-    // The walk really went through the colour settings up to the first module swatch.
+    // The walk really went through the shapes and the colour settings up to the first swatch.
+    expect(seen).toContain('square');
     expect(seen).toContain('Reset colors');
     expect(seen).toContain('#000000');
   });
@@ -225,7 +235,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
     expect(await previewFills(page)).toEqual(['#fff6dc', '#ffffff']);
   });
 
-  test('Tab goes download actions → swatches → picker → hex code per group, then Reset colors, Swap colors, the Dot shape and Corner eyes groups', async ({
+  test('Tab goes download actions → swatches → picker → hex code per group, then Reset colors, Swap colors, and from the opened Shapes to the Dot shape and Corner eyes groups', async ({
     page,
   }) => {
     await showCurrent(page);
@@ -234,6 +244,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
       // c3-redesign AC-02: the preview card with the download actions comes before the settings.
       page.getByRole('button', { name: 'Download PNG' }),
       page.getByRole('button', { name: 'Download SVG' }),
+      accordionHeader(page, 'Colors'),
       radio(page, 'Module color', 'Black #000000'),
       group(page, 'Module color').getByLabel('Pick module color'),
       hexField(page, 'Module color'),
@@ -246,7 +257,9 @@ test.describe('AC-10: keyboard and screen reader', () => {
       group(page, 'Pupil color').getByRole('textbox', { name: 'Hex code' }),
       page.getByRole('button', { name: 'Reset colors' }),
       page.getByRole('button', { name: 'Swap colors' }),
-      // dot-shape: the Dot shape group follows Colors; Tab enters it on the checked shape.
+      // c3-redesign AC-13: the header of «Shapes» is a stop of its own; Enter opens it below.
+      accordionHeader(page, 'Shapes'),
+      // dot-shape: the Dot shape group follows; Tab enters it on the checked shape.
       page.getByRole('group', { name: 'Dot shape' }).getByRole('radio', { name: 'Square' }),
       // eye-style: then the Frame shape and Pupil shape groups, each entered on its checked shape.
       page.getByRole('group', { name: 'Frame shape' }).getByRole('radio', { name: 'Square' }),
@@ -255,6 +268,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
     for (const [i, control] of order.entries()) {
       if (i > 0) await page.keyboard.press('Tab');
       await expect(control).toBeFocused();
+      if (i === order.length - 4) await page.keyboard.press('Enter');
     }
   });
 });
