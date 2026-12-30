@@ -37,14 +37,14 @@ export function EyeShapeSettings({ style, onStyleChange }: EyeShapeSettingsProps
 
   return (
     <section className={styles.root} aria-labelledby={headingId}>
-      <h2 id={headingId} className={styles.title}>
+      <h4 id={headingId} className={styles.title}>
         Corner eyes
-      </h2>
+      </h4>
       <div className={styles.groups}>
         {EYE_FRAME_SHAPES.length > 1 && (
           <ShapeOptions
             legend="Frame shape"
-            headingLevel={3}
+            headingLevel={5}
             values={EYE_FRAME_SHAPES}
             selected={style.eyeFrameShape}
             renderThumbnail={(shape) => <EyeThumbnail part="frame" shape={shape} />}
@@ -55,7 +55,7 @@ export function EyeShapeSettings({ style, onStyleChange }: EyeShapeSettingsProps
         {EYE_PUPIL_SHAPES.length > 1 && (
           <ShapeOptions
             legend="Pupil shape"
-            headingLevel={3}
+            headingLevel={5}
             values={EYE_PUPIL_SHAPES}
             selected={style.eyePupilShape}
             renderThumbnail={(shape) => <EyeThumbnail part="pupil" shape={shape} />}

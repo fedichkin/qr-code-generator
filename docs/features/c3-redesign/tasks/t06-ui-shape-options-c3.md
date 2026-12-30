@@ -9,8 +9,8 @@ files_hint: ["src/shared/ui/ShapeOptions/", "src/features/dot-shape/", "src/feat
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Перевести `ShapeOptions`, `DotShapeSettings` і `EyeShapeSettings` на пілюлі C3 і нові рівні заголовків
@@ -94,11 +94,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Окремий коміт тестів із назвою AC-13 у повідомленні.
-- [ ] `ShapeOptions`: `headingLevel` 4 | 5, пілюля 44px, вибрана — внутрішня обвідка 2px `--ink`, галочка й межа ≥ 3:1.
-- [ ] Мініатюри: активна частина `--ink`, допоміжна `--muted`.
-- [ ] Експортувати з `dot-shape` і `eye-shape` функції назв поточних форм для підсумку.
-- [ ] Прибрати `--v1-*` з модулів цих фіч.
+- [x] Окремий коміт тестів із назвою AC-13 у повідомленні.
+- [x] `ShapeOptions`: `headingLevel` 4 | 5, пілюля 44px, вибрана — внутрішня обвідка 2px `--ink`, галочка й межа ≥ 3:1.
+- [x] Мініатюри: активна частина `--ink`, допоміжна `--muted`.
+- [x] Експортувати з `dot-shape` і `eye-shape` функції назв поточних форм для підсумку.
+- [x] Прибрати `--v1-*` з модулів цих фіч.
 
 ## Edge cases
 
@@ -111,7 +111,7 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Тести трьох модулів зелені, ціль дотику ≥ 44×44 (перевірки v1)
-- [ ] Змінені перевірки — лише рівні заголовків, окремим комітом
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Тести трьох модулів зелені, ціль дотику ≥ 44×44 (перевірки v1)
+- [x] Змінені перевірки — лише рівні заголовків, окремим комітом
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

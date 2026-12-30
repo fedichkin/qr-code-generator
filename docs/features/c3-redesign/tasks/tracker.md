@@ -13,7 +13,7 @@
 | T3 | Перенести токени C3 у `tokens.css` і додати тест відповідності та сканер прямих значень | ui | Fedichkin Denis | M | T1 | done | COMMIT |
 | T4 | Підключити Onest і Unbounded із власної збірки з preload латиниці | infra | Fedichkin Denis | M | T3 | done | COMMIT |
 | T5 | Створити примітиви C3 `Button` та `Icon` у `src/shared/ui` | ui | Fedichkin Denis | S | T3 | done | COMMIT |
-| T6 | Перевести `ShapeOptions`, `DotShapeSettings` і `EyeShapeSettings` на пілюлі C3 і нові рівні заголовків | ui | Fedichkin Denis | M | T2, T3 | todo | — |
+| T6 | Перевести `ShapeOptions`, `DotShapeSettings` і `EyeShapeSettings` на пілюлі C3 і нові рівні заголовків | ui | Fedichkin Denis | M | T2, T3 | done | COMMIT |
 | T7 | Надати `ColorSettings` вигляд SwatchPicker C3 і віддати дані підсумку «Colors» | ui | Fedichkin Denis | M | T3, T5 | todo | — |
 | T8 | Побудувати шапку-герой із карткою поля MainInput | ui | Fedichkin Denis | M | T2, T3 | todo | — |
 | T9 | Винести стан завантаження з `DownloadActions` у хук `useDownloadController` | ui | Fedichkin Denis | M | T1 | done | COMMIT |

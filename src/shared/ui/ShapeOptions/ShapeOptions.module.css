@@ -1,3 +1,4 @@
+/* The C3 ShapeOption: a pill with a thumbnail and a name, over a native radio (spec §1, D9). */
 .root {
   min-width: 0;
   margin: 0;
@@ -6,44 +7,37 @@
 }
 
 .legend {
-  margin-bottom: var(--v1-space-3);
+  margin-bottom: var(--space-8);
   padding: 0;
+}
+
+.title,
+.titleNested {
+  margin: 0;
+  font: var(--text-label);
+  line-height: var(--line-height-tight);
+  color: var(--ink);
 }
 
 .title {
-  margin: 0;
-  font-size: var(--v1-font-size-lg);
-  font-weight: var(--v1-font-weight-bold);
-  line-height: var(--line-height-tight);
-  color: var(--v1-color-text);
-}
-
-/* A group nested in a section (eye-style screens.md: h3 legend like the ColorField legends). */
-.legendNested {
-  margin-bottom: var(--v1-space-2);
-  padding: 0;
+  font-weight: 700;
 }
 
 .titleNested {
-  margin: 0;
-  font-size: var(--v1-font-size-md);
-  font-weight: var(--v1-font-weight-medium);
-  line-height: var(--line-height-tight);
-  color: var(--v1-color-text);
+  color: var(--muted);
 }
 
 .options {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, calc(2 * var(--v1-space-8)));
-  gap: var(--v1-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
 }
 
 .cell {
   position: relative;
 }
 
-/* Visually hidden but focusable and stretched over the card: the whole card is the touch target. */
+/* Visually hidden but focusable and stretched over the pill: the whole pill is the touch target. */
 .radio {
   position: absolute;
   inset: 0;
@@ -55,58 +49,57 @@
   opacity: 0;
 }
 
-.card {
+.pill {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  gap: var(--space-8);
   align-items: center;
-  gap: var(--v1-space-2);
-  height: 100%;
-  padding: var(--v1-space-3);
-  background-color: var(--v1-color-surface);
-  border: 1px solid var(--v1-color-swatch-border);
-  border-radius: var(--v1-radius-md);
+  min-height: var(--control);
+  padding: 0 var(--space-14);
   cursor: pointer;
+  background-color: var(--surface);
+  border: 1px solid var(--border-dashed);
+  border-radius: var(--radius-pill);
 }
 
 .name {
-  font-size: var(--v1-font-size-sm);
-  font-weight: var(--v1-font-weight-medium);
+  font: var(--text-label);
+  font-weight: 700;
   line-height: var(--line-height-tight);
-  color: var(--v1-color-text);
+  color: var(--ink);
   white-space: nowrap;
 }
 
+/* On the pill's edge, so choosing never changes a pill's width and never moves its neighbours. */
 .check {
   position: absolute;
-  top: var(--v1-space-1);
-  right: var(--v1-space-1);
+  top: calc(-1 * var(--space-6));
+  right: var(--space-4);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--v1-space-5);
-  height: var(--v1-space-5);
-  font-size: var(--v1-font-size-sm);
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  font: var(--text-badge);
   line-height: 1;
-  color: var(--v1-color-text);
-  background-color: var(--v1-color-surface);
-  border: 1px solid var(--v1-color-text);
-  border-radius: var(--v1-radius-pill);
+  color: var(--on-ink);
+  background-color: var(--ink);
+  border-radius: var(--radius-pill);
 }
 
 @media (hover: hover) {
-  .radio:hover:not(:checked) + .card {
-    border-color: var(--v1-color-text-muted);
+  .radio:hover:not(:checked) + .pill {
+    border-color: var(--ink);
   }
 }
 
-/* A 3 px look without changing the card's box (CLS = 0): a 2 px inset shadow over the 1 px border. */
-.radio:checked + .card {
-  border-color: var(--v1-color-text);
-  box-shadow: inset 0 0 0 2px var(--v1-color-text);
+/* A 2 px ring without changing the pill's box (CLS = 0): 1 px of shadow inside the 1 px border. */
+.radio:checked + .pill {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
-.radio:focus-visible + .card {
-  outline: 3px solid var(--v1-color-focus-ring);
+.radio:focus-visible + .pill {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }

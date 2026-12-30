@@ -1,19 +1,19 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--v1-space-3);
+  gap: var(--space-8);
 }
 
 .title {
   margin: 0;
-  font-size: var(--v1-font-size-lg);
-  font-weight: var(--v1-font-weight-bold);
+  font: var(--text-label);
+  font-weight: 700;
   line-height: var(--line-height-tight);
-  color: var(--v1-color-text);
+  color: var(--ink);
 }
 
 .groups {
   display: flex;
   flex-direction: column;
-  gap: var(--v1-space-5);
+  gap: var(--space-14);
 }

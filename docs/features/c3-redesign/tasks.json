@@ -123,7 +123,7 @@
         "e2e/dot-shape-a11y.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t06-ui-shape-options-c3.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
