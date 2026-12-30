@@ -34,12 +34,33 @@ const SCREEN_AND_BELOW = '0px 0px 1000000px 0px';
 /** A press that has ended sends its click by now, if it sends one: a tap may do so a little later. */
 const CLICK_COMES_WITHIN_MS = 400;
 
+/** Keeps the bar hidden, whatever else would show it (PreviewBar.module.css). */
+const WAITS = 'data-preview-bar-waits';
+
+const TEXT_FIELD = "input[type='text']";
+
+/** The control that has focus, if any; over a text field the CSS hides the bar itself. */
+function focusedControl(): Element | null {
+  const element = document.activeElement;
+  return element === document.body || element?.matches(TEXT_FIELD) ? null : element;
+}
+
+/** The top of what is seen of a control: a radio lies in its label or beside it. */
+const topOf = (control: Element) =>
+  ((control as HTMLInputElement).labels?.[0] ?? control).getBoundingClientRect().top;
+
+/** How far down the bar reaches, seen or not, with the warning under it; 0 when there is none. */
+const bottomOf = (root: HTMLElement) =>
+  root.dataset.previewBar === 'shown'
+    ? Math.max(0, ...[...root.children].map((part) => part.getBoundingClientRect().bottom))
+    : 0;
+
 /**
  * The phone's preview bar (c3-redesign ADR-0001): a fixed overlay with a live thumbnail, the PNG
  * action and the first readability risk. For touch only — everything in it is in the card as well,
  * so it is hidden from screen readers, stays out of the Tab order and announces nothing (AC-13).
- * Its CSS hides it from 48rem up, while a text field has focus and until the press that takes that
- * focus away has ended.
+ * Its CSS hides it from 48rem up, while a text field has focus, until the press that takes that
+ * focus away has ended, and then for as long as it would cover the control that press focused.
  */
 export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }: PreviewBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -71,37 +92,75 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
   });
 
   // A press outside a text field takes its focus on `mousedown`: a bar that came back at once would
-  // get the rest of the press, and the control under the finger no click (AC-08). The attribute is
-  // set and removed on the element itself, so the CSS follows within the same event.
+  // get the rest of the press, and the control under the finger no click (AC-08). Nor does it come
+  // back over the control that has the focus now: it waits until the visitor scrolls or moves the
+  // focus (AC-05). The attribute is set and removed on the element itself, so the CSS follows
+  // within the same event.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const end = () => {
+    let frame = 0;
+    /** The focused control the bar would cover, and where it was: set once the press has ended. */
+    let spared: { readonly control: Element; readonly top: number } | null = null;
+    const waiting = () => root.hasAttribute(WAITS);
+    const forget = () => {
       clearTimeout(timer);
-      root.removeAttribute('data-preview-bar-waits');
+      cancelAnimationFrame(frame);
+      spared = null;
+    };
+    const end = () => {
+      forget();
+      root.removeAttribute(WAITS);
     };
     const down = () => {
-      end();
-      if (document.activeElement?.matches("input[type='text']")) {
-        root.setAttribute('data-preview-bar-waits', '');
-      }
+      const again = waiting();
+      forget();
+      if (again || document.activeElement?.matches(TEXT_FIELD)) root.setAttribute(WAITS, '');
+    };
+    /** The press is over; what it changed on the page is looked at once it has been rendered. */
+    const settle = () => {
+      if (!waiting()) return;
+      forget();
+      if (!focusedControl()) return end();
+      frame = requestAnimationFrame(() => {
+        const control = focusedControl();
+        const top = control ? topOf(control) : Infinity;
+        if (control && top < bottomOf(root)) spared = { control, top };
+        else end();
+      });
     };
     const up = () => {
       clearTimeout(timer);
-      timer = setTimeout(end, CLICK_COMES_WITHIN_MS);
+      timer = setTimeout(settle, CLICK_COMES_WITHIN_MS);
+    };
+    // The page also scrolls by itself, to keep the pressed control in its place: that is no reason.
+    const scrolled = () => {
+      if (spared && Math.abs(topOf(spared.control) - spared.top) > 1) end();
+    };
+    const blurred = () => {
+      if (spared) end();
     };
     const options = { capture: true };
     document.addEventListener('pointerdown', down, options);
     document.addEventListener('pointerup', up, options);
     document.addEventListener('pointercancel', end, options);
-    document.addEventListener('click', end, options);
+    // A context menu takes the click of its press, and a key may come after a press with no end.
+    for (const type of ['click', 'contextmenu', 'keydown']) {
+      document.addEventListener(type, settle, options);
+    }
+    document.addEventListener('focusout', blurred, options);
+    window.addEventListener('scroll', scrolled, { passive: true });
     return () => {
       end();
       document.removeEventListener('pointerdown', down, options);
       document.removeEventListener('pointerup', up, options);
       document.removeEventListener('pointercancel', end, options);
-      document.removeEventListener('click', end, options);
+      for (const type of ['click', 'contextmenu', 'keydown']) {
+        document.removeEventListener(type, settle, options);
+      }
+      document.removeEventListener('focusout', blurred, options);
+      window.removeEventListener('scroll', scrolled);
     };
   }, []);
 

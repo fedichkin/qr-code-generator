@@ -127,6 +127,11 @@ describe('PreviewBar: a press that takes focus out of a text field (AC-08, revie
   it.each([
     ['its click', () => fireEvent.click(document.body)],
     ['a scroll that takes the touch', () => fireEvent.pointerCancel(document.body)],
+    [
+      'a context menu, which takes the click (review H7)',
+      () => fireEvent.contextMenu(document.body),
+    ],
+    ['a key press, if it had no end at all (review H7)', () => fireEvent.keyDown(document.body)],
   ])('keeps the bar away until %s', (_, finish) => {
     renderBar();
     field.focus();
@@ -150,6 +155,84 @@ describe('PreviewBar: a press that takes focus out of a text field (AC-08, revie
   it('does not wait when no text field has focus', () => {
     renderBar();
     fireEvent.pointerDown(document.body);
+    expect(waits()).toBe(false);
+  });
+});
+
+describe('PreviewBar: a focused control that the bar would cover (AC-08, review H2)', () => {
+  const waits = () => document.querySelector('[data-preview-bar-waits]') !== null;
+  let field: HTMLInputElement;
+  let control: HTMLButtonElement;
+  let top: number;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    field = document.createElement('input');
+    field.type = 'text';
+    control = document.createElement('button');
+    document.body.append(field, control);
+    top = 40;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return (this === control ? { top, bottom: top + 44 } : { top: 0, bottom: 105 }) as DOMRect;
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    field.remove();
+    control.remove();
+  });
+
+  /** A whole tap: the browser moves the focus between the press and the click. */
+  function tap() {
+    fireEvent.pointerDown(control);
+    control.focus();
+    fireEvent.pointerUp(control);
+    fireEvent.click(control);
+    vi.runAllTimers();
+  }
+  function tapFromField() {
+    renderBar();
+    scrolledPast();
+    field.focus();
+    tap();
+  }
+
+  it('keeps the bar away, also through the scroll that holds the control in place', () => {
+    tapFromField();
+    expect(waits()).toBe(true);
+    fireEvent.scroll(window);
+    expect(waits()).toBe(true);
+  });
+
+  it('brings the bar back when the visitor scrolls', () => {
+    tapFromField();
+    top = 20;
+    fireEvent.scroll(window);
+    expect(waits()).toBe(false);
+  });
+
+  it('brings the bar back when focus goes elsewhere', () => {
+    tapFromField();
+    control.blur();
+    expect(waits()).toBe(false);
+  });
+
+  it('keeps the bar from under the finger at the next tap too', () => {
+    tapFromField();
+    fireEvent.pointerDown(control);
+    expect(waits()).toBe(true);
+    fireEvent.pointerUp(control);
+    fireEvent.click(control);
+    vi.runAllTimers();
+    expect(waits()).toBe(true);
+  });
+
+  it('brings the bar back at once over a control that lies below it', () => {
+    top = 105;
+    tapFromField();
     expect(waits()).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { accordionHeader, openAccordion } from './support/accordion';
 import { download } from './support/download';
 import { shapeRadio, showCurrent } from './support/dot-shape';
-import { tapInPlace } from './support/layout';
+import { expectWhollyVisible, tapInPlace } from './support/layout';
 import {
   bar,
   barPng,
@@ -223,6 +223,25 @@ test.describe('phone 360×640', () => {
     await page.touchscreen.tap(box.x + Math.min(60, box.width / 2), box.y + box.height / 2);
   }
 
+  /** The control just tapped has focus, has not moved and is not covered, long after the tap. */
+  async function expectStillUncovered(page: Page, control: Locator) {
+    const top = () => control.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    await page.waitForTimeout(600);
+    await expect(control).toBeFocused();
+    await expectWhollyVisible(control, 'the tapped control');
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+  }
+
+  /** … and the bar comes back with the visitor's next scroll (AC-05, owner's decision on H2). */
+  async function expectUncoveredUntilScroll(page: Page, control: Locator) {
+    await expectStillUncovered(page, control);
+    await expect(barThumbnail(page)).toBeHidden();
+    // Up: a page that a closed panel made shorter is at its end.
+    await page.mouse.wheel(0, -60);
+    await expect(barThumbnail(page)).toBeVisible();
+  }
+
   test('a swatch where the warning is about to come back takes the tap (AC-08, review G4)', async ({
     page,
   }) => {
@@ -236,7 +255,7 @@ test.describe('phone 360×640', () => {
     expect(middle, 'the warning would cover the swatch').toBeGreaterThan(warning.y);
     expect(middle, 'the warning would cover the swatch').toBeLessThan(warning.y + warning.height);
     await expect(swatch).toBeChecked();
-    await expect(barThumbnail(page)).toBeVisible();
+    await expectUncoveredUntilScroll(page, swatch);
   });
 
   test('a header where the bar is about to come back takes the tap (AC-08, review G4)', async ({
@@ -245,6 +264,25 @@ test.describe('phone 360×640', () => {
     const header = accordionHeader(page, 'Colors');
     await tapAt(page, header, 10);
     await expect(header).toHaveAttribute('aria-expanded', 'false');
+    await expectUncoveredUntilScroll(page, header);
+  });
+
+  test('the bar comes back once focus leaves a control it would cover (AC-08, review H2)', async ({
+    page,
+  }) => {
+    const header = accordionHeader(page, 'Colors');
+    await tapAt(page, header, 10);
+    await expectStillUncovered(page, header);
+    await header.blur();
+    await expect(barThumbnail(page)).toBeVisible();
+  });
+
+  test('the bar comes back at once over a control below it (AC-05, review H2)', async ({
+    page,
+  }) => {
+    const header = accordionHeader(page, 'Colors');
+    await tapAt(page, header, 200);
+    await expect(header).toBeFocused();
     await expect(barThumbnail(page)).toBeVisible();
   });
 

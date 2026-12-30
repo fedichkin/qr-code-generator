@@ -14,8 +14,8 @@
 }
 
 /*
- * Over the on-screen keyboard nothing may cover the hex field, nor take the press that leaves it
- * (AC-08).
+ * Over the on-screen keyboard nothing may cover the hex field, nor take the press that leaves it,
+ * nor cover the control which that press has focused (AC-08).
  */
 .root[data-preview-bar-waits],
 :global(html):has(input[type='text']:focus) .root {

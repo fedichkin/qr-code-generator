@@ -43,7 +43,7 @@
 | T33 | Навчити перевірку прямих значень бачити calc(), вкладені var() і власні змінні модулів | tests | Fedichkin Denis | S | T32 | done | COMMIT |
 | T34 | Звести ADR-0002, sad.md, screens.md і design-system.md до коду | ui | Fedichkin Denis | S | T29, T30, T31, T32, T33 | done | COMMIT |
 | T35 | Утримати код і дії, коли попередження зникає внизу сторінки, і рахувати запас від більшої висоти екрана | ui | Fedichkin Denis | M | — | done | COMMIT |
-| T36 | Не повертати смужку прев'ю, поки вона закривала б елемент у фокусі | ui | Fedichkin Denis | M | — | todo | — |
+| T36 | Не повертати смужку прев'ю, поки вона закривала б елемент у фокусі | ui | Fedichkin Denis | M | — | done | COMMIT |
 | T37 | Показати елемент у фокусі повністю, коли зміна кольору сама викликала попередження | ui | Fedichkin Denis | M | T35, T36 | todo | — |
 | T38 | Вмістити текст відмови в смужці на 320px з інтервалами WCAG 1.4.12 | ui | Fedichkin Denis | S | T37 | todo | — |
 | T39 | Навчити перевірку прямих значень читати оголошення після вкладеного блоку й не чіпати !important та env() | tests | Fedichkin Denis | S | — | todo | — |

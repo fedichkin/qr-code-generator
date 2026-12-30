@@ -803,7 +803,7 @@
         "e2e/preview-bar.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t36-ui-bar-waits-while-covering-focus.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T37",
