@@ -1,0 +1,100 @@
+import { expect, test, type Page } from '@playwright/test';
+import { TOO_LONG } from './support/content';
+import { showCurrent } from './support/dot-shape';
+import {
+  bar,
+  barPng,
+  barThumbnail,
+  expectBar,
+  expectCodeInSight,
+  scrollSquareBottomTo,
+} from './support/preview-bar';
+import { applyHex, hexField } from './support/readability';
+
+/*
+ * c3-redesign spec §5 AC-07, AC-10, AC-11: the bar in every state of the preview. Its PNG has the
+ * card's reason, its thumbnail the card's code.
+ */
+
+const field = (page: Page) => page.getByRole('textbox', { name: 'Text or link' });
+const pngOfCard = (page: Page) => page.getByRole('button', { name: 'Download PNG', exact: true });
+
+test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('./');
+});
+
+async function expectReasonOfTheCard(page: Page) {
+  await expect(barPng(page)).toHaveAttribute('aria-disabled', 'true');
+  await expect(pngOfCard(page)).toHaveAttribute('aria-disabled', 'true');
+  const statusId = await pngOfCard(page).getAttribute('aria-describedby');
+  const reason = await page.locator(`[id="${statusId}"]`).textContent();
+  expect(reason).not.toBe('');
+  await expect(bar(page).getByText(reason!, { exact: true })).toBeInViewport();
+}
+
+test('example code: its ribbon on the thumbnail and the card’s reason under PNG', async ({
+  page,
+}) => {
+  await scrollSquareBottomTo(page, -100);
+  await expectBar(page, 'shown');
+  await expect(barThumbnail(page)).toContainText('Example');
+  await expectCodeInSight(page, 'example');
+  await expectReasonOfTheCard(page);
+});
+
+test('outdated code: its ribbon, the last valid code and the card’s reason', async ({ page }) => {
+  await showCurrent(page, 'https://example.com');
+  await field(page).fill(TOO_LONG);
+  await field(page).blur();
+  await scrollSquareBottomTo(page, -100);
+  await expect(barThumbnail(page)).toContainText('Outdated');
+  await expectCodeInSight(page, 'outdated');
+  await expectReasonOfTheCard(page);
+});
+
+test('no code: «No code» on the thumbnail and the card’s reason', async ({ page }) => {
+  await field(page).fill(TOO_LONG);
+  await field(page).blur();
+  await scrollSquareBottomTo(page, -100);
+  await expectBar(page, 'shown');
+  await expect(bar(page).getByText('No code')).toBeInViewport();
+  await expectReasonOfTheCard(page);
+});
+
+test('a refused color changes neither the thumbnail nor the preview (AC-10)', async ({ page }) => {
+  await showCurrent(page, 'https://example.com');
+  await field(page).blur();
+  await scrollSquareBottomTo(page, -100);
+  await expectBar(page, 'shown');
+  const before = await barThumbnail(page).innerHTML();
+  for (const refused of ['12345g', '#ffffff']) {
+    await applyHex(page, 'Module color', refused);
+    await hexField(page, 'Module color').blur();
+    await expectBar(page, 'shown');
+    expect(await barThumbnail(page).innerHTML(), refused).toBe(before);
+    await expectCodeInSight(page, refused);
+  }
+});
+
+test('PNG pressed in the bar and in the card at once makes one file (AC-07)', async ({ page }) => {
+  await showCurrent(page, 'https://example.com');
+  await field(page).blur();
+  await scrollSquareBottomTo(page, -100);
+  await expectBar(page, 'shown');
+  const files: string[] = [];
+  page.on('download', (file) => files.push(file.suggestedFilename()));
+
+  await page.evaluate(() => {
+    const inBar = [...document.querySelectorAll<HTMLElement>('[data-preview-bar] button')].find(
+      (button) => button.textContent === 'PNG',
+    )!;
+    inBar.click();
+    inBar.click();
+    document.querySelector<HTMLElement>('[aria-label="Download PNG"]')!.click();
+  });
+  await expect(bar(page).getByText('PNG download started.')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(files).toEqual(['qr-code.png']);
+});

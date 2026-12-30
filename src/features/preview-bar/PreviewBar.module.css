@@ -24,11 +24,17 @@
   }
 }
 
+/*
+ * A fixed height, not a minimum: scroll-padding-top relies on it before the bar shows. Every status
+ * text fits its two lines, with WCAG 1.4.12 text spacing too; what may stick out is only a margin, and
+ * it must not take taps below the bar.
+ */
 .bar {
   display: flex;
   gap: var(--space-12);
   align-items: center;
-  min-height: var(--preview-bar-height);
+  height: var(--preview-bar-height);
+  overflow: hidden;
   padding: var(--space-10) var(--space-16);
   pointer-events: auto;
   background-color: var(--surface);
@@ -48,6 +54,7 @@
 .content {
   position: relative;
   flex: 1;
+  align-self: flex-start;
   min-width: 0;
 }
 

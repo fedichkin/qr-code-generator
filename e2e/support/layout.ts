@@ -48,7 +48,7 @@ export async function expectWhollyVisible(control: Locator, name: string) {
   expect(seen.x, `${name}: left`).toBeGreaterThanOrEqual(-SUBPIXEL);
   expect(seen.below, `${name}: bottom`).toBeLessThanOrEqual(SUBPIXEL);
   expect(seen.beyond, `${name}: right`).toBeLessThanOrEqual(SUBPIXEL);
-  expect(seen.covered, `${name}: covered`).toBe(false);
+  expect(seen.covered, `${name} at y ${seen.y}: covered`).toBe(false);
 }
 
 /**

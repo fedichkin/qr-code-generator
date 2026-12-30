@@ -409,7 +409,7 @@
         "e2e/preview-bar-latency.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t18-tests-e2e-phone-bar-a11y-latency.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",
