@@ -858,7 +858,7 @@
         "src/shared/styles/raw-values.test.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t39-tests-scanner-after-nested-block.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T40",

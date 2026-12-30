@@ -44,6 +44,9 @@ const MATH = /^(calc|min|max|clamp)?$/i;
 /** Inside a sum: a multiplier, an operator, or up to 2px that make up for a border or an outline. */
 const FREE_IN_MATH = /^([-+*]|-?\d*\.?\d+|-?[12]px)$/;
 
+/** Such pixels multiplied are a size like any other. */
+const MULTIPLIED = /\*\s*-?[12]px\b|(?<![\w.])-?[12]px\s*\*/i;
+
 /** A length in a variable of a component's own, whatever property will read it. */
 const LENGTH = /^-?\d*\.?\d+[a-z]+$/i;
 
@@ -53,8 +56,8 @@ interface Part {
 }
 
 /**
- * The words of a value, those inside `calc(…)` and after the comma in `var(--name, …)` included, at
- * any depth; the tokens themselves are left out. A call of another function is one word.
+ * The words of a value, those inside `calc(…)` and after the comma in `var(--name, …)` or `env(…)`
+ * included, at any depth; the tokens themselves are left out. A call of another function is one word.
  */
 function parts(value: string, inMath = false): Part[] {
   const found: Part[] = [];
@@ -72,10 +75,11 @@ function parts(value: string, inMath = false): Part[] {
         if (value[i] === ')') depth--;
       }
       const inside = value.slice(start, i);
-      if (word.toLowerCase() === 'var') {
+      if (/^(var|env)$/i.test(word)) {
         const comma = inside.indexOf(',');
         if (comma !== -1) found.push(...parts(inside.slice(comma + 1), inMath));
       } else if (MATH.test(word)) {
+        if (MULTIPLIED.test(inside)) found.push({ text: inside, inMath: false });
         found.push(...parts(inside, true));
       } else {
         found.push({ text: `${word}(${inside})`, inMath });
@@ -102,20 +106,21 @@ export function rawValues(css: string): string[] {
     .replace(/'[^'\n]*'|"[^"\n]*"/g, (text) => `'${' '.repeat(text.length - 2)}'`);
   const found: string[] = [];
   for (const match of source.matchAll(
-    /(?<=[{;]\s*)(--)?([a-z-][\w-]*)\s*:\s*([^;{}]+)(?=[;}])/gi,
+    /(?<=[{};]\s*)(--)?([a-z-][\w-]*)\s*:\s*([^;{}]+)(?=[;}])/gi,
   )) {
     const [, custom, name, raw] = match;
     const property = name!.toLowerCase();
     const value = raw!.trim().replace(/\s+/g, ' ');
+    const design = value.replace(/\s*!\s*important$/i, '');
     // Only the token's name goes: a color may stand after it, as its fallback.
-    const colors = value.replace(/var\(\s*--[\w-]+/g, ' ');
+    const colors = design.replace(/var\(\s*--[\w-]+/g, ' ');
     const isRaw =
       COLOR_LITERAL.test(colors) ||
       (!/^grid-(area|row|column)/.test(property) && NAMED_COLORS.test(colors)) ||
       (custom
-        ? parts(value).some((part) => LENGTH.test(part.text) && isRawPart(part))
+        ? parts(design).some((part) => LENGTH.test(part.text) && isRawPart(part))
         : (LENGTH_PROPERTY.test(property) || FONT_PROPERTY.test(property)) &&
-          parts(value).some(isRawPart));
+          parts(design).some(isRawPart));
     if (isRaw) {
       const line = source.slice(0, match.index).split('\n').length;
       found.push(`${line}: ${custom ?? ''}${property}: ${value}`);

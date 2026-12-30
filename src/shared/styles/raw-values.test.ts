@@ -67,8 +67,22 @@ describe('rawValues', () => {
     ['padding: var(--a, calc(var(--b) + 12px))'],
     ['--gap: 12px'],
     ['--gap: var(--space-8, 1rem)'],
+    ['padding: calc(12 * 1px)'],
+    ['padding: calc(var(--space-8) + 2px * 6)'],
+    ['padding: 12px !important'],
+    ['padding: env(safe-area-inset-top, 12px)'],
   ])('finds %s', (declaration) => {
     expect(rawValues(`.a {\n  ${declaration};\n}\n`)).toEqual([`2: ${declaration}`]);
+  });
+
+  it.each([
+    ['a nested rule', '&:hover {\n    color: var(--ink);\n  }'],
+    ['a nested media query', '@media (width > 1px) {\n    gap: 0;\n  }'],
+  ])('finds a declaration after %s (review H6)', (_, block) => {
+    expect(rawValues(`.a {\n  ${block}\n  padding: 12px;\n  color: #fff;\n}\n`)).toEqual([
+      '5: padding: 12px',
+      '6: color: #fff',
+    ]);
   });
 
   it.each([
@@ -101,6 +115,11 @@ describe('rawValues', () => {
     ['padding: calc(var(--space-48) + var(--scroll-anchor-room, 0px))'],
     ['--gap: var(--space-8)'],
     ['--ratio: 1.5'],
+    ['padding: var(--space-8) !important'],
+    ['margin: 0 !important'],
+    ['font: var(--text-title) !important'],
+    ['padding: env(safe-area-inset-top)'],
+    ['padding: max(var(--space-8), env(safe-area-inset-top, 0px))'],
   ])('allows %s', (declaration) => {
     expect(
       rawValues(`@media (width < 48rem) {\n  .a:hover {\n    ${declaration};\n  }\n}\n`),

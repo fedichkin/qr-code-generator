@@ -9,8 +9,8 @@ files_hint: ["src/test/raw-values.ts", "src/shared/styles/raw-values.test.ts"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T39 — Навчити перевірку прямих значень читати оголошення після вкладеного блоку й не чіпати !important та env()
@@ -56,8 +56,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: приклади з контексту в `raw-values.test.ts`.
-- [ ] Код сканера; якщо він знайде щось у стилях, винести в токени.
+- [x] RED: приклади з контексту в `raw-values.test.ts`.
+- [x] Код сканера; якщо він знайде щось у стилях, винести в токени.
 
 ## Edge cases
 
@@ -67,6 +67,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Приклади з контексту є в тесті й дають очікуваний результат; у стилях компонентів прямих значень немає.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Приклади з контексту є в тесті й дають очікуваний результат; у стилях компонентів прямих значень немає.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
