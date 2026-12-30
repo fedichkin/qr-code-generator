@@ -49,9 +49,16 @@ describe('App', () => {
   it('renders the page heading', () => {
     render(<App />);
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Make a QR code' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Make a QR code' })).toBeInTheDocument();
+  });
+
+  it('says under the heading what the page does (c3-redesign AC-01, spec §1)', () => {
+    render(<App />);
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.nextElementSibling).toHaveTextContent(
+      /^Paste a link or fill in a form, pick a look, download\. Free, private, no sign-up\.$/,
+    );
   });
 
   it('keeps the phone order in the DOM: field → preview → settings → download (qr-colors ADR-0003)', () => {

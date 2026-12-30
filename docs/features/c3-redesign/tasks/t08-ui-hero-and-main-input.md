@@ -9,8 +9,8 @@ files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/app/App.test.tsx"
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Побудувати шапку-герой із карткою поля MainInput
@@ -97,10 +97,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Окремий коміт тестів із новою назвою `h1`.
-- [ ] Шапка `--hero` на всю ширину, вміст у межах `--content-max`, `h1`, підзаголовок, обвідка фокуса `--on-ink`.
-- [ ] `ContentInput`: картка, видимий підпис, 4 рядки фіксованої висоти, гало `--shadow-card-focus`, пояснення `--hero-alert` під карткою із зарезервованим місцем.
-- [ ] Прибрати `--v1-*` з `ContentInput.module.css`.
+- [x] Окремий коміт тестів із новою назвою `h1`.
+- [x] Шапка `--hero` на всю ширину, вміст у межах `--content-max`, `h1`, підзаголовок, обвідка фокуса `--on-ink`.
+- [x] `ContentInput`: картка, видимий підпис, 4 рядки фіксованої висоти, гало `--shadow-card-focus`, пояснення `--hero-alert` під карткою із зарезервованим місцем.
+- [x] Прибрати `--v1-*` з `ContentInput.module.css`.
 
 ## Edge cases
 
@@ -112,8 +112,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `ContentInput.test.tsx` зелений без змін
-- [ ] `App.test.tsx`: `h1` і підзаголовок дослівно зі spec
-- [ ] Axe без serious/critical, CLS-перевірки `e2e/a11y-layout.spec.ts` зелені
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `ContentInput.test.tsx` зелений без змін
+- [x] `App.test.tsx`: `h1` і підзаголовок дослівно зі spec
+- [x] Axe без serious/critical, CLS-перевірки `e2e/a11y-layout.spec.ts` зелені
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

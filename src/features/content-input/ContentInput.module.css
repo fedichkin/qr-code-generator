@@ -1,48 +1,61 @@
-.root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--v1-space-2);
+/* The whole card shows the focus: a halo of 3.98:1 to the hero, instead of a ring on the field. */
+.card {
+  padding: var(--space-8);
+  background-color: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.15s;
+}
+
+.card:has(.field:focus) {
+  box-shadow: var(--shadow-card-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
 }
 
 .label {
-  font-weight: var(--v1-font-weight-medium);
-  color: var(--v1-color-text);
+  display: block;
+  padding: var(--space-6) var(--space-14) 0;
+  font: var(--text-label);
+  color: var(--label);
 }
 
+/* Four lines, then it scrolls: a growing field would push the preview down (screens.md, decision 4). */
 .field {
   display: block;
   width: 100%;
-  height: calc(4 * var(--v1-line-height-base) * var(--v1-font-size-md) + 2 * var(--v1-space-3));
-  padding: var(--v1-space-3);
+  height: calc(4lh + 2 * var(--space-10));
+  padding: var(--space-10) var(--space-14);
   overflow-y: auto;
+  font: var(--text-input-lg);
+  color: var(--ink);
   resize: none;
-  font-size: var(--v1-font-size-md);
-  line-height: var(--v1-line-height-base);
-  background-color: var(--v1-color-surface);
-  border: 1px solid var(--v1-color-border);
-  border-radius: var(--v1-radius-md);
+  scrollbar-color: var(--scrollbar) transparent;
+  scrollbar-width: thin;
+  background-color: var(--surface);
+  border: 0;
+  border-radius: var(--radius-xl);
+}
+
+/* Only forced colors draw this ring: they drop the card's halo. */
+.field:focus-visible {
+  outline-color: transparent;
 }
 
 .field::placeholder {
-  color: var(--v1-color-text-muted);
+  color: var(--muted);
+  opacity: 1;
 }
 
-/* Height reserved for two lines whether or not it holds text: its appearance shifts nothing. */
+/* Room for two lines whether or not it holds text: its appearance shifts nothing. */
 .slot {
-  min-height: calc(2 * var(--v1-line-height-base) * var(--v1-font-size-sm) + 2 * var(--v1-space-2));
-  padding: var(--v1-space-2) var(--v1-space-3);
-  font-size: var(--v1-font-size-sm);
-  line-height: var(--v1-line-height-base);
-  border-radius: var(--v1-radius-sm);
-}
-
-.slotFilled {
-  background-color: var(--v1-color-error-bg);
-  color: var(--v1-color-error-text);
-}
-
-@media (min-width: 48rem) {
-  .field {
-    height: calc(6 * var(--v1-line-height-base) * var(--v1-font-size-md) + 2 * var(--v1-space-3));
-  }
+  min-height: calc(2lh + 2 * var(--space-8));
+  padding: var(--space-8) var(--space-14);
+  font: var(--text-body-sm);
+  font-weight: 700;
+  color: var(--hero-alert);
 }

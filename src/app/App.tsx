@@ -77,20 +77,25 @@ export function App() {
   useCollapseWarningWhileVisible(actionsRef);
 
   return (
-    <main className={styles.app}>
-      <h1 className={styles.title}>QR Code Generator</h1>
+    <main>
       {/*
         DOM order = phone order (qr-colors ADR-0003): input → preview → warning → settings →
         actions; the warning follows the code it is about (readability-warning ADR-0002).
       */}
-      <div className={styles.editor}>
-        <div className={styles.input}>
+      <div className={styles.hero}>
+        <div className={styles.heroContent}>
+          <h1 className={styles.title}>Make a QR code</h1>
+          <p className={styles.lead}>
+            Paste a link or fill in a form, pick a look, download. Free, private, no sign-up.
+          </p>
           <ContentInput
             value={state.content}
             error={isTooLong(state) ? 'too-long' : null}
             onChange={(content) => dispatch({ type: 'contentChanged', content })}
           />
         </div>
+      </div>
+      <div className={styles.editor}>
         <div className={styles.preview}>
           <QrPreview state={preview.kind} svg={svg} />
         </div>

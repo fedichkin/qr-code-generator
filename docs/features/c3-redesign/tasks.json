@@ -166,7 +166,7 @@
         "e2e/smoke.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t08-ui-hero-and-main-input.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

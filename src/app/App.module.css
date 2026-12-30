@@ -1,14 +1,29 @@
-.app {
-  max-width: var(--v1-content-max-width);
+.hero {
+  background-color: var(--hero);
+}
+
+.heroContent {
+  max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--v1-space-6) var(--v1-space-4);
+  padding: var(--space-28) var(--space-16) var(--space-20);
+}
+
+/* On --hero the ring is white: --ink there is only 2.88:1 (sad.md §8). */
+.hero :focus-visible {
+  outline-color: var(--focus-ring-on-hero);
 }
 
 .title {
-  font-size: var(--v1-font-size-xxl);
-  font-weight: var(--v1-font-weight-bold);
-  line-height: var(--line-height-tight);
-  color: var(--v1-color-text);
+  margin-bottom: var(--space-12);
+  font: var(--text-display-phone);
+  letter-spacing: var(--tracking-display);
+  color: var(--on-ink);
+}
+
+.lead {
+  margin-bottom: var(--space-20);
+  font: var(--text-lead);
+  color: var(--hero-sub);
 }
 
 /*
@@ -19,17 +34,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'input'
     'preview'
     'warning'
     'settings'
     'actions';
   gap: var(--v1-space-4);
-  margin-top: var(--v1-space-5);
-}
-
-.input {
-  grid-area: input;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--v1-space-5) var(--space-16) var(--space-48);
 }
 
 .preview {
@@ -117,17 +129,18 @@
 }
 
 /*
- * ≥ 48rem: input over settings on the left; the preview and its actions on the right, sticky
+ * ≥ 48rem: settings on the left; the preview and its actions on the right, sticky
  * together as in step 3. Both share the right column's area: the actions sit one preview square
  * (plus a gap) below its top, so the column spans both rows without pushing the settings down.
  */
 @media (min-width: 48rem) {
+  .title {
+    font: var(--text-display);
+  }
+
   .editor {
     grid-template-columns: minmax(0, 1fr) var(--v1-preview-size-lg);
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      'input preview'
-      'settings preview';
+    grid-template-areas: 'settings preview';
     column-gap: var(--v1-space-6);
     row-gap: var(--v1-space-5);
     align-items: start;
