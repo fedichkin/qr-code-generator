@@ -326,6 +326,8 @@ for (const viewport of [
       const field = hexField(page, 'Module color');
       // The visitor has scrolled the field up near the top of the screen, with focus still on the
       // module color picker they used last, then reaches the field with Tab (review R2-2).
+      // On a tall screen the page may end before the field gets there, so the test gives it room.
+      await page.addStyleTag({ content: 'body { padding-bottom: 300px; }' });
       await field.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 60));
       await picker(page, 'Module color').evaluate((el) =>
         (el as HTMLElement).focus({ preventScroll: true }),
