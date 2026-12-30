@@ -1162,6 +1162,18 @@ describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
+  it('holds the card while its actions are on screen, though the page gets shorter (review H1)', () => {
+    actionsBottom = 1;
+    render(<App />);
+    swap();
+    // The warning goes and the browser cannot keep the scroll: the card comes down by 60px.
+    const card = screen.getByRole('region', { name: 'Preview' });
+    card.getBoundingClientRect = () =>
+      ({ top: document.querySelector('.warning section') ? 0 : 60, bottom: 500 }) as DOMRect;
+    swap();
+    expect(scrollTo.mock.calls).toEqual([[{ top: 60, behavior: 'instant' }]]);
+  });
+
   it.each([
     ['the next change of the content', () => fireEvent.change(field(), { target: { value: 'a' } })],
     ['a restore from the back/forward cache', () => firePageshow(true)],

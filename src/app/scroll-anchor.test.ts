@@ -71,6 +71,7 @@ describe('the room at the end of a page too short to hold the element (AC-03)', 
       () => (scrolled = Math.min(scrolled, end())),
     );
     vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
+    vi.stubGlobal('innerHeight', 600);
     const main = document.createElement('main');
     document.body.append(main);
     main.getBoundingClientRect = () =>
@@ -99,6 +100,15 @@ describe('the room at the end of a page too short to hold the element (AC-03)', 
     scrolled = 300;
     trimScrollRoom();
     expect(room()).toBe('0px');
+  });
+
+  it('fits the whole screen of a phone whose address bar has gone (review H4)', () => {
+    vi.stubGlobal('innerHeight', 656);
+    const { element, moveTo } = anchorAt(100);
+    const restore = holdScrollAnchor(element);
+    moveTo(350);
+    restore();
+    expect(room()).toBe('306px');
   });
 
   it('is given back without moving the page less or more than the element moved', () => {

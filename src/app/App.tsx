@@ -73,7 +73,8 @@ export function App() {
   /*
    * On a phone the warning in the card pushes the settings down. While the card's actions are above
    * the screen or under the preview bar, the control in use is held where it is; while they are
-   * visible, the code and the actions stay put and the page below makes room (ADR-0002). A typed
+   * visible, the code and the actions stay put and the page below makes room (ADR-0002) — the card is
+   * held, as at the end of the page a warning that goes would bring it down (review H1). A typed
    * color applied by a press on an accordion header holds that header instead, wherever the actions
    * are: both changes come before one paint (AC-03).
    */
@@ -90,7 +91,7 @@ export function App() {
     const barSeen = bar !== null && getComputedStyle(bar).visibility === 'visible';
     const covered = barSeen ? bar.getBoundingClientRect().bottom : 0;
     const actionsGone = actionsRef.current!.getBoundingClientRect().bottom <= covered;
-    restoreAnchor.current = actionsGone ? holdScrollAnchor(inUse) : null;
+    restoreAnchor.current = holdScrollAnchor(actionsGone ? inUse : cardRef.current!);
   }
 
   /** Closing the panel above must not move the pressed header from under the finger (AC-03). */

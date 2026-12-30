@@ -783,7 +783,7 @@
         "e2e/hex-draft-tap.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t35-ui-hold-card-when-page-shortens.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T36",

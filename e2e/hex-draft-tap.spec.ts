@@ -147,3 +147,68 @@ for (const [typedIn, code, pressedIn, swatch, kept] of [
     ).not.toBeChecked();
   });
 }
+
+/*
+ * At the end of the page the warning is part of what keeps the page long: when it goes, neither the
+ * code nor the download actions may move (spec §6, ADR-0002, review H1).
+ */
+for (const { touch: isTouch, ...viewport } of [
+  { width: 1280, height: 800, touch: false },
+  { width: 1440, height: 900, touch: false },
+  { width: 767, height: 1024, touch: true },
+]) {
+  test.describe(`the end of the page, ${viewport.width}×${viewport.height} (review H1)`, () => {
+    test.use({ viewport, hasTouch: isTouch, isMobile: isTouch });
+
+    const toEnd = (page: Page) =>
+      page.evaluate(() =>
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+      );
+    /** A press where the button is now: Playwright's own click would wait and scroll. */
+    async function press(page: Page, name: string) {
+      const button = page.getByRole('button', { name, exact: true });
+      const box = (await button.boundingBox())!;
+      const at = [box.x + box.width / 2, box.y + box.height / 2] as const;
+      if (isTouch) await page.touchscreen.tap(...at);
+      else await page.mouse.click(...at);
+    }
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto('./');
+      await showCurrent(page, 'https://example.com');
+      await hexField(page, 'Module color').fill(RISKY);
+      await hexField(page, 'Module color').press('Enter');
+      await expect(warningItems(page)).toHaveText([TEXT.moduleDarker]);
+    });
+
+    test('a warning that goes moves neither code nor actions', async ({ page }) => {
+      await toEnd(page);
+      const tops = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('[aria-label="Preview"] :is([role="img"], button)')].map(
+            (el) => el.getBoundingClientRect().top,
+          ),
+        );
+      const before = await tops();
+      expect(before).toHaveLength(3);
+      await expect(page.getByRole('button', { name: 'Download SVG' })).toBeInViewport();
+      await press(page, 'Reset colors');
+      await expect(warningItems(page)).toHaveCount(0);
+      const after = await tops();
+      after.forEach((top, i) => expect(Math.abs(top - before[i]!)).toBeLessThan(0.5));
+    });
+
+    for (const format of ['PNG', 'SVG'] as const) {
+      test(`«Download ${format}» saves a file though the typed color takes the warning away`, async ({
+        page,
+      }) => {
+        await hexField(page, 'Module color').fill('#000000');
+        await toEnd(page);
+        const saved = page.waitForEvent('download', { timeout: 5000 });
+        await press(page, `Download ${format}`);
+        await saved;
+        await expect(warningItems(page)).toHaveCount(0);
+      });
+    }
+  });
+}

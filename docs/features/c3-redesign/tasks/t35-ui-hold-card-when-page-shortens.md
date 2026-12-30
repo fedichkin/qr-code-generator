@@ -9,8 +9,8 @@ files_hint: ["src/app/App.tsx", "src/app/scroll-anchor.ts", "src/app/scroll-anch
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T35 — Утримати код і дії, коли попередження зникає внизу сторінки, і рахувати запас від більшої висоти екрана
@@ -62,10 +62,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: e2e — попередження зникає в кінці сторінки, 1280×800 і 767×1024, зсув 0px.
-- [ ] RED: e2e — безпечна чернетка поверх ризикованого кольору, потім завантаження PNG і SVG.
-- [ ] RED: unit-тест запасу, де `clientHeight` менший за `innerHeight`.
-- [ ] Код; тести T21, T22, T29 і T30 зелені.
+- [x] RED: e2e — попередження зникає в кінці сторінки, 1280×800 і 767×1024, зсув 0px.
+- [x] RED: e2e — безпечна чернетка поверх ризикованого кольору, потім завантаження PNG і SVG.
+- [x] RED: unit-тест запасу, де `clientHeight` менший за `innerHeight`.
+- [x] Код; тести T21, T22, T29 і T30 зелені.
 
 ## Edge cases
 
@@ -77,6 +77,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Зникнення попередження в кінці сторінки зсуває код і дії на 0px на десктопі й в одній колонці; після `#dddddd` + Enter і `#000000` без Enter клік на «Download PNG» чи «Download SVG» зберігає файл; запас висоти рахується від більшої з двох висот екрана.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Зникнення попередження в кінці сторінки зсуває код і дії на 0px на десктопі й в одній колонці; після `#dddddd` + Enter і `#000000` без Enter клік на «Download PNG» чи «Download SVG» зберігає файл; запас висоти рахується від більшої з двох висот екрана.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

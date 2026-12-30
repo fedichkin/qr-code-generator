@@ -3,12 +3,18 @@ const ROOM = '--scroll-anchor-room';
 
 const roomNow = () => parseFloat(document.documentElement.style.getPropertyValue(ROOM) || '0') || 0;
 
+/**
+ * The screen at its highest: on a phone whose address bar has slid away the page scrolls on a screen
+ * higher than `clientHeight`, which `innerHeight` follows (review H4).
+ */
+const screenHeight = () => Math.max(document.documentElement.clientHeight, window.innerHeight);
+
 /** How much lower than its own end the page must reach to be scrolled to `y`. */
 function roomFor(y: number): number {
   const page = document.querySelector('main');
   if (!page) return 0;
   const end = page.getBoundingClientRect().bottom + window.scrollY - roomNow();
-  return Math.max(0, Math.ceil(y + document.documentElement.clientHeight - end));
+  return Math.max(0, Math.ceil(y + screenHeight() - end));
 }
 
 /** Written through the CSSOM, never as a style attribute, so the CSP stays strict. */
