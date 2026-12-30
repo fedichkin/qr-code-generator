@@ -1,0 +1,82 @@
+/*
+ * An overlay: it takes no room in the page, so showing or hiding it moves nothing (AC-05). While
+ * hidden it keeps its layout, because the height of the warning is needed before it shows.
+ */
+.root {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.root[data-preview-bar='hidden'] {
+  visibility: hidden;
+}
+
+/* Over the on-screen keyboard nothing may cover the hex field (AC-08). */
+:global(html):has(input[type='text']:focus) .root {
+  visibility: hidden;
+}
+
+@media (min-width: 48rem) {
+  .root {
+    display: none;
+  }
+}
+
+.bar {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  min-height: var(--preview-bar-height);
+  padding: var(--space-10) var(--space-16);
+  pointer-events: auto;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-panel);
+}
+
+.thumbnail {
+  flex: none;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+/* The title and the button share a line; the status text of the action goes under both. */
+.content {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: var(--control);
+  margin: 0;
+  font: var(--text-body-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* The gap to the bar is part of the measured height, so scroll-padding-top includes it. */
+.warning {
+  padding: var(--space-8) var(--space-12) 0;
+}
+
+.risk {
+  display: block;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: start;
+  pointer-events: auto;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}

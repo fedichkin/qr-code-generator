@@ -1,0 +1,213 @@
+import { act, fireEvent, render } from '@testing-library/react';
+import { useRef, type ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PreviewBar } from './index';
+
+/* c3-redesign ADR-0001, ADR-0005: the shell of the phone's preview bar, on stand-in slots. */
+
+type Entry = Pick<IntersectionObserverEntry, 'isIntersecting'> & {
+  boundingClientRect: { bottom: number };
+  rootBounds: { top: number } | null;
+};
+
+const intersections: { callback: (entries: Entry[]) => void; target: Element | null }[] = [];
+const resizes: { callback: ResizeObserverCallback; target: Element | null }[] = [];
+
+class FakeIntersectionObserver {
+  private readonly record: (typeof intersections)[number];
+  constructor(callback: (entries: Entry[]) => void) {
+    this.record = { callback, target: null };
+    intersections.push(this.record);
+  }
+  observe(target: Element) {
+    this.record.target = target;
+  }
+  disconnect() {
+    this.record.target = null;
+  }
+}
+
+class FakeResizeObserver {
+  private readonly record: (typeof resizes)[number];
+  constructor(callback: ResizeObserverCallback) {
+    this.record = { callback, target: null };
+    resizes.push(this.record);
+  }
+  observe(target: Element) {
+    this.record.target = target;
+  }
+  disconnect() {
+    this.record.target = null;
+  }
+}
+
+const watched = () => intersections.find((o) => o.target !== null);
+
+function square(isIntersecting: boolean, bottom: number) {
+  act(() =>
+    watched()!.callback([
+      { isIntersecting, boundingClientRect: { bottom }, rootBounds: { top: 0 } },
+    ]),
+  );
+}
+const scrolledPast = () => square(false, -1);
+
+function warningIs(height: number) {
+  const o = resizes.find((r) => r.target !== null)!;
+  act(() =>
+    o.callback(
+      [{ borderBoxSize: [{ blockSize: height, inlineSize: 0 }] } as unknown as ResizeObserverEntry],
+      {} as ResizeObserver,
+    ),
+  );
+}
+
+const barWarningHeight = () =>
+  document.documentElement.style.getPropertyValue('--bar-warning-height');
+
+const onShowPreview = vi.fn();
+
+function Page({ warning = null, unavailable }: { warning?: ReactNode; unavailable?: boolean }) {
+  const target = useRef<HTMLDivElement>(null);
+  return (
+    <>
+      <div ref={target} data-testid="square" />
+      <PreviewBar
+        target={target}
+        thumbnail={<svg data-testid="thumb" />}
+        action={
+          <button type="button" aria-disabled={unavailable}>
+            PNG
+          </button>
+        }
+        warning={warning}
+        onShowPreview={onShowPreview}
+      />
+    </>
+  );
+}
+
+function renderBar(props: Parameters<typeof Page>[0] = {}) {
+  const view = render(<Page {...props} />);
+  return {
+    ...view,
+    bar: () => view.container.querySelector<HTMLElement>('[data-preview-bar]')!,
+    shown: () => view.container.querySelector('[data-preview-bar="shown"]') !== null,
+  };
+}
+
+beforeEach(() => {
+  intersections.length = 0;
+  resizes.length = 0;
+  onShowPreview.mockClear();
+  vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+  vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.documentElement.removeAttribute('style');
+});
+
+describe('PreviewBar: when it shows (AC-05)', () => {
+  it('watches the preview square and starts hidden', () => {
+    const { shown, getByTestId } = renderBar();
+    expect(watched()!.target).toBe(getByTestId('square'));
+    expect(shown()).toBe(false);
+  });
+
+  it('shows once the square has left over the top, and hides when any of it is back', () => {
+    const { shown, bar } = renderBar();
+    square(true, 1);
+    expect(shown()).toBe(false);
+    square(false, 0);
+    expect(shown()).toBe(true);
+    expect(bar()).toHaveTextContent('Your code');
+    square(true, 1);
+    expect(shown()).toBe(false);
+  });
+
+  it('stays hidden while the square is still below the screen (AC-02)', () => {
+    const { shown } = renderBar();
+    square(false, 900);
+    expect(shown()).toBe(false);
+  });
+
+  it('never shows without IntersectionObserver, and the page works', () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const { shown } = renderBar();
+    expect(shown()).toBe(false);
+  });
+});
+
+describe('PreviewBar: for touch only (AC-13)', () => {
+  it('is hidden from screen readers and has no live region, name or role', () => {
+    const { bar } = renderBar({ warning: <span>Risk</span> });
+    scrolledPast();
+    expect(bar()).toHaveAttribute('aria-hidden', 'true');
+    expect(bar()).not.toHaveAttribute('inert');
+    expect(bar().querySelector('[aria-live], [role], [aria-label]')).toBeNull();
+  });
+
+  it('keeps every control out of the Tab order, also when the action becomes unavailable', () => {
+    const { bar, rerender } = renderBar({ warning: <span>Risk</span> });
+    scrolledPast();
+    const tabIndexes = () => [...bar().querySelectorAll('button')].map((b) => b.tabIndex);
+    expect(tabIndexes()).toEqual([-1, -1, -1]);
+    rerender(<Page warning={<span>Risk</span>} unavailable />);
+    expect(tabIndexes()).toEqual([-1, -1, -1]);
+  });
+
+  it('takes no focus from a tap', () => {
+    const { bar } = renderBar();
+    scrolledPast();
+    // fireEvent returns false when the default action, moving focus, was prevented.
+    expect(fireEvent.mouseDown(bar().querySelector('button')!)).toBe(false);
+  });
+});
+
+describe('PreviewBar: back to the card (AC-05, AC-06)', () => {
+  it('says what was tapped: the thumbnail or the warning', () => {
+    const { getByTestId, getByText } = renderBar({ warning: <span>Risk</span> });
+    scrolledPast();
+    fireEvent.click(getByTestId('thumb'));
+    expect(onShowPreview.mock.calls).toEqual([['thumbnail']]);
+    fireEvent.click(getByText('Risk'));
+    expect(onShowPreview.mock.calls).toEqual([['thumbnail'], ['warning']]);
+  });
+
+  it('leaves a press on the action to the action', () => {
+    const { getByText } = renderBar();
+    scrolledPast();
+    fireEvent.click(getByText('PNG'));
+    expect(onShowPreview).not.toHaveBeenCalled();
+  });
+});
+
+describe('PreviewBar: the height of the warning (AC-08)', () => {
+  it('is measured before the bar shows, for the scroll into view that will show it', () => {
+    renderBar({ warning: <span>Risk</span> });
+    warningIs(67);
+    expect(barWarningHeight()).toBe('67px');
+  });
+
+  it('is 0px without a warning, when it goes away and after unmount', () => {
+    const { rerender, unmount } = renderBar();
+    expect(barWarningHeight()).toBe('0px');
+    rerender(<Page warning={<span>Risk</span>} />);
+    warningIs(67);
+    rerender(<Page />);
+    expect(barWarningHeight()).toBe('0px');
+    rerender(<Page warning={<span>Risk</span>} />);
+    warningIs(87);
+    unmount();
+    expect(barWarningHeight()).toBe('0px');
+  });
+
+  it('writes no style attribute inside the page (CSP)', () => {
+    const { container } = renderBar({ warning: <span>Risk</span> });
+    scrolledPast();
+    warningIs(67);
+    expect(container.querySelector('[style]')).toBeNull();
+  });
+});

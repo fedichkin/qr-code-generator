@@ -135,6 +135,12 @@
   /* C3 writes the size of the preview bar's thumbnail into its component, not into a token. */
   --preview-thumb: 76px;
 
+  /*
+   * The bar's height in every state: C3's is 97px, ours also keeps two lines for the download status
+   * under the PNG button (screens.md, decision 5). scroll-padding-top uses it.
+   */
+  --preview-bar-height: 105px;
+
   /* C3 has this value only inside its Button (.qr-btn[aria-disabled]), not among the tokens. */
   --opacity-disabled: 0.45;
 

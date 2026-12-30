@@ -9,8 +9,8 @@ files_hint: ["src/features/preview-bar/"]
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T14 — Створити фічу `preview-bar` як оболонку зі слотами
@@ -102,11 +102,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] `PreviewBar` з `target`, `thumbnail`, `action`, `warning`, `onShowPreview(what)`, де `what` — `'thumbnail' | 'warning'` (`screens.md` «Повернення до картки»).
-- [ ] Поріг: `!isIntersecting` і нижній край ≤ верху області перегляду.
-- [ ] Корінь `aria-hidden="true"`, інтерактивні елементи слотів `tabindex="-1"`; `inert` не використовувати.
-- [ ] Висота 105px як токен «app»; `--bar-warning-height` через `ResizeObserver` і CSSOM, `0px` без попередження й після розмонтування.
-- [ ] Сховано від `48rem` і поки фокус у текстовому полі.
+- [x] `PreviewBar` з `target`, `thumbnail`, `action`, `warning`, `onShowPreview(what)`, де `what` — `'thumbnail' | 'warning'` (`screens.md` «Повернення до картки»).
+- [x] Поріг: `!isIntersecting` і нижній край ≤ верху області перегляду.
+- [x] Корінь `aria-hidden="true"`, інтерактивні елементи слотів `tabindex="-1"`; `inert` не використовувати.
+- [x] Висота 105px як токен «app»; `--bar-warning-height` через `ResizeObserver` і CSSOM, `0px` без попередження й після розмонтування.
+- [x] Сховано від `48rem` і поки фокус у текстовому полі.
 
 ## Edge cases
 
@@ -119,7 +119,7 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Компонентні тести: поріг в обох напрямках, `aria-hidden`, `tabindex`, `onShowPreview` з потрібним аргументом, вимір висоти
-- [ ] Фіча не імпортує інших фіч і `src/core`
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Компонентні тести: поріг в обох напрямках, `aria-hidden`, `tabindex`, `onShowPreview` з потрібним аргументом, вимір висоти
+- [x] Фіча не імпортує інших фіч і `src/core`
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
