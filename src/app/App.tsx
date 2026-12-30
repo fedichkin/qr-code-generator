@@ -67,13 +67,22 @@ export function App() {
   const warningRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
   const restoreAnchor = useRef<(() => void) | null>(null);
+  /** The hold of the header pressed in this very click, for a second change the click may bring. */
+  const pressedHeader = useRef<(() => void) | null>(null);
 
   /*
    * On a phone the warning in the card pushes the settings down. While the card's actions are above
    * the screen or under the preview bar, the control in use is held where it is; while they are
-   * visible, the code and the actions stay put and the page below makes room (ADR-0002).
+   * visible, the code and the actions stay put and the page below makes room (ADR-0002). A typed
+   * color applied by a press on an accordion header holds that header instead, wherever the actions
+   * are: both changes come before one paint (AC-03).
    */
   function changeStyle(next: StyleSettings, options?: { readonly interim?: boolean }) {
+    dispatch({ type: 'styleChanged', style: next, interim: options?.interim });
+    if (pressedHeader.current) {
+      restoreAnchor.current = pressedHeader.current;
+      return;
+    }
     const settings = settingsRef.current!;
     const inUse = settings.contains(document.activeElement) ? document.activeElement! : settings;
     const bar = document.querySelector('[data-preview-bar="shown"]');
@@ -82,12 +91,16 @@ export function App() {
     const covered = barSeen ? bar.getBoundingClientRect().bottom : 0;
     const actionsGone = actionsRef.current!.getBoundingClientRect().bottom <= covered;
     restoreAnchor.current = actionsGone ? holdScrollAnchor(inUse) : null;
-    dispatch({ type: 'styleChanged', style: next, interim: options?.interim });
   }
 
   /** Closing the panel above must not move the pressed header from under the finger (AC-03). */
   function toggle(id: SettingsId, button: HTMLButtonElement) {
-    restoreAnchor.current = holdScrollAnchor(button);
+    const hold = holdScrollAnchor(button);
+    restoreAnchor.current = hold;
+    pressedHeader.current = hold;
+    // Added last, so it runs after the listener that commits a typed color at the end of this very
+    // click. A timer would not do: the browser may handle the next key press before it.
+    window.addEventListener('click', () => (pressedHeader.current = null), { once: true });
     setOpenId((open) => (open === id ? null : id));
   }
 

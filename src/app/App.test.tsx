@@ -531,6 +531,21 @@ describe('App dot shape (dot-shape)', () => {
     expect(shapes().getByRole('radio', { name: 'Circle' })).toBeChecked();
   });
 
+  it('applies a typed valid hex code before a pressed swatch that then matches it (c3-redesign review G3)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.clear(hexField('Background color'));
+    await user.type(hexField('Background color'), '#7a1f2b');
+
+    const burgundy = colorGroup('Module color').getByRole('radio', { name: 'Burgundy #7a1f2b' });
+    await user.click(burgundy);
+
+    expect(hexField('Background color')).toHaveValue('#7a1f2b');
+    expect(hexField('Module color')).toHaveValue('#000000');
+    expect(burgundy).not.toBeChecked();
+    expect(screen.getByText('Module and background colors must be different.')).toBeVisible();
+  });
+
   it('keeps an invalid typed code with its explanation and still applies the shape (AC-02)', async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -13,7 +13,9 @@ export const COMMITS_DRAFTS_ITSELF = 'data-commits-drafts-itself';
  * warning above it (c3-redesign ADR-0002). A press on a control in it commits on `click`: on
  * `pointerdown` the control would leave from under the finger, and the browser would send the click
  * to whatever took its place (c3-redesign review F2). The control acts first: a render in the middle
- * of its click would reset a radio the browser has just checked, or remove the very node clicked.
+ * of its click would reset a radio the browser has just checked, or remove the very node clicked. So
+ * a control whose result depends on the typed color applies it itself, as the base of what it does
+ * (`commitDrafts` in `ColorSettings`); the commit here then finds nothing left to do.
  */
 export const COMMITS_DRAFTS_ON_CLICK = 'data-commits-drafts-on-click';
 
