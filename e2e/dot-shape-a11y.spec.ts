@@ -2,6 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { openAccordion } from './support/accordion';
+import { expectWhollyVisible, tapInPlace } from './support/layout';
 import { previewMarkup } from './support/download';
 import {
   SHAPES,
@@ -22,10 +23,6 @@ const CONTENT = 'https://example.com';
 
 function group(page: Page) {
   return page.getByRole('group', { name: 'Dot shape', exact: true });
-}
-
-function preview(page: Page) {
-  return page.getByRole('img', { name: 'QR code for your text', exact: true });
 }
 
 /** The visible card of a shape: the label of its radio. */
@@ -213,15 +210,6 @@ for (const viewport of [
   test.describe(`AC-08: phone ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
 
-    async function expectWholeCode(page: Page, label: string) {
-      const box = await preview(page).boundingBox();
-      expect(box, label).not.toBeNull();
-      expect(box!.y, `${label}: top`).toBeGreaterThanOrEqual(0);
-      expect(box!.x, `${label}: left`).toBeGreaterThanOrEqual(0);
-      expect(box!.y + box!.height, `${label}: bottom`).toBeLessThanOrEqual(viewport.height);
-      expect(box!.x + box!.width, `${label}: right`).toBeLessThanOrEqual(viewport.width);
-    }
-
     test('every shape card is a touch target of at least 44×44 CSS pixels', async ({ page }) => {
       await page.goto('./');
       await openAccordion(page, 'Shapes');
@@ -234,22 +222,22 @@ for (const viewport of [
       }
     });
 
-    test('the whole code stays on screen after a tap on every shape', async ({ page }) => {
+    test('the card stays in place and in full view after a tap on every shape', async ({
+      page,
+    }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
       await contentField(page).blur();
       await openAccordion(page, 'Shapes');
 
       for (const name of [...SHAPES].reverse()) {
-        await shapeRadio(page, name).scrollIntoViewIfNeeded();
-        await shapeRadio(page, name).tap();
+        await tapInPlace(shapeRadio(page, name), `tap ${name}`);
         await expect(shapeRadio(page, name)).toBeChecked();
         expect(await dotsAre(page, name), `${name} drawn`).toBe(true);
-        await expectWholeCode(page, `tap ${name}`);
       }
     });
 
-    test('the whole code stays on screen and the focused card is not under it, for keyboard focus', async ({
+    test('the focused card is in full view with nothing over it, for keyboard focus', async ({
       page,
     }) => {
       await page.goto('./');
@@ -260,15 +248,7 @@ for (const viewport of [
       for (const name of ['Square', 'Rounded', 'Circle'] as const) {
         if (name !== 'Square') await page.keyboard.press('ArrowRight');
         await expect(shapeRadio(page, name)).toBeFocused();
-        await expectWholeCode(page, `focus ${name}`);
-        const previewBox = (await preview(page).boundingBox())!;
-        const cardBox = (await card(page, name).boundingBox())!;
-        expect(cardBox.y, `${name} card below the sticky preview`).toBeGreaterThanOrEqual(
-          previewBox.y + previewBox.height,
-        );
-        expect(cardBox.y + cardBox.height, `${name} card on screen`).toBeLessThanOrEqual(
-          viewport.height,
-        );
+        await expectWhollyVisible(shapeRadio(page, name), `focus ${name}`);
       }
     });
   });

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { expectWhollyVisible, tapInPlace } from './support/layout';
 
 /*
  * qr-colors spec §5 AC-09, AC-10 + §6 «Телефон», «Стабільність розкладки», «Доступність»
@@ -59,17 +60,6 @@ async function previewFills(page: Page) {
     .evaluateAll((elements) => [...new Set(elements.map((el) => el.getAttribute('fill')))]);
 }
 
-/** The preview's area of the page shell (`grid-area: preview`): its position and its box. */
-async function previewArea(page: Page) {
-  return preview(page).evaluate((img) => {
-    let node: Element | null = img;
-    while (node && getComputedStyle(node).gridRowStart !== 'preview') node = node.parentElement;
-    if (!node) throw new Error('no element with grid-area: preview');
-    const { top, bottom, left, right } = node.getBoundingClientRect();
-    return { position: getComputedStyle(node).position, top, bottom, left, right };
-  });
-}
-
 async function typeColour(page: Page, name: Group, code: string) {
   await hexField(page, name).fill(code);
   await hexField(page, name).press('Enter');
@@ -88,7 +78,7 @@ for (const viewport of [
   test.describe(`AC-09: phone ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
 
-    test('the whole code stays on screen after every tap on a swatch, Reset colors and Swap colors', async ({
+    test('the control stays in place and in full view after every tap on a swatch, Reset colors and Swap colors', async ({
       page,
     }) => {
       await showCurrent(page);
@@ -101,39 +91,24 @@ for (const viewport of [
       ];
 
       for (const target of targets) {
-        await target.scrollIntoViewIfNeeded();
-        await target.tap();
         const label = (await target.getAttribute('value')) ?? (await target.textContent());
-        const box = await preview(page).boundingBox();
-        expect(box, `${label}`).not.toBeNull();
-        expect(box!.y, `${label}: top`).toBeGreaterThanOrEqual(0);
-        expect(box!.x, `${label}: left`).toBeGreaterThanOrEqual(0);
-        expect(box!.y + box!.height, `${label}: bottom`).toBeLessThanOrEqual(viewport.height);
-        expect(box!.x + box!.width, `${label}: right`).toBeLessThanOrEqual(viewport.width);
+        await tapInPlace(target, `${label}`);
       }
       // The taps did apply: the last action swapped the standard pair (Reset came just before).
       expect(await previewFills(page)).toEqual(['#000000', '#ffffff']);
     });
 
-    test('the preview stops being sticky while a hex field has focus, and sticks again after', async ({
+    test('a hex field with focus is in full view with nothing over it, and still is after blur', async ({
       page,
     }) => {
       await showCurrent(page);
       await contentField(page).blur();
-      expect((await previewArea(page)).position).toBe('sticky');
 
       for (const name of ['Module color', 'Background color'] as const) {
         await hexField(page, name).focus();
-        expect((await previewArea(page)).position, `${name}: focused`).toBe('static');
+        await expectWhollyVisible(hexField(page, name), `${name}: focused`);
         await hexField(page, name).blur();
-        await page.evaluate(() => window.scrollTo(0, document.scrollingElement!.scrollHeight));
-
-        const area = await previewArea(page);
-        expect(area.position, `${name}: after blur`).toBe('sticky');
-        expect(area.top, `${name}: top`).toBeGreaterThanOrEqual(0);
-        expect(area.left, `${name}: left`).toBeGreaterThanOrEqual(0);
-        expect(area.bottom, `${name}: bottom`).toBeLessThanOrEqual(viewport.height);
-        expect(area.right, `${name}: right`).toBeLessThanOrEqual(viewport.width);
+        await expectWhollyVisible(hexField(page, name), `${name}: after blur`);
       }
     });
 
@@ -155,43 +130,30 @@ for (const viewport of [
 test.describe('AC-10: keyboard on a phone-width screen (360×640)', () => {
   test.use({ viewport: { width: 360, height: 640 } });
 
-  test('Shift+Tab back from the last control never leaves focus under the sticky preview (WCAG 2.4.11)', async ({
+  test('Shift+Tab back from the last control never leaves focus covered or off screen (WCAG 2.4.11)', async ({
     page,
   }) => {
     await showCurrent(page);
-    await page.getByRole('button', { name: 'Download PNG', exact: true }).focus();
+    const lastSetting = page
+      .getByRole('group', { name: 'Pupil shape' })
+      .getByRole('radio', { checked: true });
+    await lastSetting.focus();
 
     const seen: string[] = [];
     for (let i = 0; i < 40; i++) {
       await page.keyboard.press('Shift+Tab');
-      const focused = await page.evaluate(() => {
+      const name = await page.evaluate(() => {
         const element = document.activeElement as HTMLElement;
-        const img = document.querySelector('[role="img"]');
-        let area: Element | null = img;
-        while (area && getComputedStyle(area).gridRowStart !== 'preview') area = area.parentElement;
-        const box = element.getBoundingClientRect();
-        const preview = area!.getBoundingClientRect();
-        return {
-          name:
-            element.getAttribute('aria-label') ??
-            element.getAttribute('value') ??
-            element.textContent?.trim() ??
-            element.tagName,
-          afterPreview: !!(
-            area!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING
-          ),
-          sticky: getComputedStyle(area!).position === 'sticky',
-          box: { top: box.top, bottom: box.bottom },
-          preview: { top: preview.top, bottom: preview.bottom },
-        };
+        return (
+          element.getAttribute('aria-label') ??
+          element.getAttribute('value') ??
+          element.textContent?.trim() ??
+          element.tagName
+        );
       });
-      if (!focused.afterPreview) break;
-      seen.push(focused.name);
-      if (!focused.sticky) continue;
-      expect(focused.box.top, `${focused.name}: below the preview`).toBeGreaterThanOrEqual(
-        focused.preview.bottom,
-      );
-      expect(focused.box.bottom, `${focused.name}: on screen`).toBeLessThanOrEqual(640);
+      if (name === 'Download SVG') break;
+      seen.push(name);
+      await expectWhollyVisible(page.locator(':focus'), name);
     }
     // The walk really went through the colour settings up to the first module swatch.
     expect(seen).toContain('Reset colors');

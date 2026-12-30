@@ -2,6 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openAccordion } from './support/accordion';
+import { expectWhollyVisible, tapInPlace } from './support/layout';
 import { contentField, shapeRadio, showCurrent } from './support/dot-shape';
 import { previewMarkup } from './support/download';
 import {
@@ -28,10 +29,6 @@ function frameGroup(page: Page) {
 
 function pupilShapeGroup(page: Page) {
   return page.getByRole('group', { name: 'Pupil shape', exact: true });
-}
-
-function preview(page: Page) {
-  return page.getByRole('img', { name: 'QR code for your text', exact: true });
 }
 
 /** The visible card of an option: the label of its radio. */
@@ -229,18 +226,6 @@ for (const viewport of [
   test.describe(`AC-13: phone ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
 
-    /** One CSS pixel: the most a card may poke past the screen edge through sub-pixel rounding. */
-    const SUBPIXEL = 1;
-
-    async function expectWholeCode(page: Page, label: string) {
-      const box = await preview(page).boundingBox();
-      expect(box, label).not.toBeNull();
-      expect(box!.y, `${label}: top`).toBeGreaterThanOrEqual(0);
-      expect(box!.x, `${label}: left`).toBeGreaterThanOrEqual(0);
-      expect(box!.y + box!.height, `${label}: bottom`).toBeLessThanOrEqual(viewport.height);
-      expect(box!.x + box!.width, `${label}: right`).toBeLessThanOrEqual(viewport.width);
-    }
-
     /** Every option this step adds: frame and pupil shapes, "Same as module color", pupil swatches. */
     function options(page: Page): [string, Locator][] {
       return [
@@ -277,21 +262,21 @@ for (const viewport of [
       }
     });
 
-    test('the whole code stays on screen after a tap on every option', async ({ page }) => {
+    test('the card stays in place and in full view after a tap on every option', async ({
+      page,
+    }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
       await contentField(page).blur();
 
       for (const [name, radio] of options(page).reverse()) {
         await openAccordion(page, accordionOf(name));
-        await radio.scrollIntoViewIfNeeded();
-        await radio.tap();
+        await tapInPlace(radio, `tap ${name}`);
         await expect(radio, name).toBeChecked();
-        await expectWholeCode(page, `tap ${name}`);
       }
     });
 
-    test('the whole code stays on screen and the focused card is not under it, for keyboard focus', async ({
+    test('the focused card is in full view with nothing over it, for keyboard focus', async ({
       page,
     }) => {
       await page.goto('./');
@@ -307,17 +292,7 @@ for (const viewport of [
         for (const name of names) {
           if (name !== 'Square') await page.keyboard.press('ArrowRight');
           await expect(radio(page, name)).toBeFocused();
-          await expectWholeCode(page, `focus ${name}`);
-          const previewBox = (await preview(page).boundingBox())!;
-          const cardBox = (await cardOf(radio(page, name)).boundingBox())!;
-          expect(cardBox.y, `${name} card below the sticky preview`).toBeGreaterThanOrEqual(
-            previewBox.y + previewBox.height,
-          );
-          // Focus scrolls the card to the bottom edge; scroll offsets are whole pixels, so on Linux
-          // (other font metrics) its fractional bottom can sit up to a pixel past it (fix 2026-12-14).
-          expect(cardBox.y + cardBox.height, `${name} card on screen`).toBeLessThanOrEqual(
-            viewport.height + SUBPIXEL,
-          );
+          await expectWhollyVisible(radio(page, name), `focus ${name}`);
         }
         // Back to Square, so the next group's Tab order starts from a known state.
         await page.keyboard.press('ArrowRight');

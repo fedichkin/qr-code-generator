@@ -33,19 +33,18 @@ const SURFACES: readonly Surface[] = [
 ];
 
 /**
- * The 14 checks jsQR does not read, in six combinations (T11 block, review-2026-12-13 F1, R2-2;
+ * The 11 checks jsQR does not read, in four combinations; there were 14 in six until the C3 preview
+ * card, whose slightly larger phone code reads three more (T11 block, review-2026-12-13 F1, R2-2;
  * T25 found the Circle × Square × Circle SVG miss that the combined file test hid behind its PNG
- * miss). Every check is still generated; these 14 are marked `test.fail` in `expectKnownMiss`, so
+ * miss). Every check is still generated; these 11 are marked `test.fail` in `expectKnownMiss`, so
  * they run and the report turns red if the decoder ever reads one (a `test.fail()` on a check that
  * passes is itself a failure). The owner's phone scans read all six combinations 4/4 (spec §8,
  * changelog «Сканування телефонами»), so the shapes stay in the set. Never fixed here by changing
  * the decoder (spec §6).
  */
 const KNOWN_MISSES: readonly { combination: Combination; surfaces: readonly Surface[] }[] = [
-  { combination: ['Square', 'Circle', 'Square'], surfaces: ['dpr3'] },
   { combination: ['Square', 'Circle', 'Rounded'], surfaces: ['dpr2', 'dpr3', 'svg'] },
   { combination: ['Square', 'Circle', 'Circle'], surfaces: ['dpr2', 'dpr3', 'svg'] },
-  { combination: ['Rounded', 'Circle', 'Circle'], surfaces: ['dpr2', 'dpr3'] },
   { combination: ['Circle', 'Square', 'Rounded'], surfaces: ['dpr3'] },
   { combination: ['Circle', 'Square', 'Circle'], surfaces: ['dpr2', 'dpr3', 'png', 'svg'] },
 ];
@@ -75,15 +74,15 @@ test('the content is the longest one that fits: 504 bytes', () => {
   expect(BYTES).toHaveLength(504);
 });
 
-test('the matrix expects only the 14 known-miss checks to fail of six combinations: 108 − 14 = 94', () => {
+test('the matrix expects only the 11 known-miss checks to fail of four combinations: 108 − 11 = 97', () => {
   expect(SURFACES).toEqual(['dpr2', 'dpr3', 'png', 'svg']);
   expect(ALL_COMBINATIONS).toHaveLength(27);
-  expect(KNOWN_MISSES).toHaveLength(6);
+  expect(KNOWN_MISSES).toHaveLength(4);
   const checks = SURFACES.flatMap((surface) =>
     ALL_COMBINATIONS.map((combination) => isKnownMiss(combination, surface)),
   );
   expect(checks).toHaveLength(108);
-  expect(checks.filter(Boolean)).toHaveLength(14);
+  expect(checks.filter(Boolean)).toHaveLength(11);
 });
 
 for (const [surface, deviceScaleFactor] of entries(PREVIEW_SURFACES)) {

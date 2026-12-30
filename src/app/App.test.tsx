@@ -77,8 +77,10 @@ describe('App', () => {
         order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
-    // The preview and the download actions sit in separate areas, so only the square is pinned on a phone.
-    expect(order[1]!.closest('.preview')?.contains(order[3]!)).toBe(false);
+    // The code and the download actions share the preview card, a named region out of the Tab order.
+    const card = screen.getByRole('region', { name: 'Preview' });
+    expect(card).toHaveAttribute('tabindex', '-1');
+    expect(card.contains(order[1]!) && card.contains(order[3]!)).toBe(true);
   });
 
   it('opens with an empty field and the dimmed example code (AC-03)', () => {
@@ -1006,62 +1008,50 @@ describe('App readability warning (readability-warning)', () => {
   });
 });
 
-describe('App --actions-height (readability-warning review F7)', () => {
-  type Callback = (entries: { borderBoxSize: { blockSize: number }[] }[]) => void;
-  const observers: { callback: Callback; targets: Set<Element>; disconnected: boolean }[] = [];
-
-  class FakeResizeObserver {
-    private readonly record: (typeof observers)[number];
-    constructor(callback: Callback) {
-      this.record = { callback, targets: new Set(), disconnected: false };
-      observers.push(this.record);
-    }
-    observe(target: Element) {
-      this.record.targets.add(target);
-    }
-    unobserve(target: Element) {
-      this.record.targets.delete(target);
-    }
-    disconnect() {
-      this.record.disconnected = true;
-      this.record.targets.clear();
-    }
-  }
-
-  const height = () => document.documentElement.style.getPropertyValue('--actions-height');
-  const actionsObserver = (container: HTMLElement) =>
-    observers.find((o) => o.targets.has(container.querySelector('.editor > .actions')!));
+describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
+  const scrollBy = vi.fn();
+  let actionsBottom = 0;
 
   beforeEach(() => {
-    observers.length = 0;
-    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
-    document.documentElement.style.removeProperty('--actions-height');
+    scrollBy.mockClear();
+    vi.stubGlobal('scrollBy', scrollBy);
+    // jsdom has no layout: the settings lie 100px lower while the card shows a warning.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const warned = !!document.querySelector('.warning section');
+      const top = this.closest('.settings') ? 300 + (warned ? 100 : 0) : 0;
+      return { top, bottom: this.closest('.settings') ? top + 40 : actionsBottom } as DOMRect;
+    });
   });
-
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('follows the measured height of the download actions slot', () => {
-    const { container } = render(<App />);
-    const observer = actionsObserver(container);
-    expect(observer).toBeDefined();
+  const swap = () => fireEvent.click(screen.getByRole('button', { name: 'Swap colors' }));
 
-    act(() => observer!.callback([{ borderBoxSize: [{ blockSize: 132 }] }]));
-    expect(height()).toBe('132px');
-    act(() => observer!.callback([{ borderBoxSize: [{ blockSize: 171 }] }]));
-    expect(height()).toBe('171px');
+  it('holds the control in use while the download actions are above the screen', () => {
+    actionsBottom = -10;
+    render(<App />);
+    swap();
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: 100, behavior: 'instant' });
+    swap();
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: -100, behavior: 'instant' });
   });
 
-  it('stops observing and removes the height on unmount, writing no style attribute (CSP)', () => {
-    const view = render(<App />);
-    const observer = actionsObserver(view.container)!;
-    act(() => observer.callback([{ borderBoxSize: [{ blockSize: 132 }] }]));
-    expect(view.container.querySelector('.editor > .actions')!.hasAttribute('style')).toBe(false);
-    expect(document.documentElement.getAttribute('style')).toContain('--actions-height');
+  it('leaves the page where it is while the actions are on screen, even partly', () => {
+    actionsBottom = 1;
+    render(<App />);
+    swap();
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
 
-    view.unmount();
-    expect(height()).toBe('');
-    expect(observer.disconnected).toBe(true);
+  it('does not carry an unused hold over to the next change of the content', async () => {
+    actionsBottom = -10;
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset colors' }));
+    scrollBy.mockClear();
+    await userEvent.type(field(), 'a');
+    expect(scrollBy).not.toHaveBeenCalled();
   });
 });
