@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QR Code Generator v2.0, C3</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="978cc64a-09fe-429c-ab64-fe023cb8db88" data-page="QRv2.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+<script src="./assets/00c3fbc40ae499e7b47765cf3e1b3699.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Unbounded:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; height: {{vpH}}; overflow: hidden">
+<sc-if value="{{stuck}}" hint-placeholder-val="{{ false }}">
+  <div role="region" aria-label="{{t.livePreview}}" style="position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; flex-direction: column; gap: 8px; pointer-events: none; font: 16px/1.5 Onest, system-ui, sans-serif; color: #22252b">
+    <div style="pointer-events: auto; background: #ffffff; border-bottom: 1px solid #f0e2da; box-shadow: 0 10px 40px rgba(34, 37, 43, .14); padding: 10px 16px; display: flex; align-items: center; gap: 12px">
+      <button type="button" onClick="{{toPreview}}" aria-label="{{t.showPreview}}" style="flex: none; width: 76px; height: 76px; padding: 4px; box-sizing: border-box; border-radius: 12px; border: 1px solid #f0e2da; background: {{previewBg}}; cursor: pointer; display: grid; place-items: center; overflow: hidden">
+<svg viewBox="{{vb}}" aria-hidden="true" style="width: 100%; height: 100%; display: block">
+<sc-if value="{{hasFrame}}" hint-placeholder-val="{{ false }}">
+<path d="{{frD}}" fill="{{frC}}" fill-rule="evenodd"></path>
+<text x="{{cx}}" y="{{ty1}}" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="700" font-size="{{fs}}" fill="{{frText}}">{{l1}}</text>
+<sc-if value="{{hasL2}}" hint-placeholder-val="{{ false }}"><text x="{{cx}}" y="{{ty2}}" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="700" font-size="{{fs}}" fill="{{frText}}">{{l2}}</text></sc-if>
+</sc-if>
+<g transform="{{codeTf}}">
+<sc-if value="{{hasBg}}" hint-placeholder-val="{{ true }}"><rect x="0" y="0" width="{{t0}}" height="{{t0}}" fill="{{bg}}"></rect></sc-if>
+<path d="{{dots}}" fill="{{fg}}"></path>
+<path d="{{frames}}" fill="{{fg}}" fill-rule="evenodd"></path>
+<path d="{{pupils}}" fill="{{eyeC}}"></path>
+<sc-if value="{{hasLogo}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{plateOn}}" hint-placeholder-val="{{ false }}"><rect x="{{lg.x}}" y="{{lg.y}}" width="{{lg.s}}" height="{{lg.s}}" rx="{{lg.rx}}" fill="{{lg.plateC}}"></rect></sc-if>
+<image href="{{logoSrc}}" x="{{lg.ix}}" y="{{lg.iy}}" width="{{lg.is}}" height="{{lg.is}}" preserveAspectRatio="xMidYMid meet"></image>
+</sc-if>
+</g>
+</svg>
+      </button>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font: 700 15px/1.3 Onest, sans-serif">{{t.livePreview}}</span>
+        <span style="font-size: 13px; line-height: 1.35; color: #6e5a50">{{stuckSub}}</span>
+      </div>
+      <button type="button" onClick="{{downloadPng}}" aria-label="{{t.dlPng}}" aria-disabled="{{pngDisabled}}" style="flex: none; height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: {{accent}}; color: #ffffff; font: 700 15px Onest, sans-serif; opacity: {{pngOpacity}}; cursor: {{dlCursor}}; display: flex; align-items: center; gap: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"></path><path d="M7 11l5 5l5 -5"></path><path d="M12 4l0 12"></path></svg>PNG</button>
+    </div>
+    <sc-if value="{{hasRisks}}" hint-placeholder-val="{{ false }}">
+      <button type="button" role="alert" onClick="{{toPreview}}" style="pointer-events: auto; margin: 0 12px; padding: 10px 12px; border: 0; border-radius: 12px; background: #fff1dc; color: #4d2c00; box-shadow: 0 6px 20px rgba(34, 37, 43, .12); display: flex; align-items: flex-start; gap: 8px; text-align: left; cursor: pointer; font: 600 14px/1.4 Onest, sans-serif">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+        <span style="flex: 1; min-width: 0">{{firstRisk}}</span>
+        <sc-if value="{{moreRisks}}" hint-placeholder-val="{{ false }}"><span style="flex: none; padding: 0 8px; border-radius: 999px; background: #4d2c00; color: #fff1dc; font: 700 12px/20px Onest, sans-serif">{{moreRisksText}}</span></sc-if>
+      </button>
+    </sc-if>
+  </div>
+</sc-if>
+<div id="v2-vp" onScroll="{{onVpScroll}}" style="height: {{vpH}}; overflow-y: {{vpOv}}; scrollbar-width: thin; scrollbar-color: #d9b8a8 transparent">
+<div lang="{{lang}}" style="min-height: 100%; background: #ffffff; color: #22252b; font: 16px/1.5 Onest, system-ui, sans-serif">
+  <sc-if value="{{hasSuggest}}" hint-placeholder-val="{{ false }}">
+    <div lang="{{suggestLang}}" role="region" aria-label="Language" style="background: #22252b; color: #ffffff; padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; font-size: 15px">
+      <span>{{suggestText}}</span>
+      <button type="button" onClick="{{goSuggest}}" style="min-height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: #ffffff; color: #22252b; font: 700 14px Onest, sans-serif; cursor: pointer">{{suggestGo}}</button>
+      <button type="button" onClick="{{closeSuggest}}" aria-label="Close" style="width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: #ffffff; cursor: pointer; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
+    </div>
+  </sc-if>
+
+  <header style="background: {{hero}}; color: #ffffff; padding: 28px 16px 72px">
+    <div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 320px">
+          <h1 style="margin: 0; font: 700 clamp(28px, 6vw, 40px)/1.05 Unbounded, sans-serif; letter-spacing: -0.02em">{{t.title}}</h1>
+          <p style="margin: 0; color: #fde3d6; font-size: 17px; max-width: 640px">{{t.sub}}</p>
+        </div>
+        <div role="group" aria-label="Language" style="display: flex; gap: 2px; padding: 3px; border: 1px solid rgba(255,255,255,.45); border-radius: 12px">
+          <sc-for list="{{langs}}" as="l" hint-placeholder-count="3">
+            <button type="button" onClick="{{l.pick}}" aria-current="{{l.current}}" style="min-height: 38px; padding: 0 10px; border: 0; border-radius: 9px; background: {{l.bg}}; color: {{l.color}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{l.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div role="radiogroup" aria-label="{{t.contentType}}" style="display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.55) transparent">
+        <sc-for list="{{types}}" as="ty" hint-placeholder-count="7">
+          <button type="button" role="radio" aria-checked="{{ty.checked}}" onClick="{{ty.pick}}" style="flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid {{ty.border}}; background: {{ty.bg}}; color: {{ty.color}}; font: 600 15px Onest, sans-serif; cursor: pointer; white-space: nowrap">{{ty.label}}</button>
+        </sc-for>
+      </div>
+
+      <div style="background: #ffffff; color: #22252b; border-radius: 20px; padding: 8px; box-shadow: {{cardShadow}}; transition: box-shadow .15s">
+        <sc-if value="{{isText}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; align-items: flex-start; gap: 6px">
+            <label for="v2-text" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{t.t_text}}</label>
+            <textarea id="v2-text" rows="2" value="{{text}}" onChange="{{onText}}" onFocus="{{focusText}}" onBlur="{{blurText}}" placeholder="{{t.textPh}}" autocomplete="off" spellcheck="false" style="flex: 1; resize: none; min-height: 64px; max-height: 240px; field-sizing: content; border: 0; border-radius: 14px; padding: 14px 14px; font: 18px/1.4 Onest, sans-serif; color: #22252b; background: #ffffff; outline: none; scrollbar-width: thin; scrollbar-color: #d9b8a8 transparent"></textarea>
+            <sc-if value="{{hasText}}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{clearText}}" aria-label="Clear" style="flex: none; width: 44px; height: 44px; margin: 8px 4px 0 0; border: 0; border-radius: 12px; background: #f6e9e2; color: #22252b; cursor: pointer; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button>
+            </sc-if>
+          </div>
+          <sc-if value="{{hasHint}}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="margin: 12px 6px 4px; padding: 10px 12px; border-radius: 12px; background: #f6e9e2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b8461f" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+              <span style="flex: 1 1 200px; font-size: 15px">{{hint}}</span>
+              <button type="button" onClick="{{doSwitch}}" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #22252b; color: #ffffff; font: 700 14px Onest, sans-serif; cursor: pointer">{{t.switchTo}}</button>
+              <button type="button" onClick="{{keepText}}" style="min-height: 40px; padding: 0 12px; border: 1px solid #e2cbbf; border-radius: 10px; background: #ffffff; color: #22252b; font: 600 14px Onest, sans-serif; cursor: pointer">{{t.keepText}}</button>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{isForm}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 10px 10px 4px; display: flex; flex-direction: column; gap: 12px">
+            <sc-if value="{{hasSegs}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-weight: 600; font-size: 14px; color: #6e5a50">{{segs.label}}</span>
+                <div role="radiogroup" aria-label="{{segs.label}}" style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <sc-for list="{{segs.options}}" as="o" hint-placeholder-count="3">
+                    <button type="button" role="radio" aria-checked="{{o.pressed}}" onClick="{{o.pick}}" style="min-height: 40px; padding: 0 14px; border: 1px solid #e2cbbf; border-radius: 10px; background: {{o.bg}}; color: {{o.color}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{o.label}}</button>
+                  </sc-for>
+                </div>
+                <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #b42318; font-weight: 600">WEP: {{note}}</span></sc-if>
+              </div>
+            </sc-if>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px 14px">
+              <sc-for list="{{fields}}" as="f" hint-placeholder-count="3">
+                <div style="grid-column: {{f.span}}; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                  <label for="{{f.id}}" style="font-weight: 600; font-size: 14px; color: #4b3d36">{{f.label}}{{f.reqMark}}</label>
+                  <div style="display: flex; gap: 6px; min-width: 0">
+                    <sc-if value="{{f.isPhone}}" hint-placeholder-val="{{ false }}">
+                      <div onKeyDown="{{f.pk.onKey}}" onBlur="{{f.pk.onBlur}}" style="position: relative; flex: none">
+                        <button type="button" onClick="{{f.pk.toggle}}" aria-haspopup="listbox" aria-expanded="{{f.pk.exp}}" aria-label="{{t.countryCode}}: {{f.pk.iso}} {{f.pk.dial}}" style="height: 44px; min-width: 112px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 10px; border: 1px solid {{f.pk.border}}; border-radius: 10px; background: #faf5f2; color: #22252b; cursor: pointer; font: 600 15px Onest, sans-serif">
+                          <span style="min-width: 26px; padding: 2px 5px; border-radius: 6px; background: #22252b; color: #ffffff; font: 700 11px/1.3 Onest, sans-serif; letter-spacing: .03em; text-align: center">{{f.pk.iso}}</span>
+                          <span>{{f.pk.dial}}</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: auto; color: #6e5a50"><path d="M8 9l4 -4l4 4"></path><path d="M16 15l-4 4l-4 -4"></path></svg>
+                        </button>
+                        <sc-if value="{{f.pk.open}}" hint-placeholder-val="{{ false }}">
+                          <div style="position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: 300px; max-width: calc(100vw - 56px); box-sizing: border-box; background: #ffffff; border: 1px solid #f0e2da; border-radius: 16px; box-shadow: 0 20px 48px rgba(34, 37, 43, .2); padding: 8px; display: flex; flex-direction: column; gap: 6px">
+                            <div style="position: relative; display: flex; align-items: center">
+                              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 11px; color: #6e5a50; pointer-events: none"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg>
+                              <input id="{{f.pk.searchId}}" type="text" role="combobox" aria-expanded="true" aria-controls="{{f.pk.listId}}" aria-activedescendant="{{f.pk.activeId}}" aria-label="{{t.searchCountry}}" value="{{f.pk.q}}" onChange="{{f.pk.onQuery}}" placeholder="{{t.searchCountry}}" autocomplete="off" spellcheck="false" style="width: 100%; height: 42px; box-sizing: border-box; border: 1px solid #e2cbbf; border-radius: 10px; padding: 0 12px 0 36px; font: 15px Onest, sans-serif; color: #22252b; background: #faf5f2; outline: none">
+                            </div>
+                            <div id="{{f.pk.listId}}" role="listbox" aria-label="{{t.countryCode}}" style="max-height: 264px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; scrollbar-color: #d9b8a8 transparent">
+                              <sc-for list="{{f.pk.options}}" as="o" hint-placeholder-count="6">
+                                <button type="button" id="{{o.id}}" role="option" aria-selected="{{o.sel}}" tabindex="-1" onMouseDown="{{o.pick}}" onMouseEnter="{{o.hover}}" style="flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: {{o.bg}}; color: #22252b; cursor: pointer; text-align: left">
+                                  <span style="width: 26px; flex: none; font: 700 11px Onest, sans-serif; color: #6e5a50; letter-spacing: .03em">{{o.iso}}</span>
+                                  <span style="flex: 1; min-width: 0; font: {{o.weight}} 15px Onest, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{o.name}}</span>
+                                  <span style="flex: none; font: 500 14px Onest, sans-serif; color: #6e5a50">{{o.dial}}</span>
+                                  <span style="width: 18px; flex: none; display: grid; place-items: center; color: #b8461f"><sc-if value="{{o.selected}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"></path></svg></sc-if></span>
+                                </button>
+                              </sc-for>
+                              <sc-if value="{{f.pk.empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 14px 10px; font-size: 14px; color: #6e5a50; text-align: center">{{t.noCountries}}</p></sc-if>
+                            </div>
+                          </div>
+                        </sc-if>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{f.isInput}}" hint-placeholder-val="{{ true }}">
+                      <input id="{{f.id}}" type="{{f.inputType}}" value="{{f.value}}" onChange="{{f.onInput}}" placeholder="{{f.placeholder}}" autocomplete="off" spellcheck="false" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: 1px solid {{f.borderC}}; border-radius: 10px; padding: 0 12px; font: 16px Onest, sans-serif; color: #22252b; background: #ffffff">
+                    </sc-if>
+                    <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}">
+                      <textarea id="{{f.id}}" rows="2" value="{{f.value}}" onChange="{{f.onInput}}" autocomplete="off" style="flex: 1; min-width: 0; resize: vertical; max-height: 200px; field-sizing: content; box-sizing: border-box; border: 1px solid #e2cbbf; border-radius: 10px; padding: 10px 12px; font: 16px/1.4 Onest, sans-serif; color: #22252b; scrollbar-width: thin; scrollbar-color: #d9b8a8 transparent"></textarea>
+                    </sc-if>
+                    <sc-if value="{{f.hasToggle}}" hint-placeholder-val="{{ false }}">
+                      <button type="button" onClick="{{f.onToggle}}" style="flex: none; min-height: 44px; padding: 0 12px; border: 1px solid #e2cbbf; border-radius: 10px; background: #faf5f2; color: #22252b; font: 600 14px Onest, sans-serif; cursor: pointer">{{f.toggleLabel}}</button>
+                    </sc-if>
+                  </div>
+                  <sc-if value="{{f.hasError}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #b42318; font-weight: 600">{{f.error}}</span></sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <sc-for list="{{checks}}" as="ch" hint-placeholder-count="0">
+              <label style="display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; cursor: pointer"><input type="checkbox" checked="{{ch.checked}}" onChange="{{ch.onChange}}" style="width: 20px; height: 20px; accent-color: #22252b">{{ch.label}}</label>
+            </sc-for>
+            <sc-if value="{{hasTip}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #6e5a50">{{tip}}</p></sc-if>
+          </div>
+        </sc-if>
+
+        <div style="padding: 12px 14px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px">
+          <div aria-hidden="true" style="flex: 0 1 160px; height: 6px; border-radius: 99px; background: #f0e2da; overflow: hidden"><div style="width: {{capW}}; height: 100%; background: {{capColor}}; border-radius: 99px"></div></div>
+          <span style="font-size: 13px; color: #6e5a50">{{capText}}</span>
+        </div>
+      </div>
+      <p role="status" style="margin: 0; min-height: 22px; color: #fff1a8; font-size: 15px; font-weight: 700">{{tooMsg}}</p>
+    </div>
+  </header>
+
+  <main style="max-width: 1080px; margin: -48px auto 0; padding: 0 16px 48px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+    <section id="v2-preview" aria-label="Preview and download" style="flex: 1 1 320px; max-width: 420px; margin: 0 auto; background: #ffffff; border-radius: 24px; box-shadow: 0 10px 40px rgba(34, 37, 43, .14); padding: 18px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+      <div style="position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #f0e2da; background: {{previewBg}}; padding: 12px">
+        <sc-if value="{{hasCode}}" hint-placeholder-val="{{ true }}">
+          <svg viewBox="{{vb}}" role="img" aria-label="{{qrLabel}}" style="width: 100%; height: auto; display: block">
+            <sc-if value="{{hasFrame}}" hint-placeholder-val="{{ false }}">
+              <path d="{{frD}}" fill="{{frC}}" fill-rule="evenodd"></path>
+              <text x="{{cx}}" y="{{ty1}}" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="700" font-size="{{fs}}" fill="{{frText}}">{{l1}}</text>
+              <sc-if value="{{hasL2}}" hint-placeholder-val="{{ false }}"><text x="{{cx}}" y="{{ty2}}" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="700" font-size="{{fs}}" fill="{{frText}}">{{l2}}</text></sc-if>
+            </sc-if>
+            <g transform="{{codeTf}}">
+              <sc-if value="{{hasBg}}" hint-placeholder-val="{{ true }}"><rect x="0" y="0" width="{{t0}}" height="{{t0}}" fill="{{bg}}"></rect></sc-if>
+              <path d="{{dots}}" fill="{{fg}}"></path>
+              <path d="{{frames}}" fill="{{fg}}" fill-rule="evenodd"></path>
+              <path d="{{pupils}}" fill="{{eyeC}}"></path>
+              <sc-if value="{{hasLogo}}" hint-placeholder-val="{{ false }}">
+                <sc-if value="{{plateOn}}" hint-placeholder-val="{{ false }}"><rect x="{{lg.x}}" y="{{lg.y}}" width="{{lg.s}}" height="{{lg.s}}" rx="{{lg.rx}}" fill="{{lg.plateC}}"></rect></sc-if>
+                <image href="{{logoSrc}}" x="{{lg.ix}}" y="{{lg.iy}}" width="{{lg.is}}" height="{{lg.is}}" preserveAspectRatio="xMidYMid meet"></image>
+              </sc-if>
+            </g>
+          </svg>
+        </sc-if>
+        <sc-if value="{{isNone}}" hint-placeholder-val="{{ false }}">
+          <div role="img" aria-label="No QR code" style="aspect-ratio: 1; display: grid; place-items: center; color: #6e5a50; font-weight: 700">{{t.noCode}}</div>
+        </sc-if>
+        <sc-if value="{{hasRibbon}}" hint-placeholder-val="{{ true }}">
+          <span style="position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); background: #22252b; color: #ffffff; text-align: center; font: 700 15px Unbounded, sans-serif; padding: 10px 0">{{ribbon}}</span>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{hasRisks}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="background: #fff1dc; color: #4d2c00; border-radius: 14px; padding: 12px 14px">
+          <strong style="display: block; font-size: 15px">{{t.warnTitle}}</strong>
+          <ul style="margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.45">
+            <sc-for list="{{risks}}" as="r" hint-placeholder-count="1"><li>{{r.text}}</li></sc-for>
+          </ul>
+        </div>
+      </sc-if>
+
+      <div role="group" aria-label="{{t.download}}" style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font: 600 13px Onest, sans-serif; color: #6e5a50; text-align: center">{{t.download}}</span>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <button type="button" onClick="{{downloadPng}}" aria-label="{{t.dlPng}}" aria-disabled="{{pngDisabled}}" aria-describedby="v2-status" style="height: 52px; border: 0; border-radius: 14px; background: {{accent}}; color: #ffffff; font: 700 17px Onest, sans-serif; opacity: {{pngOpacity}}; cursor: {{dlCursor}}; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"></path><path d="M7 11l5 5l5 -5"></path><path d="M12 4l0 12"></path></svg>PNG</button>
+          <button type="button" onClick="{{downloadSvg}}" aria-label="{{t.dlSvg}}" aria-disabled="{{dlDisabled}}" aria-describedby="v2-status" style="height: 52px; border: 2px solid #22252b; border-radius: 14px; background: #ffffff; color: #22252b; font: 700 17px Onest, sans-serif; opacity: {{dlOpacity}}; cursor: {{dlCursor}}; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"></path><path d="M7 11l5 5l5 -5"></path><path d="M12 4l0 12"></path></svg>SVG</button>
+        </div>
+        <div style="display: flex; gap: 10px">
+          <sc-if value="{{showCopy}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{copyImage}}" aria-disabled="{{dlDisabled}}" style="flex: 1 1 0; height: 44px; min-width: 0; padding: 0 10px; border: 1px solid #e2cbbf; border-radius: 12px; background: #faf5f2; color: #22252b; font: 600 14px Onest, sans-serif; opacity: {{dlOpacity}}; cursor: {{dlCursor}}; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; overflow: hidden"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"></path><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"></path></svg><span style="overflow: hidden; text-overflow: ellipsis">{{t.copy}}</span></button>
+          </sc-if>
+          <sc-if value="{{showShare}}" hint-placeholder-val="{{ false }}">
+            <button type="button" onClick="{{shareImage}}" aria-disabled="{{dlDisabled}}" style="flex: 1 1 0; height: 44px; min-width: 0; padding: 0 10px; border: 1px solid #e2cbbf; border-radius: 12px; background: #faf5f2; color: #22252b; font: 600 14px Onest, sans-serif; opacity: {{dlOpacity}}; cursor: {{dlCursor}}; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; overflow: hidden"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h-1a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-8a2 2 0 0 0 -2 -2h-1"></path><path d="M12 14v-11"></path><path d="M9 6l3 -3l3 3"></path></svg><span style="overflow: hidden; text-overflow: ellipsis">{{t.share}}</span></button>
+          </sc-if>
+        </div>
+      </div>
+      <p id="v2-status" role="status" style="margin: 0; min-height: 42px; color: #6e5a50; font-size: 14px; text-align: center">{{status}}</p>
+
+      <div style="border: 1px solid #f0e2da; border-radius: 14px; overflow: hidden">
+        <button type="button" onClick="{{toggleSize}}" aria-expanded="{{sizeExp}}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 0; background: #faf5f2; color: #22252b; cursor: pointer; font: 700 15px Onest, sans-serif; text-align: left">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span>{{t.size}}</span><span style="font: 500 13px Onest, sans-serif; color: #6e5a50">{{summary}}</span></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none; transform: {{sizeArrow}}" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6"></path></svg>
+        </button>
+        <sc-if value="{{sizeOpen}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{sizePresets}}" as="sp" hint-placeholder-count="3">
+                <button type="button" onClick="{{sp.pick}}" style="min-height: 36px; padding: 0 10px; border: 1px solid #e2cbbf; border-radius: 999px; background: #ffffff; color: #22252b; font: 600 13px Onest, sans-serif; cursor: pointer">{{sp.label}}</button>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font: 600 13px Onest, sans-serif; color: #4b3d36">{{t.sizeLbl}}
+                <input type="number" min="0" step="0.1" value="{{sizeVal}}" onChange="{{onSize}}" style="width: 90px; height: 40px; box-sizing: border-box; border: 1px solid #e2cbbf; border-radius: 10px; padding: 0 10px; font: 16px Onest, sans-serif; color: #22252b">
+              </label>
+              <div role="group" aria-label="{{t.units}}" style="display: flex; border: 1px solid #e2cbbf; border-radius: 10px; overflow: hidden">
+                <sc-for list="{{units}}" as="u" hint-placeholder-count="4">
+                  <button type="button" aria-pressed="{{u.pressed}}" onClick="{{u.pick}}" style="min-width: 44px; height: 40px; border: 0; background: {{u.bg}}; color: {{u.color}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{u.label}}</button>
+                </sc-for>
+              </div>
+            </div>
+            <sc-if value="{{isPhysical}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+                <span style="font: 600 13px Onest, sans-serif; color: #4b3d36">{{t.quality}}</span>
+                <div role="group" aria-label="{{t.quality}}" style="display: flex; border: 1px solid #e2cbbf; border-radius: 10px; overflow: hidden">
+                  <sc-for list="{{dpis}}" as="d" hint-placeholder-count="3">
+                    <button type="button" aria-pressed="{{d.pressed}}" onClick="{{d.pick}}" style="min-width: 52px; height: 40px; border: 0; background: {{d.bg}}; color: {{d.color}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{d.label}} dpi</button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+
+    <section aria-label="Style" style="flex: 999 1 420px; display: flex; flex-direction: column; gap: 16px; padding-top: 64px; min-width: 0">
+      <h2 id="v2-look" style="margin: 0; font: 700 22px/1.2 Unbounded, sans-serif">{{t.look}}</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px">
+        <sc-for list="{{presets}}" as="p" hint-placeholder-count="5">
+          <button type="button" onClick="{{p.pick}}" style="background: #ffffff; border: 1px solid #f0e2da; outline: {{p.outline}}; outline-offset: 2px; border-radius: 16px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 6px">
+            <svg viewBox="{{p.vb}}" aria-hidden="true" style="width: 100%; height: auto; display: block; border-radius: 10px"><rect width="100%" height="100%" fill="{{p.bg}}"></rect><path d="{{p.dots}}" fill="{{p.fg}}"></path><path d="{{p.frames}}" fill="{{p.fg}}" fill-rule="evenodd"></path><path d="{{p.pupils}}" fill="{{p.eye}}"></path></svg>
+            <span style="color: #22252b; font: 700 14px Onest, sans-serif">{{p.name}}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <div style="border: 1px solid #f0e2da; border-radius: 18px; overflow: hidden">
+        <button type="button" onClick="{{cColors.toggle}}" aria-expanded="{{cColors.exp}}" style="width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 0; background: #faf5f2; color: #22252b; cursor: pointer; font: 700 17px Onest, sans-serif; text-align: left">
+          <span style="flex: 1">{{t.colors}}</span>
+          <span style="display: flex"><sc-for list="{{chips}}" as="ch" hint-placeholder-count="3"><span style="width: 20px; height: 20px; border-radius: 50%; background: {{ch.hex}}; border: 2px solid #ffffff; margin-left: -6px; box-shadow: 0 0 0 1px #e2cbbf"></span></sc-for></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="transform: {{cColors.arrow}}" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6"></path></svg>
+        </button>
+        <sc-if value="{{cColors.open}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+            <label style="display: flex; align-items: center; gap: 10px; min-height: 40px; font-weight: 600; cursor: pointer"><input type="checkbox" checked="{{transparent}}" onChange="{{onTransparent}}" style="width: 20px; height: 20px; accent-color: #22252b">{{t.transparent}}</label>
+            <sc-for list="{{colors}}" as="g" hint-placeholder-count="3">
+              <div role="group" aria-label="{{g.label}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; opacity: {{g.opacity}}; pointer-events: {{g.pe}}">
+                <span style="width: 120px; font-weight: 700; font-size: 14px">{{g.label}}</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 240px">
+                  <sc-for list="{{g.swatches}}" as="sw" hint-placeholder-count="6">
+                    <button type="button" onClick="{{sw.pick}}" aria-pressed="{{sw.pressed}}" aria-label="{{sw.name}}" title="{{sw.name}}" style="width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid #e2cbbf; background: {{sw.hex}}; outline: {{sw.outline}}; outline-offset: 2px; cursor: pointer; display: grid; place-items: center">
+                      <sc-if value="{{sw.selected}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{sw.checkColor}}" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10"></path></svg></sc-if>
+                    </button>
+                  </sc-for>
+                  <label style="position: relative; width: 34px; height: 34px; border-radius: 50%; border: 1px dashed #9a7a6a; cursor: pointer; display: grid; place-items: center; color: #22252b" title="Custom"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg><input type="color" value="{{g.value}}" onInput="{{g.onPicker}}" aria-label="{{g.label}}" style="position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer"></label>
+                </div>
+                <input type="text" value="{{g.hex}}" onChange="{{g.onHex}}" onKeyDown="{{g.onHexKey}}" onBlur="{{g.onHexBlur}}" aria-label="{{g.label}} hex" spellcheck="false" style="width: 96px; height: 36px; box-sizing: border-box; border: 1px solid #e2cbbf; border-radius: 10px; padding: 0 10px; font: 14px ui-monospace, Menlo, monospace; color: #22252b">
+                <p role="status" style="margin: 0; flex-basis: 100%; color: #b42318; font-size: 13px; font-weight: 700">{{g.error}}</p>
+              </div>
+            </sc-for>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" onClick="{{swap}}" aria-disabled="{{swapDisabled}}" title="{{swapTitle}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #e2cbbf; border-radius: 12px; background: #ffffff; color: #22252b; font: 700 14px Onest, sans-serif; cursor: pointer; opacity: {{swapOpacity}}">{{t.swap}}</button>
+              <button type="button" onClick="{{reset}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #e2cbbf; border-radius: 12px; background: #ffffff; color: #22252b; font: 700 14px Onest, sans-serif; cursor: pointer">{{t.reset}}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <button type="button" onClick="{{cShapes.toggle}}" aria-expanded="{{cShapes.exp}}" style="width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 0; border-top: 1px solid #f0e2da; background: #faf5f2; color: #22252b; cursor: pointer; font: 700 17px Onest, sans-serif; text-align: left">
+          <span style="flex: 1">{{t.shapes}}</span><span style="font: 500 14px Onest, sans-serif; color: #6e5a50">{{shapeSummary}}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none; transform: {{cShapes.arrow}}" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6"></path></svg>
+        </button>
+        <sc-if value="{{cShapes.open}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{shapeGroups}}" as="g" hint-placeholder-count="3">
+              <div role="group" aria-label="{{g.label}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+                <span style="width: 120px; font-weight: 700; font-size: 14px">{{g.label}}</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <sc-for list="{{g.options}}" as="o" hint-placeholder-count="3">
+                    <button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid #e2cbbf; outline: {{o.outline}}; outline-offset: -1px; color: #22252b; background: #ffffff; border-radius: 999px; cursor: pointer">
+                      <svg viewBox="{{o.vb}}" width="18" height="18" aria-hidden="true"><path d="{{o.ghost}}" fill="#e2cbbf" fill-rule="evenodd"></path><path d="{{o.icon}}" fill="#22252b" fill-rule="evenodd"></path></svg>
+                      <span style="font: 700 14px Onest, sans-serif">{{o.label}}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <button type="button" onClick="{{cLogo.toggle}}" aria-expanded="{{cLogo.exp}}" style="width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 0; border-top: 1px solid #f0e2da; background: #faf5f2; color: #22252b; cursor: pointer; font: 700 17px Onest, sans-serif; text-align: left">
+          <span style="flex: 1">{{t.logo}}</span><span style="font: 500 14px Onest, sans-serif; color: #6e5a50">{{logoSummary}}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none; transform: {{cLogo.arrow}}" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6"></path></svg>
+        </button>
+        <sc-if value="{{cLogo.open}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+            <sc-if value="{{noLogoFile}}" hint-placeholder-val="{{ true }}">
+              <label onDrop="{{onDrop}}" onDragOver="{{onDragOver}}" onDragLeave="{{onDragLeave}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px; border: 2px dashed {{dropBorder}}; border-radius: 14px; cursor: pointer; text-align: center">
+                <span style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #22252b; color: #ffffff; font: 700 15px Onest, sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"></path><path d="M7 9l5 -5l5 5"></path><path d="M12 4l0 12"></path></svg>{{t.upload}}</span>
+                <span style="font-size: 14px; color: #4b3d36">{{t.drop}}</span>
+                <span style="font-size: 13px; color: #6e5a50">{{t.formats}}</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange="{{onLogoFile}}" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+              </label>
+            </sc-if>
+            <sc-if value="{{hasLogoFile}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; align-items: center; gap: 12px">
+                <img src="{{logoSrc}}" alt="" style="width: 52px; height: 52px; object-fit: contain; border-radius: 10px; border: 1px solid #f0e2da; background: #faf5f2">
+                <span style="flex: 1; font-size: 14px; color: #6e5a50">{{t.logoNote}}</span>
+                <button type="button" onClick="{{removeLogo}}" style="min-height: 40px; padding: 0 12px; border: 1px solid #e2cbbf; border-radius: 10px; background: #ffffff; color: #22252b; font: 600 14px Onest, sans-serif; cursor: pointer">{{t.remove}}</button>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><span style="width: 120px; font-weight: 700; font-size: 14px">{{t.logoSize}}</span>
+                <div role="group" aria-label="{{t.logoSize}}" style="display: flex; border: 1px solid #e2cbbf; border-radius: 10px; overflow: hidden"><sc-for list="{{logoSizes}}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="min-height: 40px; padding: 0 12px; border: 0; background: {{o.bg}}; color: {{o.color}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><span style="width: 120px; font-weight: 700; font-size: 14px">{{t.plate}}</span>
+                <div role="group" aria-label="{{t.plate}}" style="display: flex; border: 1px solid #e2cbbf; border-radius: 10px; overflow: hidden"><sc-for list="{{plates}}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="min-height: 40px; padding: 0 14px; border: 0; background: {{o.bg}}; color: {{o.color}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px"><span style="width: 120px; font-weight: 700; font-size: 14px">{{t.plateShape}}</span>
+                <div role="group" aria-label="{{t.plateShape}}" style="display: flex; border: 1px solid #e2cbbf; border-radius: 10px; overflow: hidden"><sc-for list="{{plateShapes}}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="min-height: 40px; padding: 0 12px; border: 0; background: {{o.bg}}; color: {{o.color}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+            </sc-if>
+            <p role="status" style="margin: 0; color: #b42318; font-size: 13px; font-weight: 700">{{logoError}}</p>
+          </div>
+        </sc-if>
+
+        <button type="button" onClick="{{cFrame.toggle}}" aria-expanded="{{cFrame.exp}}" style="width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 0; border-top: 1px solid #f0e2da; background: #faf5f2; color: #22252b; cursor: pointer; font: 700 17px Onest, sans-serif; text-align: left">
+          <span style="flex: 1">{{t.frame}}</span><span style="font: 500 14px Onest, sans-serif; color: #6e5a50">{{frameSummary}}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none; transform: {{cFrame.arrow}}" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6l6 -6"></path></svg>
+        </button>
+        <sc-if value="{{cFrame.open}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+            <div role="group" aria-label="{{t.frame}}" style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{frameStyles}}" as="o" hint-placeholder-count="4"><button type="button" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="min-height: 40px; padding: 0 14px; border: 1px solid #e2cbbf; border-radius: 10px; background: {{o.bg}}; color: {{o.color}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{o.label}}</button></sc-for>
+            </div>
+            <sc-if value="{{showFrameText}}" hint-placeholder-val="{{ false }}">
+              <span style="font-weight: 700; font-size: 14px">{{t.labelText}}</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{frameLabels}}" as="o" hint-placeholder-count="5"><button type="button" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="min-height: 38px; padding: 0 12px; border: 1px solid #e2cbbf; border-radius: 999px; background: {{o.bg}}; color: {{o.color}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{o.label}}</button></sc-for>
+                <button type="button" onClick="{{pickCustom}}" style="min-height: 38px; padding: 0 12px; border: 1px solid #e2cbbf; border-radius: 999px; background: {{customBg}}; color: {{customColor}}; font: 600 14px Onest, sans-serif; cursor: pointer">{{t.custom}}</button>
+              </div>
+              <sc-if value="{{customOn}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <input type="text" value="{{frameCustom}}" onChange="{{onFrameCustom}}" maxlength="30" aria-label="{{t.custom}}" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: 1px solid #e2cbbf; border-radius: 10px; padding: 0 12px; font: 16px Onest, sans-serif; color: #22252b">
+                  <span style="font-size: 13px; color: #6e5a50">{{customCount}}</span>
+                </div>
+              </sc-if>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+      <p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6e5a50"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"></path><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"></path><path d="M8 11v-4a4 4 0 1 1 8 0v4"></path></svg>{{t.private}}</p>
+    </section>
+  </main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","default":"default","options":["default","detect","wifi","contact","msgr","logo","stickyColors","stickyWarn"]},"device":{"editor":"enum","default":"desktop","options":["desktop","mobile"]},"accent":{"editor":"color","default":"#22252b","options":["#22252b","#b8461f","#2f5d50"]},"hero":{"editor":"color","default":"#b8461f","options":["#b8461f","#22252b","#2f5d50"]},"viewport":{"editor":"number","default":0},"start":{"editor":"enum","default":"top","options":["top","look"]},"$preview":{"width":1280,"height":1480}}'>
+const I18N = {
+  en: {
+    title: 'Make a QR code', sub: 'Paste a link or fill in a form, pick a look, download. Free, private, no sign-up.',
+    private: 'Runs in your browser. Nothing is uploaded.',
+    t_text: 'Text or link', t_wifi: 'Wi-Fi', t_contact: 'Contact', t_email: 'Email', t_sms: 'SMS', t_phone: 'Phone', t_msgr: 'Messenger',
+    contentType: 'What to encode',
+    textPh: 'Type or paste text or a link…',
+    ssid: 'Network name (SSID)', security: 'Security', secNone: 'None', pass: 'Password', show: 'Show', hide: 'Hide', hidden: 'Hidden network',
+    wepNote: 'Outdated and insecure', wifiTip: 'Guests scan with the phone camera. Most modern phones connect automatically.',
+    first: 'First name', last: 'Last name', org: 'Organization', jobTitle: 'Job title', mobile: 'Mobile phone', work: 'Work phone',
+    email: 'Email', web: 'Website', street: 'Street', city: 'City', zip: 'Postcode', country: 'Country', note: 'Note',
+    contactReq: 'First or last name is required.', contactTip: 'Remove optional fields to make the code easier to scan.',
+    to: 'To', subject: 'Subject', message: 'Message', phoneLbl: 'Phone number', countryCode: 'Country code', searchCountry: 'Search country or code', noCountries: 'No countries found',
+    app: 'Messenger', username: 'Telegram username', orPhone: 'Or phone number',
+    viberTip: 'Opens only if Viber is installed on the phone.', tgNote: "Telegram links can't include a ready message.",
+    capacity: 'Uses {p}% of the available space',
+    tooMuch: 'Too much data for a QR code. Shorten some fields to update the code.',
+    tooLong: 'Text is too long for a QR code. Shorten it to update the code.',
+    logoLimit: 'With a logo the code holds less data. Shorten the text or remove the logo.',
+    emailErr: 'Enter an email like name@example.com.', webErr: 'Enter a website like example.com.', phoneErr: 'Enter 7 to 15 digits.',
+    hintEmail: 'Looks like an email address. Create an email code?', hintPhone: 'Looks like a phone number. Create a call code?',
+    hintWifi: 'This is Wi-Fi data. Edit it in the Wi-Fi form?', hintVcard: 'This is a contact card. Edit it in the Contact form?',
+    switchTo: 'Switch', keepText: 'Keep as text',
+    stFill: 'Fill in the required fields to download your code.', stType: 'Type some text first to download your code.',
+    stShorten: 'Shorten the text to download your code.', stSvg: 'SVG download started.', stPng: 'PNG download started.',
+    stCopied: 'Image copied.', stPrep: 'Preparing PNG…', stPngBig: 'Too large for PNG. Use SVG for this size.',
+    download: 'Download', dlPng: 'Download PNG', dlSvg: 'Download SVG', copy: 'Copy image', share: 'Share',
+    example: 'Example', outdated: 'Outdated', noCode: 'No code',
+    look: 'Pick a look', colors: 'Colors', shapes: 'Shapes', logo: 'Logo', frame: 'Frame', size: 'Size for print',
+    cModule: 'Modules', cBackground: 'Background', cPupil: 'Eye pupils', same: 'Same as modules',
+    transparent: 'Transparent background', swap: 'Swap colors', reset: 'Reset colors', swapOff: 'Not available with a transparent background',
+    dots: 'Dots', eyeFrame: 'Eye frame', eyePupil: 'Eye pupil', square: 'Square', rounded: 'Rounded', circle: 'Circle',
+    upload: 'Upload logo', drop: 'or drop an image here', formats: 'PNG, JPEG, WebP or SVG, up to 2 MB', remove: 'Remove',
+    logoSize: 'Size', small: 'Small', medium: 'Medium', large: 'Large', plate: 'Background plate', on: 'On', off: 'Off', plateShape: 'Plate shape',
+    logoErr: 'Use a PNG, JPEG, WebP or SVG image up to 2 MB.', logoNote: 'With a logo, error correction switches to H, so the code holds about half as much data.',
+    frNone: 'None', frBelow: 'Label below', frAbove: 'Label above', frBadge: 'Badge', labelText: 'Label', custom: 'Your own text',
+    lScan: 'Scan me', lMenu: 'Menu', lWifi: 'Wi-Fi', lContact: 'Contact', lPay: 'Pay',
+    units: 'Units', sizeLbl: 'Size', quality: 'Quality', card: 'Business card', flyer: 'Flyer', poster: 'Poster',
+    warnTitle: 'Some scanners may not read this code',
+    wContrast: 'Modules and background are close in brightness. Darken the modules or lighten the background.',
+    wInvert: "Light modules on a dark background aren't read by every scanner. Swap colors to fix it.",
+    wPupil: 'Pupils and background are close in brightness. Change the pupil color or choose Same as modules.',
+    wLogo: 'Large logo. Some scanners may struggle. Try Medium size.',
+    wTransp: 'Transparent background. Place the code on a light, plain surface.',
+    wSmall: 'Small print size. Codes under 2 cm may be hard to scan.',
+    customize: 'Customize', optional: 'optional',
+    sw: { Black: 'Black', Espresso: 'Espresso', Burgundy: 'Burgundy', Rust: 'Rust', Olive: 'Olive', Plum: 'Plum', White: 'White', Cream: 'Cream', Peach: 'Peach', Apricot: 'Apricot', Blush: 'Blush', Sage: 'Sage' },
+    livePreview: 'Your code', showPreview: 'Show the full preview',
+    presets: { Classic: 'Classic', Soft: 'Soft', Bubbles: 'Bubbles', Garden: 'Garden', Wine: 'Wine' }
+  },
+  uk: {
+    title: 'Створіть QR-код', sub: 'Вставте посилання або заповніть форму, оберіть стиль і завантажте. Безкоштовно, приватно, без реєстрації.',
+    private: 'Працює у вашому браузері. Нічого не завантажується на сервер.',
+    t_text: 'Текст або посилання', t_wifi: 'Wi-Fi', t_contact: 'Контакт', t_email: 'Email', t_sms: 'SMS', t_phone: 'Дзвінок', t_msgr: 'Месенджер',
+    contentType: 'Що закодувати',
+    textPh: 'Введіть або вставте текст чи посилання…',
+    ssid: 'Назва мережі (SSID)', security: 'Захист', secNone: 'Немає', pass: 'Пароль', show: 'Показати', hide: 'Сховати', hidden: 'Прихована мережа',
+    wepNote: 'Застарілий і небезпечний', wifiTip: 'Гості сканують камерою телефона. Більшість сучасних телефонів підключаються автоматично.',
+    first: "Ім'я", last: 'Прізвище', org: 'Організація', jobTitle: 'Посада', mobile: 'Мобільний', work: 'Робочий телефон',
+    email: 'Email', web: 'Сайт', street: 'Вулиця', city: 'Місто', zip: 'Індекс', country: 'Країна', note: 'Нотатка',
+    contactReq: "Потрібне ім'я або прізвище.", contactTip: "Приберіть необов'язкові поля, щоб код легше сканувався.",
+    to: 'Кому', subject: 'Тема', message: 'Повідомлення', phoneLbl: 'Номер телефону', countryCode: 'Код країни', searchCountry: 'Пошук країни або коду', noCountries: 'Країн не знайдено',
+    app: 'Месенджер', username: "Ім'я користувача Telegram", orPhone: 'Або номер телефону',
+    viberTip: 'Відкривається, лише якщо на телефоні встановлено Viber.', tgNote: 'Посилання Telegram не можуть містити готовий текст.',
+    capacity: 'Зайнято {p}% доступного місця',
+    tooMuch: 'Забагато даних для QR-коду. Скоротіть деякі поля, щоб оновити код.',
+    tooLong: 'Текст задовгий для QR-коду. Скоротіть його, щоб оновити код.',
+    logoLimit: 'З логотипом код вміщує менше даних. Скоротіть текст або приберіть логотип.',
+    emailErr: 'Введіть email, наприклад name@example.com.', webErr: 'Введіть сайт, наприклад example.com.', phoneErr: 'Введіть від 7 до 15 цифр.',
+    hintEmail: 'Схоже на email. Створити код для листа?', hintPhone: 'Схоже на номер телефону. Створити код для дзвінка?',
+    hintWifi: 'Це дані Wi-Fi. Редагувати у формі Wi-Fi?', hintVcard: 'Це візитка. Редагувати у формі контакту?',
+    switchTo: 'Перейти', keepText: 'Лишити текстом',
+    stFill: "Заповніть обов'язкові поля, щоб завантажити код.", stType: 'Спершу введіть текст, щоб завантажити код.',
+    stShorten: 'Скоротіть текст, щоб завантажити код.', stSvg: 'Завантаження SVG почалося.', stPng: 'Завантаження PNG почалося.',
+    stCopied: 'Зображення скопійовано.', stPrep: 'Готуємо PNG…', stPngBig: 'Завеликий для PNG. Для такого розміру завантажте SVG.',
+    download: 'Завантажити', dlPng: 'Завантажити PNG', dlSvg: 'Завантажити SVG', copy: 'Копіювати', share: 'Поділитися',
+    example: 'Приклад', outdated: 'Застарів', noCode: 'Немає коду',
+    look: 'Оберіть стиль', colors: 'Кольори', shapes: 'Форми', logo: 'Логотип', frame: 'Рамка', size: 'Розмір для друку',
+    cModule: 'Модулі', cBackground: 'Фон', cPupil: 'Зіниці очей', same: 'Як модулі',
+    transparent: 'Прозорий фон', swap: 'Поміняти кольори', reset: 'Скинути кольори', swapOff: 'Недоступно з прозорим фоном',
+    dots: 'Точки', eyeFrame: 'Рамка ока', eyePupil: 'Зіниця ока', square: 'Квадрат', rounded: 'Заокруглені', circle: 'Коло',
+    upload: 'Завантажити логотип', drop: 'або перетягніть зображення сюди', formats: 'PNG, JPEG, WebP або SVG, до 2 МБ', remove: 'Прибрати',
+    logoSize: 'Розмір', small: 'Малий', medium: 'Середній', large: 'Великий', plate: 'Підкладка', on: 'Так', off: 'Ні', plateShape: 'Форма підкладки',
+    logoErr: 'Використайте PNG, JPEG, WebP або SVG до 2 МБ.', logoNote: 'З логотипом корекція помилок стає H, тож код вміщує приблизно вдвічі менше даних.',
+    frNone: 'Без рамки', frBelow: 'Підпис знизу', frAbove: 'Підпис зверху', frBadge: 'Бейдж', labelText: 'Підпис', custom: 'Свій текст',
+    lScan: 'Скануй мене', lMenu: 'Меню', lWifi: 'Wi-Fi', lContact: 'Контакт', lPay: 'Оплата',
+    units: 'Одиниці', sizeLbl: 'Розмір', quality: 'Якість', card: 'Візитка', flyer: 'Флаєр', poster: 'Постер',
+    warnTitle: 'Деякі сканери можуть не прочитати цей код',
+    wContrast: 'Модулі й фон близькі за яскравістю. Зробіть модулі темнішими або фон світлішим.',
+    wInvert: 'Світлі модулі на темному фоні читає не кожен сканер. Поміняйте кольори місцями.',
+    wPupil: 'Зіниці й фон близькі за яскравістю. Змініть колір зіниць або оберіть «Як модулі».',
+    wLogo: 'Великий логотип. Деяким сканерам буде важко. Спробуйте середній розмір.',
+    wTransp: 'Прозорий фон. Розміщуйте код на світлій однотонній поверхні.',
+    wSmall: 'Малий розмір друку. Коди менші за 2 см можуть погано скануватися.',
+    customize: 'Налаштувати', optional: "необов'язково",
+    sw: { Black: 'Чорний', Espresso: 'Еспресо', Burgundy: 'Бордо', Rust: 'Іржа', Olive: 'Оливка', Plum: 'Слива', White: 'Білий', Cream: 'Вершки', Peach: 'Персик', Apricot: 'Абрикос', Blush: 'Рум\u02bcянець', Sage: 'Шавлія' },
+    livePreview: 'Ваш код', showPreview: 'Показати превʼю повністю',
+    presets: { Classic: 'Класика', Soft: "М'який", Bubbles: 'Бульбашки', Garden: 'Сад', Wine: 'Вино' }
+  },
+  es: {
+    title: 'Crea un código QR', sub: 'Pega un enlace o rellena un formulario, elige un estilo y descárgalo. Gratis, privado, sin registro.',
+    private: 'Funciona en tu navegador. No se sube nada.',
+    t_text: 'Texto o enlace', t_wifi: 'Wi-Fi', t_contact: 'Contacto', t_email: 'Email', t_sms: 'SMS', t_phone: 'Llamada', t_msgr: 'Mensajería',
+    contentType: 'Qué codificar',
+    textPh: 'Escribe o pega un texto o un enlace…',
+    ssid: 'Nombre de la red (SSID)', security: 'Seguridad', secNone: 'Ninguna', pass: 'Contraseña', show: 'Mostrar', hide: 'Ocultar', hidden: 'Red oculta',
+    wepNote: 'Obsoleta e insegura', wifiTip: 'Los invitados escanean con la cámara del móvil. La mayoría de móviles modernos se conectan solos.',
+    first: 'Nombre', last: 'Apellidos', org: 'Empresa', jobTitle: 'Cargo', mobile: 'Móvil', work: 'Teléfono del trabajo',
+    email: 'Email', web: 'Sitio web', street: 'Calle', city: 'Ciudad', zip: 'Código postal', country: 'País', note: 'Nota',
+    contactReq: 'Hace falta el nombre o los apellidos.', contactTip: 'Quita campos opcionales para que el código se escanee mejor.',
+    to: 'Para', subject: 'Asunto', message: 'Mensaje', phoneLbl: 'Número de teléfono', countryCode: 'Prefijo del país', searchCountry: 'Buscar país o prefijo', noCountries: 'No se encontraron países',
+    app: 'App de mensajería', username: 'Usuario de Telegram', orPhone: 'O número de teléfono',
+    viberTip: 'Solo se abre si Viber está instalado en el móvil.', tgNote: 'Los enlaces de Telegram no pueden incluir un mensaje.',
+    capacity: 'Usa el {p}% del espacio disponible',
+    tooMuch: 'Demasiados datos para un código QR. Acorta algunos campos para actualizar el código.',
+    tooLong: 'El texto es demasiado largo para un código QR. Acórtalo para actualizar el código.',
+    logoLimit: 'Con logotipo el código admite menos datos. Acorta el texto o quita el logotipo.',
+    emailErr: 'Escribe un email como nombre@ejemplo.com.', webErr: 'Escribe un sitio web como ejemplo.com.', phoneErr: 'Escribe de 7 a 15 dígitos.',
+    hintEmail: 'Parece un email. ¿Crear un código de email?', hintPhone: 'Parece un número de teléfono. ¿Crear un código de llamada?',
+    hintWifi: 'Son datos de Wi-Fi. ¿Editarlos en el formulario Wi-Fi?', hintVcard: 'Es una tarjeta de contacto. ¿Editarla en el formulario de contacto?',
+    switchTo: 'Cambiar', keepText: 'Dejar como texto',
+    stFill: 'Rellena los campos obligatorios para descargar el código.', stType: 'Escribe un texto para descargar el código.',
+    stShorten: 'Acorta el texto para descargar el código.', stSvg: 'Descarga SVG iniciada.', stPng: 'Descarga PNG iniciada.',
+    stCopied: 'Imagen copiada.', stPrep: 'Preparando PNG…', stPngBig: 'Demasiado grande para PNG. Usa SVG para este tamaño.',
+    download: 'Descargar', dlPng: 'Descargar PNG', dlSvg: 'Descargar SVG', copy: 'Copiar imagen', share: 'Compartir',
+    example: 'Ejemplo', outdated: 'Desactualizado', noCode: 'Sin código',
+    look: 'Elige un estilo', colors: 'Colores', shapes: 'Formas', logo: 'Logotipo', frame: 'Marco', size: 'Tamaño de impresión',
+    cModule: 'Módulos', cBackground: 'Fondo', cPupil: 'Pupilas', same: 'Igual que los módulos',
+    transparent: 'Fondo transparente', swap: 'Intercambiar colores', reset: 'Restablecer colores', swapOff: 'No disponible con fondo transparente',
+    dots: 'Puntos', eyeFrame: 'Marco del ojo', eyePupil: 'Pupila', square: 'Cuadrado', rounded: 'Redondeado', circle: 'Círculo',
+    upload: 'Subir logotipo', drop: 'o arrastra una imagen aquí', formats: 'PNG, JPEG, WebP o SVG, hasta 2 MB', remove: 'Quitar',
+    logoSize: 'Tamaño', small: 'Pequeño', medium: 'Mediano', large: 'Grande', plate: 'Fondo del logo', on: 'Sí', off: 'No', plateShape: 'Forma del fondo',
+    logoErr: 'Usa una imagen PNG, JPEG, WebP o SVG de hasta 2 MB.', logoNote: 'Con logotipo la corrección de errores pasa a H y el código admite la mitad de datos.',
+    frNone: 'Sin marco', frBelow: 'Texto abajo', frAbove: 'Texto arriba', frBadge: 'Insignia', labelText: 'Texto', custom: 'Texto propio',
+    lScan: 'Escanéame', lMenu: 'Menú', lWifi: 'Wi-Fi', lContact: 'Contacto', lPay: 'Pagar',
+    units: 'Unidades', sizeLbl: 'Tamaño', quality: 'Calidad', card: 'Tarjeta de visita', flyer: 'Folleto', poster: 'Póster',
+    warnTitle: 'Algunos lectores podrían no leer este código',
+    wContrast: 'Los módulos y el fondo tienen un brillo parecido. Oscurece los módulos o aclara el fondo.',
+    wInvert: 'No todos los lectores leen módulos claros sobre fondo oscuro. Intercambia los colores.',
+    wPupil: 'Las pupilas y el fondo tienen un brillo parecido. Cambia el color o elige Igual que los módulos.',
+    wLogo: 'Logotipo grande. A algunos lectores les costará. Prueba el tamaño mediano.',
+    wTransp: 'Fondo transparente. Coloca el código sobre una superficie clara y lisa.',
+    wSmall: 'Tamaño de impresión pequeño. Los códigos de menos de 2 cm pueden costar de escanear.',
+    customize: 'Personalizar', optional: 'opcional',
+    sw: { Black: 'Negro', Espresso: 'Espresso', Burgundy: 'Burdeos', Rust: 'Óxido', Olive: 'Oliva', Plum: 'Ciruela', White: 'Blanco', Cream: 'Crema', Peach: 'Melocotón', Apricot: 'Albaricoque', Blush: 'Rubor', Sage: 'Salvia' },
+    livePreview: 'Tu código', showPreview: 'Ver la vista previa completa',
+    presets: { Classic: 'Clásico', Soft: 'Suave', Bubbles: 'Burbujas', Garden: 'Jardín', Wine: 'Vino' }
+  }
+};
+
+const COUNTRIES = [
+  ['AT', '+43'], ['BE', '+32'], ['BG', '+359'], ['CA', '+1'], ['CH', '+41'], ['CZ', '+420'], ['DE', '+49'], ['DK', '+45'],
+  ['EE', '+372'], ['ES', '+34'], ['FI', '+358'], ['FR', '+33'], ['GB', '+44'], ['GE', '+995'], ['GR', '+30'], ['HR', '+385'],
+  ['HU', '+36'], ['IE', '+353'], ['IL', '+972'], ['IT', '+39'], ['LT', '+370'], ['LV', '+371'], ['MD', '+373'], ['MX', '+52'],
+  ['NL', '+31'], ['NO', '+47'], ['PL', '+48'], ['PT', '+351'], ['RO', '+40'], ['SE', '+46'], ['SK', '+421'], ['TR', '+90'],
+  ['UA', '+380'], ['US', '+1']
+];
+const DIAL = {}; COUNTRIES.forEach((c) => { DIAL[c[0]] = c[1]; });
+const SAMPLE_LOGO = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#b8461f"/>' +
+  '<circle cx="50" cy="56" r="20" fill="#fff"/><g stroke="#fff" stroke-width="7" stroke-linecap="round">' +
+  '<path d="M50 14v10M22 30l7 7M78 30l-7 7M14 56h10M76 56h10"/></g></svg>');
+const SCENES = {
+  detect: { lang: 'en', suggest: 'uk', type: 'text', text: '+34 600 123 456' },
+  wifi: { lang: 'en', type: 'wifi', wifi: { ssid: 'Casa Sol Guests', sec: 'WPA', pass: 'sol;rio:2026', show: false, hidden: false }, frameStyle: 'badge', frameLabel: 'lWifi', open: 'frame', module: '#22252b' },
+  contact: { lang: 'en', type: 'contact', contact: { first: 'Marta', last: 'García', org: 'Estudio Norte, S.L.', title: 'Designer', mobile: '600 123 456', email: 'marta@example.com', web: 'example.com', city: 'Valencia', country: 'Spain' }, prefixes: { mobile: 'ES', work: 'ES' }, preset: 1, open: 'shapes' },
+  msgr: { lang: 'uk', type: 'msgr', msgr: { app: 'whatsapp', phone: '67 123 4567', msg: 'Привіт! Хочу записатися на стрижку.' }, prefixes: { msgr: 'UA' }, frameStyle: 'below', frameLabel: 'lScan', open: 'frame', module: '#7a1f2b' },
+  stickyColors: { lang: 'uk', type: 'text', text: 'https://estudionorte.es/menu', preset: 1, open: 'colors' },
+  stickyWarn: { lang: 'uk', type: 'text', text: 'https://norte.es', logo: SAMPLE_LOGO, logoSize: 'l', module: '#fff6dc', background: '#4b2a4f', pupil: '#2a1e16', open: 'colors' },
+  logo: { lang: 'es', type: 'text', text: 'https://example.com/menu', logo: SAMPLE_LOGO, transparent: true, units: 'cm', size: 2.5, sizeOpen: true, open: 'logo' }
+};
+const PRESETS = [
+  { name: 'Classic', module: '#000000', background: '#ffffff', pupil: null, dot: 'square', frame: 'square', pupilShape: 'square' },
+  { name: 'Soft', module: '#2a1e16', background: '#fff6dc', pupil: '#9a3b12', dot: 'rounded', frame: 'rounded', pupilShape: 'rounded' },
+  { name: 'Bubbles', module: '#4b2a4f', background: '#fbe1e1', pupil: null, dot: 'circle', frame: 'circle', pupilShape: 'circle' },
+  { name: 'Garden', module: '#4a5a1c', background: '#e3eedb', pupil: '#2a1e16', dot: 'rounded', frame: 'circle', pupilShape: 'square' },
+  { name: 'Wine', module: '#7a1f2b', background: '#fde8d7', pupil: null, dot: 'circle', frame: 'rounded', pupilShape: 'circle' }
+];
+const SW = {
+  module: [['Black', '#000000'], ['Espresso', '#2a1e16'], ['Burgundy', '#7a1f2b'], ['Rust', '#9a3b12'], ['Olive', '#4a5a1c'], ['Plum', '#4b2a4f']],
+  background: [['White', '#ffffff'], ['Cream', '#fff6dc'], ['Peach', '#fde8d7'], ['Apricot', '#fcd5b5'], ['Blush', '#fbe1e1'], ['Sage', '#e3eedb']],
+  pupil: [['Espresso', '#2a1e16'], ['Burgundy', '#7a1f2b'], ['Rust', '#9a3b12'], ['Olive', '#4a5a1c'], ['Plum', '#4b2a4f']]
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const nav = (typeof navigator !== 'undefined' && navigator.language) || '';
+    const region = (nav.split('-')[1] || '').toUpperCase();
+    const byRegion = COUNTRIES.find((c) => c[0] === region);
+    const byLang = { uk: 'UA', es: 'ES', de: 'DE', pl: 'PL', fr: 'FR', it: 'IT', pt: 'PT' }[nav.slice(0, 2)];
+    const dp = byRegion ? byRegion[0] : byLang || '';
+    const sc = SCENES[props.scene] || {};
+    const st = {
+      lang: 'en', suggest: '', type: 'text', text: '',
+      wifi: { ssid: '', sec: 'WPA', pass: '', show: false, hidden: false },
+      contact: {}, email: { to: '', subject: '', body: '' }, sms: { phone: '', msg: '' }, phone: { phone: '' },
+      msgr: { app: 'telegram', user: '', phone: '', msg: '' },
+      prefixes: { mobile: dp, work: dp, sms: dp, phone: dp, msgr: dp },
+      hintOff: '', picker: '', pq: '', pi: 0,
+      module: '#000000', background: '#ffffff', pupil: null, transparent: false,
+      dot: 'square', frame: 'square', pupilShape: 'square',
+      logo: '', logoSize: 'm', plate: true, plateShape: 'rounded', logoError: '', dragging: false,
+      frameStyle: 'none', frameLabel: 'lScan', frameCustom: '',
+      units: 'px', size: 1024, dpi: 300, sizeOpen: false,
+      open: '', drafts: {}, errors: {}, status: '', busy: false
+    };
+    Object.keys(sc).forEach((k) => {
+      if (k === 'preset') return;
+      st[k] = typeof sc[k] === 'object' && sc[k] && !Array.isArray(sc[k]) && typeof st[k] === 'object' ? Object.assign({}, st[k], sc[k]) : sc[k];
+    });
+    if (sc.preset !== undefined) Object.assign(st, this.presetVals(PRESETS[sc.preset]));
+    this.state = st;
+    this.cache = {};
+    this.lastGood = null;
+  }
+  componentDidMount() {
+    if (this.props.viewport) setTimeout(() => { this.initScroll(); if (!this.didInit) setTimeout(() => this.initScroll(), 400); }, 120);
+    if (typeof qrcode === 'undefined') {
+      this.wait = setInterval(() => { if (typeof qrcode !== 'undefined') { clearInterval(this.wait); this.forceUpdate(); } }, 100);
+    }
+  }
+  vpEl() { return typeof document !== 'undefined' ? document.getElementById('v2-vp') : null; }
+  stickThreshold() {
+    const pv = typeof document !== 'undefined' && document.getElementById('v2-preview');
+    return pv ? pv.offsetTop + 150 : 99999;
+  }
+  initScroll() {
+    if (this.didInit || !this.props.viewport) return;
+    const vp = this.vpEl(), look = typeof document !== 'undefined' && document.getElementById('v2-look');
+    if (!vp || !look) return;
+    this.didInit = true;
+    if (this.props.start === 'look') {
+      const top = look.getBoundingClientRect().top - vp.getBoundingClientRect().top + vp.scrollTop;
+      vp.scrollTop = Math.max(0, top - (this.state.module && this.hasRiskNow ? 196 : 124));
+    }
+    this.onScrollPos(vp.scrollTop);
+  }
+  onScrollPos(y) {
+    const stuck = this.props.device === 'mobile' && !!this.props.viewport && y > this.stickThreshold();
+    if (stuck !== !!this.state.stuck) this.setState({ stuck });
+  }
+  componentDidUpdate(pp, ps) {
+    const s = this.state;
+    if (!this.didInit && this.props.viewport) setTimeout(() => this.initScroll(), 60);
+    if (s.picker && s.picker !== ps.picker) { const el = document.getElementById('pk-search-' + s.picker); if (el) el.focus(); }
+    if (s.picker && (s.pi !== ps.pi || s.picker !== ps.picker)) { const el = document.getElementById('pk-opt-' + s.picker + '-' + s.pi); if (el) el.scrollIntoView({ block: 'nearest' }); }
+  }
+  countryList() {
+    const lang = this.state.lang;
+    if (this.clCache && this.clCache.lang === lang) return this.clCache.list;
+    let dn = null; try { dn = new Intl.DisplayNames([lang], { type: 'region' }); } catch (e) { dn = null; }
+    let en = null; try { en = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { en = null; }
+    const list = COUNTRIES.map(([iso, dial]) => ({ iso, dial, name: dn ? dn.of(iso) : iso, en: en ? en.of(iso) : iso }))
+      .sort((a, b) => a.name.localeCompare(b.name, lang));
+    this.clCache = { lang, list };
+    return list;
+  }
+  picker(pfKey) {
+    const s = this.state, open = s.picker === pfKey, cur = s.prefixes[pfKey] || '';
+    const all = this.countryList();
+    const q = open ? s.pq.trim().toLowerCase() : '';
+    const qd = q.replace(/[^\d]/g, '');
+    const list = !q ? all : all.filter((c) => (c.name + ' ' + c.en + ' ' + c.iso).toLowerCase().includes(q) || (qd && c.dial.slice(1).startsWith(qd)));
+    const choose = (iso) => this.setState({ prefixes: Object.assign({}, this.state.prefixes, { [pfKey]: iso }), picker: '', pq: '', status: '' });
+    const pi = Math.min(s.pi, Math.max(0, list.length - 1));
+    const options = list.map((c, i) => ({
+      id: 'pk-opt-' + pfKey + '-' + i, iso: c.iso, name: c.name, dial: c.dial, selected: c.iso === cur, sel: c.iso === cur ? 'true' : 'false',
+      bg: open && i === pi ? '#f6e9e2' : 'transparent', weight: c.iso === cur ? '700' : '500',
+      pick: (e) => { e.preventDefault(); choose(c.iso); }, hover: () => { if (this.state.pi !== i) this.setState({ pi: i }); }
+    }));
+    const sel = all.findIndex((c) => c.iso === cur);
+    const close = () => this.setState({ picker: '', pq: '' });
+    return {
+      open, exp: open ? 'true' : 'false', iso: cur || '—', dial: DIAL[cur] || '', hasIso: !!cur, q: s.pq,
+      border: open ? '#22252b' : '#e2cbbf', listId: 'pk-list-' + pfKey, searchId: 'pk-search-' + pfKey,
+      activeId: list.length ? 'pk-opt-' + pfKey + '-' + pi : '', options, empty: list.length === 0,
+      toggle: () => this.setState({ picker: open ? '' : pfKey, pq: '', pi: Math.max(0, sel) }),
+      onQuery: (e) => this.setState({ pq: e.target.value, pi: 0 }),
+      onKey: (e) => {
+        if (!open) { if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ picker: pfKey, pq: '', pi: Math.max(0, sel) }); } return; }
+        if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ pi: Math.min(list.length - 1, pi + 1) }); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState({ pi: Math.max(0, pi - 1) }); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (list[pi]) choose(list[pi].iso); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(); }
+      },
+      onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }
+    };
+  }
+  componentWillUnmount() { clearInterval(this.wait); clearTimeout(this.timer); }
+
+  presetVals(p) { return { module: p.module, background: p.background, pupil: p.pupil, dot: p.dot, frame: p.frame, pupilShape: p.pupilShape, transparent: false }; }
+  tr(k) { const d = I18N[this.state.lang] || I18N.en; return d[k] !== undefined ? d[k] : I18N.en[k]; }
+
+  // ---------- helpers ----------
+  bytes(s) { return new TextEncoder().encode(s).length; }
+  parseHex(raw) {
+    let s = String(raw).trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(s)) s = s.replace(/./g, (c) => c + c);
+    return /^[0-9a-f]{6}$/i.test(s) ? '#' + s.toLowerCase() : null;
+  }
+  lum(hex) {
+    const v = [1, 3, 5].map((i) => { const c = parseInt(hex.substr(i, 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  contrast(a, b) { const x = this.lum(a), y = this.lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  matrix(text, ec) {
+    if (typeof qrcode === 'undefined') return null;
+    const key = ec + '|' + text;
+    if (this.cache[key]) return this.cache[key];
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    const qr = qrcode(0, ec);
+    qr.addData(text, 'Byte');
+    qr.make();
+    const n = qr.getModuleCount(), m = [];
+    for (let r = 0; r < n; r++) { m.push([]); for (let c = 0; c < n; c++) m[r].push(qr.isDark(r, c)); }
+    this.cache[key] = m;
+    return m;
+  }
+  rr(x, y, w, h, r) {
+    const f = (v) => Math.round(v * 1000) / 1000;
+    if (r <= 0) return 'M' + f(x) + ' ' + f(y) + 'h' + f(w) + 'v' + f(h) + 'h' + f(-w) + 'Z';
+    r = Math.min(r, w / 2, h / 2);
+    const a = (dx, dy) => 'a' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(dx) + ' ' + f(dy);
+    return 'M' + f(x + r) + ' ' + f(y) + 'h' + f(w - 2 * r) + a(r, r) + 'v' + f(h - 2 * r) + a(-r, r) +
+      'h' + f(-(w - 2 * r)) + a(-r, -r) + 'v' + f(-(h - 2 * r)) + a(r, -r) + 'Z';
+  }
+  rad(shape, size) { return shape === 'circle' ? size / 2 : shape === 'rounded' ? size * 0.3 : 0; }
+  paths(m, st, logo) {
+    if (!m) return { t: 29, n: 21, dots: '', frames: '', pupils: '', box: null };
+    const n = m.length, q = 4, t = n + 8;
+    const eye = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+    let box = null;
+    if (logo) {
+      const frac = { s: 0.13, m: 0.17, l: 0.21 }[logo.size];
+      let b = Math.max(3, Math.round(n * frac)); if ((n - b) % 2) b += 1;
+      box = { x: q + (n - b) / 2, y: q + (n - b) / 2, s: b, circle: logo.shape === 'circle' };
+    }
+    const hidden = (r, c) => {
+      if (!box) return false;
+      const cx = c + q + 0.5, cy = r + q + 0.5, mid = box.x + box.s / 2;
+      if (box.circle) return Math.hypot(cx - mid, cy - mid) <= box.s / 2 + 0.35;
+      return cx > box.x - 0.2 && cx < box.x + box.s + 0.2 && cy > box.y - 0.2 && cy < box.y + box.s + 0.2;
+    };
+    const ins = st.dot === 'square' ? 0 : 0.05, s = 1 - 2 * ins;
+    let dots = '', frames = '', pupils = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (m[r][c] && !eye(r, c) && !hidden(r, c)) dots += this.rr(c + q + ins, r + q + ins, s, s, this.rad(st.dot, s));
+    }
+    [[0, 0], [0, n - 7], [n - 7, 0]].forEach(([r, c]) => {
+      const y = r + q, x = c + q;
+      frames += this.rr(x, y, 7, 7, this.rad(st.frame, 7)) + this.rr(x + 1, y + 1, 5, 5, this.rad(st.frame, 5));
+      pupils += this.rr(x + 2, y + 2, 3, 3, this.rad(st.pupilShape, 3));
+    });
+    return { t, n, dots, frames, pupils, box };
+  }
+
+  // ---------- payload ----------
+  digits(v) { return String(v || '').replace(/[^\d]/g, ''); }
+  intl(field, v) {
+    const raw = String(v || '').trim();
+    if (!raw) return '';
+    if (raw.startsWith('+')) return '+' + this.digits(raw);
+    return (DIAL[this.state.prefixes[field]] || '') + this.digits(raw);
+  }
+  phoneOk(p) { const d = this.digits(p).length; return d >= 7 && d <= 15; }
+  payload() {
+    const s = this.state, T = this.tr.bind(this), errors = {};
+    const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+    const isWeb = (v) => /^(https?:\/\/)?[^\s./]+(\.[^\s./]+)+(\/\S*)?$/i.test(v.trim());
+    let value = '', missing = false;
+    if (s.type === 'text') {
+      value = s.text; missing = !s.text.trim();
+    } else if (s.type === 'wifi') {
+      const w = s.wifi, esc = (v) => v.replace(/([\\;,:"])/g, '\\$1');
+      const T2 = w.sec === 'None' ? 'nopass' : w.sec;
+      missing = !w.ssid.trim() || (T2 !== 'nopass' && !w.pass);
+      value = 'WIFI:T:' + T2 + ';S:' + esc(w.ssid) + ';' + (T2 !== 'nopass' ? 'P:' + esc(w.pass) + ';' : '') + (w.hidden ? 'H:true;' : '') + ';';
+    } else if (s.type === 'contact') {
+      const c = s.contact, g = (k) => (c[k] || '').trim(), v = (x) => x.replace(/([\\,;])/g, '\\$1').replace(/\n/g, '\\n');
+      missing = !g('first') && !g('last');
+      if (g('email') && !isEmail(g('email'))) errors.email = T('emailErr');
+      if (g('web') && !isWeb(g('web'))) errors.web = T('webErr');
+      ['mobile', 'work'].forEach((k) => { if (g(k) && !this.phoneOk(this.intl(k, g(k)))) errors[k] = T('phoneErr'); });
+      const L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + v(g('last')) + ';' + v(g('first')) + ';;;', 'FN:' + v((g('first') + ' ' + g('last')).trim())];
+      if (g('org')) L.push('ORG:' + v(g('org')));
+      if (g('title')) L.push('TITLE:' + v(g('title')));
+      if (g('mobile')) L.push('TEL;TYPE=CELL:' + this.intl('mobile', g('mobile')));
+      if (g('work')) L.push('TEL;TYPE=WORK:' + this.intl('work', g('work')));
+      if (g('email')) L.push('EMAIL:' + v(g('email')));
+      if (g('web')) L.push('URL:' + v(g('web')));
+      if (g('street') || g('city') || g('zip') || g('country')) L.push('ADR;TYPE=WORK:;;' + [g('street'), g('city'), '', g('zip'), g('country')].map(v).join(';'));
+      if (g('note')) L.push('NOTE:' + v(g('note')));
+      L.push('END:VCARD');
+      value = L.join('\n');
+    } else if (s.type === 'email') {
+      const e = s.email; missing = !e.to.trim();
+      if (e.to.trim() && !isEmail(e.to)) errors.to = T('emailErr');
+      const qs = [e.subject && 'subject=' + encodeURIComponent(e.subject), e.body && 'body=' + encodeURIComponent(e.body)].filter(Boolean).join('&');
+      value = 'mailto:' + e.to.trim() + (qs ? '?' + qs : '');
+    } else if (s.type === 'sms') {
+      const p = this.intl('sms', s.sms.phone); missing = !s.sms.phone.trim();
+      if (!missing && !this.phoneOk(p)) errors.phone = T('phoneErr');
+      value = 'SMSTO:' + p + ':' + s.sms.msg;
+    } else if (s.type === 'phone') {
+      const p = this.intl('phone', s.phone.phone); missing = !s.phone.phone.trim();
+      if (!missing && !this.phoneOk(p)) errors.phone = T('phoneErr');
+      value = 'tel:' + p;
+    } else if (s.type === 'msgr') {
+      const m = s.msgr, p = this.intl('msgr', m.phone);
+      if (m.app === 'telegram' && m.user.trim()) { value = 'https://t.me/' + m.user.trim().replace(/^@/, ''); }
+      else {
+        missing = !m.phone.trim();
+        if (!missing && !this.phoneOk(p)) errors.phone = T('phoneErr');
+        const d = this.digits(p);
+        value = m.app === 'whatsapp' ? 'https://wa.me/' + d + (m.msg ? '?text=' + encodeURIComponent(m.msg) : '')
+          : m.app === 'viber' ? 'viber://chat?number=%2B' + d : 'https://t.me/+' + d;
+      }
+    }
+    return { value, missing, errors };
+  }
+  detect() {
+    const s = this.state;
+    if (s.type !== 'text') return null;
+    const t = s.text.trim();
+    if (!t || t.includes('\n') && !/^BEGIN:VCARD/i.test(t)) return null;
+    if (/^WIFI:/i.test(t)) return 'wifi';
+    if (/^BEGIN:VCARD/i.test(t)) return 'vcard';
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return 'email';
+    if (/^\+?[\d\s()\-]{7,20}$/.test(t)) { const d = this.digits(t).length; if (d >= 7 && d <= 15) return 'phone'; }
+    return null;
+  }
+  switchDetected(kind) {
+    const s = this.state, t = s.text.trim();
+    if (kind === 'email') return this.setState({ type: 'email', email: Object.assign({}, s.email, { to: t }) });
+    if (kind === 'phone') {
+      const pf = t.startsWith('+') ? this.matchPrefix(t) : null;
+      return this.setState({ type: 'phone', phone: { phone: pf ? pf.rest : t }, prefixes: Object.assign({}, s.prefixes, pf ? { phone: pf.code } : {}) });
+    }
+    if (kind === 'wifi') {
+      const get = (k) => { const m = t.match(new RegExp('[:;]' + k + ':((?:\\\\.|[^;])*)')); return m ? m[1].replace(/\\(.)/g, '$1') : ''; };
+      const T2 = get('T'), sec = T2 === 'nopass' ? 'None' : T2 === 'WEP' ? 'WEP' : 'WPA';
+      return this.setState({ type: 'wifi', wifi: { ssid: get('S'), pass: get('P'), sec, hidden: get('H') === 'true', show: false } });
+    }
+    if (kind === 'vcard') {
+      const line = (k) => { const m = t.match(new RegExp('^' + k + '[^:]*:(.*)$', 'mi')); return m ? m[1].replace(/\\([,;\\])/g, '$1') : ''; };
+      const n = line('N').split(';');
+      return this.setState({ type: 'contact', contact: { last: n[0] || '', first: n[1] || '', org: line('ORG'), title: line('TITLE'), email: line('EMAIL'), web: line('URL'), mobile: line('TEL') } });
+    }
+  }
+  matchPrefix(raw) {
+    const d = '+' + this.digits(raw);
+    const hit = COUNTRIES.filter((c) => d.startsWith(c[1])).sort((a, b) => b[1].length - a[1].length || (a[0] === 'US' ? -1 : 1))[0];
+    return hit ? { code: hit[0], rest: d.slice(hit[1].length) } : null;
+  }
+
+  // ---------- colors ----------
+  setColor(key, val) {
+    const s = this.state; let err = '';
+    if (!s.transparent) {
+      if ((key === 'module' && val === s.background) || (key === 'background' && val === s.module)) err = 'Module and background colors must be different.';
+      if (key === 'pupil' && val && val === s.background) err = 'Pupil and background colors must be different.';
+    }
+    if (err) return this.setState({ errors: { [key]: err } });
+    const drafts = Object.assign({}, s.drafts); delete drafts[key];
+    this.setState({ [key]: val, errors: {}, drafts, status: '' });
+  }
+  commitHex(key) {
+    const s = this.state, raw = s.drafts[key];
+    if (raw === undefined) return;
+    const drafts = Object.assign({}, s.drafts); delete drafts[key];
+    if (raw.trim() === '') return this.setState({ drafts, errors: {} });
+    const hex = this.parseHex(raw);
+    if (!hex) return this.setState({ errors: { [key]: 'Enter 3 or 6 hex digits, with or without #, like #ff6633.' } });
+    this.setColor(key, hex);
+  }
+  readLogo(file) {
+    if (!file) return;
+    const okType = /^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type);
+    if (!okType || file.size > 2 * 1024 * 1024) return this.setState({ logoError: this.tr('logoErr'), dragging: false });
+    const fr = new FileReader();
+    fr.onload = () => {
+      if (file.type !== 'image/svg+xml') return this.setState({ logo: fr.result, logoError: '', dragging: false });
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
+        const k = Math.min(512 / (img.width || 512), 512 / (img.height || 512));
+        const w = (img.width || 512) * k, h = (img.height || 512) * k;
+        cv.getContext('2d').drawImage(img, (512 - w) / 2, (512 - h) / 2, w, h);
+        this.setState({ logo: cv.toDataURL('image/png'), logoError: '', dragging: false });
+      };
+      img.onerror = () => this.setState({ logoError: this.tr('logoErr'), dragging: false });
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  // ---------- view model ----------
+  renderVals() {
+    const s = this.state, T = this.tr.bind(this), acc = this.props.accent ?? '#22252b', hero = this.props.hero ?? '#b8461f';
+    const set = (obj) => this.setState(Object.assign({ status: '' }, obj));
+    const pl = this.payload();
+    const ec = s.logo ? 'H' : 'M', cap = s.logo ? 280 : 504;
+    const bytes = this.bytes(pl.value);
+    const hasErr = Object.keys(pl.errors).length > 0;
+    let view;
+    if (pl.missing) { view = 'demo'; this.lastGood = null; }
+    else if (bytes > cap) view = this.lastGood ? 'stale' : 'none';
+    else if (hasErr) view = this.lastGood ? 'current' : 'demo';
+    else { this.lastGood = pl.value; view = 'current'; }
+    const over = !pl.missing && bytes > cap;
+    const tooMsg = over ? (s.logo ? T('logoLimit') : s.type === 'text' ? T('tooLong') : T('tooMuch')) : '';
+    const pct = Math.min(999, Math.round((pl.missing ? 0 : bytes) / cap * 100));
+
+    // preview geometry
+    const grey = view === 'demo' || view === 'stale';
+    const st = { dot: s.dot, frame: s.frame, pupilShape: s.pupilShape };
+    const logo = s.logo ? { size: s.logoSize, shape: s.plateShape } : null;
+    const src = view === 'demo' ? 'https://example.com/qr' : this.lastGood;
+    const p = this.paths(view === 'none' ? null : this.matrix(src, ec), st, logo);
+    const t = p.t;
+    const fg = grey ? '#9a9a9a' : s.module, eyeC = grey ? '#9a9a9a' : s.pupil || s.module;
+    const bg = s.transparent ? 'none' : grey ? '#f2f2f2' : s.background;
+    const label = s.frameLabel === 'custom' ? s.frameCustom.trim() : T(s.frameLabel);
+    let lines = [label];
+    if (label.length > 16 && label.includes(' ')) { const mid = label.length / 2; let best = -1; label.replace(/ /g, (m, i) => { if (best < 0 || Math.abs(i - mid) < Math.abs(best - mid)) best = i; }); lines = [label.slice(0, best), label.slice(best + 1)]; }
+    const fs = t * 0.085, lh = fs * 1.2, pad = fs * 0.55, H = pad * 2 + lh * lines.length;
+    const frC = s.module, frText = this.lum(frC) > 0.4 ? '#111111' : '#ffffff';
+    let vb = '0 0 ' + t + ' ' + t, codeY = 0, frD = '', ty = 0;
+    if (s.frameStyle === 'below') { vb = '0 0 ' + t + ' ' + (t + H + t * 0.03); frD = this.rr(0, t + t * 0.03, t, H, t * 0.05); ty = t + t * 0.03 + pad; }
+    if (s.frameStyle === 'above') { vb = '0 0 ' + t + ' ' + (t + H + t * 0.03); frD = this.rr(0, 0, t, H, t * 0.05); codeY = H + t * 0.03; ty = pad; }
+    if (s.frameStyle === 'badge') { const b = t * 0.04; vb = (-b) + ' ' + (-b) + ' ' + (t + 2 * b) + ' ' + (t + 2 * b + H); frD = this.rr(-b, -b, t + 2 * b, t + 2 * b + H, t * 0.07) + this.rr(0, 0, t, t, t * 0.03); ty = t + b * 0.5 + pad; }
+    const hasFrame = s.frameStyle !== 'none' && !!label;
+    if (!hasFrame) { vb = '0 0 ' + t + ' ' + t; codeY = 0; }
+    const box = p.box;
+    const plateC = s.transparent ? '#ffffff' : grey ? '#f2f2f2' : s.background;
+    const lg = box ? {
+      x: box.x, y: box.y, s: box.s, rx: s.plateShape === 'circle' ? box.s / 2 : s.plateShape === 'rounded' ? box.s * 0.22 : 0,
+      ix: box.x + box.s * 0.14, iy: box.y + box.s * 0.14, is: box.s * 0.72, plate: s.plate, plateC
+    } : null;
+
+    // size
+    const inch = { px: null, mm: 25.4, cm: 2.54, in: 1 }[s.units];
+    const target = s.units === 'px' ? Number(s.size) || 0 : (Number(s.size) || 0) / inch * s.dpi;
+    const ppm = Math.max(1, Math.ceil(target / t)), actual = ppm * t;
+    const fmtN = (v) => String(Math.round(v * 100) / 100);
+    const physical = s.units !== 'px' ? fmtN(actual / s.dpi * inch) : '';
+    const summary = s.units === 'px' ? fmtN(s.size) + ' px → ' + actual + ' × ' + actual + ' px'
+      : fmtN(s.size) + ' × ' + fmtN(s.size) + ' ' + s.units + ', ' + s.dpi + ' dpi → ' + actual + ' × ' + actual + ' px';
+    const cm = s.units === 'px' ? null : (Number(s.size) || 0) / inch * 2.54;
+    const pngBig = actual > 4096;
+
+    // risks
+    const risks = [];
+    if (!s.transparent) {
+      const lb = this.lum(s.background);
+      if (this.contrast(s.module, s.background) < 3) risks.push(T('wContrast'));
+      if (this.lum(s.module) > lb) risks.push(T('wInvert'));
+      if (s.pupil && this.contrast(s.pupil, s.background) < 3) risks.push(T('wPupil'));
+    } else risks.push(T('wTransp'));
+    if (s.logo && s.logoSize === 'l' && p.n < 29) risks.push(T('wLogo'));
+    if (cm !== null && cm < 2) risks.push(T('wSmall'));
+    this.hasRiskNow = risks.length > 0;
+
+    const can = view === 'current' && !s.busy && !hasErr;
+    let status = s.status;
+    if (view === 'demo') status = s.type === 'text' ? T('stType') : T('stFill');
+    else if (view !== 'current') status = T('stShorten');
+    else if (s.busy) status = T('stPrep');
+    else if (!status && pngBig) status = T('stPngBig');
+
+    // content types
+    const types = ['text', 'wifi', 'contact', 'email', 'sms', 'phone', 'msgr'].map((id) => ({
+      label: T('t_' + id), checked: s.type === id,
+      bg: s.type === id ? '#ffffff' : 'transparent', color: s.type === id ? hero : '#ffffff', border: s.type === id ? '#ffffff' : 'rgba(255,255,255,.45)',
+      pick: () => set({ type: id })
+    }));
+    const upd = (group, key) => (e) => {
+      let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      const pfKey = group === 'contact' ? key : group === 'sms' ? 'sms' : group === 'phone' ? 'phone' : 'msgr';
+      const extra = {};
+      if (typeof v === 'string' && /phone|mobile|work/.test(key) && v.trim().startsWith('+')) {
+        const m = this.matchPrefix(v); if (m) { extra.prefixes = Object.assign({}, this.state.prefixes, { [pfKey]: m.code }); v = m.rest; }
+      }
+      set(Object.assign({ [group]: Object.assign({}, this.state[group], { [key]: v }) }, extra));
+    };
+    const F = (group, key, label, o) => Object.assign({
+      id: 'f-' + group + '-' + key, label, value: (s[group] || {})[key] || '', onInput: upd(group, key),
+      isInput: true, isArea: false, isPhone: false, inputType: 'text', span: 'auto', error: '', req: false, reqMark: ''
+    }, o || {});
+    const phoneF = (group, key, label, pfKey, o) => F(group, key, label, Object.assign({
+      isPhone: true, inputType: 'tel', pk: this.picker(pfKey)
+    }, o || {}));
+    let fields = [], segs = null, checks = [], tip = '', note = '';
+    if (s.type === 'wifi') {
+      const w = s.wifi;
+      fields = [F('wifi', 'ssid', T('ssid'), { req: true, span: '1 / -1' })];
+      segs = { label: T('security'), options: [['WPA', 'WPA/WPA2/WPA3'], ['WEP', 'WEP'], ['None', T('secNone')]].map(([v, l]) => ({ label: l, checked: w.sec === v, pick: () => set({ wifi: Object.assign({}, this.state.wifi, { sec: v }) }) })) };
+      if (w.sec === 'WEP') note = T('wepNote');
+      if (w.sec !== 'None') fields.push(F('wifi', 'pass', T('pass'), { req: true, span: '1 / -1', inputType: w.show ? 'text' : 'password', hasToggle: true, toggleLabel: w.show ? T('hide') : T('show'), onToggle: () => set({ wifi: Object.assign({}, this.state.wifi, { show: !this.state.wifi.show }) }) }));
+      checks = [{ id: 'f-hidden', label: T('hidden'), checked: !!w.hidden, onChange: upd('wifi', 'hidden') }];
+      tip = T('wifiTip');
+    } else if (s.type === 'contact') {
+      fields = [F('contact', 'first', T('first'), { req: true }), F('contact', 'last', T('last'), { req: true }),
+        F('contact', 'org', T('org')), F('contact', 'title', T('jobTitle')),
+        phoneF('contact', 'mobile', T('mobile'), 'mobile', { error: pl.errors.mobile || '' }), phoneF('contact', 'work', T('work'), 'work', { error: pl.errors.work || '' }),
+        F('contact', 'email', T('email'), { inputType: 'email', error: pl.errors.email || '' }), F('contact', 'web', T('web'), { inputType: 'url', error: pl.errors.web || '' }),
+        F('contact', 'street', T('street'), { span: '1 / -1' }), F('contact', 'city', T('city')), F('contact', 'zip', T('zip')),
+        F('contact', 'country', T('country')), F('contact', 'note', T('note'))];
+      tip = pct > 80 ? T('contactTip') : '';
+    } else if (s.type === 'email') {
+      fields = [F('email', 'to', T('to'), { req: true, inputType: 'email', span: '1 / -1', error: pl.errors.to || '' }), F('email', 'subject', T('subject'), { span: '1 / -1' }), F('email', 'body', T('message'), { isInput: false, isArea: true, span: '1 / -1' })];
+    } else if (s.type === 'sms') {
+      fields = [phoneF('sms', 'phone', T('phoneLbl'), 'sms', { req: true, span: '1 / -1', error: pl.errors.phone || '' }), F('sms', 'msg', T('message'), { isInput: false, isArea: true, span: '1 / -1' })];
+    } else if (s.type === 'phone') {
+      fields = [phoneF('phone', 'phone', T('phoneLbl'), 'phone', { req: true, span: '1 / -1', error: pl.errors.phone || '' })];
+    } else if (s.type === 'msgr') {
+      const m = s.msgr;
+      segs = { label: T('app'), options: [['telegram', 'Telegram'], ['viber', 'Viber'], ['whatsapp', 'WhatsApp']].map(([v, l]) => ({ label: l, checked: m.app === v, pick: () => set({ msgr: Object.assign({}, this.state.msgr, { app: v }) }) })) };
+      if (m.app === 'telegram') { fields = [F('msgr', 'user', T('username'), { span: '1 / -1', placeholder: '@username' }), phoneF('msgr', 'phone', T('orPhone'), 'msgr', { span: '1 / -1', error: pl.errors.phone || '' })]; tip = T('tgNote'); }
+      else fields = [phoneF('msgr', 'phone', T('phoneLbl'), 'msgr', { req: true, span: '1 / -1', error: pl.errors.phone || '' })];
+      if (m.app === 'whatsapp') fields.push(F('msgr', 'msg', T('message'), { isInput: false, isArea: true, span: '1 / -1' }));
+      if (m.app === 'viber') tip = T('viberTip');
+    }
+    fields.forEach((f) => { f.reqMark = f.req ? ' *' : ''; f.hasError = !!f.error; f.placeholder = f.placeholder || ''; f.hasToggle = !!f.hasToggle; f.toggleLabel = f.toggleLabel || ''; f.onToggle = f.onToggle || (() => {}); f.pk = f.pk || this.picker('none'); f.borderC = f.error ? '#b42318' : '#e2cbbf'; });
+    if (segs) segs.options.forEach((o) => { o.bg = o.checked ? acc : '#ffffff'; o.color = o.checked ? '#ffffff' : '#22252b'; o.pressed = o.checked ? 'true' : 'false'; });
+
+    const det = this.detect();
+    const hintKey = det && s.hintOff !== det + '|' + s.text.trim() ? det : null;
+
+    // colors & shapes
+    const cur = (k) => (k === 'pupil' ? s.pupil || s.module : s[k]);
+    const sw = I18N[s.lang].sw;
+    const group = (k, label) => {
+      const list = SW[k].map(([name, hex]) => ({ name: sw[name], hex, selected: k === 'pupil' ? s.pupil === hex : s[k] === hex, pick: () => this.setColor(k, hex) }));
+      if (k === 'pupil') list.unshift({ name: T('same'), hex: s.module, selected: s.pupil === null, pick: () => this.setColor('pupil', null) });
+      list.forEach((it) => { it.outline = it.selected ? '2px solid #22252b' : '2px solid transparent'; it.checkColor = this.lum(it.hex) > 0.35 ? '#111111' : '#ffffff'; it.pressed = it.selected ? 'true' : 'false'; });
+      const off = k === 'background' && s.transparent;
+      return {
+        key: k, label, swatches: list, value: cur(k), hex: s.drafts[k] !== undefined ? s.drafts[k] : cur(k),
+        error: s.errors[k] || '', opacity: off ? '0.35' : '1', pe: off ? 'none' : 'auto',
+        onHex: (e) => this.setState({ drafts: Object.assign({}, this.state.drafts, { [k]: e.target.value }) }),
+        onHexKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); this.commitHex(k); } },
+        onHexBlur: () => this.commitHex(k), onPicker: (e) => this.setColor(k, e.target.value.toLowerCase())
+      };
+    };
+    const shapeIcon = (key, sh) => {
+      if (key === 'dot') { const r = this.rad(sh, 0.9); return { a: [0, 2, 1, 0, 2].map((x, i) => this.rr(x + 0.05, [0, 0, 1, 2, 2][i] + 0.05, 0.9, 0.9, r)).join(''), b: '', vb: '0 0 3 3' }; }
+      if (key === 'frame') return { a: this.rr(0, 0, 7, 7, this.rad(sh, 7)) + this.rr(1, 1, 5, 5, this.rad(sh, 5)), b: this.rr(2, 2, 3, 3, 0), vb: '0 0 7 7' };
+      return { a: this.rr(2, 2, 3, 3, this.rad(sh, 3)), b: this.rr(0, 0, 7, 7, 0) + this.rr(1, 1, 5, 5, 0), vb: '0 0 7 7' };
+    };
+    const shapes = (key, label) => ({
+      label, options: ['square', 'rounded', 'circle'].map((v) => {
+        const ic = shapeIcon(key, v);
+        return { label: T(v), pressed: s[key] === v ? 'true' : 'false', outline: s[key] === v ? '2px solid #22252b' : '2px solid transparent', icon: ic.a, ghost: ic.b, vb: ic.vb, pick: () => set({ [key]: v }) };
+      })
+    });
+    const mini = this.matrix('Preset', 'M');
+    const presets = PRESETS.map((pr) => {
+      const pp = this.paths(mini, pr, null);
+      const on = ['module', 'background', 'pupil', 'dot', 'frame', 'pupilShape'].every((k) => s[k] === pr[k]) && !s.transparent;
+      return { name: I18N[s.lang].presets[pr.name], vb: '0 0 ' + pp.t + ' ' + pp.t, dots: pp.dots, frames: pp.frames, pupils: pp.pupils, bg: pr.background, fg: pr.module, eye: pr.pupil || pr.module, outline: on ? '2px solid #22252b' : '2px solid transparent', pick: () => set(Object.assign(this.presetVals(pr), { errors: {}, drafts: {} })) };
+    });
+    const seg = (cur, list, pick) => list.map(([v, l]) => ({ label: l, pressed: cur === v ? 'true' : 'false', bg: cur === v ? acc : '#ffffff', color: cur === v ? '#ffffff' : '#22252b', pick: () => pick(v) }));
+    const sec = (id) => ({ open: s.open === id, exp: s.open === id ? 'true' : 'false', arrow: s.open === id ? 'rotate(180deg)' : 'none', toggle: () => this.setState({ open: this.state.open === id ? '' : id }) });
+    const shareOk = (typeof navigator !== 'undefined' && !!navigator.share) || this.props.device === 'mobile';
+    const copyOk = typeof window !== 'undefined' && !!window.ClipboardItem;
+    const langs = [['en', 'English'], ['uk', 'Українська'], ['es', 'Español']].map(([v, l]) => ({ label: l, current: s.lang === v ? 'true' : 'false', bg: s.lang === v ? '#ffffff' : 'transparent', color: s.lang === v ? hero : '#ffffff', pick: () => this.setState({ lang: v, suggest: '' }) }));
+    const sugg = s.suggest && s.suggest !== s.lang ? s.suggest : '';
+    const frameLabels = ['lScan', 'lMenu', 'lWifi', 'lContact', 'lPay'].map((k) => ({ label: T(k), pressed: s.frameLabel === k ? 'true' : 'false', bg: s.frameLabel === k ? acc : '#ffffff', color: s.frameLabel === k ? '#ffffff' : '#22252b', pick: () => set({ frameLabel: k }) }));
+    const act = (st2) => () => { if (!can) return; set(st2); };
+
+    return {
+      t: Object.assign({}, I18N.en, I18N[s.lang]), lang: s.lang, hero, accent: acc,
+      langs, hasSuggest: !!sugg,
+      suggestText: sugg === 'uk' ? 'Цей сайт є українською. Перейти?' : 'Este sitio está en español. ¿Cambiar?',
+      suggestGo: sugg === 'uk' ? 'Перейти' : 'Cambiar', suggestLang: sugg === 'uk' ? 'uk' : 'es',
+      goSuggest: () => this.setState({ lang: sugg, suggest: '' }), closeSuggest: () => this.setState({ suggest: '' }),
+      types, isText: s.type === 'text', isForm: s.type !== 'text',
+      cardShadow: s.textFocus ? '0 0 0 3px #ffd6c4, 0 16px 40px rgba(60, 20, 5, .3)' : '0 16px 40px rgba(60, 20, 5, .3)',
+      focusText: () => this.setState({ textFocus: true }), blurText: () => this.setState({ textFocus: false }),
+      text: s.text, onText: (e) => set({ text: e.target.value }), hasText: s.text.length > 0, clearText: () => set({ text: '' }),
+      fields, hasSegs: !!segs, segs: segs || { label: '', options: [] }, checks, hasTip: !!tip, tip, hasNote: !!note, note,
+      hasHint: !!hintKey, hint: hintKey ? T({ email: 'hintEmail', phone: 'hintPhone', wifi: 'hintWifi', vcard: 'hintVcard' }[hintKey]) : '',
+      doSwitch: () => this.switchDetected(hintKey), keepText: () => this.setState({ hintOff: hintKey + '|' + s.text.trim() }),
+      capText: T('capacity').replace('{p}', pct), capW: Math.min(100, pct) + '%', capColor: pct > 100 ? '#b42318' : pct > 80 ? '#b54708' : acc, tooMsg,
+      vb, codeTf: 'translate(0 ' + codeY + ')', t0: t, bg, noBg: bg === 'none', hasBg: bg !== 'none', fg, eyeC, dots: p.dots, frames: p.frames, pupils: p.pupils,
+      hasFrame, frD, frC, frText, fs, cx: t / 2, ty1: ty + fs * 0.95, ty2: ty + fs * 0.95 + lh, l1: lines[0] || '', l2: lines[1] || '', hasL2: lines.length > 1,
+      hasLogo: !!lg, lg: lg || { x: 0, y: 0, s: 0, rx: 0, ix: 0, iy: 0, is: 0, plate: false, plateC: '#fff' }, logoSrc: s.logo, plateOn: !!(lg && lg.plate),
+      previewBg: s.transparent ? 'repeating-conic-gradient(#e9e1dc 0% 25%, #ffffff 0% 50%) 50% / 18px 18px' : '#ffffff',
+      isNone: view === 'none', hasCode: view !== 'none', hasRibbon: grey, ribbon: view === 'demo' ? T('example') : T('outdated'),
+      qrLabel: { demo: 'Example QR code', stale: 'Outdated QR code', none: 'No QR code', current: 'QR code for your text' }[view],
+      hasRisks: risks.length > 0, risks: risks.map((r) => ({ text: r })),
+      stuck: !!s.stuck, vpH: this.props.viewport ? this.props.viewport + 'px' : 'auto', vpOv: this.props.viewport ? 'auto' : 'visible',
+      onVpScroll: (e) => this.onScrollPos(e.target.scrollTop),
+      toPreview: () => { const vp = this.vpEl(), pv = document.getElementById('v2-preview'); if (vp && pv) vp.scrollTo({ top: Math.max(0, pv.offsetTop - 12), behavior: (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); },
+      firstRisk: risks[0] || '', moreRisks: risks.length > 1, moreRisksText: '+' + (risks.length - 1),
+      stuckSub: view === 'current' ? T('capacity').replace('{p}', pct) : view === 'none' ? T('noCode') : (view === 'demo' ? T('example') : T('outdated')),
+      dlOpacity: can ? '1' : '0.45', dlCursor: can ? 'pointer' : 'not-allowed', dlDisabled: can ? 'false' : 'true',
+      pngOpacity: can && !pngBig ? '1' : '0.45', pngDisabled: can && !pngBig ? 'false' : 'true',
+      status, downloadPng: () => { if (!can || pngBig) return; set({ busy: true }); this.timer = setTimeout(() => this.setState({ busy: false, status: T('stPng') }), 500); },
+      downloadSvg: act({ status: T('stSvg') }), copyImage: act({ status: T('stCopied') }), shareImage: act({}),
+      showCopy: copyOk, showShare: shareOk,
+      sizeOpen: s.sizeOpen, sizeExp: s.sizeOpen ? 'true' : 'false', sizeArrow: s.sizeOpen ? 'rotate(180deg)' : 'none', toggleSize: () => this.setState({ sizeOpen: !this.state.sizeOpen }),
+      summary, units: seg(s.units, [['px', 'px'], ['mm', 'mm'], ['cm', 'cm'], ['in', 'in']], (v) => set({ units: v, size: v === 'px' ? 1024 : v === 'mm' ? 25 : v === 'cm' ? 2.5 : 1 })),
+      sizeVal: String(s.size), onSize: (e) => set({ size: e.target.value }), isPhysical: s.units !== 'px',
+      dpis: seg(s.dpi, [[150, '150'], [300, '300'], [600, '600']], (v) => set({ dpi: v })),
+      sizePresets: [['card', 2.5], ['flyer', 5], ['poster', 10]].map(([k, cmv]) => ({ label: T(k) + ' · ' + cmv + ' cm', pick: () => set({ units: 'cm', size: cmv }) })),
+      presets,
+      cColors: sec('colors'), cShapes: sec('shapes'), cLogo: sec('logo'), cFrame: sec('frame'),
+      chips: [s.module, s.transparent ? '#ffffff' : s.background, s.pupil || s.module].map((hex) => ({ hex })),
+      shapeSummary: [s.dot, s.frame, s.pupilShape].map((x) => T(x)).join(' · '),
+      logoSummary: s.logo ? T({ s: 'small', m: 'medium', l: 'large' }[s.logoSize]) : '—',
+      frameSummary: T({ none: 'frNone', below: 'frBelow', above: 'frAbove', badge: 'frBadge' }[s.frameStyle]),
+      colors: [group('module', T('cModule')), group('background', T('cBackground')), group('pupil', T('cPupil'))],
+      transparent: s.transparent, onTransparent: (e) => set({ transparent: e.target.checked, errors: {} }),
+      swap: () => { if (s.transparent) return; set({ module: s.background, background: s.module, pupil: s.pupil === s.module ? null : s.pupil, drafts: {}, errors: {} }); },
+      swapOpacity: s.transparent ? '0.45' : '1', swapTitle: s.transparent ? T('swapOff') : '', swapDisabled: s.transparent ? 'true' : 'false',
+      reset: () => set({ module: '#000000', background: '#ffffff', pupil: null, transparent: false, drafts: {}, errors: {} }),
+      shapeGroups: [shapes('dot', T('dots')), shapes('frame', T('eyeFrame')), shapes('pupilShape', T('eyePupil'))],
+      hasLogoFile: !!s.logo, noLogoFile: !s.logo, logoError: s.logoError,
+      onLogoFile: (e) => this.readLogo(e.target.files && e.target.files[0]),
+      onDrop: (e) => { e.preventDefault(); this.readLogo(e.dataTransfer.files && e.dataTransfer.files[0]); },
+      onDragOver: (e) => { e.preventDefault(); if (!this.state.dragging) this.setState({ dragging: true }); },
+      onDragLeave: () => this.setState({ dragging: false }), dropBorder: s.dragging ? acc : '#c9ab9c',
+      removeLogo: () => set({ logo: '' }),
+      logoSizes: seg(s.logoSize, [['s', T('small')], ['m', T('medium')], ['l', T('large')]], (v) => set({ logoSize: v })),
+      plates: seg(s.plate ? 'on' : 'off', [['on', T('on')], ['off', T('off')]], (v) => set({ plate: v === 'on' })),
+      plateShapes: seg(s.plateShape, [['square', T('square')], ['rounded', T('rounded')], ['circle', T('circle')]], (v) => set({ plateShape: v })),
+      frameStyles: seg(s.frameStyle, [['none', T('frNone')], ['below', T('frBelow')], ['above', T('frAbove')], ['badge', T('frBadge')]], (v) => set({ frameStyle: v })),
+      showFrameText: s.frameStyle !== 'none', frameLabels,
+      customOn: s.frameLabel === 'custom', customBg: s.frameLabel === 'custom' ? acc : '#ffffff', customColor: s.frameLabel === 'custom' ? '#ffffff' : '#22252b',
+      pickCustom: () => set({ frameLabel: 'custom' }), frameCustom: s.frameCustom, onFrameCustom: (e) => set({ frameCustom: e.target.value.slice(0, 30), frameLabel: 'custom' }),
+      customCount: s.frameCustom.length + ' / 30'
+    };
+  }
+}
+
+</script>
+</body>
+</html>
