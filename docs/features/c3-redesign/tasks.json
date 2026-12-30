@@ -1,0 +1,460 @@
+{
+  "slug": "c3-redesign",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Зняти еталонні SVG і PNG зі збірки v1 і додати e2e порівняння з ними",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`e2e/v1-reference.spec.ts` зелений на збірці v1 для SVG, PNG і розмітки прев'ю; фікстури `darwin/` і `linux/` — окремий коміт до коду кроку 8.",
+      "files_hint": [
+        "e2e/fixtures/v1-reference/",
+        "e2e/v1-reference.spec.ts",
+        "e2e/support/reference.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t01-tests-e2e-v1-reference-files.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Додати в тести v1 крок «відкрити акордеон» і стійкі до вигляду пошуки кнопок",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Увесь набір тестів v1 зелений на незміненому коді; у диффі лише крок «відкрити акордеон» і пошук елементів.",
+      "files_hint": [
+        "e2e/support/accordion.ts",
+        "e2e/support/dot-shape.ts",
+        "e2e/support/eyes.ts",
+        "e2e/support/download.ts",
+        "e2e/*.spec.ts",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t02-tests-open-accordion-step.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Перенести токени C3 у `tokens.css` і додати тест відповідності та сканер прямих значень",
+      "layer": "ui",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "Тест відповідності `tokens.json` ↔ `tokens.css`, тест контрасту й сканер прямих значень зелені; e2e v1 без змін зелені.",
+      "files_hint": [
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/shared/styles/raw-values.test.ts",
+        "src/shared/styles/global.css",
+        "src/**/*.module.css",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t03-ui-c3-tokens-and-guards.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Підключити Onest і Unbounded із власної збірки з preload латиниці",
+      "layer": "infra",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-14"
+      ],
+      "dod": "`e2e/fonts.spec.ts`: ≤ 100 kB шрифтів, кирилиця лише на вимогу, 0 сторонніх запитів; CSP-тести зелені.",
+      "files_hint": [
+        "src/shared/styles/fonts.css",
+        "src/shared/styles/fonts/",
+        "src/shared/styles/global.css",
+        "src/shared/styles/tokens.css",
+        "vite.config.ts",
+        "e2e/fonts.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t04-infra-self-hosted-fonts.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Створити примітиви C3 `Button` та `Icon` у `src/shared/ui`",
+      "layer": "ui",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-13"
+      ],
+      "dod": "Компонентні тести `Button` та `Icon` зелені; бюджет JS тримається.",
+      "files_hint": [
+        "src/shared/ui/Button/",
+        "src/shared/ui/Icon/",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t05-ui-button-and-icon.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Перевести `ShapeOptions`, `DotShapeSettings` і `EyeShapeSettings` на пілюлі C3 і нові рівні заголовків",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-13"
+      ],
+      "dod": "Групи форм мають рівні заголовків 4/4/5, пілюлі ≥ 44×44, назви форм експортовано; тести v1 зелені.",
+      "files_hint": [
+        "src/shared/ui/ShapeOptions/",
+        "src/features/dot-shape/",
+        "src/features/eye-shape/",
+        "e2e/eye-style-a11y.spec.ts",
+        "e2e/dot-shape-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t06-ui-shape-options-c3.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Надати `ColorSettings` вигляд SwatchPicker C3 і віддати дані підсумку «Colors»",
+      "layer": "ui",
+      "deps": [
+        "T3",
+        "T5"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-10",
+        "AC-13"
+      ],
+      "dod": "Тести `colors` v1 зелені без змін, тест підсумку покриває зразок, hex і «Same as module color».",
+      "files_hint": [
+        "src/features/colors/"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t07-ui-colors-swatch-picker.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Побудувати шапку-герой із карткою поля MainInput",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "Шапка з `h1` і підзаголовком дослівно, картка поля сталої висоти; тести `ContentInput` без змін зелені, axe чистий.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "src/features/content-input/",
+        "e2e/csp.spec.ts",
+        "e2e/smoke.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t08-ui-hero-and-main-input.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Винести стан завантаження з `DownloadActions` у хук `useDownloadController`",
+      "layer": "ui",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "Усі тести `download-qr` кроку 3 зелені без змін; новий тест: два споживачі, один PNG, одне оголошення.",
+      "files_hint": [
+        "src/features/download-qr/useDownloadController.ts",
+        "src/features/download-qr/useDownloadController.test.tsx",
+        "src/features/download-qr/DownloadActions.tsx",
+        "src/features/download-qr/index.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t09-ui-download-controller-hook.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Надати `DownloadActions` вигляд C3 (PNG, потім SVG) і додати `BarPngAction`",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T5",
+        "T9"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-12"
+      ],
+      "dod": "PNG стоїть перед SVG, доступні назви v1 збережено; `BarPngAction` показує той самий стан без live-області.",
+      "files_hint": [
+        "src/features/download-qr/",
+        "e2e/a11y-layout.spec.ts",
+        "e2e/live-preview.spec.ts",
+        "e2e/download-states.spec.ts",
+        "e2e/eye-style-a11y.spec.ts",
+        "e2e/colors-a11y.spec.ts",
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t10-ui-download-actions-c3.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Перевести `QrPreview` на вигляд C3 і додати `variant=\"thumbnail\"`",
+      "layer": "ui",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "`card` і `thumbnail` показують чотири стани; мініатюра без ролі й назви; демо й застарілий код не скануються.",
+      "files_hint": [
+        "src/features/qr-preview/"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t11-ui-qr-preview-card-and-thumbnail.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Надати `ReadabilityWarning` вигляд WarningPanel і додати `WarningSummary`",
+      "layer": "ui",
+      "deps": [
+        "T3",
+        "T5"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "`WarningSummary` дає повний текст для однієї причини й перше речення з «+N» для кількох; тести оголошень v1 без змін.",
+      "files_hint": [
+        "src/features/readability-warning/messages.ts",
+        "src/features/readability-warning/WarningSummary.tsx",
+        "src/features/readability-warning/WarningSummary.module.css",
+        "src/features/readability-warning/WarningSummary.test.tsx",
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/index.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t12-ui-warning-panel-and-summary.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Створити `Accordion` і `holdScrollAnchor` у `src/app`",
+      "layer": "ui",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-13"
+      ],
+      "dod": "Компонентні тести `Accordion` (один відкритий, стан збережено, назва з підсумком) і юніт-тести `holdScrollAnchor` зелені.",
+      "files_hint": [
+        "src/app/accordion/",
+        "src/app/scroll-anchor.ts",
+        "src/app/scroll-anchor.test.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t13-ui-accordion-and-scroll-anchor.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Створити фічу `preview-bar` як оболонку зі слотами",
+      "layer": "ui",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Компонентні тести смужки: поріг в обох напрямках, `aria-hidden`, `tabindex=-1`, `onShowPreview`, вимір висоти попередження.",
+      "files_hint": [
+        "src/features/preview-bar/"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t14-ui-preview-bar-shell.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Перебудувати оболонку `App`: картка прев'ю, дві колонки, «Pick a look», рядок про приватність",
+      "layer": "wiring",
+      "deps": [
+        "T8",
+        "T10",
+        "T11",
+        "T12",
+        "T14"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "Порядок сторінки за AC-02, дві колонки від 48rem, 0 px зсуву коду й дій; кожну перевірку геометрії v1 замінено окремим комітом.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/features/readability-warning/",
+        "e2e/readability-a11y.spec.ts",
+        "e2e/colors-a11y.spec.ts",
+        "e2e/dot-shape-a11y.spec.ts",
+        "e2e/eye-style-a11y.spec.ts",
+        "e2e/download-states.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t15-wiring-c3-page-shell.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Поставити кольори й форми в акордеони «Colors» і «Shapes» з живими підсумками",
+      "layer": "wiring",
+      "deps": [
+        "T2",
+        "T6",
+        "T7",
+        "T13",
+        "T15"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "Один відкритий акордеон, живі підсумки, натиснутий заголовок зсувається ≤ 1px, «12345g» переживає згортання — `e2e/accordions.spec.ts`.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx",
+        "e2e/support/accordion.ts",
+        "e2e/accordions.spec.ts",
+        "e2e/a11y-layout.spec.ts",
+        "e2e/live-preview.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t16-wiring-colors-shapes-accordions.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Підключити смужку прев'ю в `App`: слоти, повернення до картки, утримання якоря",
+      "layer": "wiring",
+      "deps": [
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T16"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "`e2e/preview-bar.spec.ts` на 360×640: поява за порогом, жива мініатюра, той самий PNG, повернення з фокусом на «Preview».",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "e2e/preview-bar.spec.ts",
+        "e2e/colors-a11y.spec.ts",
+        "e2e/dot-shape-a11y.spec.ts",
+        "e2e/eye-style-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t17-wiring-preview-bar-in-app.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Перевірити в e2e перекриття фокуса, оголошення й затримку зі смужкою прев'ю",
+      "layer": "tests",
+      "deps": [
+        "T17"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "Нові e2e: 0 перекритих елементів у фокусі, ≤ 1 оголошення за зміну, p95 ≤ 100 мс для мініатюри на 360×640.",
+      "files_hint": [
+        "e2e/preview-bar-a11y.spec.ts",
+        "e2e/preview-bar-states.spec.ts",
+        "e2e/preview-bar-latency.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t18-tests-e2e-phone-bar-a11y-latency.md",
+      "status": "todo"
+    },
+    {
+      "id": "T19",
+      "title": "Перевірити в e2e сторінку C3: клавіатура, axe, приватність, CLS завантаження",
+      "layer": "tests",
+      "deps": [
+        "T4",
+        "T17"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-12",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "Нові e2e: порядок Tab і назви за AC-13, axe чистий, CLS завантаження ≤ 0,05, 0 сторонніх запитів і порушень CSP.",
+      "files_hint": [
+        "e2e/c3-page.spec.ts",
+        "e2e/c3-keyboard.spec.ts",
+        "e2e/c3-privacy.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t19-tests-e2e-page-a11y-privacy-cls.md",
+      "status": "todo"
+    },
+    {
+      "id": "T20",
+      "title": "Видалити перехідні токени v1 і звести `docs/design-system.md` до коду C3",
+      "layer": "ui",
+      "deps": [
+        "T4",
+        "T17"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "У `src` немає `--v1-*` (стереже тест), а компоненти C3 і відхилення записано в `docs/design-system.md` з `file:line`.",
+      "files_hint": [
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/shared/styles/global.css",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t20-ui-drop-v1-tokens-and-update-canon.md",
+      "status": "todo"
+    }
+  ]
+}
