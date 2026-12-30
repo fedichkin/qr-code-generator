@@ -241,10 +241,13 @@ test('Tab never visits the banner, and its appearance leaves focus where it was 
     );
     expect(inBanner, `Tab stop ${i + 1}`).toBe(false);
     // The last control of the page: the walk passes every other one.
-    const isLast = await button(page, 'Download SVG').evaluate((b) => b === document.activeElement);
+    const isLast = await page
+      .getByRole('group', { name: 'Pupil shape' })
+      .getByRole('radio', { checked: true })
+      .evaluate((radio) => radio === document.activeElement);
     if (isLast) return;
   }
-  throw new Error('Tab never reached Download SVG');
+  throw new Error('Tab never reached the Pupil shape group');
 });
 
 for (const viewport of [

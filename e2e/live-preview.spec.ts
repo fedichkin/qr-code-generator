@@ -71,7 +71,7 @@ test('AC-01: every typed character redraws the current code, with no button, rel
   await expect(preview(page, 'current').locator('svg').locator('..')).toHaveCSS('opacity', '1');
   // No button redraws the code: the only buttons are the color actions (qr-colors) and the
   // download actions (download-qr).
-  await expect(page.getByRole('button')).toHaveText(['Reset colors', 'Swap colors', 'PNG', 'SVG']);
+  await expect(page.getByRole('button')).toHaveText(['PNG', 'SVG', 'Reset colors', 'Swap colors']);
   expect(navigations).toBe(0);
 });
 

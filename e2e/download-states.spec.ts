@@ -19,11 +19,6 @@ function field(page: Page) {
   return page.getByRole('textbox', { name: 'Text or link' });
 }
 
-/** The last Tab stop of the settings: the checked shape of the Pupil shape group (eye-style). */
-function lastSetting(page: Page) {
-  return page.getByRole('group', { name: 'Pupil shape' }).getByRole('radio', { checked: true });
-}
-
 function button(page: Page, format: 'SVG' | 'PNG') {
   return page.getByRole('button', { name: `Download ${format}`, exact: true });
 }
@@ -133,9 +128,8 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   const downloads = countDownloads(page);
   const announced = await recordAnnouncements(page);
 
-  // Since eye-style the settings end with the Pupil shape group, whose Tab stop is the checked
-  // shape; the next stop is the first action.
-  await lastSetting(page).focus();
+  // Since c3-redesign (AC-02) the actions follow the content field, in the preview card.
+  await page.getByRole('textbox', { name: 'Text or link' }).focus();
   await page.keyboard.press('Tab');
   await expect(button(page, 'PNG')).toBeFocused();
   await page.keyboard.press('Tab');
@@ -177,7 +171,7 @@ test('AC-08 unavailable: Tab reaches both actions with their reason, and no pres
   const downloads = countDownloads(page);
   const announced = await recordAnnouncements(page);
 
-  await lastSetting(page).focus();
+  await page.getByRole('textbox', { name: 'Text or link' }).focus();
   for (const format of ['PNG', 'SVG'] as const) {
     await page.keyboard.press('Tab');
     await expect(button(page, format)).toBeFocused();

@@ -60,6 +60,16 @@ async function previewFills(page: Page) {
     .evaluateAll((elements) => [...new Set(elements.map((el) => el.getAttribute('fill')))]);
 }
 
+/** From the content field through the two download actions (c3-redesign AC-02) to the next stop. */
+async function tabPastDownloads(page: Page) {
+  await contentField(page).focus();
+  for (const name of ['Download PNG', 'Download SVG']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
+}
+
 async function typeColour(page: Page, name: Group, code: string) {
   await hexField(page, name).fill(code);
   await hexField(page, name).press('Enter');
@@ -168,7 +178,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
     await showCurrent(page);
     await expect(group(page, 'Module color')).toBeVisible();
 
-    await contentField(page).press('Tab');
+    await tabPastDownloads(page);
     await expect(radio(page, 'Module color', 'Black #000000')).toBeFocused();
     await expect(radio(page, 'Module color', 'Black #000000')).toBeChecked();
 
@@ -186,8 +196,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
     await typeColour(page, 'Module color', '#ff6b35');
     await expect(group(page, 'Module color').getByRole('radio', { checked: true })).toHaveCount(0);
 
-    await contentField(page).focus();
-    await page.keyboard.press('Tab');
+    await tabPastDownloads(page);
     await expect(radio(page, 'Module color', 'Black #000000')).toBeFocused();
     await expect(radio(page, 'Module color', 'Black #000000')).not.toBeChecked();
 
@@ -216,12 +225,15 @@ test.describe('AC-10: keyboard and screen reader', () => {
     expect(await previewFills(page)).toEqual(['#fff6dc', '#ffffff']);
   });
 
-  test('Tab goes swatches → picker → hex code per group, then Reset colors, Swap colors, the Dot shape and Corner eyes groups', async ({
+  test('Tab goes download actions → swatches → picker → hex code per group, then Reset colors, Swap colors, the Dot shape and Corner eyes groups', async ({
     page,
   }) => {
     await showCurrent(page);
     await contentField(page).press('Tab');
     const order = [
+      // c3-redesign AC-02: the preview card with the download actions comes before the settings.
+      page.getByRole('button', { name: 'Download PNG' }),
+      page.getByRole('button', { name: 'Download SVG' }),
       radio(page, 'Module color', 'Black #000000'),
       group(page, 'Module color').getByLabel('Pick module color'),
       hexField(page, 'Module color'),
@@ -239,7 +251,6 @@ test.describe('AC-10: keyboard and screen reader', () => {
       // eye-style: then the Frame shape and Pupil shape groups, each entered on its checked shape.
       page.getByRole('group', { name: 'Frame shape' }).getByRole('radio', { name: 'Square' }),
       page.getByRole('group', { name: 'Pupil shape' }).getByRole('radio', { name: 'Square' }),
-      page.getByRole('button', { name: 'Download PNG' }),
     ];
     for (const [i, control] of order.entries()) {
       if (i > 0) await page.keyboard.press('Tab');

@@ -60,7 +60,7 @@ test.describe('AC-12: keyboard and screen reader', () => {
     await showCurrent(page, CONTENT);
   });
 
-  test('Tab enters each group on the chosen shape, arrows choose and redraw, Space keeps, Tab leaves to Download PNG', async ({
+  test('Tab enters each group on the chosen shape, arrows choose and redraw, Space keeps, Tab leaves the settings', async ({
     page,
   }) => {
     await openAccordion(page, 'Shapes');
@@ -94,7 +94,8 @@ test.describe('AC-12: keyboard and screen reader', () => {
     expect((await eyePaths(page)).frames).toMatch(FRAME_ARC.Circle);
 
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Download PNG' })).toBeFocused();
+    // The last control of the page since c3-redesign AC-02: no other control gets the focus.
+    await expect(page.locator('button:focus, input:focus, textarea:focus')).toHaveCount(0);
     await page.keyboard.press('Shift+Tab');
     await expect(pupilRadio(page, 'Rounded')).toBeFocused();
   });

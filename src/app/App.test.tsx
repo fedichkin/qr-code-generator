@@ -61,7 +61,7 @@ describe('App', () => {
     );
   });
 
-  it('keeps the phone order in the DOM: field → preview → settings → download (qr-colors ADR-0003)', () => {
+  it('keeps the phone order in the DOM: field → preview card → «Pick a look» → privacy line (c3-redesign AC-02)', () => {
     const { container } = render(<App />);
     const settings = container.querySelector('.settings');
     expect(settings).not.toBeNull();
@@ -69,8 +69,11 @@ describe('App', () => {
     const order = [
       field(),
       screen.getByRole('img', { name: 'Example QR code' }),
-      settings!,
+      screen.getByRole('button', { name: 'Download PNG' }),
       screen.getByRole('button', { name: 'Download SVG' }),
+      settings!,
+      screen.getByRole('heading', { level: 2, name: 'Pick a look' }),
+      screen.getByText('Runs in your browser. Nothing is uploaded.'),
     ];
     for (let i = 1; i < order.length; i++) {
       expect(
@@ -106,10 +109,10 @@ describe('App', () => {
     // No button redraws the code: the only buttons on the page are the color actions (step 4) and
     // the download actions (step 3).
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Reset colors',
-      'Swap colors',
       'PNG',
       'SVG',
+      'Reset colors',
+      'Swap colors',
     ]);
   });
 
@@ -429,7 +432,7 @@ describe('App dot shape (dot-shape)', () => {
   const distinctFills = (name: string) =>
     [...new Set((previewSvg(name) ?? '').match(/fill="#[0-9a-f]{6}"/g))].sort();
 
-  it('sits in the settings area under Colors, before the download actions', () => {
+  it('sits in the settings area under Colors, after the download actions (c3-redesign AC-02)', () => {
     const { container } = render(<App />);
     const group = settingsGroup('Dot shape');
     const colors = screen.getByRole('heading', { level: 2, name: 'Colors' });
@@ -437,7 +440,7 @@ describe('App dot shape (dot-shape)', () => {
     expect(container.querySelector('.settings')?.contains(group)).toBe(true);
     expect(colors.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
-      group.compareDocumentPosition(screen.getByRole('button', { name: 'Download SVG' })) &
+      screen.getByRole('button', { name: 'Download SVG' }).compareDocumentPosition(group) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
@@ -622,7 +625,7 @@ describe('App corner eyes (eye-style)', () => {
       d: d!,
     }));
 
-  it('sits in the settings area after Dot shape, before the download actions (sad §8)', () => {
+  it('sits in the settings area after Dot shape and the download actions (c3-redesign AC-02)', () => {
     const { container } = render(<App />);
     const eyes = screen.getByRole('region', { name: 'Corner eyes' });
     const dotShape = settingsGroup('Dot shape');
@@ -630,7 +633,7 @@ describe('App corner eyes (eye-style)', () => {
     expect(container.querySelector('.settings')?.contains(eyes)).toBe(true);
     expect(dotShape.compareDocumentPosition(eyes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
-      eyes.compareDocumentPosition(screen.getByRole('button', { name: 'Download SVG' })) &
+      screen.getByRole('button', { name: 'Download SVG' }).compareDocumentPosition(eyes) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
@@ -801,13 +804,14 @@ describe('App readability warning (readability-warning)', () => {
     expect(banner()).toBeNull();
   });
 
-  it('places the warning between the preview and the settings in the DOM (ADR-0002)', async () => {
+  it('places the warning between the download actions and the settings in the DOM (c3-redesign ADR-0002)', async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
     await user.click(screen.getByRole('button', { name: 'Swap colors' }));
 
     const order = [
       screen.getByRole('img', { name: 'Example QR code' }),
+      screen.getByRole('button', { name: 'Download SVG' }),
       banner()!,
       container.querySelector('.settings')!,
     ];

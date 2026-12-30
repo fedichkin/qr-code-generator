@@ -82,10 +82,10 @@ for (const state of ['current', 'demo', 'stale', 'none'] as const) {
     await expect(page.locator('[download], a[href]')).toHaveCount(0);
     // Only the color actions (qr-colors) and the two download actions are buttons.
     await expect(page.getByRole('button')).toHaveText([
-      'Reset colors',
-      'Swap colors',
       'PNG',
       'SVG',
+      'Reset colors',
+      'Swap colors',
     ]);
     for (const name of ['Download SVG', 'Download PNG']) {
       const button = page.getByRole('button', { name, exact: true });
