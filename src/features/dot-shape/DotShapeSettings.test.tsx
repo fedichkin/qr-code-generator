@@ -89,7 +89,7 @@ describe('DotShapeSettings', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('shows each shape as a decorative thumbnail with a visible name, and a ✓ on the chosen one', () => {
+  it('shows each shape as a decorative thumbnail with a visible name', () => {
     const { group, view } = renderSettings('circle');
     const radios = group.getAllByRole('radio');
 
@@ -97,12 +97,7 @@ describe('DotShapeSettings', () => {
       const label = view.container.querySelector(`label[for="${radio.id}"]`)!;
       expect(label.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     }
-    const checks = view.container.querySelectorAll('[data-check]');
-    expect(checks).toHaveLength(1);
-    expect(checks[0]).toHaveAttribute('aria-hidden', 'true');
-    expect(checks[0]!.closest('label')!.getAttribute('for')).toBe(
-      group.getByRole('radio', { name: 'Circle' }).id,
-    );
+    expect(group.getByRole('radio', { name: 'Circle' })).toBeChecked();
   });
 
   it('draws the same thumbnails whatever colours the visitor applied', () => {

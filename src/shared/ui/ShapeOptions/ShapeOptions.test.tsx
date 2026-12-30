@@ -39,13 +39,13 @@ describe('ShapeOptions', () => {
     expect(screen.queryByRole('heading', { level: 4 })).toBeNull();
   });
 
-  it('styles a nested h5 legend apart from an h4 one', () => {
+  it('styles a nested h5 legend like an h4 one: C3 shows one level of names', () => {
     const { view } = renderOptions();
     const top = screen.getByRole('heading', { level: 4 }).className;
     view.unmount();
     renderOptions({ headingLevel: 5 });
 
-    expect(screen.getByRole('heading', { level: 5 }).className).not.toBe(top);
+    expect(screen.getByRole('heading', { level: 5 }).className).toBe(top);
   });
 
   it('renders one native radio per value, in order, named by the visible label, in one group', () => {
@@ -61,15 +61,14 @@ describe('ShapeOptions', () => {
     for (const value of VALUES) expect(screen.getByTestId(`thumb-${value}`)).toBeInTheDocument();
   });
 
-  it.each(VALUES)('checks only the selected value %s and marks only it with ✓', (selected) => {
+  it.each(VALUES)('checks only the selected value %s and adds no mark to its text', (selected) => {
     const { group, view } = renderOptions({ selected });
     const checked = (group.getAllByRole('radio') as HTMLInputElement[]).filter((r) => r.checked);
 
     expect(checked.map((radio) => radio.value)).toEqual([selected]);
-    const marks = view.container.querySelectorAll('[data-check]');
-    expect(marks).toHaveLength(1);
-    expect(marks[0]).toHaveAttribute('aria-hidden', 'true');
-    expect(marks[0]!.closest('label')).toHaveTextContent(LABELS[selected]);
+    // How the choice looks — a 2 px border — is checked in e2e/shapes-panel.spec.ts.
+    const names = [...view.container.querySelectorAll('label')].map((label) => label.textContent);
+    expect(names).toEqual(VALUES.map((value) => LABELS[value]));
   });
 
   it('Tab enters the group on the selected value', async () => {

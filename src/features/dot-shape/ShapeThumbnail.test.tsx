@@ -10,39 +10,47 @@ function thumbnail(shape: DotShape) {
 }
 
 describe('ShapeThumbnail', () => {
-  it.each(DOT_SHAPES)('is a decorative unit-square SVG for %s', (shape) => {
+  /** The five cells of the C3 thumbnail; a dot is 0.9 of its cell, centred in it. */
+  const CELLS = [
+    [0, 0],
+    [2, 0],
+    [1, 1],
+    [0, 2],
+    [2, 2],
+  ] as const;
+
+  it.each(DOT_SHAPES)('is a decorative SVG of five dots in a 3×3 field for %s', (shape) => {
     const svg = thumbnail(shape);
 
     expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg).toHaveAttribute('viewBox', '0 0 1 1');
-    expect(svg.children).toHaveLength(1);
+    expect(svg).toHaveAttribute('viewBox', '0 0 3 3');
+    expect(svg.children).toHaveLength(5);
   });
 
-  it('draws the square over the whole cell', () => {
-    const figure = thumbnail('square').firstElementChild!;
+  const numbers = (figure: Element, names: readonly string[]) =>
+    names.map((name) => Number(figure.getAttribute(name)));
 
-    expect(figure.tagName).toBe('rect');
-    expect(figure).toHaveAttribute('width', '1');
-    expect(figure).toHaveAttribute('height', '1');
-    expect(figure).not.toHaveAttribute('rx');
+  it.each([
+    ['square', 0],
+    ['rounded', 0.25 * 0.9],
+  ] as const)('draws %s dots 0.9 wide with a corner radius of %d', (shape, radius) => {
+    [...thumbnail(shape).children].forEach((figure, i) => {
+      const [x, y] = CELLS[i]!;
+      expect(figure.tagName).toBe('rect');
+      const drawn = numbers(figure, ['x', 'y', 'width', 'height', 'rx']);
+      [x + 0.05, y + 0.05, 0.9, 0.9, radius].forEach((want, k) =>
+        expect(drawn[k]).toBeCloseTo(want, 5),
+      );
+    });
   });
 
-  it('draws the rounded square over the whole cell with a corner radius of 0.25', () => {
-    const figure = thumbnail('rounded').firstElementChild!;
-
-    expect(figure.tagName).toBe('rect');
-    expect(figure).toHaveAttribute('width', '1');
-    expect(figure).toHaveAttribute('height', '1');
-    expect(figure).toHaveAttribute('rx', '0.25');
-  });
-
-  it('draws the circle with a diameter of 1, centred in the cell', () => {
-    const figure = thumbnail('circle').firstElementChild!;
-
-    expect(figure.tagName).toBe('circle');
-    expect(figure).toHaveAttribute('cx', '0.5');
-    expect(figure).toHaveAttribute('cy', '0.5');
-    expect(figure).toHaveAttribute('r', '0.5');
+  it('draws circles with a diameter of 0.9, centred in their cells', () => {
+    [...thumbnail('circle').children].forEach((figure, i) => {
+      const [x, y] = CELLS[i]!;
+      expect(figure.tagName).toBe('circle');
+      const drawn = numbers(figure, ['cx', 'cy', 'r']);
+      [x + 0.5, y + 0.5, 0.45].forEach((want, k) => expect(drawn[k]).toBeCloseTo(want, 5));
+    });
   });
 
   it.each(DOT_SHAPES)(
