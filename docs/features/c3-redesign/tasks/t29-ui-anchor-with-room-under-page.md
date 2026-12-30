@@ -17,7 +17,7 @@ step: "COMMIT"
 
 ## Place in the sequence
 
-- **Blocked by:** — · **Blocks:** T30 — Застосовувати набраний hex-код до натиснутої дії, не губити дотик і не зсувати натиснутий заголовок, T34 — Звести ADR-0002, sad.md, screens.md і design-system.md до коду й прибрати невживаний токен
+- **Blocked by:** — · **Blocks:** T30 — Застосовувати набраний hex-код до натиснутої дії, не губити дотик і не зсувати натиснутий заголовок, T34 — Звести ADR-0002, sad.md, screens.md і design-system.md до коду
 
 ## Why (user story)
 

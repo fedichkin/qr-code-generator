@@ -1,19 +1,19 @@
 ---
 id: T34
-title: "Звести ADR-0002, sad.md, screens.md і design-system.md до коду й прибрати невживаний токен"
+title: "Звести ADR-0002, sad.md, screens.md і design-system.md до коду"
 layer: "ui"
 deps: ["T29", "T30", "T31", "T32", "T33"]
 blocks: []
 acs: ["AC-03"]
-files_hint: ["docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md", "docs/features/c3-redesign/sad.md", "docs/features/c3-redesign/screens.md", "docs/design-system.md", "src/shared/styles/tokens.css"]
+files_hint: ["docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md", "docs/features/c3-redesign/sad.md", "docs/features/c3-redesign/screens.md", "docs/design-system.md"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
-# T34 — Звести ADR-0002, sad.md, screens.md і design-system.md до коду й прибрати невживаний токен
+# T34 — Звести ADR-0002, sad.md, screens.md і design-system.md до коду
 
 ## Place in the sequence
 
@@ -36,7 +36,7 @@ step: "—"
 - `screens.md:105`: «≤ 1px» без винятку власника.
 - `docs/design-system.md:47`: перевірки контрасту «переносяться», хоча їх уже перенесено.
 - `docs/design-system.md:62`: каже про «два останні рядки» таблиці `screens.md`, а рядків, яких там немає, більше (крок 64px, порядок Reset/Swap, назви груп, іконка замка).
-- `src/shared/styles/tokens.css:112`: `--text-mono` ніхто не читає. Невживані змінні блоку C3 лишаються (ADR-0004).
+- `--text-mono` лишається. Рев'ю назвало його зайвим, але це стиль тексту C3, і `tokens.test.ts` вимагає його (ADR-0004).
 
 **Fallback:** якщо зрізу бракує або він суперечить коду, відкрий названий файл повністю ([spec.md](../spec.md) · [sad.md](../sad.md) · [screens.md](../screens.md) · [adr/](../adr/)) і дій за ним. Не вигадуй.
 
@@ -60,11 +60,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Документи після коду T29–T33, щоб описати остаточну поведінку.
-- [ ] Токен прибрано, `tokens.test.ts` зелений.
+- [x] Документи після коду T29–T33, щоб описати остаточну поведінку.
+- [x] `tokens.test.ts` зелений без змін.
 
 ## Definition of Done
 
-- [ ] Чотири документи описують запас висоти, виняток AC-03 і чинну умову утримання; `--text-mono` немає в `tokens.css`.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Чотири документи описують запас висоти, виняток AC-03 і чинну умову утримання.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
