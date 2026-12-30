@@ -824,7 +824,7 @@
         "e2e/preview-bar-a11y.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t37-ui-focus-clear-of-new-warning.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T38",

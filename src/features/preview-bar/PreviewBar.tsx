@@ -23,7 +23,8 @@ export interface PreviewBarProps {
   readonly onShowPreview: (tapped: PreviewBarPart) => void;
 }
 
-const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
+const CONTROL = 'a[href], button, input, select, textarea';
+const FOCUSABLE = `${CONTROL}, [tabindex]`;
 
 /**
  * The screen grown far down, so a square below it counts as visible too. Then "not visible" only
@@ -42,18 +43,35 @@ const TEXT_FIELD = "input[type='text']";
 /** The control that has focus, if any; over a text field the CSS hides the bar itself. */
 function focusedControl(): Element | null {
   const element = document.activeElement;
-  return element === document.body || element?.matches(TEXT_FIELD) ? null : element;
+  return element?.matches(CONTROL) && !element.matches(TEXT_FIELD) ? element : null;
 }
 
-/** The top of what is seen of a control: a radio lies in its label or beside it. */
-const topOf = (control: Element) =>
-  ((control as HTMLInputElement).labels?.[0] ?? control).getBoundingClientRect().top;
+/** What is seen of a control: a radio lies in its label or beside it. */
+const boxOf = (control: Element) =>
+  ((control as HTMLInputElement).labels?.[0] ?? control).getBoundingClientRect();
+const topOf = (control: Element) => boxOf(control).top;
 
 /** How far down the bar reaches, seen or not, with the warning under it; 0 when there is none. */
 const bottomOf = (root: HTMLElement) =>
   root.dataset.previewBar === 'shown'
     ? Math.max(0, ...[...root.children].map((part) => part.getBoundingClientRect().bottom))
     : 0;
+
+/**
+ * A warning that has just come up, or grown, under the bar may cover the control that brought it up
+ * (AC-08): the page scrolls by just as much as brings the control clear, to where the browser puts
+ * a control that gets focus. One that was scrolled off the screen before stays there.
+ *
+ * Asks the square itself whether the bar is there: its observer may report a little later.
+ */
+function bringFocusClear(root: HTMLElement, square: Element | null) {
+  const control = focusedControl();
+  if (!control || !square || square.getBoundingClientRect().bottom > 0) return;
+  if (root.hasAttribute(WAITS) || getComputedStyle(root).display === 'none') return;
+  const { top, bottom } = boxOf(control);
+  const clear = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  if (bottom > 0 && top < clear) window.scrollBy({ top: top - clear, behavior: 'instant' });
+}
 
 /**
  * The phone's preview bar (c3-redesign ADR-0001): a fixed overlay with a live thumbnail, the PNG
@@ -177,13 +195,14 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
     }
     const observer = new ResizeObserver(([entry]) => {
       setHeight(entry?.borderBoxSize?.[0]?.blockSize ?? slot.getBoundingClientRect().height);
+      if (rootRef.current) bringFocusClear(rootRef.current, target.current);
     });
     observer.observe(slot);
     return () => {
       observer.disconnect();
       setHeight(0);
     };
-  }, [hasWarning]);
+  }, [hasWarning, target]);
 
   // A press must not move focus into an aria-hidden bar; the click still happens.
   const keepFocus = (event: MouseEvent) => event.preventDefault();

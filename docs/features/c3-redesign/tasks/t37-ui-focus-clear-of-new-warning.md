@@ -9,8 +9,8 @@ files_hint: ["src/app/App.tsx", "src/features/preview-bar/PreviewBar.tsx", "e2e/
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T37 — Показати елемент у фокусі повністю, коли зміна кольору сама викликала попередження
@@ -63,8 +63,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: e2e для дотику, стрілки, Tab і Shift+Tab, де попередження вмикає сама дія.
-- [ ] Код.
+- [x] RED: e2e для дотику, стрілки, Tab і Shift+Tab, де попередження вмикає сама дія.
+- [x] Код.
 
 ## Edge cases
 
@@ -76,6 +76,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] На 360×640 і 390×844 після дотику, стрілки, Tab і Shift+Tab, які вмикають попередження, елемент у фокусі видно повністю.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] На 360×640 і 390×844 після дотику, стрілки, Tab і Shift+Tab, які вмикають попередження, елемент у фокусі видно повністю.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

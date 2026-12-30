@@ -237,6 +237,64 @@ describe('PreviewBar: a focused control that the bar would cover (AC-08, review 
   });
 });
 
+describe('PreviewBar: a warning that comes up over the focused control (AC-08, review H3)', () => {
+  const scrollBy = vi.fn();
+  let control: HTMLButtonElement;
+  let top: number;
+  let squareBottom: number;
+
+  beforeEach(() => {
+    scrollBy.mockClear();
+    vi.stubGlobal('scrollBy', scrollBy);
+    document.documentElement.style.scrollPaddingTop = '200px';
+    control = document.createElement('button');
+    document.body.append(control);
+    top = 110;
+    squareBottom = -1;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return (
+        this === control ? { top, bottom: top + 44 } : { top: 0, bottom: squareBottom }
+      ) as DOMRect;
+    });
+    renderBar({ warning: <span>Risk</span> });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    control.remove();
+  });
+
+  it('brings the control out from under it, at once', () => {
+    control.focus();
+    warningIs(87);
+    expect(scrollBy.mock.calls).toEqual([[{ top: -90, behavior: 'instant' }]]);
+  });
+
+  it.each([
+    ['the control lies below the warning', () => (top = 200)],
+    ['the control has long been scrolled off the screen', () => (top = -300)],
+    ['nothing has focus', () => control.blur()],
+    ['the square is on screen, so there is no bar', () => (squareBottom = 1)],
+  ])('moves nothing when %s', (_, given) => {
+    control.focus();
+    given();
+    warningIs(87);
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it('moves nothing when only the card has focus, as after a tap on the bar', () => {
+    const card = document.createElement('section');
+    card.tabIndex = -1;
+    document.body.append(card);
+    card.focus();
+    card.getBoundingClientRect = () => ({ top: -100, bottom: 400 }) as DOMRect;
+    warningIs(87);
+    expect(scrollBy).not.toHaveBeenCalled();
+    card.remove();
+  });
+});
+
 describe('PreviewBar: when it shows (AC-05)', () => {
   it('watches the preview square and starts hidden', () => {
     const { shown, getByTestId } = renderBar();

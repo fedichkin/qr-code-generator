@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { accordionHeader, openAccordion } from './support/accordion';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { frameRadio } from './support/eyes';
@@ -10,6 +10,7 @@ import {
   announcementOf,
   colorGroup,
   firePicker,
+  hexField,
   picker,
   recordAnnouncements,
   TEXT,
@@ -130,6 +131,73 @@ for (const viewport of [
       });
     });
   }
+}
+
+/* The change that brings the warning up is made by the focused control itself (review H3). */
+for (const viewport of [
+  { width: 360, height: 640 },
+  { width: 390, height: 844 },
+]) {
+  test.describe(`${viewport.width}×${viewport.height}, a new warning (AC-08, review H3)`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+
+    const putAt = (control: Locator, y: number) =>
+      control.evaluate(
+        (el, to) => scrollBy({ top: el.getBoundingClientRect().top - to, behavior: 'instant' }),
+        y,
+      );
+
+    /** The new warning is there, and the control that has focus is clear of it. */
+    async function expectFocusClear(page: Page) {
+      await expect(barWarning(page)).toBeVisible();
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50))));
+      await expectWhollyVisible(page.locator(':focus'), await focusName(page));
+    }
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto('./');
+      await showCurrent(page, 'https://example.com');
+      await page.getByRole('textbox', { name: 'Text or link' }).blur();
+    });
+
+    test('does not cover the swatch whose tap brought it up', async ({ page }) => {
+      await firePicker(picker(page, 'Background color'), '#7f7f7f', 'change');
+      const olive = colorGroup(page, 'Module color').getByRole('radio', { name: /^Olive/ });
+      await putAt(olive, 110);
+      await expect(warningItems(page)).toHaveCount(0);
+      const box = (await olive.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(olive).toBeFocused();
+      await expectFocusClear(page);
+    });
+
+    test('does not cover the swatch an arrow key has chosen', async ({ page }) => {
+      const group = colorGroup(page, 'Module color');
+      await group.getByRole('radio', { name: /^Burgundy/ }).click();
+      await firePicker(picker(page, 'Background color'), '#999999', 'change');
+      await putAt(group.getByRole('radio', { name: /^Burgundy/ }), 114);
+      await expect(warningItems(page)).toHaveCount(0);
+      await page.keyboard.press('ArrowRight');
+      await expect(group.getByRole('radio', { name: /^Rust/ })).toBeFocused();
+      await expectFocusClear(page);
+    });
+
+    for (const [key, y] of [
+      ['Tab', 60],
+      ['Shift+Tab', 120],
+    ] as const) {
+      test(`does not cover the control ${key} goes to from a risky code just typed`, async ({
+        page,
+      }) => {
+        const field = hexField(page, 'Module color');
+        await field.fill('#dddddd');
+        await putAt(field, y);
+        await page.keyboard.press(key);
+        await expect(field).not.toBeFocused();
+        await expectFocusClear(page);
+      });
+    }
+  });
 }
 
 test.describe('announcements while the bar shows (AC-06)', () => {
