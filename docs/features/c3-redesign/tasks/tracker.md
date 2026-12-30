@@ -47,6 +47,6 @@
 | T37 | Показати елемент у фокусі повністю, коли зміна кольору сама викликала попередження | ui | Fedichkin Denis | M | T35, T36 | done | COMMIT |
 | T38 | Вмістити текст відмови в смужці на 320px з інтервалами WCAG 1.4.12 | ui | Fedichkin Denis | S | T37 | done | COMMIT |
 | T39 | Навчити перевірку прямих значень читати оголошення після вкладеного блоку й не чіпати !important та env() | tests | Fedichkin Denis | S | — | done | COMMIT |
-| T40 | Звести ADR-0002, sad.md, screens.md і design-system.md до коду після третього рев'ю | ui | Fedichkin Denis | S | T35, T36, T37, T38, T39 | todo | — |
+| T40 | Звести ADR-0002, sad.md, screens.md і design-system.md до коду після третього рев'ю | ui | Fedichkin Denis | S | T35, T36, T37, T38, T39 | done | COMMIT |
 
 **Total:** 40 tasks, up to ~32 person-days (S ≤ 0.5, M ≤ 1).

@@ -9,8 +9,8 @@ files_hint: ["docs/features/c3-redesign/adr/0002-place-warning-below-download-ac
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T40 — Звести ADR-0002, sad.md, screens.md і design-system.md до коду після третього рев'ю
@@ -73,11 +73,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Документи звірено з кодом T35–T39.
-- [ ] Пункт про Android додано до ручних перевірок перед ship.
+- [x] Документи звірено з кодом T35–T39.
+- [x] Пункт про Android додано до ручних перевірок перед ship.
 
 ## Definition of Done
 
-- [ ] Документи описують утримання картки, очікування смужки й прокрутку до елемента у фокусі; ручний чекліст перед ship містить дотик до заголовка на Android зі схованим адресним рядком.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Документи описують утримання картки, очікування смужки й прокрутку до елемента у фокусі; ручний чекліст перед ship містить дотик до заголовка на Android зі схованим адресним рядком.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
