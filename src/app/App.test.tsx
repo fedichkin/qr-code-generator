@@ -50,7 +50,7 @@ describe('App', () => {
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'QR Code Generator' }),
+      screen.getByRole('heading', { level: 1, name: 'Make a QR code' }),
     ).toBeInTheDocument();
   });
 
