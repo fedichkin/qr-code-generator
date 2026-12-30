@@ -765,6 +765,126 @@
       ],
       "file": "docs/features/c3-redesign/tasks/t34-docs-anchor-and-canon.md",
       "status": "done"
+    },
+    {
+      "id": "T35",
+      "title": "Утримати код і дії, коли попередження зникає внизу сторінки, і рахувати запас від більшої висоти екрана",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Зникнення попередження в кінці сторінки зсуває код і дії на 0px на десктопі й в одній колонці; після `#dddddd` + Enter і `#000000` без Enter клік на «Download PNG» чи «Download SVG» зберігає файл; запас висоти рахується від більшої з двох висот екрана.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/scroll-anchor.ts",
+        "src/app/scroll-anchor.test.ts",
+        "e2e/preview-bar.spec.ts",
+        "e2e/hex-draft-tap.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t35-ui-hold-card-when-page-shortens.md",
+      "status": "todo"
+    },
+    {
+      "id": "T36",
+      "title": "Не повертати смужку прев'ю, поки вона закривала б елемент у фокусі",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Після дотику, що забрав фокус із поля hex, елемент у фокусі видно повністю, і він не рухається; смужка повертається з наступною прокруткою чи зміною фокуса; `contextmenu` і `keydown` теж завершують очікування; виняток записано в AC-05.",
+      "files_hint": [
+        "docs/features/c3-redesign/spec.md",
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.module.css",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/preview-bar.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t36-ui-bar-waits-while-covering-focus.md",
+      "status": "todo"
+    },
+    {
+      "id": "T37",
+      "title": "Показати елемент у фокусі повністю, коли зміна кольору сама викликала попередження",
+      "layer": "ui",
+      "deps": [
+        "T35",
+        "T36"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "На 360×640 і 390×844 після дотику, стрілки, Tab і Shift+Tab, які вмикають попередження, елемент у фокусі видно повністю.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/features/preview-bar/PreviewBar.tsx",
+        "e2e/preview-bar.spec.ts",
+        "e2e/preview-bar-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t37-ui-focus-clear-of-new-warning.md",
+      "status": "todo"
+    },
+    {
+      "id": "T38",
+      "title": "Вмістити текст відмови в смужці на 320px з інтервалами WCAG 1.4.12",
+      "layer": "ui",
+      "deps": [
+        "T37"
+      ],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "На 320, 360 і 390px з інтервалами WCAG 1.4.12 і без них жоден текст стану в смужці не обрізається.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.module.css",
+        "e2e/preview-bar-states.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t38-ui-bar-failure-text-at-320.md",
+      "status": "todo"
+    },
+    {
+      "id": "T39",
+      "title": "Навчити перевірку прямих значень читати оголошення після вкладеного блоку й не чіпати !important та env()",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "Приклади з контексту є в тесті й дають очікуваний результат; у стилях компонентів прямих значень немає.",
+      "files_hint": [
+        "src/test/raw-values.ts",
+        "src/shared/styles/raw-values.test.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t39-tests-scanner-after-nested-block.md",
+      "status": "todo"
+    },
+    {
+      "id": "T40",
+      "title": "Звести ADR-0002, sad.md, screens.md і design-system.md до коду після третього рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T35",
+        "T36",
+        "T37",
+        "T38",
+        "T39"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Документи описують утримання картки, очікування смужки й прокрутку до елемента у фокусі; ручний чекліст перед ship містить дотик до заголовка на Android зі схованим адресним рядком.",
+      "files_hint": [
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t40-docs-anchor-bar-and-phone-check.md",
+      "status": "todo"
     }
   ]
 }
