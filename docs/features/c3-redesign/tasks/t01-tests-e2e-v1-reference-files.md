@@ -9,8 +9,8 @@ files_hint: ["e2e/fixtures/v1-reference/", "e2e/v1-reference.spec.ts", "e2e/supp
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Зняти еталонні SVG і PNG зі збірки v1 і додати e2e порівняння з ними
@@ -70,10 +70,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Записати в `e2e/fixtures/v1-reference/README.md` SHA коміту v1 (останній перед кодом кроку 8), таблицю файлів і команду регенерації — за зразком `e2e/fixtures/square-reference/README.md`.
-- [ ] Написати `e2e/v1-reference.spec.ts`: два набори налаштувань — «за замовчуванням» і «найвимогливіший» (крапки Circle, рамка Circle, зіниця Rounded, власний колір зіниці) з вмістом `'ж'.repeat(252)` (504 байти); SVG порівнюється як рядок, PNG — розміри й пікселі; розмітка SVG у прев'ю порівнюється з еталонною через `previewMarkup`.
-- [ ] Зняти файли зі збірки v1: `darwin/` локально, `linux/` — у Linux-образі Playwright тієї самої версії або одноразовим workflow (так робили для `square-reference`; push — лише за згодою власника).
-- [ ] Один окремий коміт із фікстурами й тестом, до коду кроку 8.
+- [x] Записати в `e2e/fixtures/v1-reference/README.md` SHA коміту v1 (останній перед кодом кроку 8), таблицю файлів і команду регенерації — за зразком `e2e/fixtures/square-reference/README.md`.
+- [x] Написати `e2e/v1-reference.spec.ts`: два набори налаштувань — «за замовчуванням» і «найвимогливіший» (крапки Circle, рамка Circle, зіниця Rounded, власний колір зіниці) з вмістом `'ж'.repeat(252)` (504 байти); SVG порівнюється як рядок, PNG — розміри й пікселі; розмітка SVG у прев'ю порівнюється з еталонною через `previewMarkup`.
+- [x] Зняти файли зі збірки v1: `darwin/` локально, `linux/` — у Linux-образі Playwright тієї самої версії або одноразовим workflow (так робили для `square-reference`; push — лише за згодою власника).
+- [x] Один окремий коміт із фікстурами й тестом, до коду кроку 8.
 
 ## Edge cases
 
@@ -85,8 +85,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `pnpm test:e2e` зелений на збірці v1, зокрема `e2e/v1-reference.spec.ts`
-- [ ] Обидві теки `darwin/` і `linux/` закомічено окремим комітом до будь-якого коду кроку 8
-- [ ] Навмисна зміна одного символу SVG-еталона валить тест
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `pnpm test:e2e` зелений на збірці v1, зокрема `e2e/v1-reference.spec.ts`
+- [x] Обидві теки `darwin/` і `linux/` закомічено окремим комітом до будь-якого коду кроку 8
+- [x] Навмисна зміна одного символу SVG-еталона валить тест
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
