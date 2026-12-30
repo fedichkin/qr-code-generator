@@ -79,10 +79,13 @@ Enter або `#222222` — 0px. `e2e/hex-draft-tap.spec.ts` перевіряє �
 
 `src/test/raw-values.ts:56, 63-67, 95`; spec §6 «Токени». Порушень вигляду в поточних стилях немає.
 
-### G7 — [stage-2] Документи відстали від коду, один невживаний токен — **Fix now** (T34)
+### G7 — [stage-2] Документи відстали від коду — **Fix now** (T34)
 
 `adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md:56`, `sad.md:128, 152`,
-`screens.md:105`, `docs/design-system.md:47, 62`, `src/shared/styles/tokens.css:112`; AC-03.
+`screens.md:105`, `docs/design-system.md:47, 62`; AC-03.
+
+Виправлено під час T34: рецензент назвав `--text-mono` невживаним токеном, але `tokens.test.ts` вимагає
+його як стиль тексту C3 (ADR-0004), тож він лишається.
 
 ### G8 — [stage-1] Зміну тесту v1 закомічено після коду — **Прийнято як виняток, пояснити в PR**
 
