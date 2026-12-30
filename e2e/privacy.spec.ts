@@ -37,6 +37,9 @@ test('typing and editing change neither the address nor any browser storage', as
 
 test('typing and editing send no network request once the page has loaded', async ({ page }) => {
   await page.goto('./', { waitUntil: 'load' });
+  // The one request typing may cause is this site's own Cyrillic font file (c3-redesign AC-14),
+  // pinned by fonts.spec.ts. It is loaded up front, so nothing at all may follow here.
+  await page.evaluate(() => document.fonts.load('16px Onest', 'секрет'));
   const requests: string[] = [];
   page.on('request', (request) => requests.push(`${request.method()} ${request.url()}`));
 
