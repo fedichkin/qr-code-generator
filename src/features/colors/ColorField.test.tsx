@@ -70,7 +70,7 @@ describe('ColorField', () => {
     const label = document.querySelector(
       `label[for="${group.getByRole('radio', { name: 'Espresso #2a1e16' }).id}"]`,
     )!;
-    expect(label.querySelector('[aria-hidden="true"]')?.textContent).toBe('✓');
+    expect(label.querySelector('svg.tabler-icon-check[aria-hidden="true"]')).not.toBeNull();
   });
 
   it('sets the swatch fill through the CSSOM, never a style attribute in the markup', () => {
@@ -280,12 +280,12 @@ describe('ColorField with a "Same as module color" option', () => {
     expect(group.getByRole('radio', { name: 'Espresso #2a1e16' })).not.toBeChecked();
   });
 
-  it('marks the chosen option with ✓, not only a color', () => {
+  it('marks the chosen option with a check, not only a color', () => {
     const { group } = renderPupil({ color: '#000000', selected: true });
     const radio = group.getByRole('radio', { name: /^Same as module color/ });
     const label = document.querySelector(`label[for="${radio.id}"]`)!;
 
-    expect(label.querySelector('[aria-hidden="true"][data-check]')?.textContent).toBe('✓');
+    expect(label.querySelector('svg.tabler-icon-check[aria-hidden="true"]')).not.toBeNull();
   });
 
   it('checks neither the option nor a swatch for a custom color outside the set', () => {
