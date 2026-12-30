@@ -433,7 +433,7 @@
         "e2e/c3-privacy.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t19-tests-e2e-page-a11y-privacy-cls.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T20",

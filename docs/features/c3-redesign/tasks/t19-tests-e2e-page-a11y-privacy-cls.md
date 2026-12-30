@@ -9,8 +9,8 @@ files_hint: ["e2e/c3-page.spec.ts", "e2e/c3-keyboard.spec.ts", "e2e/c3-privacy.s
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T19 — Перевірити в e2e сторінку C3: клавіатура, axe, приватність, CLS завантаження
@@ -129,10 +129,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] `c3-page`: тексти, порядок частин, відсутність слотів майбутніх кроків, шрифти Onest / Unbounded, CLS ≤ 0,05 до `document.fonts.ready` на обох в'юпортах, axe з кожним акордеоном, попередженням і смужкою.
-- [ ] `c3-keyboard`: повний прохід Tab, стрілки, Enter і пробіл на заголовках, назви з підсумками, рівні заголовків, видима обвідка.
-- [ ] `c3-privacy`: слухати мережу й порушення політики до навігації; латиниця, «Привіт, світ», перезавантаження, bfcache.
-- [ ] Якщо CLS > 0,05 — запасний `@font-face` за R5 окремою правкою, поріг не змінювати.
+- [x] `c3-page`: тексти, порядок частин, відсутність слотів майбутніх кроків, шрифти Onest / Unbounded, CLS ≤ 0,05 до `document.fonts.ready` на обох в'юпортах, axe з кожним акордеоном, попередженням і смужкою.
+- [x] `c3-keyboard`: повний прохід Tab, стрілки, Enter і пробіл на заголовках, назви з підсумками, рівні заголовків, видима обвідка.
+- [x] `c3-privacy`: слухати мережу й порушення політики до навігації; латиниця, «Привіт, світ», перезавантаження, bfcache.
+- [x] Якщо CLS > 0,05 — запасний `@font-face` за R5 окремою правкою, поріг не змінювати.
 
 ## Edge cases
 
@@ -144,7 +144,7 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Три нові файли зелені в `pnpm test:e2e`
-- [ ] 0 serious/critical axe, 0 порушень політики, 0 запитів до інших сайтів, CLS ≤ 0,05
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Три нові файли зелені в `pnpm test:e2e`
+- [x] 0 serious/critical axe, 0 порушень політики, 0 запитів до інших сайтів, CLS ≤ 0,05
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
