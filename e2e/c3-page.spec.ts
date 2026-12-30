@@ -173,3 +173,46 @@ for (const viewport of [PHONE, DESKTOP]) {
     }
   });
 }
+
+test.describe('the shell has the sizes of the C3 mockup', () => {
+  const box = async (locator: ReturnType<Page['locator']>) => (await locator.boundingBox())!;
+
+  test('at 1280 px the content takes x 100…1180', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto('./');
+    const card = await box(page.getByRole('region', { name: 'Preview' }));
+    const title = await box(parts(page).title);
+    const header = await box(parts(page).colors);
+    expect(title.x).toBeCloseTo(100, 0);
+    expect(card.x).toBeCloseTo(100, 0);
+    // The heading lies inside the 1 px border of the accordion.
+    expect(header.x + header.width + 1).toBeCloseTo(1180, 0);
+  });
+
+  for (const viewport of [PHONE, DESKTOP]) {
+    test(`title, chevron, open panel and privacy line, ${viewport.width} px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('./');
+      const title = await box(parts(page).title);
+      const lead = await box(parts(page).lead);
+      expect(lead.y - title.y - title.height).toBeCloseTo(6, 0);
+
+      const button = parts(page).colors.getByRole('button');
+      expect((await box(button.locator('svg'))).width).toBe(18);
+      const panel = page.getByRole('region', { name: /^Colors/ });
+      expect(await panel.evaluate((p) => getComputedStyle(p).borderTopWidth)).toBe('0px');
+
+      const privacy = parts(page).privacy;
+      expect(await privacy.evaluate((p) => getComputedStyle(p).fontSize)).toBe('14px');
+      expect((await box(privacy.locator('svg'))).width).toBe(16);
+    });
+  }
+
+  test('on a phone «Pick a look» stands 92 px under the card', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto('./');
+    const card = await box(page.getByRole('region', { name: 'Preview' }));
+    const look = await box(parts(page).look);
+    expect(look.y - card.y - card.height).toBeCloseTo(92, 0);
+  });
+});

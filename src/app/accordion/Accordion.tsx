@@ -57,7 +57,7 @@ export function Accordion<Id extends string>({
                 <span key={item.summaryText} className={styles.summary} aria-hidden="true">
                   {item.summary}
                 </span>
-                <Icon name="chevron-down" size={16} className={styles.chevron} />
+                <Icon name="chevron-down" className={styles.chevron} />
               </button>
             </Heading>
             <div

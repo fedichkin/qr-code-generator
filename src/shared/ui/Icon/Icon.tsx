@@ -19,7 +19,7 @@ export type IconName = keyof typeof ICONS;
 
 export interface IconProps {
   readonly name: IconName;
-  /** 18 px in buttons and plates, 16 px for chevrons and «+», 15 px for the check of a swatch. */
+  /** 18 px in buttons, plates and headers, 16 px beside small text and for «+», 15 px for a check. */
   readonly size?: 18 | 16 | 15;
   readonly className?: string;
 }

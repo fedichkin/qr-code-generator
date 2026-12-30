@@ -190,7 +190,7 @@ export function App() {
             ]}
           />
           <p className={styles.privacy}>
-            <Icon name="lock" />
+            <Icon name="lock" size={16} />
             Runs in your browser. Nothing is uploaded.
           </p>
         </div>

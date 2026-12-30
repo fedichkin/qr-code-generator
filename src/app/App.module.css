@@ -2,8 +2,9 @@
   background-color: var(--hero);
 }
 
+/* --content-max is the content itself, as in C3; the page's side padding comes on top. */
 .heroContent {
-  max-width: var(--content-max);
+  max-width: calc(var(--content-max) + 2 * var(--space-16));
   margin: 0 auto;
   padding: var(--space-28) var(--space-16) var(--space-72);
 }
@@ -14,7 +15,7 @@
 }
 
 .title {
-  margin-bottom: var(--space-12);
+  margin-bottom: var(--space-6);
   font: var(--text-display-phone);
   letter-spacing: var(--tracking-display);
   color: var(--on-ink);
@@ -53,7 +54,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-28);
-  max-width: var(--content-max);
+  max-width: calc(var(--content-max) + 2 * var(--space-16));
   margin: 0 auto;
   padding: 0 var(--space-16) calc(var(--space-48) + var(--scroll-anchor-room, 0px));
 }
@@ -87,11 +88,13 @@
   margin-top: var(--space-14);
 }
 
+/* On a phone, with the columns' gap, C3 leaves 92 px between the card and the heading. */
 .settings {
   display: flex;
   flex-direction: column;
   gap: var(--space-14);
   min-width: 0;
+  padding-top: calc(var(--space-72) - var(--space-8));
 }
 
 .heading {
@@ -109,7 +112,8 @@
   display: flex;
   gap: var(--space-8);
   align-items: center;
-  font: var(--text-caption);
+  font: var(--text-label);
+  font-weight: 400;
   color: var(--muted);
 }
 

@@ -73,7 +73,6 @@
 
 .panel {
   padding: var(--space-14) var(--space-16);
-  border-top: 1px solid var(--line);
 }
 
 .visuallyHidden {
