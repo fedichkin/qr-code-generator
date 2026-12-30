@@ -20,7 +20,7 @@
 | T10 | Надати `DownloadActions` вигляд C3 (PNG, потім SVG) і додати `BarPngAction` | ui | Fedichkin Denis | M | T2, T5, T9 | done | COMMIT |
 | T11 | Перевести `QrPreview` на вигляд C3 і додати `variant="thumbnail"` | ui | Fedichkin Denis | S | T3 | done | COMMIT |
 | T12 | Надати `ReadabilityWarning` вигляд WarningPanel і додати `WarningSummary` | ui | Fedichkin Denis | S | T3, T5 | done | COMMIT |
-| T13 | Створити `Accordion` і `holdScrollAnchor` у `src/app` | ui | Fedichkin Denis | M | T5 | todo | — |
+| T13 | Створити `Accordion` і `holdScrollAnchor` у `src/app` | ui | Fedichkin Denis | M | T5 | done | COMMIT |
 | T14 | Створити фічу `preview-bar` як оболонку зі слотами | ui | Fedichkin Denis | M | T3 | done | COMMIT |
 | T15 | Перебудувати оболонку `App`: картка прев'ю, дві колонки, «Pick a look», рядок про приватність | wiring | Fedichkin Denis | M | T8, T10, T11, T12, T14 | todo | — |
 | T16 | Поставити кольори й форми в акордеони «Colors» і «Shapes» з живими підсумками | wiring | Fedichkin Denis | M | T2, T6, T7, T13, T15 | todo | — |

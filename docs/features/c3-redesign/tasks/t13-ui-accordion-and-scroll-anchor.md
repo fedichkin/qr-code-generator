@@ -9,8 +9,8 @@ files_hint: ["src/app/accordion/", "src/app/scroll-anchor.ts", "src/app/scroll-a
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T13 — Створити `Accordion` і `holdScrollAnchor` у `src/app`
@@ -113,10 +113,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] `Accordion`: пункти з `id`, назвою, видимим підсумком, словесним підсумком і вмістом; `openId`, `onToggle(id, button)`, `headingLevel`.
-- [ ] Доступна назва — назва пункту й словесний підсумок; видимі кружечки й шеврон `aria-hidden`.
-- [ ] Панель змонтована з `hidden`; заголовок `--row-accordion`; анімація шеврона вимкнена при `prefers-reduced-motion`.
-- [ ] `scroll-anchor.ts` і тести: зсув вгору, вниз, нуль, якір зник із DOM.
+- [x] `Accordion`: пункти з `id`, назвою, видимим підсумком, словесним підсумком і вмістом; `openId`, `onToggle(id, button)`, `headingLevel`.
+- [x] Доступна назва — назва пункту й словесний підсумок; видимі кружечки й шеврон `aria-hidden`.
+- [x] Панель змонтована з `hidden`; заголовок `--row-accordion`; анімація шеврона вимкнена при `prefers-reduced-motion`.
+- [x] `scroll-anchor.ts` і тести: зсув вгору, вниз, нуль, якір зник із DOM.
 
 ## Edge cases
 
@@ -129,8 +129,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Тести `Accordion`: `aria-expanded`, `aria-controls`, назва з підсумком, не більше одного відкритого, стан панелі збережено
-- [ ] Тести `holdScrollAnchor` зелені
-- [ ] Елементи згорнутої панелі не у фокусі
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Тести `Accordion`: `aria-expanded`, `aria-controls`, назва з підсумком, не більше одного відкритого, стан панелі збережено
+- [x] Тести `holdScrollAnchor` зелені
+- [x] Елементи згорнутої панелі не у фокусі
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

@@ -275,7 +275,7 @@
         "src/app/scroll-anchor.test.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t13-ui-accordion-and-scroll-anchor.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",
