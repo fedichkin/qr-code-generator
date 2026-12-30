@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
-import { expect, test, type Page } from '@playwright/test';
-import { openAccordion } from './support/accordion';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { accordionHeader, openAccordion } from './support/accordion';
 import { download } from './support/download';
 import { shapeRadio, showCurrent } from './support/dot-shape';
 import { tapInPlace } from './support/layout';
@@ -208,6 +208,44 @@ test.describe('phone 360×640', () => {
     await expect(warningItems(page)).toHaveCount(2);
     await hexField(page, 'Background color').blur();
     await expect(barWarning(page)).toBeVisible();
+  });
+
+  /** Puts the control at `y`, with focus in the field, and taps it there without any scrolling. */
+  async function tapAt(page: Page, control: Locator, y: number) {
+    await hexField(page, 'Background color').focus();
+    await control.evaluate(
+      (el, to) => scrollBy({ top: el.getBoundingClientRect().top - to, behavior: 'instant' }),
+      y,
+    );
+    await expectBar(page, 'shown');
+    await expect(barThumbnail(page)).toBeHidden();
+    const box = (await control.boundingBox())!;
+    await page.touchscreen.tap(box.x + Math.min(60, box.width / 2), box.y + box.height / 2);
+  }
+
+  test('a swatch where the warning is about to come back takes the tap (AC-08, review G4)', async ({
+    page,
+  }) => {
+    await pick(page, 'Module color', '#dddddd');
+    await scrollSquareBottomTo(page, -300);
+    await expectBar(page, 'shown');
+    const warning = (await barWarning(page).boundingBox())!;
+    const swatch = colorGroup(page, 'Background color').getByRole('radio', { name: /^Peach/ });
+    await tapAt(page, swatch, 120);
+    const middle = await swatch.evaluate((el) => el.getBoundingClientRect().top + 22);
+    expect(middle, 'the warning would cover the swatch').toBeGreaterThan(warning.y);
+    expect(middle, 'the warning would cover the swatch').toBeLessThan(warning.y + warning.height);
+    await expect(swatch).toBeChecked();
+    await expect(barThumbnail(page)).toBeVisible();
+  });
+
+  test('a header where the bar is about to come back takes the tap (AC-08, review G4)', async ({
+    page,
+  }) => {
+    const header = accordionHeader(page, 'Colors');
+    await tapAt(page, header, 10);
+    await expect(header).toHaveAttribute('aria-expanded', 'false');
+    await expect(barThumbnail(page)).toBeVisible();
   });
 
   test('is hidden from screen readers and from the keyboard (AC-13)', async ({ page }) => {

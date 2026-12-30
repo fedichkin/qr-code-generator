@@ -704,7 +704,7 @@
         "e2e/preview-bar.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t31-ui-bar-waits-for-press-end.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T32",

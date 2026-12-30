@@ -109,6 +109,51 @@ afterEach(() => {
   document.documentElement.removeAttribute('style');
 });
 
+describe('PreviewBar: a press that takes focus out of a text field (AC-08, review G4)', () => {
+  const waits = () => document.querySelector('[data-preview-bar-waits]') !== null;
+  let field: HTMLInputElement;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    field = document.createElement('input');
+    field.type = 'text';
+    document.body.append(field);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    field.remove();
+  });
+
+  it.each([
+    ['its click', () => fireEvent.click(document.body)],
+    ['a scroll that takes the touch', () => fireEvent.pointerCancel(document.body)],
+  ])('keeps the bar away until %s', (_, finish) => {
+    renderBar();
+    field.focus();
+    fireEvent.pointerDown(document.body);
+    field.blur();
+    expect(waits()).toBe(true);
+    finish();
+    expect(waits()).toBe(false);
+  });
+
+  it('does not wait for ever when the press ends without a click', () => {
+    renderBar();
+    field.focus();
+    fireEvent.pointerDown(document.body);
+    fireEvent.pointerUp(document.body);
+    expect(waits()).toBe(true);
+    vi.runAllTimers();
+    expect(waits()).toBe(false);
+  });
+
+  it('does not wait when no text field has focus', () => {
+    renderBar();
+    fireEvent.pointerDown(document.body);
+    expect(waits()).toBe(false);
+  });
+});
+
 describe('PreviewBar: when it shows (AC-05)', () => {
   it('watches the preview square and starts hidden', () => {
     const { shown, getByTestId } = renderBar();
