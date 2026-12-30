@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { accordionHeader, openAccordion } from './support/accordion';
 import { expectWhollyVisible, tapInPlace } from './support/layout';
+import { expectCodeInSight } from './support/preview-bar';
 
 /*
  * qr-colors spec §5 AC-09, AC-10 + §6 «Телефон», «Стабільність розкладки», «Доступність»
@@ -106,6 +107,7 @@ for (const viewport of [
       for (const target of targets) {
         const label = (await target.getAttribute('value')) ?? (await target.textContent());
         await tapInPlace(target, `${label}`);
+        await expectCodeInSight(page, `${label}`);
       }
       // The taps did apply: the last action swapped the standard pair (Reset came just before).
       expect(await previewFills(page)).toEqual(['#000000', '#ffffff']);

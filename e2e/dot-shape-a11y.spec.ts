@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { accordionHeader, openAccordion } from './support/accordion';
 import { expectWhollyVisible, tapInPlace } from './support/layout';
+import { expectCodeInSight } from './support/preview-bar';
 import { previewMarkup } from './support/download';
 import {
   SHAPES,
@@ -235,6 +236,7 @@ for (const viewport of [
 
       for (const name of [...SHAPES].reverse()) {
         await tapInPlace(shapeRadio(page, name), `tap ${name}`);
+        await expectCodeInSight(page, `tap ${name}`);
         await expect(shapeRadio(page, name)).toBeChecked();
         expect(await dotsAre(page, name), `${name} drawn`).toBe(true);
       }
