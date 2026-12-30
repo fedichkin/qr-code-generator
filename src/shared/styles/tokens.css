@@ -147,6 +147,11 @@
    * under the PNG button (screens.md, decision 5). scroll-padding-top uses it.
    */
   --preview-bar-height: 105px;
+  /*
+   * Below 360px the longest status takes a third line with WCAG 1.4.12 text spacing: there global.css
+   * puts this in place of the height above.
+   */
+  --preview-bar-height-narrow: 117px;
 
   /* C3 has this value only inside its Button (.qr-btn[aria-disabled]), not among the tokens. */
   --opacity-disabled: 0.45;

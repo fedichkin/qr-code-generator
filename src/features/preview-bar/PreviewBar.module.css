@@ -30,8 +30,8 @@
 
 /*
  * A fixed height, not a minimum: scroll-padding-top relies on it before the bar shows. Every status
- * text fits its two lines, with WCAG 1.4.12 text spacing too; what may stick out is only a margin, and
- * it must not take taps below the bar.
+ * text fits it, with WCAG 1.4.12 text spacing too — in two lines, or in three below 360px, where the
+ * token is higher. What may stick out is only a margin, and it must not take taps below the bar.
  */
 .bar {
   display: flex;

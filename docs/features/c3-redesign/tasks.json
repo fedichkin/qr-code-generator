@@ -842,7 +842,7 @@
         "e2e/preview-bar-states.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t38-ui-bar-failure-text-at-320.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T39",
