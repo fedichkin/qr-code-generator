@@ -80,7 +80,7 @@
         "e2e/fonts.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t04-infra-self-hosted-fonts.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

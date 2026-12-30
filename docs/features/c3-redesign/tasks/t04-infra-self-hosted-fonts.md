@@ -9,8 +9,8 @@ files_hint: ["src/shared/styles/fonts.css", "src/shared/styles/fonts/", "src/sha
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Підключити Onest і Unbounded із власної збірки з preload латиниці
@@ -87,10 +87,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Скопіювати 8 woff2 у `src/shared/styles/fonts/`, додати тексти ліцензій.
-- [ ] Написати `fonts.css` (8 `@font-face`, `unicode-range` дослівно з `fonts.css` C3) і стеки з системним запасом v1; якщо `--font-body` відрізняється від C3 — додати до масиву відхилень.
-- [ ] Плагін `fontPreload` у `vite.config.ts`: два `<link rel="preload">`; якщо файл не знайдено, збірка падає зі зрозумілою помилкою.
-- [ ] `e2e/fonts.spec.ts`: сума байтів шрифтів ≤ 100 kB на порожньому полі, кирилиця вантажиться лише після вводу кирилиці, усі запити на власний сайт.
+- [x] Скопіювати 8 woff2 у `src/shared/styles/fonts/`, додати тексти ліцензій.
+- [x] Написати `fonts.css` (8 `@font-face`, `unicode-range` дослівно з `fonts.css` C3) і стеки з системним запасом v1; якщо `--font-body` відрізняється від C3 — додати до масиву відхилень.
+- [x] Плагін `fontPreload` у `vite.config.ts`: два `<link rel="preload">`; якщо файл не знайдено, збірка падає зі зрозумілою помилкою.
+- [x] `e2e/fonts.spec.ts`: сума байтів шрифтів ≤ 100 kB на порожньому полі, кирилиця вантажиться лише після вводу кирилиці, усі запити на власний сайт.
 
 ## Edge cases
 
@@ -102,8 +102,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `e2e/fonts.spec.ts` зелений: ≤ 100 kB, 0 запитів до інших сайтів, кирилиця на вимогу
-- [ ] У зібраному `index.html` рівно два preload шрифтів, а CSP-meta не змінено (`e2e/csp.spec.ts` зелений)
-- [ ] `pnpm build` у межах 120 kB JS
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `e2e/fonts.spec.ts` зелений: ≤ 100 kB, 0 запитів до інших сайтів, кирилиця на вимогу
+- [x] У зібраному `index.html` рівно два preload шрифтів, а CSP-meta не змінено (`e2e/csp.spec.ts` зелений)
+- [x] `pnpm build` у межах 120 kB JS
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

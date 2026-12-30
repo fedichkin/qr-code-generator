@@ -1,3 +1,5 @@
+@import './fonts.css';
+
 *,
 *::before,
 *::after {
@@ -13,7 +15,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: var(--v1-font-family-base);
+  font-family: var(--font-body);
   font-size: var(--v1-font-size-md);
   line-height: var(--v1-line-height-base);
   color: var(--v1-color-text);
