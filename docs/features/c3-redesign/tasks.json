@@ -186,7 +186,7 @@
         "src/features/download-qr/index.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t09-ui-download-controller-hook.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

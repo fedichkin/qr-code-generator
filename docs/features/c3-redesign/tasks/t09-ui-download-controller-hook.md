@@ -9,8 +9,8 @@ files_hint: ["src/features/download-qr/useDownloadController.ts", "src/features/
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Винести стан завантаження з `DownloadActions` у хук `useDownloadController`
@@ -77,10 +77,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Перенести стан, ефекти, `announce`, `finish`, `downloadSvg`, `downloadPng` у хук без зміни порядку дій.
-- [ ] `DownloadActions` приймає необов'язковий `controller`; без нього створює власний.
-- [ ] Експортувати хук і тип контролера з `index.ts`.
-- [ ] Тест: два споживачі одного контролера — друге натискання під час підготовки не запускає другий PNG.
+- [x] Перенести стан, ефекти, `announce`, `finish`, `downloadSvg`, `downloadPng` у хук без зміни порядку дій.
+- [x] `DownloadActions` приймає необов'язковий `controller`; без нього створює власний.
+- [x] Експортувати хук і тип контролера з `index.ts`.
+- [x] Тест: два споживачі одного контролера — друге натискання під час підготовки не запускає другий PNG.
 
 ## Edge cases
 
@@ -93,8 +93,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `DownloadActions.test.tsx`, `statusMessage.test.ts` і `browserDownload.test.ts` зелені без жодної зміни
-- [ ] Новий тест спільного стану зелений
-- [ ] `e2e/download*.spec.ts` зелені без змін
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `DownloadActions.test.tsx`, `statusMessage.test.ts` і `browserDownload.test.ts` зелені без жодної зміни
+- [x] Новий тест спільного стану зелений
+- [x] `e2e/download*.spec.ts` зелені без змін
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
