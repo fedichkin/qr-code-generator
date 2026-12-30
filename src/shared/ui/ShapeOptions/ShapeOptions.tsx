@@ -20,8 +20,8 @@ export interface ShapeOptionsProps<T extends string> {
 
 /**
  * A group of native radio pills (eye-style ADR-0001): a `<fieldset>` with a heading legend, each
- * pill a thumbnail, a visible name and a ✓ on the chosen one. Moved from `DotShapeSettings`
- * without behaviour changes; thumbnails and names come from the feature.
+ * pill a thumbnail and a visible name, the chosen one with a thicker border. Thumbnails and names
+ * come from the feature.
  */
 export function ShapeOptions<T extends string>({
   legend,
@@ -40,14 +40,11 @@ export function ShapeOptions<T extends string>({
   return (
     <fieldset className={styles.root}>
       <legend className={styles.legend}>
-        <Heading className={headingLevel === 5 ? styles.titleNested : styles.title}>
-          {legend}
-        </Heading>
+        <Heading className={styles.title}>{legend}</Heading>
       </legend>
       <div className={styles.options}>
         {values.map((value) => {
           const id = `${name}-${value}`;
-          const checked = selected === value;
           return (
             <div key={value} className={styles.cell}>
               <input
@@ -56,17 +53,12 @@ export function ShapeOptions<T extends string>({
                 type="radio"
                 name={name}
                 value={value}
-                checked={checked}
+                checked={selected === value}
                 onChange={choose}
               />
               <label htmlFor={id} className={styles.pill}>
                 {renderThumbnail(value)}
                 <span className={styles.name}>{label(value)}</span>
-                {checked && (
-                  <span className={styles.check} aria-hidden="true" data-check>
-                    ✓
-                  </span>
-                )}
               </label>
             </div>
           );

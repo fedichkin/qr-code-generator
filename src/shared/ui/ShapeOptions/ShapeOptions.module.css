@@ -11,20 +11,12 @@
   padding: 0;
 }
 
-.title,
-.titleNested {
+.title {
   margin: 0;
   font: var(--text-label);
+  font-weight: 700;
   line-height: var(--line-height-tight);
   color: var(--ink);
-}
-
-.title {
-  font-weight: 700;
-}
-
-.titleNested {
-  color: var(--muted);
 }
 
 .options {
@@ -70,36 +62,41 @@
   white-space: nowrap;
 }
 
-/* On the pill's edge, so choosing never changes a pill's width and never moves its neighbours. */
-.check {
-  position: absolute;
-  top: calc(-1 * var(--space-6));
-  right: var(--space-4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--icon-sm);
-  height: var(--icon-sm);
-  font: var(--text-badge);
-  line-height: 1;
-  color: var(--on-ink);
-  background-color: var(--ink);
-  border-radius: var(--radius-pill);
-}
-
 @media (hover: hover) {
   .radio:hover:not(:checked) + .pill {
     border-color: var(--ink);
   }
 }
 
-/* A 2 px ring without changing the pill's box (CLS = 0): 1 px of shadow inside the 1 px border. */
+/* The padding gives back what the border takes: choosing changes no pill's width (CLS = 0). */
 .radio:checked + .pill {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  padding: 0 calc(var(--space-14) - 1px);
+  border: 2px solid var(--ink);
 }
 
 .radio:focus-visible + .pill {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+@media (min-width: 64rem) {
+  .root {
+    position: relative;
+  }
+
+  /* Out of the flow: only so can a fieldset's legend stand on the line of its pills. */
+  .legend {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    height: var(--control);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .options {
+    padding-left: calc(3 * var(--control-md) + var(--space-12));
+  }
 }
