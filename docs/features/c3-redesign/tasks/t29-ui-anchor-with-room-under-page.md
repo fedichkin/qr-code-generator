@@ -9,8 +9,8 @@ files_hint: ["src/app/scroll-anchor.ts", "src/app/scroll-anchor.test.ts", "e2e/a
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T29 — Утримати заголовок акордеона, коли під сторінкою вже є запас висоти, і прибирати цей запас після повторного відкриття
@@ -65,8 +65,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: e2e «Colors → Colors → Shapes» на трьох телефонах і e2e на висоту сторінки після закриття й відкриття «Colors».
-- [ ] Код у `scroll-anchor.ts`; юніт-тест імітує обмеження прокрутки браузером.
+- [x] RED: e2e «Colors → Colors → Shapes» на трьох телефонах і e2e на висоту сторінки після закриття й відкриття «Colors».
+- [x] Код у `scroll-anchor.ts`; юніт-тест імітує обмеження прокрутки браузером.
 
 ## Edge cases
 
@@ -77,6 +77,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Дотики «Colors» → «Colors» → «Shapes» без прокрутки між ними зсувають натиснутий заголовок ≤ 1px на 360×640, 390×844 і 412×915; після закриття й відкриття «Colors» унизу сторінки немає зайвої порожнечі.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Дотики «Colors» → «Colors» → «Shapes» без прокрутки між ними зсувають натиснутий заголовок ≤ 1px на 360×640, 390×844 і 412×915; після закриття й відкриття «Colors» унизу сторінки немає зайвої порожнечі.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

@@ -33,14 +33,16 @@ export function trimScrollRoom() {
  *
  * A page that has become too short for that gets room at its end. Above its top there is none to
  * give: a header with more gone above it than was scrolled rises by the rest (AC-03).
+ * The room is worked out anew each time, so a panel opened again takes back what its closing left.
  */
 export function holdScrollAnchor(element: Element): () => void {
   const before = element.getBoundingClientRect().top;
   return () => {
     if (!element.isConnected) return;
     const by = element.getBoundingClientRect().top - before;
-    if (by === 0) return;
-    setRoom(roomFor(window.scrollY + by));
-    window.scrollBy({ top: by, behavior: 'instant' });
+    // Taken before the room changes: on a page that gets shorter the browser moves the scroll itself.
+    const to = window.scrollY + by;
+    setRoom(roomFor(to));
+    if (by !== 0) window.scrollTo({ top: to, behavior: 'instant' });
   };
 }

@@ -11,32 +11,34 @@ function anchorAt(top: number) {
 }
 
 describe('holdScrollAnchor (c3-redesign ADR-0002)', () => {
-  const scrollBy = vi.fn();
+  const scrollTo = vi.fn();
 
   beforeEach(() => {
-    scrollBy.mockClear();
-    vi.stubGlobal('scrollBy', scrollBy);
+    scrollTo.mockClear();
+    vi.stubGlobal('scrollTo', scrollTo);
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(1000);
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     document.body.replaceChildren();
   });
 
   it.each([
-    ['down by what appeared above it', 300, 372.5, 72.5],
-    ['up by what went away above it', 300, 120, -180],
-  ])('scrolls the page %s, at once', (_name, before, after, by) => {
+    ['down by what appeared above it', 300, 372.5, 1072.5],
+    ['up by what went away above it', 300, 120, 820],
+  ])('scrolls the page %s, at once', (_name, before, after, to) => {
     const { element, moveTo } = anchorAt(before);
     const restore = holdScrollAnchor(element);
     moveTo(after);
     restore();
-    expect(scrollBy.mock.calls).toEqual([[{ top: by, behavior: 'instant' }]]);
+    expect(scrollTo.mock.calls).toEqual([[{ top: to, behavior: 'instant' }]]);
   });
 
   it('does not scroll when the element has not moved', () => {
     const { element } = anchorAt(300);
     holdScrollAnchor(element)();
-    expect(scrollBy).not.toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it('does nothing when the element has left the page', () => {
@@ -45,7 +47,7 @@ describe('holdScrollAnchor (c3-redesign ADR-0002)', () => {
     element.remove();
     moveTo(0);
     expect(restore).not.toThrow();
-    expect(scrollBy).not.toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 });
 
@@ -53,12 +55,21 @@ describe('the room at the end of a page too short to hold the element (AC-03)', 
   const room = () => document.documentElement.style.getPropertyValue('--scroll-anchor-room');
   /** A page 1000px high on a screen of 600px, scrolled to 400px: its very end. */
   let scrolled = 400;
-  const pageHeight = 1000;
+  let pageHeight = 1000;
+  /** As in a browser: the page cannot be scrolled past its end, however it got shorter. */
+  const end = () => pageHeight + (parseFloat(room()) || 0) - 600;
 
   beforeEach(() => {
     scrolled = 400;
-    vi.stubGlobal('scrollBy', vi.fn());
-    vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => scrolled);
+    pageHeight = 1000;
+    vi.stubGlobal('scrollTo', ({ top }: ScrollToOptions) => (scrolled = Math.min(top!, end())));
+    vi.stubGlobal(
+      'scrollBy',
+      ({ top }: ScrollToOptions) => (scrolled = Math.min(Math.min(scrolled, end()) + top!, end())),
+    );
+    vi.spyOn(window, 'scrollY', 'get').mockImplementation(
+      () => (scrolled = Math.min(scrolled, end())),
+    );
     vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
     const main = document.createElement('main');
     document.body.append(main);
@@ -88,6 +99,28 @@ describe('the room at the end of a page too short to hold the element (AC-03)', 
     scrolled = 300;
     trimScrollRoom();
     expect(room()).toBe('0px');
+  });
+
+  it('is given back without moving the page less or more than the element moved', () => {
+    document.documentElement.style.setProperty('--scroll-anchor-room', '500px');
+    scrolled = 900;
+    const { element, moveTo } = anchorAt(300);
+    const restore = holdScrollAnchor(element);
+    moveTo(100);
+    restore();
+    expect(scrolled).toBe(700);
+    expect(room()).toBe('300px');
+  });
+
+  it('goes when the page is long enough again, though the element has not moved', () => {
+    document.documentElement.style.setProperty('--scroll-anchor-room', '500px');
+    scrolled = 700;
+    const { element } = anchorAt(100);
+    const restore = holdScrollAnchor(element);
+    pageHeight = 1500;
+    restore();
+    expect(room()).toBe('0px');
+    expect(scrolled).toBe(700);
   });
 
   it('never grows back on the way down', () => {

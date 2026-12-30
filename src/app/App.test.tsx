@@ -1107,15 +1107,15 @@ describe('App accordions (c3-redesign AC-03, AC-04, AC-13, AC-14)', () => {
 });
 
 describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
-  const scrollBy = vi.fn();
+  const scrollTo = vi.fn();
   let actionsBottom = 0;
   /** How much lower something else on the page has pushed the settings. */
   let pushed = 0;
 
   beforeEach(() => {
     pushed = 0;
-    scrollBy.mockClear();
-    vi.stubGlobal('scrollBy', scrollBy);
+    scrollTo.mockClear();
+    vi.stubGlobal('scrollTo', scrollTo);
     // jsdom has no layout: the settings lie 100px lower while the card shows a warning.
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
@@ -1135,16 +1135,16 @@ describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
     actionsBottom = -10;
     render(<App />);
     swap();
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: 100, behavior: 'instant' });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 100, behavior: 'instant' });
     swap();
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -100, behavior: 'instant' });
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: -100, behavior: 'instant' });
   });
 
   it('leaves the page where it is while the actions are on screen, even partly', () => {
     actionsBottom = 1;
     render(<App />);
     swap();
-    expect(scrollBy).not.toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -1157,9 +1157,9 @@ describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
     // The system picker closed on the color it already had: a finished choice that changes nothing.
     const picker = screen.getByLabelText<HTMLInputElement>('Pick module color');
     fireEvent(picker, new Event('change', { bubbles: true }));
-    scrollBy.mockClear();
+    scrollTo.mockClear();
     pushed = 50;
     next();
-    expect(scrollBy).not.toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 });

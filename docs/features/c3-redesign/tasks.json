@@ -660,7 +660,7 @@
         "e2e/accordions.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t29-ui-anchor-with-room-under-page.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T30",
