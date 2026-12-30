@@ -57,7 +57,6 @@ updated_at: "2026-12-19"
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D10 | qr-colors ADR-0003 у формі StickyPreviewBar: мініатюра 76px + кнопка PNG проти «повний квадрат без кнопок» — поправка чи заміна ADR, і чи видно на мініатюрі зміну форм | grilling | human | 8 |
 | D11 | Як віддати `/qr-code-generator/uk/` і `/es/` на GitHub Pages (статичні `uk/index.html` / `es/index.html` з `lang`, `hreflang`, CSP-meta) і як e2e ловить 404 прямого відкриття | research | agent | 9 |
 | D12 | Чи вміщаються шрифти, іконки Tabler, каталоги перекладів і контури тексту рамки в бюджет початкового JS 120 kB — заміряти після кроків 8 і 9 | research | agent | 17 |
 | D13 | Частки логотипа Small / Medium / Large на рівні H, за яких коди скануються камерою iOS, Google Lens і стороннім сканером | prototype | human | 15 |
@@ -83,6 +82,7 @@ updated_at: "2026-12-19"
 - Склад кроків v2.0: F-01 приходить разом із Wi-Fi; вибір префікса країни — у кроці Email / SMS / дзвінок; F-08 розділено на «Прозорий фон» і «Рамку з підписом»; F-09 — один крок; хвилі v2.0 з двома паралельними доріжками (вміст і стиль) → рішення власника в сесії `roadmap` (цей файл, §Execution path)
 - D8 закрито: канон `docs/design-system.md` отримав шар C3 (коміт `e12dddd`, 2026-12-19) → [`docs/design-system.md`](design-system.md)
 - D9 закрито: групи вибору лишаються нативними радіокнопками, C3 — лише вигляд (ARIA-ролі груп і оголошень із каталогу C3 не переносяться); ворота «без регресій» — поведінкові перевірки v1 дослівні, три дозволені види змін тестів окремими комітами до коду → [`c3-redesign/spec.md`](features/c3-redesign/spec.md) §1
+- D10 закрито: на телефоні смужка прев'ю замінює sticky-квадрат, qr-colors ADR-0003 замінено в цій частині → [`c3-redesign/adr/0001`](features/c3-redesign/adr/0001-replace-phone-sticky-preview-with-overlay-preview-bar.md); чи видно на мініатюрі 76px зміну форм, перевіряє власник на телефоні до `ship` кроку 8 → [`c3-redesign/spec.md`](features/c3-redesign/spec.md) §8
 
 ## Dependency graph
 

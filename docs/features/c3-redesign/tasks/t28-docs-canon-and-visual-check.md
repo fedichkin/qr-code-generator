@@ -9,8 +9,8 @@ files_hint: ["docs/design-system.md", "docs/features/c3-redesign/spec.md", "docs
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T28 — Оновити канон і повторити порівняння сторінки з макетом
@@ -65,9 +65,9 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Виправити рядок 47, закрити D10, оновити `file:line` і таблицю відхилень (порядок «Reset» / «Swap», тексти назв груп).
-- [ ] Зняти сторінку й `docs/v2.0/C3 v2.0/QRv2.dc.html` на 1280px і 360px: старт, «Colors», «Shapes», попередження, смужка. Кожна розбіжність або виправлена, або в таблиці відхилень.
-- [ ] Повний `pnpm test:e2e` зелений.
+- [x] Виправити рядок 47, закрити D10, оновити `file:line` і таблицю відхилень (порядок «Reset» / «Swap», тексти назв груп).
+- [x] Зняти сторінку й `docs/v2.0/C3 v2.0/QRv2.dc.html` на 1280px і 360px: старт, «Colors», «Shapes», попередження, смужка. Кожна розбіжність або виправлена, або в таблиці відхилень.
+- [x] Повний `pnpm test:e2e` зелений.
 
 ## Edge cases
 
@@ -77,6 +77,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `docs/design-system.md` збігається з кодом, D10 закрито; порівняння скриншотів на 1280px і 360px не показує розбіжностей поза таблицею відхилень.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `docs/design-system.md` збігається з кодом, D10 закрито; порівняння скриншотів на 1280px і 360px не показує розбіжностей поза таблицею відхилень.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
