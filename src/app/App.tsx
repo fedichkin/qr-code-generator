@@ -15,7 +15,7 @@ import { ReadabilityWarning, WarningSummary } from '@/features/readability-warni
 import { Icon } from '@/shared/ui/Icon';
 import { Accordion, ColorDots } from './accordion';
 import styles from './App.module.css';
-import { holdScrollAnchor } from './scroll-anchor';
+import { holdScrollAnchor, trimScrollRoom } from './scroll-anchor';
 
 /** The demo code encodes this page's own address; encoded once per load (sad.md §8). */
 const demo = encodeContent(new URL(import.meta.env.BASE_URL, location.origin).href);
@@ -64,6 +64,7 @@ export function App() {
   const cardRef = useRef<HTMLElement>(null);
   const squareRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const warningRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
   const restoreAnchor = useRef<(() => void) | null>(null);
 
@@ -91,19 +92,31 @@ export function App() {
     restoreAnchor.current = null;
   }, [style, openId]);
 
+  useEffect(() => {
+    window.addEventListener('scroll', trimScrollRoom, { passive: true });
+    return () => window.removeEventListener('scroll', trimScrollRoom);
+  }, []);
+
   /**
    * From the preview bar back to the card: its top, so the whole code shows — or, after a tap on the
    * warning, every reason, which on a small screen means the bottom of a card taller than it.
    * `scrollIntoView` would keep the room reserved for the bar (scroll-padding-top), and by then the
-   * bar is gone.
+   * bar is gone. Only where the screen is so low that the code would still be above it does the bar
+   * stay: then the warning starts below the bar.
    */
   function showPreview(tapped: PreviewBarPart) {
     const card = cardRef.current!;
     const { top, bottom } = card.getBoundingClientRect();
     const toBottom = bottom - document.documentElement.clientHeight;
+    let toWarning = Math.max(top, toBottom);
+    if (squareRef.current!.getBoundingClientRect().bottom <= toWarning) {
+      const reserved = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const warningTop = warningRef.current!.getBoundingClientRect().top;
+      toWarning = Math.min(toWarning, warningTop - reserved);
+    }
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollBy({
-      top: tapped === 'warning' ? Math.max(top, toBottom) : top,
+      top: tapped === 'warning' ? toWarning : top,
       behavior: calm ? 'instant' : 'smooth',
     });
     card.focus({ preventScroll: true });
@@ -140,7 +153,7 @@ export function App() {
           <div ref={actionsRef}>
             <DownloadActions preview={preview} style={style} controller={controller} />
           </div>
-          <div className={styles.warning}>
+          <div ref={warningRef} className={styles.warning}>
             <ReadabilityWarning reasons={reasons} settledReasons={settledReasons} />
           </div>
         </section>

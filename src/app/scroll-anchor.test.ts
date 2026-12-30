@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { holdScrollAnchor } from './scroll-anchor';
+import { holdScrollAnchor, trimScrollRoom } from './scroll-anchor';
 
 /** jsdom has no layout: the element's top is set by hand. */
 function anchorAt(top: number) {
@@ -46,5 +46,53 @@ describe('holdScrollAnchor (c3-redesign ADR-0002)', () => {
     moveTo(0);
     expect(restore).not.toThrow();
     expect(scrollBy).not.toHaveBeenCalled();
+  });
+});
+
+describe('the room at the end of a page too short to hold the element (AC-03)', () => {
+  const room = () => document.documentElement.style.getPropertyValue('--scroll-anchor-room');
+  /** A page 1000px high on a screen of 600px, scrolled to 400px: its very end. */
+  let scrolled = 400;
+  const pageHeight = 1000;
+
+  beforeEach(() => {
+    scrolled = 400;
+    vi.stubGlobal('scrollBy', vi.fn());
+    vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => scrolled);
+    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(600);
+    const main = document.createElement('main');
+    document.body.append(main);
+    main.getBoundingClientRect = () =>
+      ({ bottom: pageHeight + (parseFloat(room()) || 0) - scrolled }) as DOMRect;
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    document.body.replaceChildren();
+    document.documentElement.style.removeProperty('--scroll-anchor-room');
+  });
+
+  it('is exactly what the scroll lacks, and goes as the visitor scrolls up', () => {
+    const { element, moveTo } = anchorAt(100);
+    const restore = holdScrollAnchor(element);
+    moveTo(350);
+    restore();
+    expect(room()).toBe('250px');
+
+    scrolled = 650;
+    trimScrollRoom();
+    expect(room()).toBe('250px');
+    scrolled = 500;
+    trimScrollRoom();
+    expect(room()).toBe('100px');
+    scrolled = 300;
+    trimScrollRoom();
+    expect(room()).toBe('0px');
+  });
+
+  it('never grows back on the way down', () => {
+    scrolled = 500;
+    trimScrollRoom();
+    expect(room()).toBe('');
   });
 });

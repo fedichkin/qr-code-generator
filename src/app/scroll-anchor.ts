@@ -1,15 +1,46 @@
+/** Room under the page, in px, that lets it stay scrolled as far as the held element needs. */
+const ROOM = '--scroll-anchor-room';
+
+const roomNow = () => parseFloat(document.documentElement.style.getPropertyValue(ROOM) || '0') || 0;
+
+/** How much lower than its own end the page must reach to be scrolled to `y`. */
+function roomFor(y: number): number {
+  const page = document.querySelector('main');
+  if (!page) return 0;
+  const end = page.getBoundingClientRect().bottom + window.scrollY - roomNow();
+  return Math.max(0, Math.ceil(y + document.documentElement.clientHeight - end));
+}
+
+/** Written through the CSSOM, never as a style attribute, so the CSP stays strict. */
+function setRoom(px: number) {
+  if (px !== roomNow()) document.documentElement.style.setProperty(ROOM, `${px}px`);
+}
+
 /**
- * Keeps an element where it is on the screen while the page above it changes height (c3-redesign
+ * Gives back the part of the room that is below the screen, so nothing visible changes: all of it
+ * goes once the visitor has scrolled up to the page's own end. Call it whenever the page scrolls.
+ */
+export function trimScrollRoom() {
+  if (roomNow() > 0) setRoom(Math.min(roomNow(), roomFor(window.scrollY)));
+}
+
+/**
+ * Keeps an element where it is on the screen while the page around it changes height (c3-redesign
  * ADR-0002): remembers its top edge now and returns a function that, called after the DOM update and
  * before the paint (`useLayoutEffect`), scrolls the page by the difference. When to do so is the
  * caller's decision. The browser's own scroll anchoring is off (global.css), so nothing is
  * compensated twice.
+ *
+ * A page that has become too short for that gets room at its end. Above its top there is none to
+ * give: a header with more gone above it than was scrolled rises by the rest (AC-03).
  */
 export function holdScrollAnchor(element: Element): () => void {
   const before = element.getBoundingClientRect().top;
   return () => {
     if (!element.isConnected) return;
     const by = element.getBoundingClientRect().top - before;
-    if (by !== 0) window.scrollBy({ top: by, behavior: 'instant' });
+    if (by === 0) return;
+    setRoom(roomFor(window.scrollY + by));
+    window.scrollBy({ top: by, behavior: 'instant' });
   };
 }

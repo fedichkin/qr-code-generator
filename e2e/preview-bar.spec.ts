@@ -231,6 +231,43 @@ test.describe('phone 360×640', () => {
   });
 });
 
+for (const viewport of [
+  { width: 640, height: 360 },
+  { width: 320, height: 568 },
+]) {
+  test(`a tap on the warning shows it from its first line on a low screen, ${viewport.width}×${viewport.height} (AC-06)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await showCurrent(page, CONTENT);
+    await pick(page, 'Module color', '#999999');
+    await pick(page, 'Background color', '#808080');
+    await firePicker(picker(page, 'Pupil color'), '#707070', 'change');
+    await expect(warningItems(page)).toHaveCount(4);
+    await contentField(page).blur();
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expectBar(page, 'shown');
+    await barWarning(page).click();
+    await expect(card(page)).toBeFocused();
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50))));
+    const { panel, covered } = await page.evaluate(() => {
+      const root = document.querySelector<HTMLElement>('[data-preview-bar]')!;
+      const shown = root.dataset.previewBar === 'shown';
+      return {
+        panel: document.querySelector('[aria-label="Preview"] section')!.getBoundingClientRect()
+          .top,
+        covered: shown
+          ? Math.max(...[...root.children].map((part) => part.getBoundingClientRect().bottom))
+          : 0,
+      };
+    });
+    expect(panel).toBeGreaterThanOrEqual(covered);
+    expect(panel).toBeLessThan(viewport.height / 2);
+  });
+}
+
 test.describe('without a smooth scroll for those who ask for less motion', () => {
   test.use({
     viewport: { width: 360, height: 640 },

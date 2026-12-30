@@ -29,6 +29,7 @@ for (const viewport of [
   { width: 360, height: 640 },
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
 ]) {
   test.describe(`${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport });
@@ -55,11 +56,65 @@ for (const viewport of [
         await accordionHeader(page, name).click();
         expect(await open(page), `press ${i + 1}`).toEqual(expected);
         const moved = Math.abs((await top(name)) - before);
-        // On a tall screen the page can end up too short to hold the header: then it has scrolled as
-        // far as it goes, to its very top (task T16, edge cases). A phone always has the room.
-        const atLimit = viewport.width >= 768 && (await page.evaluate(() => scrollY)) === 0;
-        if (!atLimit) expect(moved, `press ${i + 1}: ${name}`).toBeLessThanOrEqual(1);
+        // The spec's one exception: more went away above the header than the page was scrolled.
+        const atTop = (await top(name)) < before && (await page.evaluate(() => scrollY)) === 0;
+        if (!atTop) expect(moved, `press ${i + 1}: ${name}`).toBeLessThanOrEqual(1);
       }
+    });
+
+    for (const name of ['Colors', 'Shapes'] as const) {
+      for (const place of ['bottom', 'middle', 'top'] as const) {
+        test(`«${name}» pressed at the ${place} of the screen stays there, opening and closing (AC-03)`, async ({
+          page,
+        }) => {
+          await page.goto('./');
+          await showCurrent(page, CONTENT);
+          const header = accordionHeader(page, name);
+          const top = () => header.evaluate((b) => b.getBoundingClientRect().top);
+          for (const press of [1, 2, 3]) {
+            await header.evaluate((b, at) => {
+              const space = document.documentElement.clientHeight - b.clientHeight;
+              const to = { bottom: space - 4, middle: space / 2, top: 8 }[at];
+              scrollBy({ top: b.getBoundingClientRect().top - to, behavior: 'instant' });
+            }, place);
+            const before = await top();
+            await header.evaluate((b: HTMLElement) => b.click());
+            const after = await top();
+            const atTop = after < before && (await page.evaluate(() => scrollY)) === 0;
+            if (!atTop) {
+              expect(Math.abs(after - before), `press ${press}`).toBeLessThanOrEqual(1);
+            }
+          }
+        });
+      }
+    }
+
+    test('the room kept under a closed panel goes away, unseen, on the way up (AC-03)', async ({
+      page,
+    }) => {
+      await page.goto('./');
+      await showCurrent(page, CONTENT);
+      const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight);
+      const header = accordionHeader(page, 'Colors');
+      await header.click();
+      await page.evaluate(() => scrollTo(0, 0));
+      // The room goes with the scroll event, in the next frame.
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r))));
+      const closed = await pageHeight();
+      await header.click();
+      await header.evaluate((b) => scrollBy(0, b.getBoundingClientRect().top - 8));
+      await header.click();
+      expect(await pageHeight()).toBeGreaterThanOrEqual(closed);
+      for (let i = 0; i < 30; i++) {
+        const top = await header.evaluate((b) => b.getBoundingClientRect().top);
+        const y = await page.evaluate(() => scrollY);
+        await page.evaluate(() => scrollBy(0, -40));
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r))));
+        const by = y - (await page.evaluate(() => scrollY));
+        const now = await header.evaluate((b) => b.getBoundingClientRect().top);
+        expect(Math.abs(now - top - by)).toBeLessThanOrEqual(1);
+      }
+      expect(await pageHeight()).toBe(closed);
     });
 
     test('a header is 58 px high with its longest summary', async ({ page }) => {

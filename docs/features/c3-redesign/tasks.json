@@ -475,7 +475,7 @@
         "e2e/preview-bar.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t21-ui-hold-pressed-header-and-warning.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T22",

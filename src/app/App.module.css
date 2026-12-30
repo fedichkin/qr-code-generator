@@ -45,14 +45,17 @@
   }
 }
 
-/* One column in DOM order; the card reaches up onto the hero (screens.md W1). */
+/*
+ * One column in DOM order; the card reaches up onto the hero (screens.md W1). At the end, the room
+ * that a closed panel leaves so that its header can stay in place (scroll-anchor.ts).
+ */
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-28);
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 0 var(--space-16) var(--space-48);
+  padding: 0 var(--space-16) calc(var(--space-48) + var(--scroll-anchor-room, 0px));
 }
 
 /*
