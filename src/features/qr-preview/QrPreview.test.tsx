@@ -73,3 +73,32 @@ describe('QrPreview', () => {
     expect(screen.getByRole('img', { name: 'No QR code' })).toBe(wrapper);
   });
 });
+
+describe('QrPreview thumbnail for the preview bar (c3-redesign AC-05, AC-11, AC-13)', () => {
+  it.each(STATES)(
+    'in the %s state shows the same code without a role or a name',
+    (state, _n, band) => {
+      const { container } = render(<QrPreview variant="thumbnail" state={state} svg={SVG} />);
+
+      expect(screen.queryByRole('img')).toBeNull();
+      expect(container.querySelector('[role], [aria-label]')).toBeNull();
+      expect(container.querySelector('svg path')).toHaveAttribute('d', 'M4 4h1v1h-1z');
+      expect(container.textContent).toBe(band ?? '');
+      expect(container.firstElementChild).toHaveClass('thumbnail', state);
+    },
+  );
+
+  it('shows "No code" and no svg in the none state', () => {
+    const { container } = render(<QrPreview variant="thumbnail" state="none" svg={SVG} />);
+
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container).toHaveTextContent('No code');
+  });
+
+  it('is the card unless told otherwise', () => {
+    render(<QrPreview state="current" svg={SVG} />);
+
+    expect(screen.getByRole('img')).toHaveClass('card');
+  });
+});

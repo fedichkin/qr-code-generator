@@ -18,7 +18,7 @@
 | T8 | Побудувати шапку-герой із карткою поля MainInput | ui | Fedichkin Denis | M | T2, T3 | done | COMMIT |
 | T9 | Винести стан завантаження з `DownloadActions` у хук `useDownloadController` | ui | Fedichkin Denis | M | T1 | done | COMMIT |
 | T10 | Надати `DownloadActions` вигляд C3 (PNG, потім SVG) і додати `BarPngAction` | ui | Fedichkin Denis | M | T2, T5, T9 | todo | — |
-| T11 | Перевести `QrPreview` на вигляд C3 і додати `variant="thumbnail"` | ui | Fedichkin Denis | S | T3 | todo | — |
+| T11 | Перевести `QrPreview` на вигляд C3 і додати `variant="thumbnail"` | ui | Fedichkin Denis | S | T3 | done | COMMIT |
 | T12 | Надати `ReadabilityWarning` вигляд WarningPanel і додати `WarningSummary` | ui | Fedichkin Denis | S | T3, T5 | todo | — |
 | T13 | Створити `Accordion` і `holdScrollAnchor` у `src/app` | ui | Fedichkin Denis | M | T5 | todo | — |
 | T14 | Створити фічу `preview-bar` як оболонку зі слотами | ui | Fedichkin Denis | M | T3 | todo | — |

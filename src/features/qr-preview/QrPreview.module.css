@@ -4,13 +4,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(100%, var(--v1-preview-size-sm));
   aspect-ratio: 1;
   overflow: hidden;
-  background-color: var(--v1-color-surface);
-  border: 1px solid var(--v1-color-border);
-  border-radius: var(--v1-radius-md);
-  box-shadow: var(--v1-shadow-sm);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.card {
+  width: 100%;
+  padding: var(--space-12);
+  border-radius: var(--radius-2xl);
+}
+
+.thumbnail {
+  width: var(--preview-thumb);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
 }
 
 .code {
@@ -24,7 +33,11 @@
   height: 100%;
 }
 
-/* demo + stale: dimmed code under a solid band over the central 40 % — not scannable (R3). */
+/*
+ * demo + stale: the code in the visitor's colors, dimmed, under a solid band over the central 40 % —
+ * not scannable (live-qr-preview R3). C3's 40 px ribbon lets scanners read a long outdated code
+ * (measured, screens.md), so only its color and font are C3's.
+ */
 .demo .code,
 .stale .code {
   opacity: var(--opacity-dimmed);
@@ -36,37 +49,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--v1-font-size-lg);
-  font-weight: var(--v1-font-weight-bold);
-}
-
-.demo .band {
-  background-color: var(--v1-color-butter);
-  color: var(--v1-color-text);
-}
-
-.stale .band {
-  background-color: var(--v1-color-warning-bg);
-  color: var(--v1-color-warning-text);
-}
-
-.current {
-  /* the default look above */
-}
-
-.none {
-  background-color: var(--v1-color-surface-muted);
-  border: 2px dashed var(--v1-color-border);
-  box-shadow: none;
+  color: var(--on-ink);
+  background-color: var(--ink);
 }
 
 .empty {
-  font-size: var(--v1-font-size-md);
-  color: var(--v1-color-text-muted);
+  color: var(--muted);
 }
 
-@media (min-width: 48rem) {
-  .root {
-    width: min(100%, var(--v1-preview-size-lg));
-  }
+.card .band,
+.card .empty {
+  font: var(--text-ribbon);
+}
+
+/* "Outdated" does not fit 76 px in the ribbon font. */
+.thumbnail .band,
+.thumbnail .empty {
+  font: var(--text-badge);
 }

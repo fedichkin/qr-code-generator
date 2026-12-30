@@ -55,6 +55,12 @@
   background-color: var(--v1-color-bg);
 }
 
+/* Until the preview card (T15) the square keeps its v1 box, without the C3 padding. */
+.preview > [role='img'] {
+  max-width: var(--v1-preview-size-sm);
+  padding: 0;
+}
+
 /*
  * Keyboard focus must not land under the sticky preview (WCAG 2.2 SC 2.4.11, review F9): scrolling
  * to a focused control keeps clear of the preview square, its padding and a small gap.
@@ -157,6 +163,10 @@
     top: var(--v1-space-6);
     padding-block: 0;
     background-color: transparent;
+  }
+
+  .preview > [role='img'] {
+    max-width: var(--v1-preview-size-lg);
   }
 
   /*

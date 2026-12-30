@@ -9,8 +9,8 @@ files_hint: ["src/features/qr-preview/"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — Перевести `QrPreview` на вигляд C3 і додати `variant="thumbnail"`
@@ -103,10 +103,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] `variant: 'card' | 'thumbnail'`, за замовчуванням `card`.
-- [ ] `card`: межа, радіус, відступ, стрічка 40 % висоти, «No code».
-- [ ] `thumbnail`: 76px, без `role` і назви, стрічка 11px/700 Onest.
-- [ ] Прибрати `--v1-*` з модуля фічі.
+- [x] `variant: 'card' | 'thumbnail'`, за замовчуванням `card`.
+- [x] `card`: межа, радіус, відступ, стрічка 40 % висоти, «No code».
+- [x] `thumbnail`: 76px, без `role` і назви, стрічка 11px/700 Onest.
+- [x] Прибрати `--v1-*` з модуля фічі.
 
 ## Edge cases
 
@@ -118,8 +118,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `QrPreview.test.tsx` зелений без змінених перевірок v1
-- [ ] Тест мініатюри: чотири стани, без ролі й назви
-- [ ] `e2e/decode.spec.ts` і `e2e/live-preview.spec.ts` зелені
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `QrPreview.test.tsx` зелений без змінених перевірок v1
+- [x] Тест мініатюри: чотири стани, без ролі й назви
+- [x] `e2e/decode.spec.ts` і `e2e/live-preview.spec.ts` зелені
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
