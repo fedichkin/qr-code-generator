@@ -494,7 +494,7 @@
         "e2e/colors-flows.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t22-ui-keep-tap-after-hex-draft.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T23",

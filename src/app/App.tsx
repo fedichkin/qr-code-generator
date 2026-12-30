@@ -4,7 +4,7 @@ import { encodeContent } from '@/core/qr';
 import { assessReadability, READABILITY_THRESHOLD } from '@/core/readability';
 import { renderSvg } from '@/core/render';
 import type { StyleSettings } from '@/core/style';
-import { ColorSettings, colorSummary } from '@/features/colors';
+import { ColorSettings, COMMITS_DRAFTS_ON_CLICK, colorSummary } from '@/features/colors';
 import { ContentInput } from '@/features/content-input';
 import { DotShapeSettings, dotShapeName } from '@/features/dot-shape';
 import { BarPngAction, DownloadActions, useDownloadController } from '@/features/download-qr';
@@ -157,7 +157,7 @@ export function App() {
             <ReadabilityWarning reasons={reasons} settledReasons={settledReasons} />
           </div>
         </section>
-        <div ref={settingsRef} className={styles.settings}>
+        <div ref={settingsRef} className={styles.settings} {...{ [COMMITS_DRAFTS_ON_CLICK]: '' }}>
           <h2 className={styles.heading}>Pick a look</h2>
           <Accordion
             headingLevel={3}
