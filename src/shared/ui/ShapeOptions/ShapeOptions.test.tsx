@@ -25,27 +25,27 @@ function renderOptions(props: Partial<ShapeOptionsProps<Shape>> = {}) {
 }
 
 describe('ShapeOptions', () => {
-  it('is a group named by its legend, with an h2 heading by default', () => {
+  it('is a group named by its legend, with an h4 heading by default', () => {
     renderOptions();
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Frame shape' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(screen.getByRole('heading', { level: 4, name: 'Frame shape' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 5 })).toBeNull();
   });
 
-  it('renders the legend heading as h3 when asked', () => {
-    renderOptions({ headingLevel: 3, legend: 'Pupil shape' });
+  it('renders the legend heading as h5 when asked', () => {
+    renderOptions({ headingLevel: 5, legend: 'Pupil shape' });
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Pupil shape' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+    expect(screen.getByRole('heading', { level: 5, name: 'Pupil shape' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 4 })).toBeNull();
   });
 
-  it('styles a nested h3 legend apart from a top-level h2 one', () => {
+  it('styles a nested h5 legend apart from an h4 one', () => {
     const { view } = renderOptions();
-    const top = screen.getByRole('heading', { level: 2 }).className;
+    const top = screen.getByRole('heading', { level: 4 }).className;
     view.unmount();
-    renderOptions({ headingLevel: 3 });
+    renderOptions({ headingLevel: 5 });
 
-    expect(screen.getByRole('heading', { level: 3 }).className).not.toBe(top);
+    expect(screen.getByRole('heading', { level: 5 }).className).not.toBe(top);
   });
 
   it('renders one native radio per value, in order, named by the visible label, in one group', () => {

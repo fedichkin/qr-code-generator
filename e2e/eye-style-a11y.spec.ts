@@ -107,8 +107,8 @@ test.describe('AC-12: keyboard and screen reader', () => {
   }) => {
     await openAccordion(page, 'Shapes');
     const region = page.getByRole('region', { name: 'Corner eyes' });
-    await expect(region.getByRole('heading', { level: 2, name: 'Corner eyes' })).toBeVisible();
-    await expect(region.getByRole('heading', { level: 3 })).toHaveText([
+    await expect(region.getByRole('heading', { level: 4, name: 'Corner eyes' })).toBeVisible();
+    await expect(region.getByRole('heading', { level: 5 })).toHaveText([
       'Frame shape',
       'Pupil shape',
     ]);

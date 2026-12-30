@@ -22,7 +22,7 @@ describe('DotShapeSettings', () => {
   it('is one group "Dot shape" with a heading and the radios Square, Rounded, Circle in that order', () => {
     const { group } = renderSettings();
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Dot shape' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: 'Dot shape' })).toBeInTheDocument();
     expect(
       group.getAllByRole('radio').map((radio) => radio.getAttribute('aria-label') ?? ''),
     ).toEqual(['', '', '']);
