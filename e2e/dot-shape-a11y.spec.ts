@@ -128,8 +128,10 @@ test.describe('AC-07: keyboard and screen reader', () => {
   test('thumbnails and borders keep their computed colours when the visitor changes colours', async ({
     page,
   }) => {
-    const colours = () =>
-      group(page)
+    const colours = async () => {
+      // Opening the panel may bring a pill under the pointer: its hover is not what is measured.
+      await page.mouse.move(0, 0);
+      return group(page)
         .locator('label')
         .evaluateAll((labels) =>
           labels.map((label) => {
@@ -137,6 +139,7 @@ test.describe('AC-07: keyboard and screen reader', () => {
             return [getComputedStyle(svg).fill, getComputedStyle(label).borderTopColor].join(' ');
           }),
         );
+    };
     await openAccordion(page, 'Shapes');
     const before = await colours();
     expect(before).toHaveLength(3);
