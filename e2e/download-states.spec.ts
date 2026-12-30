@@ -41,12 +41,9 @@ function countDownloads(page: Page) {
 
 /** Records the text of the hidden download live region after every change, empty ones included. */
 async function recordRegion(page: Page) {
-  await page.evaluate(() => {
+  await button(page, 'SVG').evaluate((svgButton) => {
     const w = window as unknown as TestWindow;
     // The download actions' own region: the readability warning has one too, earlier in the DOM.
-    const svgButton = [...document.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Download SVG',
-    )!;
     const region = svgButton
       .closest('div:has(> [aria-live])')!
       .querySelector('[aria-live="polite"][aria-atomic="true"]')!;

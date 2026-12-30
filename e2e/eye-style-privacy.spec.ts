@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { contentField, showCurrent } from './support/dot-shape';
 import { previewMarkup } from './support/download';
 import {
@@ -24,12 +25,14 @@ const CONTENT = 'https://example.com';
 
 /** Square frame and pupil checked, "Same as module color" checked, and square eyes drawn. */
 async function expectDefaultEyes(page: Page, name = 'Example QR code') {
+  await openAccordion(page, 'Shapes');
   await expect(frameRadio(page, 'Square')).toBeChecked();
   await expect(pupilRadio(page, 'Square')).toBeChecked();
   for (const shape of ['Rounded', 'Circle'] as const) {
     await expect(frameRadio(page, shape)).not.toBeChecked();
     await expect(pupilRadio(page, shape)).not.toBeChecked();
   }
+  await openAccordion(page, 'Colors');
   await expect(samePupilAsModule(page)).toBeChecked();
   const [, frames, pupils] = [...(await previewMarkup(page, name)).matchAll(/<path ([^>]*)\/>/g)];
   expect(frames![1]).not.toMatch(/d="[^"]*a/);
@@ -54,6 +57,7 @@ test('changing the eyes and the pupil colour stores nothing, sends nothing and r
   for (const frame of EYE_SHAPES) {
     for (const pupil of EYE_SHAPES) await chooseEyes(page, frame, pupil);
   }
+  await openAccordion(page, 'Colors');
   await pupilGroup(page).getByRole('radio', { name: 'Rust #9a3b12' }).check();
   await applyPupil(page, '#c8553d');
   await samePupilAsModule(page).check();
@@ -102,6 +106,7 @@ test('Back to a page the browser loads anew shows square eyes, not the radios it
   const stylesheet = await page.locator('link[rel="stylesheet"]').getAttribute('href');
   await contentField(page).fill(CONTENT);
   await chooseEyes(page, 'Rounded', 'Circle');
+  await openAccordion(page, 'Colors');
   await pupilGroup(page).getByRole('radio', { name: 'Plum #4b2a4f' }).check();
 
   await page.goto(new URL(stylesheet!, page.url()).href);

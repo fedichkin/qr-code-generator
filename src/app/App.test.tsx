@@ -20,6 +20,21 @@ function previewSvg(name: string) {
   return screen.getByRole('img', { name }).querySelector('svg')?.outerHTML;
 }
 
+/**
+ * Opens the accordion the settings live in (c3-redesign AC-03); does nothing when it is already
+ * open, or when the page has no accordions yet.
+ */
+function openAccordion(name: 'Colors' | 'Shapes') {
+  const header = screen.queryByRole('button', { name: new RegExp(`^${name}\\b`) });
+  if (header && header.getAttribute('aria-expanded') !== 'true') fireEvent.click(header);
+}
+
+/** A settings group, with its accordion opened first. */
+function settingsGroup(name: string) {
+  openAccordion(/ shape$/.test(name) ? 'Shapes' : 'Colors');
+  return screen.getByRole('group', { name });
+}
+
 function firePageshow(persisted: boolean) {
   act(() => {
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted }));
@@ -266,8 +281,7 @@ describe('App download actions', () => {
 });
 
 describe('App colors (qr-colors)', () => {
-  const group = (name: 'Module color' | 'Background color') =>
-    within(screen.getByRole('group', { name }));
+  const group = (name: 'Module color' | 'Background color') => within(settingsGroup(name));
   const hexField = (name: 'Module color' | 'Background color') =>
     group(name).getByRole('textbox', { name: 'Hex code' });
   const fills = (svg: string | undefined) =>
@@ -397,9 +411,8 @@ describe('App colors (qr-colors)', () => {
 });
 
 describe('App dot shape (dot-shape)', () => {
-  const shapes = () => within(screen.getByRole('group', { name: 'Dot shape' }));
-  const colorGroup = (name: 'Module color' | 'Background color') =>
-    within(screen.getByRole('group', { name }));
+  const shapes = () => within(settingsGroup('Dot shape'));
+  const colorGroup = (name: 'Module color' | 'Background color') => within(settingsGroup(name));
   const hexField = (name: 'Module color' | 'Background color') =>
     colorGroup(name).getByRole('textbox', { name: 'Hex code' });
   /** The dot path: the first `<path>` of the preview — arcs only when the dots are not squares. */
@@ -409,7 +422,7 @@ describe('App dot shape (dot-shape)', () => {
 
   it('sits in the settings area under Colors, before the download actions', () => {
     const { container } = render(<App />);
-    const group = screen.getByRole('group', { name: 'Dot shape' });
+    const group = settingsGroup('Dot shape');
     const colors = screen.getByRole('heading', { level: 2, name: 'Colors' });
 
     expect(container.querySelector('.settings')?.contains(group)).toBe(true);
@@ -590,9 +603,9 @@ describe('App dot shape (dot-shape)', () => {
 });
 
 describe('App corner eyes (eye-style)', () => {
-  const frameGroup = () => within(screen.getByRole('group', { name: 'Frame shape' }));
-  const pupilGroup = () => within(screen.getByRole('group', { name: 'Pupil shape' }));
-  const pupilColor = () => within(screen.getByRole('group', { name: 'Pupil color' }));
+  const frameGroup = () => within(settingsGroup('Frame shape'));
+  const pupilGroup = () => within(settingsGroup('Pupil shape'));
+  const pupilColor = () => within(settingsGroup('Pupil color'));
   /** The `<path>` elements of a preview: [dots, frames, pupils]. */
   const paths = (name: string) =>
     [...(previewSvg(name) ?? '').matchAll(/<path ([^>]*)d="([^"]+)"/g)].map(([, attrs, d]) => ({
@@ -603,7 +616,7 @@ describe('App corner eyes (eye-style)', () => {
   it('sits in the settings area after Dot shape, before the download actions (sad §8)', () => {
     const { container } = render(<App />);
     const eyes = screen.getByRole('region', { name: 'Corner eyes' });
-    const dotShape = screen.getByRole('group', { name: 'Dot shape' });
+    const dotShape = settingsGroup('Dot shape');
 
     expect(container.querySelector('.settings')?.contains(eyes)).toBe(true);
     expect(dotShape.compareDocumentPosition(eyes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -746,7 +759,7 @@ describe('App readability warning (readability-warning)', () => {
   const FORMAT = 'Enter 3 or 6 hex digits, with or without #, like #ff6633.';
 
   type Group = 'Module color' | 'Background color' | 'Pupil color';
-  const group = (name: Group) => within(screen.getByRole('group', { name }));
+  const group = (name: Group) => within(settingsGroup(name));
   const hexField = (name: Group) => group(name).getByRole('textbox', { name: 'Hex code' });
   const banner = () => screen.queryByRole('region', { name: TITLE });
   const reasons = () =>
@@ -952,7 +965,7 @@ describe('App readability warning (readability-warning)', () => {
     observer.observe(region, { childList: true, characterData: true, subtree: true });
 
     await user.click(
-      within(screen.getByRole('group', { name: 'Dot shape' })).getByRole('radio', {
+      within(settingsGroup('Dot shape')).getByRole('radio', {
         name: 'Circle',
       }),
     );

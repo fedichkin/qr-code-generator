@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { contentField, shapeRadio, showCurrent } from './support/dot-shape';
 import { previewMarkup } from './support/download';
 import {
@@ -65,6 +66,7 @@ test.describe('AC-12: keyboard and screen reader', () => {
   test('Tab enters each group on the chosen shape, arrows choose and redraw, Space keeps, Tab leaves to Download SVG', async ({
     page,
   }) => {
+    await openAccordion(page, 'Shapes');
     await shapeRadio(page, 'Square').focus();
     await page.keyboard.press('Tab');
     await expect(frameRadio(page, 'Square')).toBeFocused();
@@ -103,6 +105,7 @@ test.describe('AC-12: keyboard and screen reader', () => {
   test('the region, the groups, the shapes and the checked state are named; the thumbnails are not', async ({
     page,
   }) => {
+    await openAccordion(page, 'Shapes');
     const region = page.getByRole('region', { name: 'Corner eyes' });
     await expect(region.getByRole('heading', { level: 2, name: 'Corner eyes' })).toBeVisible();
     await expect(region.getByRole('heading', { level: 3 })).toHaveText([
@@ -160,12 +163,15 @@ test.describe('AC-12: keyboard and screen reader', () => {
             ].join(' '),
           ),
         );
+    await openAccordion(page, 'Shapes');
     const before = await colours();
     expect(before).toHaveLength(6);
 
+    await openAccordion(page, 'Colors');
     await page.getByRole('button', { name: 'Swap colors' }).click();
     await pupilGroup(page).getByRole('radio', { name: 'Rust #9a3b12' }).check();
 
+    await openAccordion(page, 'Shapes');
     expect(await colours()).toEqual(before);
   });
 });
@@ -176,14 +182,22 @@ test.describe('AC-12: axe', () => {
     [
       'circle eyes chosen',
       async (page: Page) => {
+        await openAccordion(page, 'Shapes');
         await frameRadio(page, 'Circle').click();
         await pupilRadio(page, 'Circle').click();
       },
     ],
-    ['focus on an eye shape', async (page: Page) => frameRadio(page, 'Rounded').focus()],
+    [
+      'focus on an eye shape',
+      async (page: Page) => {
+        await openAccordion(page, 'Shapes');
+        await frameRadio(page, 'Rounded').focus();
+      },
+    ],
     [
       'error · pupil-background',
       async (page: Page) => {
+        await openAccordion(page, 'Colors');
         await pupilHex(page).fill('#ffffff');
         await pupilHex(page).press('Enter');
         await expect(page.getByText(PUPIL_BG)).toBeVisible();
@@ -193,8 +207,9 @@ test.describe('AC-12: axe', () => {
     test(`finds no serious or critical violation: ${state}`, async ({ page }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
-      await reach(page);
+      await openAccordion(page, 'Shapes');
       await expect(frameGroup(page).getByRole('radio')).toHaveCount(3);
+      await reach(page);
 
       const { violations } = await new AxeBuilder({ page }).analyze();
 
@@ -245,11 +260,15 @@ for (const viewport of [
       ];
     }
 
+    /** Where an option lives: the eye shapes in «Shapes», the pupil colours in «Colors». */
+    const accordionOf = (name: string) => (/^(frame|pupil) /.test(name) ? 'Shapes' : 'Colors');
+
     test('every eye card, "Same as module color" and every pupil swatch is a touch target of at least 44×44', async ({
       page,
     }) => {
       await page.goto('./');
       for (const [name, radio] of options(page)) {
+        await openAccordion(page, accordionOf(name));
         for (const target of [cardOf(radio), radio]) {
           const box = await target.boundingBox();
           expect(box!.width, `${name} width`).toBeGreaterThanOrEqual(44);
@@ -264,6 +283,7 @@ for (const viewport of [
       await contentField(page).blur();
 
       for (const [name, radio] of options(page).reverse()) {
+        await openAccordion(page, accordionOf(name));
         await radio.scrollIntoViewIfNeeded();
         await radio.tap();
         await expect(radio, name).toBeChecked();
@@ -276,6 +296,7 @@ for (const viewport of [
     }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
+      await openAccordion(page, 'Shapes');
       await shapeRadio(page, 'Square').focus();
 
       for (const [radio, names] of [
@@ -305,6 +326,14 @@ for (const viewport of [
   });
 }
 
+/** The layout shift recorded so far, after the last change has been painted and reported. */
+async function cls(page: Page): Promise<number> {
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50))),
+  );
+  return page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+}
+
 for (const viewport of [
   { width: 360, height: 640 },
   { width: 1280, height: 800 },
@@ -317,6 +346,7 @@ for (const viewport of [
     }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
+      await openAccordion(page, 'Shapes');
       await page.evaluate(() => {
         const w = window as unknown as { __cls: number };
         w.__cls = 0;
@@ -331,16 +361,19 @@ for (const viewport of [
         await frameRadio(page, name).click();
         await pupilRadio(page, name).click();
       }
+      // The switch to the colours is not what this test measures: nothing may have moved before it,
+      // and the count starts again after it.
+      expect(await cls(page)).toBe(0);
+      await openAccordion(page, 'Colors');
+      await cls(page);
+      await page.evaluate(() => ((window as unknown as { __cls: number }).__cls = 0));
       await pupilGroup(page).getByRole('radio', { name: 'Plum #4b2a4f' }).check();
       await samePupilAsModule(page).check();
       await pupilHex(page).fill('#ffffff');
       await pupilHex(page).press('Enter');
       await expect(page.getByText(PUPIL_BG)).toBeVisible();
-      await page.evaluate(
-        () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50))),
-      );
 
-      expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBe(0);
+      expect(await cls(page)).toBe(0);
     });
   });
 }

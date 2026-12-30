@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { previewMarkup } from './support/download';
 import {
   SHAPES,
@@ -86,6 +87,7 @@ test.describe('AC-07: keyboard and screen reader', () => {
   });
 
   test('Space chooses the focused shape', async ({ page }) => {
+    await openAccordion(page, 'Shapes');
     await shapeRadio(page, 'Rounded').focus();
     await page.keyboard.press('Space');
 
@@ -134,11 +136,13 @@ test.describe('AC-07: keyboard and screen reader', () => {
             return [getComputedStyle(svg).fill, getComputedStyle(label).borderTopColor].join(' ');
           }),
         );
+    await openAccordion(page, 'Shapes');
     const before = await colours();
     expect(before).toHaveLength(3);
 
     await applyPair(page, { module: '#7a1f2b', background: '#e3eedb' });
     await page.getByRole('button', { name: 'Swap colors' }).click();
+    await openAccordion(page, 'Shapes');
 
     expect(await colours()).toEqual(before);
   });
@@ -147,6 +151,7 @@ test.describe('AC-07: keyboard and screen reader', () => {
 test.describe('screens.md card typography', () => {
   test('every shape name is set in --line-height-tight', async ({ page }) => {
     await page.goto('./');
+    await openAccordion(page, 'Shapes');
 
     const names = await group(page)
       .locator('label')
@@ -186,6 +191,7 @@ test.describe('AC-07: axe', () => {
     }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
+      await openAccordion(page, 'Shapes');
       await reach(page);
       await expect(group(page).getByRole('radio')).toHaveCount(3);
 
@@ -218,6 +224,7 @@ for (const viewport of [
 
     test('every shape card is a touch target of at least 44×44 CSS pixels', async ({ page }) => {
       await page.goto('./');
+      await openAccordion(page, 'Shapes');
       for (const name of SHAPES) {
         for (const target of [card(page, name), shapeRadio(page, name)]) {
           const box = await target.boundingBox();
@@ -231,6 +238,7 @@ for (const viewport of [
       await page.goto('./');
       await showCurrent(page, CONTENT);
       await contentField(page).blur();
+      await openAccordion(page, 'Shapes');
 
       for (const name of [...SHAPES].reverse()) {
         await shapeRadio(page, name).scrollIntoViewIfNeeded();
@@ -276,6 +284,7 @@ for (const viewport of [
     test('CLS = 0 when the shape changes', async ({ page }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
+      await openAccordion(page, 'Shapes');
       await page.evaluate(() => {
         const w = window as unknown as { __cls: number };
         w.__cls = 0;

@@ -9,8 +9,8 @@ files_hint: ["e2e/support/accordion.ts", "e2e/support/dot-shape.ts", "e2e/suppor
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Додати в тести v1 крок «відкрити акордеон» і стійкі до вигляду пошуки кнопок
@@ -69,11 +69,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Створити `e2e/support/accordion.ts` з `openAccordion(page, 'Colors' | 'Shapes')`: якщо такої кнопки-заголовка ще немає (v1) — нічого не робить, якщо вже відкрито — теж; інакше натискає й чекає `aria-expanded="true"`.
-- [ ] Викликати помічник перед діями з формами й перед поверненням до кольорів; де можна — усередині `chooseShape`, `chooseEyes`, `applyPair`, `applyPupil`.
-- [ ] Такий самий помічник для `src/app/App.test.tsx`.
-- [ ] Замінити пошук кнопок за `textContent` на пошук за доступною назвою. Самі перевірки не змінювати.
-- [ ] Окремий коміт `test(c3-redesign): …`; у тілі — перелік змінених файлів для опису PR.
+- [x] Створити `e2e/support/accordion.ts` з `openAccordion(page, 'Colors' | 'Shapes')`: якщо такої кнопки-заголовка ще немає (v1) — нічого не робить, якщо вже відкрито — теж; інакше натискає й чекає `aria-expanded="true"`.
+- [x] Викликати помічник перед діями з формами й перед поверненням до кольорів; де можна — усередині `chooseShape`, `chooseEyes`, `applyPair`, `applyPupil`.
+- [x] Такий самий помічник для `src/app/App.test.tsx`.
+- [x] Замінити пошук кнопок за `textContent` на пошук за доступною назвою. Самі перевірки не змінювати.
+- [x] Окремий коміт `test(c3-redesign): …`; у тілі — перелік змінених файлів для опису PR.
 
 ## Edge cases
 
@@ -85,8 +85,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `pnpm test` і `pnpm test:e2e` зелені на незміненому коді v1
-- [ ] Дифф містить лише кроки «відкрити акордеон» і пошук елементів: жодного зміненого очікуваного значення
-- [ ] У тестах не лишилося пошуку кнопок завантаження за `textContent`
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `pnpm test` і `pnpm test:e2e` зелені на незміненому коді v1
+- [x] Дифф містить лише кроки «відкрити акордеон» і пошук елементів: жодного зміненого очікуваного значення
+- [x] У тестах не лишилося пошуку кнопок завантаження за `textContent`
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openAccordionInPage } from './support/accordion';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { previewMarkup } from './support/download';
 import { frameRadio, pupilGroup, pupilRadio, samePupilAsModule } from './support/eyes';
@@ -102,7 +103,9 @@ test('p95 ≤ 100 ms from choosing a frame shape, a pupil shape or a pupil colou
   const since = await page.evaluate(() => performance.now());
   const steps = choices(page);
 
-  for (const step of steps) {
+  for (const [i, step] of steps.entries()) {
+    // Every third choice is a colour; the switch between accordions is not one of the measured ones.
+    await openAccordionInPage(page, i % 3 === 2 ? 'Colors' : 'Shapes');
     await step.click();
     await nextFrame(page);
   }

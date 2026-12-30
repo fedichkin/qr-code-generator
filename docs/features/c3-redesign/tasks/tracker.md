@@ -8,8 +8,8 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Зняти еталонні SVG і PNG зі збірки v1 і додати e2e порівняння з ними | tests | Fedichkin Denis | M | — | todo | — |
-| T2 | Додати в тести v1 крок «відкрити акордеон» і стійкі до вигляду пошуки кнопок | tests | Fedichkin Denis | M | — | todo | — |
+| T1 | Зняти еталонні SVG і PNG зі збірки v1 і додати e2e порівняння з ними | tests | Fedichkin Denis | M | — | in_progress | GATE |
+| T2 | Додати в тести v1 крок «відкрити акордеон» і стійкі до вигляду пошуки кнопок | tests | Fedichkin Denis | M | — | done | COMMIT |
 | T3 | Перенести токени C3 у `tokens.css` і додати тест відповідності та сканер прямих значень | ui | Fedichkin Denis | M | T1 | todo | — |
 | T4 | Підключити Onest і Unbounded із власної збірки з preload латиниці | infra | Fedichkin Denis | M | T3 | todo | — |
 | T5 | Створити примітиви C3 `Button` та `Icon` у `src/shared/ui` | ui | Fedichkin Denis | S | T3 | todo | — |

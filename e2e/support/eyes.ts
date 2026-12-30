@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { expect, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { openAccordion } from './accordion';
 import { inCornerEye } from './download';
 
 /*
@@ -156,6 +157,7 @@ export function pupilRadio(page: Page, name: EyeShapeName) {
 
 /** Chooses a frame and a pupil shape by clicking their cards and waits until both are checked. */
 export async function chooseEyes(page: Page, frame: EyeShapeName, pupil: EyeShapeName) {
+  await openAccordion(page, 'Shapes');
   await frameRadio(page, frame).click();
   await expect(frameRadio(page, frame)).toBeChecked();
   await pupilRadio(page, pupil).click();
@@ -176,6 +178,7 @@ export function samePupilAsModule(page: Page) {
 
 /** Gives the pupil a custom colour through its hex field and waits until it is applied. */
 export async function applyPupil(page: Page, code: string) {
+  await openAccordion(page, 'Colors');
   await pupilHex(page).fill(code);
   await pupilHex(page).press('Enter');
   await expect(pupilHex(page)).toHaveValue(code);

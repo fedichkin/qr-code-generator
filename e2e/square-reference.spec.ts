@@ -2,6 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { openAccordion } from './support/accordion';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { download, type ColourPair } from './support/download';
 import { chooseShape, type ShapeName } from './support/dot-shape';
@@ -39,6 +40,7 @@ function hexField(page: Page, group: 'Module color' | 'Background color') {
 
 /** Applies a pair through the hex fields; the background goes first so no step makes them equal. */
 async function applyPair(page: Page, { module, background }: ColourPair) {
+  await openAccordion(page, 'Colors');
   for (const [group, code] of [
     ['Background color', background],
     ['Module color', module],

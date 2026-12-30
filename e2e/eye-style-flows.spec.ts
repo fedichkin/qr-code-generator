@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { TOO_LONG } from './support/content';
 import { applyPair, contentField, hexField, showCurrent } from './support/dot-shape';
 import { download, previewMarkup } from './support/download';
@@ -264,6 +265,7 @@ test.describe('AC-07: Reset colors, and finishing a typed pupil code', () => {
     await applyPair(page, { module: '#2a1e16', background: '#fde8d7' });
     await applyPupil(page, PUPIL);
     await chooseEyes(page, 'Circle', 'Rounded');
+    await openAccordion(page, 'Colors');
     await pupilHex(page).fill('#7a1f2b');
 
     await page.getByRole('button', { name: 'Reset colors' }).click();
@@ -275,6 +277,7 @@ test.describe('AC-07: Reset colors, and finishing a typed pupil code', () => {
       pupils: '#000000',
     });
     await expect(samePupilAsModule(page)).toBeChecked();
+    await openAccordion(page, 'Shapes');
     await expect(frameRadio(page, 'Circle')).toBeChecked();
     await expect(pupilRadio(page, 'Rounded')).toBeChecked();
   });
@@ -284,6 +287,7 @@ test.describe('AC-07: Reset colors, and finishing a typed pupil code', () => {
   }) => {
     await pupilHex(page).fill('#4b2a4f');
 
+    await openAccordion(page, 'Shapes');
     await frameRadio(page, 'Circle').click();
 
     await expect(frameRadio(page, 'Circle')).toBeChecked();
@@ -296,9 +300,11 @@ test.describe('AC-07: Reset colors, and finishing a typed pupil code', () => {
   }) => {
     await pupilHex(page).fill('orange');
 
+    await openAccordion(page, 'Shapes');
     await pupilRadio(page, 'Circle').click();
 
     await expect(pupilRadio(page, 'Circle')).toBeChecked();
+    await openAccordion(page, 'Colors');
     await expect(pupilHex(page)).toHaveValue('orange');
     await expect(await slot(page, pupilHex(page))).toHaveText(FORMAT);
     expect((await layers(page)).pupils).toBe('#000000');
@@ -323,6 +329,7 @@ test.describe('AC-11: too-long content', () => {
     await expect(stale).toBeVisible();
 
     await chooseEyes(page, 'Rounded', 'Circle');
+    await openAccordion(page, 'Colors');
     await pupilSwatch(page, 'Rust #9a3b12').check();
 
     const markup = await previewMarkup(page, 'Outdated QR code');

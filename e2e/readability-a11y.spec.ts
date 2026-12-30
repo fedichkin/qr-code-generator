@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   TEXT,
   TITLE,
@@ -48,18 +48,16 @@ async function pick(
 
 /** Document positions of the preview and both download buttons. */
 async function positions(page: Page) {
-  return page.evaluate(() => {
-    const box = (el: Element | null | undefined) => {
-      const r = el!.getBoundingClientRect();
+  const box = (locator: Locator) =>
+    locator.evaluate((el) => {
+      const r = el.getBoundingClientRect();
       return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height };
-    };
-    const buttons = [...document.querySelectorAll('button')];
-    return {
-      preview: box(document.querySelector('[role="img"]')),
-      svg: box(buttons.find((b) => b.textContent === 'Download SVG')),
-      png: box(buttons.find((b) => b.textContent === 'Download PNG')),
-    };
-  });
+    });
+  return {
+    preview: await box(preview(page)),
+    svg: await box(button(page, 'Download SVG')),
+    png: await box(button(page, 'Download PNG')),
+  };
 }
 
 /** The W3 worst case on a phone: four reasons. */
@@ -215,15 +213,12 @@ test('Tab never visits the banner, and its appearance leaves focus where it was 
   await page.getByRole('textbox', { name: 'Text or link' }).focus();
   for (let i = 0; i < 200; i++) {
     await page.keyboard.press('Tab');
-    const where = await page.evaluate(() => {
-      const active = document.activeElement!;
-      return {
-        inBanner: !!active.closest('section h2 + ul, section:has(> h2 + ul)'),
-        isPng: active.textContent === 'Download PNG',
-      };
-    });
-    expect(where.inBanner, `Tab stop ${i + 1}`).toBe(false);
-    if (where.isPng) return;
+    const inBanner = await page.evaluate(
+      () => !!document.activeElement!.closest('section h2 + ul, section:has(> h2 + ul)'),
+    );
+    expect(inBanner, `Tab stop ${i + 1}`).toBe(false);
+    const isPng = await button(page, 'Download PNG').evaluate((b) => b === document.activeElement);
+    if (isPng) return;
   }
   throw new Error('Tab never reached Download PNG');
 });
@@ -426,10 +421,10 @@ test.describe('1280×800 with WCAG 1.4.12 text spacing', () => {
     });
     await fourReasons(page);
 
-    const { actionsHeight, fallbackHeight, actionsBottom, bannerTop } = await page.evaluate(() => {
-      const svg = [...document.querySelectorAll('button')].find(
-        (b) => b.textContent === 'Download SVG',
-      )!;
+    const { actionsHeight, fallbackHeight, actionsBottom, bannerTop } = await button(
+      page,
+      'Download SVG',
+    ).evaluate((svg) => {
       const root = svg.parentElement!.parentElement!;
       const bottoms = [root, ...root.querySelectorAll('*')].map(
         (el) => el.getBoundingClientRect().bottom,

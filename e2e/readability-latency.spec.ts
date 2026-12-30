@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { shapeRadio, type ShapeName } from './support/dot-shape';
 import { frameRadio } from './support/eyes';
@@ -439,6 +440,7 @@ test('steps 5 and 6: choosing dot and eye-frame shapes keeps p95 ≤ 100 ms whil
 }) => {
   await openThrottled(page);
   await showInversion(page);
+  await openAccordion(page, 'Shapes');
   const dots: ShapeName[] = ['Rounded', 'Circle', 'Square'];
   const frames: ShapeName[] = ['Rounded', 'Circle', 'Square'];
 

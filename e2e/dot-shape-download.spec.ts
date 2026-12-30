@@ -14,6 +14,7 @@ import {
   svgModules,
   type ColourPair,
 } from './support/download';
+import { openAccordion } from './support/accordion';
 import {
   applyPair,
   chooseShape,
@@ -46,6 +47,7 @@ function rgb(hex: string): number[] {
 }
 
 async function setPair(page: Page, pair: ColourPair, how: 'hex' | 'swap') {
+  await openAccordion(page, 'Colors');
   if (how === 'swap') await page.getByRole('button', { name: 'Swap colors' }).click();
   else await applyPair(page, pair);
 }
@@ -267,15 +269,13 @@ test('a PNG being prepared keeps the shape it was asked for when the shape chang
   // One task: the PNG starts from the square style, then Circle is chosen. The PNG waits for an
   // image load, so it cannot be ready before the change. (No held toBlob: holding would race the
   // 5 s PNG deadline on a loaded machine.)
-  await page.evaluate(() => {
-    const button = [...document.querySelectorAll('button')].find(
-      (el) => el.textContent === 'Download PNG',
-    )!;
-    button.click();
+  await page.getByRole('button', { name: 'Download PNG', exact: true }).evaluate((button) => {
+    (button as HTMLButtonElement).click();
     document.querySelector<HTMLInputElement>('input[type="radio"][value="circle"]')!.click();
   });
   const bytes = await readFile(await (await pending).path());
 
+  await openAccordion(page, 'Shapes');
   await expect(
     page.getByRole('group', { name: 'Dot shape' }).getByRole('radio', { name: 'Circle' }),
   ).toBeChecked();

@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { applyPair, contentField, hexField, showCurrent } from './support/dot-shape';
 import { previewMarkup } from './support/download';
 import { applyPupil, chooseEyes, frameRadio, pupilHex, pupilRadio } from './support/eyes';
@@ -49,8 +50,10 @@ test('Back from another page restores from the bfcache: the content is gone, eye
   );
   await expect(contentField(page)).toHaveValue('');
   await expect(page.getByRole('img', { name: 'Example QR code', exact: true })).toBeVisible();
+  await openAccordion(page, 'Shapes');
   await expect(frameRadio(page, 'Circle')).toBeChecked();
   await expect(pupilRadio(page, 'Rounded')).toBeChecked();
+  await openAccordion(page, 'Colors');
   await expect(pupilHex(page)).toHaveValue('#c8553d');
   const demo = await previewMarkup(page, 'Example QR code');
   expect(demo).toMatch(/<path [^>]*d="[^"]*a3\.5 3\.5/);

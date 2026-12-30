@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { TOO_LONG } from './support/content';
 import { previewMarkup } from './support/download';
 import {
@@ -47,6 +48,7 @@ test.describe('AC-02: shape and colours are independent', () => {
   }) => {
     await chooseShape(page, 'Circle');
 
+    await openAccordion(page, 'Colors');
     await page
       .getByRole('group', { name: 'Module color', exact: true })
       .getByRole('radio', { name: 'Plum #4b2a4f' })
@@ -59,6 +61,7 @@ test.describe('AC-02: shape and colours are independent', () => {
     expect(await circles(page)).toBe(true);
     await page.getByRole('button', { name: 'Reset colors' }).click();
 
+    await openAccordion(page, 'Shapes');
     await expect(shapeRadio(page, 'Circle')).toBeChecked();
     expect(await circles(page)).toBe(true);
     expect(await fills(page)).toEqual(['#ffffff', '#000000']);
@@ -70,6 +73,7 @@ test.describe('AC-02: shape and colours are independent', () => {
     for (const name of ['Rounded', 'Circle', 'Square'] as const) {
       await chooseShape(page, name);
       expect(await fills(page), name).toEqual(['#e3eedb', '#7a1f2b']);
+      await openAccordion(page, 'Colors');
       await expect(hexField(page, 'Module color')).toHaveValue('#7a1f2b');
       await expect(hexField(page, 'Background color')).toHaveValue('#e3eedb');
     }
@@ -78,11 +82,13 @@ test.describe('AC-02: shape and colours are independent', () => {
   test('a click on Circle applies a typed valid code first, then the shape', async ({ page }) => {
     await hexField(page, 'Module color').fill('#7a1f2b');
 
+    await openAccordion(page, 'Shapes');
     await shapeRadio(page, 'Circle').click();
 
     await expect(shapeRadio(page, 'Circle')).toBeChecked();
     expect(await fills(page)).toEqual(['#ffffff', '#7a1f2b']);
     expect(await circles(page)).toBe(true);
+    await openAccordion(page, 'Colors');
     await expect(hexField(page, 'Module color')).toHaveValue('#7a1f2b');
   });
 
@@ -91,10 +97,12 @@ test.describe('AC-02: shape and colours are independent', () => {
   }) => {
     await hexField(page, 'Module color').fill('orange');
 
+    await openAccordion(page, 'Shapes');
     await shapeRadio(page, 'Circle').click();
 
     await expect(shapeRadio(page, 'Circle')).toBeChecked();
     expect(await circles(page)).toBe(true);
+    await openAccordion(page, 'Colors');
     await expect(hexField(page, 'Module color')).toHaveValue('orange');
     await expect(await slot(page, 'Module color')).toHaveText(FORMAT);
     expect(await fills(page)).toEqual(['#ffffff', '#000000']);
@@ -105,9 +113,11 @@ test.describe('AC-02: shape and colours are independent', () => {
   }) => {
     await hexField(page, 'Background color').fill('#000000');
 
+    await openAccordion(page, 'Shapes');
     await shapeRadio(page, 'Rounded').click();
 
     await expect(shapeRadio(page, 'Rounded')).toBeChecked();
+    await openAccordion(page, 'Colors');
     await expect(await slot(page, 'Background color')).toHaveText(SAME);
     expect(await fills(page)).toEqual(['#ffffff', '#000000']);
   });
@@ -135,6 +145,7 @@ test.describe('AC-02 on a phone: a tap on Circle applies a typed code first', ()
     await showCurrent(page, CONTENT);
     await hexField(page, 'Background color').fill('#fde8d7');
 
+    await openAccordion(page, 'Shapes');
     await shapeRadio(page, 'Circle').scrollIntoViewIfNeeded();
     await shapeRadio(page, 'Circle').tap();
 
