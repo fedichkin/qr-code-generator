@@ -9,8 +9,8 @@ files_hint: ["src/shared/ui/Button/", "src/shared/ui/Icon/", "package.json", "pn
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Створити примітиви C3 `Button` та `Icon` у `src/shared/ui`
@@ -77,10 +77,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Додати `@tabler/icons-react` із точною версією.
-- [ ] `Icon`: поштучні імпорти, `size` 18 / 16, stroke 2, `aria-hidden`.
-- [ ] `Button`: `variant` `primary` / `outline` / `soft` / `plain`, `size` `lg` 52 / `md` 44 / `sm` 40, `type="button"`, решта атрибутів і `ref` передаються далі; недоступна — `aria-disabled` і прозорість 0.45.
-- [ ] Компонентні тести на роль, назву, `aria-disabled` і передавання атрибутів.
+- [x] Додати `@tabler/icons-react` із точною версією.
+- [x] `Icon`: поштучні імпорти, `size` 18 / 16, stroke 2, `aria-hidden`.
+- [x] `Button`: `variant` `primary` / `outline` / `soft` / `plain`, `size` `lg` 52 / `md` 44 / `sm` 40, `type="button"`, решта атрибутів і `ref` передаються далі; недоступна — `aria-disabled` і прозорість 0.45.
+- [x] Компонентні тести на роль, назву, `aria-disabled` і передавання атрибутів.
 
 ## Edge cases
 
@@ -92,7 +92,7 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Тести `Button` та `Icon` зелені
-- [ ] У бандл потрапляють лише використані іконки: бюджет JS у `pnpm build` тримається
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Тести `Button` та `Icon` зелені
+- [x] У бандл потрапляють лише використані іконки: бюджет JS у `pnpm build` тримається
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

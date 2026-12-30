@@ -128,6 +128,9 @@
    */
   --opacity-dimmed: 0.35;
 
+  /* C3 has this value only inside its Button (.qr-btn[aria-disabled]), not among the tokens. */
+  --opacity-disabled: 0.45;
+
   /* The line height of the C3 heading style, for names set on one tight line. */
   --line-height-tight: 1.2;
 }
