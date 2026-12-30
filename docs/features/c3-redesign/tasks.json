@@ -254,7 +254,7 @@
         "src/features/readability-warning/index.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t12-ui-warning-panel-and-summary.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",

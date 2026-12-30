@@ -1,0 +1,30 @@
+.root {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  padding: var(--space-10) var(--space-12);
+  font: var(--text-label);
+  line-height: 1.4;
+  color: var(--warning-ink);
+  background-color: var(--warning-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+.icon {
+  flex: none;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.more {
+  flex: none;
+  padding: var(--space-2) var(--space-8);
+  font: var(--text-badge);
+  color: var(--warning-bg);
+  background-color: var(--warning-ink);
+  border-radius: var(--radius-pill);
+}

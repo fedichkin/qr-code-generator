@@ -3,39 +3,62 @@ import type { ReadabilityReason, Side } from '@/core/readability';
 /** The banner's heading and the accessible name of its region (screens.md SCR-01, microcopy). */
 export const WARNING_TITLE = 'Some scanners may not read this code';
 
+/** What is wrong, and what to do about it. */
+interface ReasonText {
+  readonly sentence: string;
+  readonly hint: string;
+}
+
+const MODULES_CLOSE = 'Modules and background are close in brightness.';
+const PUPILS_CLOSE = 'Pupils and background are close in brightness.';
+const SAME_POLARITY = 'Make both darker or both lighter.';
+
 /**
- * A fixed sentence per reason kind and side: no contrast numbers, hex codes or visitor input
+ * Fixed texts per reason kind and side: no contrast numbers, hex codes or visitor input
  * (spec §6.1). A new reason kind fails to compile here until it has its text.
  */
 const TEXT = {
   'module-contrast': {
-    darker:
-      'Modules and background are close in brightness. Darken the modules, lighten the background or reset colors.',
-    lighter:
-      'Modules and background are close in brightness. Lighten the modules, darken the background or reset colors.',
+    darker: {
+      sentence: MODULES_CLOSE,
+      hint: 'Darken the modules, lighten the background or reset colors.',
+    },
+    lighter: {
+      sentence: MODULES_CLOSE,
+      hint: 'Lighten the modules, darken the background or reset colors.',
+    },
   },
-  inversion:
-    "Light modules on a dark background aren't read by every scanner. Swap colors or make the modules darker.",
+  inversion: {
+    sentence: "Light modules on a dark background aren't read by every scanner.",
+    hint: 'Swap colors or make the modules darker.',
+  },
   'pupil-contrast': {
-    darker:
-      'Pupils and background are close in brightness. Darken the pupils or choose Same as module color.',
-    lighter:
-      'Pupils and background are close in brightness. Lighten the pupils or choose Same as module color.',
+    darker: {
+      sentence: PUPILS_CLOSE,
+      hint: 'Darken the pupils or choose Same as module color.',
+    },
+    lighter: {
+      sentence: PUPILS_CLOSE,
+      hint: 'Lighten the pupils or choose Same as module color.',
+    },
   },
   'mixed-polarity': {
-    lighter:
-      'Pupils are lighter than the background, but modules are darker. Make both darker or both lighter.',
-    darker:
-      'Pupils are darker than the background, but modules are lighter. Make both darker or both lighter.',
+    lighter: {
+      sentence: 'Pupils are lighter than the background, but modules are darker.',
+      hint: SAME_POLARITY,
+    },
+    darker: {
+      sentence: 'Pupils are darker than the background, but modules are lighter.',
+      hint: SAME_POLARITY,
+    },
   },
 } as const satisfies {
   readonly [K in ReadabilityReason['kind']]: K extends 'inversion'
-    ? string
-    : Readonly<Record<Side, string>>;
+    ? ReasonText
+    : Readonly<Record<Side, ReasonText>>;
 };
 
-/** The reason sentence and its hint, as one list item reads. */
-export function reasonText(reason: ReadabilityReason): string {
+function textOf(reason: ReadabilityReason): ReasonText {
   switch (reason.kind) {
     case 'module-contrast':
     case 'pupil-contrast':
@@ -45,6 +68,17 @@ export function reasonText(reason: ReadabilityReason): string {
     case 'mixed-polarity':
       return TEXT['mixed-polarity'][reason.pupilSide];
   }
+}
+
+/** The reason sentence and its hint, as one list item reads. */
+export function reasonText(reason: ReadabilityReason): string {
+  const { sentence, hint } = textOf(reason);
+  return `${sentence} ${hint}`;
+}
+
+/** The reason alone, for the preview bar when there are several (c3-redesign AC-06). */
+export function reasonSentence(reason: ReadabilityReason): string {
+  return textOf(reason).sentence;
 }
 
 /** Said once when the settled reasons become empty after an announced non-empty set. */

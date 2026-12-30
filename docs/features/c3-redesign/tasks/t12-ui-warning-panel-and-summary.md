@@ -9,8 +9,8 @@ files_hint: ["src/features/readability-warning/messages.ts", "src/features/reada
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T12 — Надати `ReadabilityWarning` вигляд WarningPanel і додати `WarningSummary`
@@ -96,10 +96,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Розділити тексти на речення й підказку так, щоб `reasonText` повертав той самий рядок, що у v1.
-- [ ] `WarningSummary`: 0 причин — нічого; 1 — повний текст; 2–4 — перше речення й «+N».
-- [ ] Кольори, радіус і шрифти WarningPanel для банера; `position` поки як у v1.
-- [ ] Прибрати `--v1-*` з модулів фічі.
+- [x] Розділити тексти на речення й підказку так, щоб `reasonText` повертав той самий рядок, що у v1.
+- [x] `WarningSummary`: 0 причин — нічого; 1 — повний текст; 2–4 — перше речення й «+N».
+- [x] Кольори, радіус і шрифти WarningPanel для банера; `position` поки як у v1.
+- [x] Прибрати `--v1-*` з модулів фічі.
 
 ## Edge cases
 
@@ -112,8 +112,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `ReadabilityWarning.test.tsx` зелений без змін
-- [ ] Тест `WarningSummary` на 0, 1, 2 і 4 причини та всі перші речення дослівно
-- [ ] У `WarningSummary` немає live-області
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `ReadabilityWarning.test.tsx` зелений без змін
+- [x] Тест `WarningSummary` на 0, 1, 2 і 4 причини та всі перші речення дослівно
+- [x] У `WarningSummary` немає live-області
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
