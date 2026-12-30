@@ -5,7 +5,7 @@
 .heroContent {
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-28) var(--space-16) var(--space-20);
+  padding: var(--space-28) var(--space-16) var(--space-72);
 }
 
 /* On --hero the ring is white: --ink there is only 2.88:1 (sad.md §8). */
@@ -26,174 +26,85 @@
   color: var(--hero-sub);
 }
 
-/*
- * Named areas (qr-colors ADR-0003). < 48rem: one column in DOM order; only the preview square is
- * sticky, on the page background, so every swatch tap shows its result (AC-09).
- */
-.editor {
+/* A focused control scrolled to the top edge keeps room for its focus ring, as in v1. */
+:global(html) {
+  scroll-padding-top: var(--space-8);
+}
+
+/* One column in DOM order; the card reaches up onto the hero (screens.md W1). */
+.columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'preview'
-    'warning'
-    'settings'
-    'actions';
-  gap: var(--v1-space-4);
+  gap: var(--space-28);
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--v1-space-5) var(--space-16) var(--space-48);
+  padding: 0 var(--space-16) var(--space-48);
 }
 
-.preview {
-  grid-area: preview;
-  position: sticky;
-  top: 0;
-  z-index: 1;
+/*
+ * The code, the download actions and, last, the warning: it grows downwards when a risk appears, so
+ * the code and the actions never move (c3-redesign ADR-0002).
+ */
+.card {
+  position: relative;
   display: flex;
-  justify-content: center;
-  padding-block: var(--v1-space-2);
-  background-color: var(--v1-color-bg);
+  flex-direction: column;
+  gap: var(--space-14);
+  align-self: start;
+  justify-self: center;
+  width: 100%;
+  max-width: var(--preview-max);
+  margin-top: calc(-1 * var(--space-48));
+  padding: var(--space-18);
+  background-color: var(--surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
 }
 
-/* Until the preview card (T15) the square keeps its v1 box, without the C3 padding. */
-.preview > [role='img'] {
-  max-width: var(--v1-preview-size-sm);
-  padding: 0;
-}
-
-/*
- * Keyboard focus must not land under the sticky preview (WCAG 2.2 SC 2.4.11, review F9): scrolling
- * to a focused control keeps clear of the preview square, its padding and a small gap.
- */
-:global(html) {
-  scroll-padding-top: calc(
-    var(--v1-preview-size-sm) + 3 * var(--v1-space-2) + var(--warning-height, 0px)
-  );
-}
-
-/*
- * Keyboard focus in a region that collapses the warning (readability-warning COLLAPSES_WARNING) on a
- * phone: four reasons can leave too little room under the full banner for the focused control
- * (WCAG 2.2 SC 2.4.11; fix 2026-12-17-phone-focus-under-banner), so the banner shows only its title
- * and focus keeps clear of its --warning-collapsed-height, measured by the feature ahead of time:
- * focus scrolls in the same step as the collapse. Before the hex-field rule below, which shares its
- * specificity and wins while a hex field is focused.
- */
-@media (width < 48rem) {
-  :global(html):has([data-collapses-warning] :focus-visible):has(.warning section) {
-    scroll-padding-top: calc(
-      var(--v1-preview-size-sm) + 3 * var(--v1-space-2) + var(--warning-collapsed-height, 0px)
-    );
-  }
-}
-
-/* Over the on-screen keyboard the focused hex field must stay visible, not the preview. */
-.editor:has(input[type='text']:focus) .preview {
-  position: static;
-}
-
-/*
- * Then nothing is pinned at the top: neither the unpinned preview nor the visually hidden banner
- * may push the focused field down under the on-screen keyboard (review F6, WCAG 2.2 SC 2.4.11).
- */
-:global(html):has(.editor input[type='text']:focus) {
-  scroll-padding-top: var(--v1-space-2);
-}
-
-/*
- * The readability warning (readability-warning ADR-0002): a zero-height row whose negative margin
- * cancels its grid gap, so without a banner the layout is step 6's. Sticky right under the pinned
- * preview; the banner hangs from it over the top of the settings, taking no room in the flow.
- */
+/* Without a warning the slot takes no room, not even the card's gap. */
 .warning {
-  grid-area: warning;
-  position: sticky;
-  top: calc(var(--v1-preview-size-sm) + 2 * var(--v1-space-2));
-  z-index: 2;
-  min-width: 0;
-  block-size: 0;
-  margin-top: calc(-1 * var(--v1-space-4));
+  margin-top: calc(-1 * var(--space-14));
 }
 
-/* Over the on-screen keyboard: visually hidden, still read (not display: none). */
-.editor:has(input[type='text']:focus) .warning {
-  clip-path: inset(50%);
+.warning > section {
+  margin-top: var(--space-14);
 }
 
 .settings {
-  grid-area: settings;
   display: flex;
   flex-direction: column;
-  gap: var(--v1-space-6);
+  gap: var(--space-14);
   min-width: 0;
 }
 
-.actions {
-  grid-area: actions;
-  justify-self: center;
-  width: min(100%, var(--v1-preview-size-lg));
+.heading {
+  font: var(--text-heading);
+  color: var(--ink);
 }
 
-/*
- * ≥ 48rem: settings on the left; the preview and its actions on the right, sticky
- * together as in step 3. Both share the right column's area: the actions sit one preview square
- * (plus a gap) below its top, so the column spans both rows without pushing the settings down.
- */
+.privacy {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  font: var(--text-caption);
+  color: var(--muted);
+}
+
+.privacy > svg {
+  flex: none;
+}
+
+/* ≥ 48rem: the card on the left, the settings on the right with their heading below the hero. */
 @media (min-width: 48rem) {
   .title {
     font: var(--text-display);
   }
 
-  .editor {
-    grid-template-columns: minmax(0, 1fr) var(--v1-preview-size-lg);
-    grid-template-areas: 'settings preview';
-    column-gap: var(--v1-space-6);
-    row-gap: var(--v1-space-5);
-    align-items: start;
+  .columns {
+    grid-template-columns: var(--preview-column) minmax(0, 1fr);
   }
 
-  /* The preview is beside the settings, not above them: nothing to keep clear of. */
-  :global(html) {
-    scroll-padding-top: auto;
-  }
-
-  .preview,
-  .editor:has(input[type='text']:focus) .preview {
-    position: sticky;
-    top: var(--v1-space-6);
-    padding-block: 0;
-    background-color: transparent;
-  }
-
-  .preview > [role='img'] {
-    max-width: var(--v1-preview-size-lg);
-  }
-
-  /*
-   * The warning shares the right column too, sticky right under the actions' measured height
-   * (--actions-height from App; the step-3 --actions-block-size until the first measure): nothing
-   * sits below it, so it shifts nothing when it appears, and it never covers wrapped action text.
-   */
-  .warning,
-  .editor:has(input[type='text']:focus) .warning {
-    --actions-bottom: calc(
-      var(--v1-preview-size-lg) + var(--v1-space-4) +
-        var(--actions-height, var(--actions-block-size)) + var(--v1-space-4)
-    );
-
-    grid-area: preview;
-    top: calc(var(--v1-space-6) + var(--actions-bottom));
-    z-index: auto;
-    block-size: auto;
-    margin-top: var(--actions-bottom);
-    clip-path: none;
-  }
-
-  .actions {
-    grid-area: preview;
-    position: sticky;
-    top: calc(var(--v1-space-6) + var(--v1-preview-size-lg) + var(--v1-space-4));
-    width: 100%;
-    margin-top: calc(var(--v1-preview-size-lg) + var(--v1-space-4));
+  .settings {
+    padding-top: var(--space-20);
   }
 }

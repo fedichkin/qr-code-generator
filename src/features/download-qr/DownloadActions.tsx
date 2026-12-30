@@ -60,7 +60,12 @@ function Actions({ controller }: { readonly controller: DownloadController }) {
           SVG
         </Button>
       </div>
-      <p id={statusId} className={`${styles.status} ${message ? styles[message.tone] : ''}`}>
+      {/* A new text is a new line element: centred text does not count as text that moved (CLS). */}
+      <p
+        key={message?.text}
+        id={statusId}
+        className={`${styles.status} ${message ? styles[message.tone] : ''}`}
+      >
         {message?.text}
       </p>
       <div ref={liveRegionRef} className={styles.live} aria-live="polite" aria-atomic="true" />

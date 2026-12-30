@@ -325,7 +325,7 @@
         "e2e/download-states.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t15-wiring-c3-page-shell.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",

@@ -136,6 +136,14 @@
   --preview-thumb: 76px;
 
   /*
+   * The preview card's column from 48rem (≈ 320 px on the C3 desktop screens) and the most the code
+   * takes on a phone; no C3 tokens. Both are the sizes at which the decode tests read the longest
+   * code as well as in v1: at 320 px and with a phone code filling the card they do not.
+   */
+  --preview-column: 340px;
+  --preview-code-phone: 229px;
+
+  /*
    * The bar's height in every state: C3's is 97px, ours also keeps two lines for the download status
    * under the PNG button (screens.md, decision 5). scroll-padding-top uses it.
    */
@@ -217,19 +225,4 @@
 
   /* layout */
   --v1-content-max-width: 72rem;
-  --v1-preview-size-sm: 14rem;
-  --v1-preview-size-lg: 20rem;
-
-  /*
-   * Kept under its own name: readability-a11y.spec.ts reads it. The download actions' minimum
-   * height (step 3 rules): a button row (padding, one line, 1px borders), the gap, and the status line reserved for two lines. DownloadActions reserves it as
-   * min-block-size, so a status text of up to two lines never moves the desktop warning. The
-   * warning hangs below the measured --actions-height (App, ResizeObserver); this token is only
-   * the fallback until the first measure (readability-warning review F7).
-   */
-  --actions-block-size: calc(
-    2 * var(--v1-space-3) + var(--v1-font-size-md) * var(--v1-line-height-base) + 2px +
-      var(--v1-space-2) + 2 * var(--v1-line-height-base) * var(--v1-font-size-sm) + 2 *
-      var(--v1-space-2)
-  );
 }

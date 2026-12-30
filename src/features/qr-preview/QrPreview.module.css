@@ -27,6 +27,13 @@
   height: 100%;
 }
 
+@media (width < 48rem) {
+  .card .code {
+    max-width: var(--preview-code-phone);
+    max-height: var(--preview-code-phone);
+  }
+}
+
 .code > svg {
   display: block;
   width: 100%;

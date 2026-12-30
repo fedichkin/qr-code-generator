@@ -9,8 +9,8 @@ files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/app/App.test.tsx"
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Перебудувати оболонку `App`: картка прев'ю, дві колонки, «Pick a look», рядок про приватність
@@ -112,11 +112,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Коміт 1: заміни виду 2, у тілі — «стара перевірка → нова» поіменно. Коміт 2: зміни виду 3 з AC. Коміт 3: код.
-- [ ] Картка — область «Preview» з `tabindex="-1"`: квадрат → дії → попередження; один `useDownloadController` в `App`.
-- [ ] Сітка: одна колонка; від `48rem` дві в межах `--content-max`, колонки заходять на шапку на `--space-48`, заголовок «Pick a look» — нижче шапки.
-- [ ] Видалити sticky-правила, `collapse.ts`, `--actions-height`, `--actions-block-size`, `--warning-height`, `--warning-collapsed-height`.
-- [ ] Рядок про приватність з іконкою `lock`. Прибрати `--v1-*` з `App.module.css`.
+- [x] Коміт 1: заміни виду 2, у тілі — «стара перевірка → нова» поіменно. Коміт 2: зміни виду 3 з AC. Коміт 3: код.
+- [x] Картка — область «Preview» з `tabindex="-1"`: квадрат → дії → попередження; один `useDownloadController` в `App`.
+- [x] Сітка: одна колонка; від `48rem` дві в межах `--content-max`, колонки заходять на шапку на `--space-48`, заголовок «Pick a look» — нижче шапки.
+- [x] Видалити sticky-правила, `collapse.ts`, `--actions-height`, `--actions-block-size`, `--warning-height`, `--warning-collapsed-height`.
+- [x] Рядок про приватність з іконкою `lock`. Прибрати `--v1-*` з `App.module.css`.
 
 ## Edge cases
 
@@ -129,9 +129,9 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `App.test.tsx`: порядок DOM поле → PNG → SVG → «Pick a look» → приватність, область «Preview»
-- [ ] 0 px зсуву коду й дій на 360×640 і 1280×800 (`e2e/readability-a11y.spec.ts:164`)
-- [ ] Кожну прибрану перевірку геометрії замінено, перелік у тілі коміту
-- [ ] Axe і оголошення зелені без змін
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `App.test.tsx`: порядок DOM поле → PNG → SVG → «Pick a look» → приватність, область «Preview»
+- [x] 0 px зсуву коду й дій на 360×640 і 1280×800 (`e2e/readability-a11y.spec.ts:164`)
+- [x] Кожну прибрану перевірку геометрії замінено, перелік у тілі коміту
+- [x] Axe і оголошення зелені без змін
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

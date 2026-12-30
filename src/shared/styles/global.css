@@ -15,11 +15,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: var(--font-body);
-  font-size: var(--v1-font-size-md);
-  line-height: var(--v1-line-height-base);
-  color: var(--v1-color-text);
-  background-color: var(--v1-color-bg);
+  font: var(--text-body);
+  color: var(--ink);
+  background-color: var(--surface);
   -webkit-font-smoothing: antialiased;
 }
 
