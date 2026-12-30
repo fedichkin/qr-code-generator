@@ -16,20 +16,19 @@
   color: var(--ink);
 }
 
-/* The swatches and the custom color share a line where there is room for both. */
+/*
+ * One line where there is room for it, as in C3; else the custom color and the hex field wrap. The
+ * 44 px targets touch, so the circles inside them stand 10 px apart (C3: 6 px).
+ */
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-10) var(--space-14);
-  align-items: flex-end;
+  align-items: center;
 }
 
-/* Six 44 px targets and their gaps: exactly the panel's width on a 360 px phone. */
 .swatches {
   display: flex;
-  flex: 0 1 calc(6 * var(--control) + 5 * var(--space-6));
   flex-wrap: wrap;
-  gap: var(--space-6);
 }
 
 .cell {
@@ -70,13 +69,17 @@
 .check {
   display: none;
   grid-area: 1 / 1;
-  font: var(--text-title);
-  line-height: 1;
   color: var(--ink);
 }
 
 .dark .check {
   color: var(--on-ink);
+}
+
+/* The colors here are the content: a forced palette would make all swatches alike (review F6). */
+.swatch::before,
+.check {
+  forced-color-adjust: none;
 }
 
 @media (hover: hover) {
@@ -99,101 +102,70 @@
   outline-offset: 2px;
 }
 
-/* "Same as module color" (eye-style SCR-01): a pill over the whole first row. */
-.followCell {
-  flex: 0 0 100%;
+@media (forced-colors: active) {
+  .swatch::before {
+    border-color: CanvasText;
+  }
+
+  .radio:checked + .swatch::before {
+    outline-color: CanvasText;
+  }
 }
 
-.follow {
-  display: flex;
-  gap: var(--space-8);
-  align-items: center;
-  min-height: var(--control);
-  padding: 0 var(--space-14);
+/* The system picker lies unseen over the «+» and takes the press. */
+.picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
   cursor: pointer;
-  background-color: var(--surface);
-  border: 1px solid var(--border-dashed);
+  opacity: 0;
+}
+
+.custom {
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  color: var(--ink);
   border-radius: var(--radius-pill);
 }
 
-.followDot {
-  flex: none;
-  width: var(--space-20);
-  height: var(--space-20);
-  background-color: var(--swatch);
-  border: 1px solid var(--border-dashed);
+.custom::before {
+  grid-area: 1 / 1;
+  width: var(--swatch-size);
+  height: var(--swatch-size);
+  content: '';
+  border: 1px dashed var(--border-dashed);
   border-radius: var(--radius-pill);
 }
 
-.followName {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font: var(--text-label);
-  color: var(--ink);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.followCheck {
-  flex: none;
-  font: var(--text-title);
-  line-height: 1;
-  color: var(--ink);
+.custom > svg {
+  grid-area: 1 / 1;
 }
 
 @media (hover: hover) {
-  .radio:hover:not(:checked) + .follow {
+  .picker:hover + .custom::before {
     border-color: var(--ink);
   }
 }
 
-/* A 2 px ring without changing the pill's box (CLS = 0): 1 px of shadow inside the 1 px border. */
-.radio:checked + .follow {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
-}
-
-.radio:focus-visible + .follow {
+.picker:focus-visible + .custom {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.row {
-  display: flex;
-  flex: 1 1 calc(4 * var(--control));
-  gap: var(--space-10);
-  align-items: flex-end;
-}
-
-.picker {
-  flex: none;
-  width: var(--control);
-  height: var(--control);
-  padding: 0;
-  cursor: pointer;
-  background-color: var(--surface);
-  border: 1px solid var(--border-dashed);
-  border-radius: var(--radius-md);
-}
-
 .hex {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.label {
-  font: var(--text-label);
-  color: var(--label);
+  position: relative;
+  width: calc(2 * var(--space-48));
 }
 
 .field {
   width: 100%;
   height: var(--control);
-  padding: 0 var(--space-12);
+  padding: 0 var(--space-10);
   font: var(--text-mono-field);
   color: var(--ink);
   background-color: var(--surface);
@@ -205,13 +177,44 @@
   border-color: var(--danger);
 }
 
-/* Room for two lines whether or not it holds text: its appearance shifts nothing. */
+/* Room for the longest explanation whether or not it holds one: its appearance shifts nothing. */
 .slot {
-  min-height: calc(2lh + 2 * var(--space-4));
-  padding: var(--space-4) 0;
+  min-height: calc(2lh + var(--space-2));
+  padding-top: var(--space-2);
   font: var(--text-caption);
   font-weight: 600;
   color: var(--danger);
+}
+
+@media (min-width: 64rem) {
+  .root {
+    position: relative;
+  }
+
+  /* Out of the flow: only so can a fieldset's legend stand on the line of its controls. */
+  .legend {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    height: var(--control);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .controls {
+    flex-wrap: nowrap;
+    padding-left: calc(3 * var(--control-md) + var(--space-12));
+  }
+
+  .hex {
+    margin-left: auto;
+  }
+
+  .slot {
+    min-height: calc(1lh + var(--space-2));
+  }
 }
 
 .visuallyHidden {

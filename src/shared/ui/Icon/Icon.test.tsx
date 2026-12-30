@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Icon, type IconName } from './index';
 
-const NAMES: IconName[] = ['alert-circle', 'check', 'chevron-down', 'download', 'lock'];
+const NAMES: IconName[] = ['alert-circle', 'check', 'chevron-down', 'download', 'lock', 'plus'];
 
 describe('Icon', () => {
   it.each(NAMES)('draws the Tabler outline icon %s, hidden from screen readers', (name) => {

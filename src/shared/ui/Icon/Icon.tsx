@@ -3,6 +3,7 @@ import IconCheck from '@tabler/icons-react/icons/IconCheck';
 import IconChevronDown from '@tabler/icons-react/icons/IconChevronDown';
 import IconDownload from '@tabler/icons-react/icons/IconDownload';
 import IconLock from '@tabler/icons-react/icons/IconLock';
+import IconPlus from '@tabler/icons-react/icons/IconPlus';
 
 /** One import per icon: only these outlines reach the bundle (c3-redesign sad.md §2). */
 const ICONS = {
@@ -11,14 +12,15 @@ const ICONS = {
   'chevron-down': IconChevronDown,
   download: IconDownload,
   lock: IconLock,
+  plus: IconPlus,
 };
 
 export type IconName = keyof typeof ICONS;
 
 export interface IconProps {
   readonly name: IconName;
-  /** 18 px in buttons and plates, 16 px for chevrons (docs/design-system.md §Token source). */
-  readonly size?: 18 | 16;
+  /** 18 px in buttons and plates, 16 px for chevrons and «+», 15 px for the check of a swatch. */
+  readonly size?: 18 | 16 | 15;
   readonly className?: string;
 }
 

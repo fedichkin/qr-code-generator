@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { matchingSwatch, type Swatch } from '@/core/colors';
 import { relativeLuminance } from '@/core/readability';
 import type { HexColor } from '@/core/style';
+import { Icon } from '@/shared/ui/Icon';
 import styles from './ColorField.module.css';
 import { colorMessage, type ColorMessage } from './messages';
 import { useCommitOnOutsidePointer } from './useCommitOnOutsidePointer';
@@ -39,8 +40,31 @@ export interface FollowOption {
   readonly onSelect: () => void;
 }
 
-/** A white ✓ reads better than a dark one below this luminance: both give 4.6:1 at it. */
+/** A white check reads better than a dark one below this luminance: both give 4.6:1 at it. */
 const DARK_SWATCH = 0.179;
+
+/** The visible circle of a radio, with the name that is only read. */
+function SwatchLabel({
+  htmlFor,
+  color,
+  children,
+}: {
+  readonly htmlFor: string;
+  readonly color: HexColor;
+  readonly children: ReactNode;
+}) {
+  const dark = relativeLuminance(color) < DARK_SWATCH;
+  return (
+    <label
+      htmlFor={htmlFor}
+      className={dark ? `${styles.swatch} ${styles.dark}` : styles.swatch}
+      style={{ '--swatch': color } as CSSProperties}
+    >
+      <span className={styles.visuallyHidden}>{children}</span>
+      <Icon name="check" size={15} className={styles.check} />
+    </label>
+  );
+}
 
 /**
  * One color of the pair (screens.md SCR-01): a radio group of swatches, the system color picker,
@@ -100,7 +124,7 @@ export function ColorField({
       <div className={styles.controls}>
         <div className={styles.swatches}>
           {follow && (
-            <div className={`${styles.cell} ${styles.followCell}`}>
+            <div className={styles.cell} title={follow.label}>
               <input
                 id={`${name}-follow`}
                 className={styles.radio}
@@ -112,19 +136,9 @@ export function ColorField({
                 // A checked radio fires no `change`: choosing it again still discards typed text.
                 onClick={following ? follow.onSelect : undefined}
               />
-              <label
-                htmlFor={`${name}-follow`}
-                className={styles.follow}
-                style={{ '--swatch': follow.color } as CSSProperties}
-              >
-                <span className={styles.followDot} aria-hidden="true" />
-                <span className={styles.followName}>{follow.label}</span>
-                {following && (
-                  <span className={styles.followCheck} aria-hidden="true" data-check>
-                    ✓
-                  </span>
-                )}
-              </label>
+              <SwatchLabel htmlFor={`${name}-follow`} color={follow.color}>
+                {follow.label}
+              </SwatchLabel>
             </div>
           )}
           {swatches.map((swatch) => {
@@ -144,27 +158,14 @@ export function ColorField({
                   // and its explanation (AC-04). An unchecked one is handled by `onChange` alone.
                   onClick={isChecked ? () => onSwatch(swatch.color) : undefined}
                 />
-                <label
-                  htmlFor={id}
-                  className={
-                    relativeLuminance(swatch.color) < DARK_SWATCH
-                      ? `${styles.swatch} ${styles.dark}`
-                      : styles.swatch
-                  }
-                  style={{ '--swatch': swatch.color } as CSSProperties}
-                >
-                  <span className={styles.visuallyHidden}>
-                    {swatch.name} {swatch.color}
-                  </span>
-                  <span className={styles.check} aria-hidden="true">
-                    ✓
-                  </span>
-                </label>
+                <SwatchLabel htmlFor={id} color={swatch.color}>
+                  {swatch.name} {swatch.color}
+                </SwatchLabel>
               </div>
             );
           })}
         </div>
-        <div className={styles.row}>
+        <div className={styles.cell}>
           <input
             ref={pickerRef}
             className={styles.picker}
@@ -173,36 +174,39 @@ export function ColorField({
             defaultValue={shown}
             onChange={(event) => onPickerInput(event.target.value)}
           />
-          <div className={styles.hex}>
-            <label className={styles.label} htmlFor={fieldId}>
-              Hex code
-            </label>
-            <input
-              ref={fieldRef}
-              id={fieldId}
-              className={styles.field}
-              type="text"
-              inputMode="text"
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              value={draft ?? shown}
-              aria-describedby={slotId}
-              aria-invalid={message === 'invalid-hex' ? true : undefined}
-              onChange={(event) => onDraftChange(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  onCommit(true);
-                }
-              }}
-              onBlur={() => {
-                // Focus moving to a pressed control whose click will commit (F3; c3-redesign review F2).
-                if (!isCommitPending()) onCommit();
-              }}
-            />
-          </div>
+          <span className={styles.custom} aria-hidden="true">
+            <Icon name="plus" size={16} />
+          </span>
+        </div>
+        <div className={styles.hex}>
+          <label className={styles.visuallyHidden} htmlFor={fieldId}>
+            Hex code
+          </label>
+          <input
+            ref={fieldRef}
+            id={fieldId}
+            className={styles.field}
+            type="text"
+            inputMode="text"
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={draft ?? shown}
+            aria-describedby={slotId}
+            aria-invalid={message === 'invalid-hex' ? true : undefined}
+            onChange={(event) => onDraftChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                onCommit(true);
+              }
+            }}
+            onBlur={() => {
+              // Focus moving to a pressed control whose click will commit (F3; c3-redesign review F2).
+              if (!isCommitPending()) onCommit();
+            }}
+          />
         </div>
       </div>
       <p id={slotId} className={styles.slot} aria-live="polite">

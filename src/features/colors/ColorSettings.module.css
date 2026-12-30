@@ -1,18 +1,18 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-4);
 }
 
+/* The room kept for each explanation also parts the groups. */
 .groups {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
 }
 
 /* Secondary actions: they must not compete with the download buttons. */
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-10);
 }

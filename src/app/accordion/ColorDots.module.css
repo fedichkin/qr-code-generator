@@ -10,6 +10,7 @@
   border: 2px solid var(--surface);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-swatch-ring);
+  forced-color-adjust: none;
 }
 
 .dot + .dot {

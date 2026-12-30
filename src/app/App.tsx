@@ -70,13 +70,17 @@ export function App() {
 
   /*
    * On a phone the warning in the card pushes the settings down. While the card's actions are above
-   * the screen, the control in use is held where it is; while they are visible, the code and the
-   * actions stay put and the page below makes room (ADR-0002).
+   * the screen or under the preview bar, the control in use is held where it is; while they are
+   * visible, the code and the actions stay put and the page below makes room (ADR-0002).
    */
   function changeStyle(next: StyleSettings, options?: { readonly interim?: boolean }) {
     const settings = settingsRef.current!;
     const inUse = settings.contains(document.activeElement) ? document.activeElement! : settings;
-    const actionsGone = actionsRef.current!.getBoundingClientRect().bottom <= 0;
+    const bar = document.querySelector('[data-preview-bar="shown"]');
+    // While a hex field has focus the bar is there but not seen (AC-08): it covers nothing.
+    const barSeen = bar !== null && getComputedStyle(bar).visibility === 'visible';
+    const covered = barSeen ? bar.getBoundingClientRect().bottom : 0;
+    const actionsGone = actionsRef.current!.getBoundingClientRect().bottom <= covered;
     restoreAnchor.current = actionsGone ? holdScrollAnchor(inUse) : null;
     dispatch({ type: 'styleChanged', style: next, interim: options?.interim });
   }
