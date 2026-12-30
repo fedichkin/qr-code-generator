@@ -1,0 +1,24 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-end;
+}
+
+/* Two lines whether or not they hold text: the bar never changes its height. */
+.status {
+  align-self: stretch;
+  min-height: 2lh;
+  margin: 0;
+  font: var(--text-caption);
+  color: var(--muted);
+}
+
+.reason,
+.confirmation {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger);
+}

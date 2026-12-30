@@ -89,7 +89,7 @@ describe('useDownloadController shared by two consumers (AC-07)', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 120)));
 
     expect(screen.getByRole('status', { hidden: true })).toHaveTextContent('PNG download started.');
-    expect(container.querySelector('p')).toHaveTextContent('PNG download started.');
+    expect(container.querySelector('p[id]')).toHaveTextContent('PNG download started.');
     expect(announced).toEqual(['PNG download started.']);
   });
 
@@ -100,6 +100,6 @@ describe('useDownloadController shared by two consumers (AC-07)', () => {
     expect(rasterizePng).not.toHaveBeenCalled();
     const reason = 'Type some text first to download your code.';
     expect(screen.getByRole('status', { hidden: true })).toHaveTextContent(reason);
-    expect(container.querySelector('p')).toHaveTextContent(reason);
+    expect(container.querySelector('p[id]')).toHaveTextContent(reason);
   });
 });

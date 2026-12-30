@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { PreviewState } from '@/core/preview';
 import type { StyleSettings } from '@/core/style';
+import { Button } from '@/shared/ui/Button';
 import styles from './DownloadActions.module.css';
 import { useDownloadController, type DownloadController } from './useDownloadController';
 
@@ -34,25 +35,30 @@ function Actions({ controller }: { readonly controller: DownloadController }) {
 
   return (
     <div className={styles.root}>
+      <p className={styles.caption}>Download</p>
       <div className={styles.buttons}>
-        <button
-          type="button"
-          className={styles.button}
-          aria-disabled={!available || undefined}
-          aria-describedby={statusId}
-          onClick={downloadSvg}
-        >
-          Download SVG
-        </button>
-        <button
-          type="button"
-          className={styles.button}
+        <Button
+          variant="primary"
+          size="lg"
+          icon="download"
+          aria-label="Download PNG"
           aria-disabled={!available || undefined}
           aria-describedby={statusId}
           onClick={() => void downloadPng()}
         >
-          Download PNG
-        </button>
+          PNG
+        </Button>
+        <Button
+          variant="outline"
+          size="lg"
+          icon="download"
+          aria-label="Download SVG"
+          aria-disabled={!available || undefined}
+          aria-describedby={statusId}
+          onClick={downloadSvg}
+        >
+          SVG
+        </Button>
       </div>
       <p id={statusId} className={`${styles.status} ${message ? styles[message.tone] : ''}`}>
         {message?.text}

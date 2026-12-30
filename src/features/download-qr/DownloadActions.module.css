@@ -1,67 +1,43 @@
 /* Same box in every state: the status line reserves two lines, so nothing shifts (AC-04, CLS = 0). */
 .root {
   position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: var(--v1-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
   width: 100%;
-  /*
-   * At least the step-3 block, so the desktop readability warning below keeps its place; it grows
-   * with wrapped text (WCAG 1.4.12), and the warning follows its measured height (readability-warning).
-   */
-  min-block-size: var(--actions-block-size);
+}
+
+.caption {
+  margin: 0;
+  font: var(--text-caption);
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
 }
 
 .buttons {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--v1-space-3);
-}
-
-.button {
-  padding: var(--v1-space-3) var(--v1-space-4);
-  font: inherit;
-  font-size: var(--v1-font-size-md);
-  font-weight: var(--v1-font-weight-medium);
-  color: var(--v1-color-text-on-accent);
-  background-color: var(--v1-color-accent);
-  border: 1px solid transparent;
-  border-radius: var(--v1-radius-pill);
-  cursor: pointer;
-}
-
-.button:hover:not([aria-disabled='true']) {
-  background-color: var(--v1-color-accent-strong);
-}
-
-.button[aria-disabled='true'] {
-  color: var(--v1-color-text-muted);
-  background-color: var(--v1-color-surface-muted);
-  border-color: var(--v1-color-border);
-  cursor: not-allowed;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10);
 }
 
 .status {
-  min-height: calc(2 * var(--v1-line-height-base) * var(--v1-font-size-sm) + 2 * var(--v1-space-2));
+  min-height: 2lh;
   margin: 0;
-  padding: var(--v1-space-2);
-  font-size: var(--v1-font-size-sm);
-  line-height: var(--v1-line-height-base);
-  border-radius: var(--v1-radius-sm);
+  font: var(--text-label);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
 }
 
-/* A reason is not an error: muted text, no background. */
-.reason {
-  color: var(--v1-color-text-muted);
+/* A reason is not an error, and neither is a confirmation. */
+.reason,
+.confirmation {
+  color: var(--muted);
 }
 
 .error {
-  color: var(--v1-color-error-text);
-  background-color: var(--v1-color-error-bg);
-}
-
-.confirmation {
-  color: var(--v1-color-text);
+  color: var(--danger);
 }
 
 /* Read by screen readers, takes no room in the layout. */

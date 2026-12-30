@@ -9,8 +9,8 @@ files_hint: ["src/features/download-qr/", "e2e/a11y-layout.spec.ts", "e2e/live-p
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Надати `DownloadActions` вигляд C3 (PNG, потім SVG) і додати `BarPngAction`
@@ -107,10 +107,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Окремий коміт тестів з AC у повідомленні.
-- [ ] Підпис «Download», дві кнопки `lg` з іконкою й `aria-label` «Download PNG» / «Download SVG», рядок стану мінімум на два рядки, єдина live-область.
-- [ ] `BarPngAction`: приймає контролер, кнопка `primary` `md` «PNG» і текст стану; без live-області й без `aria-label`.
-- [ ] Прибрати `--v1-*` з модуля фічі.
+- [x] Окремий коміт тестів з AC у повідомленні.
+- [x] Підпис «Download», дві кнопки `lg` з іконкою й `aria-label` «Download PNG» / «Download SVG», рядок стану мінімум на два рядки, єдина live-область.
+- [x] `BarPngAction`: приймає контролер, кнопка `primary` `md` «PNG» і текст стану; без live-області й без `aria-label`.
+- [x] Прибрати `--v1-*` з модуля фічі.
 
 ## Edge cases
 
@@ -122,8 +122,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `DownloadActions.test.tsx` зелений, змінено лише порядок кнопок, якщо його перевіряють
-- [ ] Тест `BarPngAction`: той самий текст, 0 live-областей
-- [ ] CLS = 0 у `e2e/download-a11y.spec.ts`
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `DownloadActions.test.tsx` зелений, змінено лише порядок кнопок, якщо його перевіряють
+- [x] Тест `BarPngAction`: той самий текст, 0 live-областей
+- [x] CLS = 0 у `e2e/download-a11y.spec.ts`
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

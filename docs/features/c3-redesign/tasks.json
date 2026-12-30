@@ -212,7 +212,7 @@
         "e2e/readability-a11y.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t10-ui-download-actions-c3.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
