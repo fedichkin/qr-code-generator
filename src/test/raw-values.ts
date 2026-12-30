@@ -1,17 +1,17 @@
 /*
  * The raw-value scanner behind src/shared/styles/raw-values.test.ts (c3-redesign ADR-0004): every
- * color, font, spacing and radius in a component stylesheet comes from a token.
+ * color, font property, spacing and radius in a component stylesheet comes from a token.
  */
 
 /** Longhands and shorthands whose lengths are spacing or radii. */
 const LENGTH_PROPERTY =
-  /^(margin|padding|inset)(-(top|right|bottom|left|block|inline)(-(start|end))?)?$|^(row-|column-)?gap$|^(top|right|bottom|left)$|^border(-(top|bottom|start|end)(-(left|right|start|end))?)?-radius$/;
+  /^((scroll-)?(margin|padding)|inset)(-(top|right|bottom|left|block|inline)(-(start|end))?)?$|^(row-|column-)?gap$|^(top|right|bottom|left)$|^border(-(top|bottom|start|end)(-(left|right|start|end))?)?-radius$/;
 
-const FONT_PROPERTY = /^font(-family)?$/;
+const FONT_PROPERTY = /^(font(-family|-size|-weight)?|line-height|letter-spacing)$/;
 
 /** Values that are never a design value of their own. */
 const FREE_VALUE =
-  /^(0|auto|none|normal|currentcolor|transparent|inherit|initial|unset|revert|-?\d*\.?\d+%|\/|,)$/i;
+  /^(0[a-z]*|auto|none|normal|currentcolor|transparent|inherit|initial|unset|revert|-?\d*\.?\d+%|\/|,)$/i;
 
 const NAMED_COLORS = new RegExp(
   `(?<![\\w-])(${[
@@ -59,6 +59,19 @@ function withoutTokenCalls(value: string): string {
   return rest;
 }
 
+/** What stands after the comma in each `var(--name, …)`: a raw value there is as raw as any other. */
+function fallbacks(value: string): string[] {
+  return [...value.matchAll(/var\(\s*--[\w-]+\s*,((?:[^()]|\([^()]*\))*)\)/g)].map(
+    (match) => match[1]!,
+  );
+}
+
+const hasRawPart = (value: string) =>
+  withoutTokenCalls(value)
+    .split(/\s+|(?=[/,])|(?<=[/,])/)
+    .filter(Boolean)
+    .some((part) => !FREE_VALUE.test(part));
+
 /** Each raw design value of a stylesheet, as `line: property: value`. */
 export function rawValues(css: string): string[] {
   // Comments and strings (grid-template-areas) go, line breaks stay, so the line numbers hold.
@@ -72,16 +85,14 @@ export function rawValues(css: string): string[] {
     const [, custom, name, raw] = match;
     const property = name!.toLowerCase();
     const value = raw!.trim().replace(/\s+/g, ' ');
-    const colors = value.replace(/var\([^()]*\)/g, ' ');
-    const rest = withoutTokenCalls(value)
-      .split(/\s+|(?=[/,])|(?<=[/,])/)
-      .filter(Boolean);
+    // Only the token's name goes: a color may stand after it, as its fallback.
+    const colors = value.replace(/var\(\s*--[\w-]+/g, ' ');
     const isRaw =
       COLOR_LITERAL.test(colors) ||
       (!/^grid-(area|row|column)/.test(property) && NAMED_COLORS.test(colors)) ||
       (!custom &&
         (LENGTH_PROPERTY.test(property) || FONT_PROPERTY.test(property)) &&
-        rest.some((part) => !FREE_VALUE.test(part)));
+        [value, ...fallbacks(value)].some(hasRawPart));
     if (isRaw) {
       const line = source.slice(0, match.index).split('\n').length;
       found.push(`${line}: ${custom ?? ''}${property}: ${value}`);

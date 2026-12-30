@@ -4,7 +4,7 @@
   align-items: flex-start;
   padding: var(--space-10) var(--space-12);
   font: var(--text-label);
-  line-height: 1.4;
+  line-height: var(--line-height-caption);
   color: var(--warning-ink);
   background-color: var(--warning-bg);
   border-radius: var(--radius-lg);

@@ -25,7 +25,7 @@
 .md {
   min-height: var(--control);
   padding: var(--space-4) var(--space-16);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   border-radius: var(--radius-lg);
 }
 
@@ -46,7 +46,7 @@
 }
 
 .soft {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   background-color: var(--surface-tint);
 }
 

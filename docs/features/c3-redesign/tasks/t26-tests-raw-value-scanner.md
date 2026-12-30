@@ -9,8 +9,8 @@ files_hint: ["src/test/raw-values.ts", "src/shared/styles/raw-values.test.ts", "
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T26 — Розширити перевірку прямих значень на розмір, накреслення й інтерліньяж шрифту
@@ -59,8 +59,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Приклади в тесті RED для кожної властивості.
-- [ ] Сканер; наявні прямі `font-weight` і `line-height` — у токени блоку «App» із поясненням.
+- [x] Приклади в тесті RED для кожної властивості.
+- [x] Сканер; наявні прямі `font-weight` і `line-height` — у токени блоку «App» із поясненням.
 
 ## Edge cases
 
@@ -71,6 +71,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `rawValues` ловить усі властивості зі списку, кожна з прикладом у тесті; у стилях компонентів прямих значень немає.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `rawValues` ловить усі властивості зі списку, кожна з прикладом у тесті; у стилях компонентів прямих значень немає.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

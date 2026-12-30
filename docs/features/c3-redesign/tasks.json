@@ -593,7 +593,7 @@
         "src/features/readability-warning/ReadabilityWarning.module.css"
       ],
       "file": "docs/features/c3-redesign/tasks/t26-tests-raw-value-scanner.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T27",

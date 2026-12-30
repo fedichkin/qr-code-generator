@@ -47,6 +47,19 @@ describe('rawValues', () => {
     ['top: calc(2 * 4px)'],
     ['border-radius: 8px'],
     ['border-top-left-radius: 0.5rem'],
+    ['font-size: 15px'],
+    ['font-weight: 700'],
+    ['font-weight: bold'],
+    ['line-height: 1'],
+    ['letter-spacing: -0.02em'],
+    ['scroll-padding: 8px'],
+    ['scroll-padding-top: 8px'],
+    ['scroll-margin-block-start: 1rem'],
+    ['padding: var(--space-8, 12px)'],
+    ['padding: calc(var(--space-8, 12px) + var(--space-4))'],
+    ['color: var(--ink, #22252b)'],
+    ['background-color: var(--surface, var(--other, white))'],
+    ['font-weight: var(--weight-bold, 700)'],
   ])('finds %s', (declaration) => {
     expect(rawValues(`.a {\n  ${declaration};\n}\n`)).toEqual([`2: ${declaration}`]);
   });
@@ -67,6 +80,13 @@ describe('rawValues', () => {
     ["grid-template-areas: 'red' 'tan'"],
     ['width: 44px'],
     ['color: var(--ink) /* #fff */'],
+    ['line-height: normal'],
+    ['letter-spacing: 0'],
+    ['font-weight: var(--weight-bold)'],
+    ['padding: var(--room, 0px)'],
+    ['scroll-padding-top: calc(var(--space-8) + var(--bar-warning-height, 0px))'],
+    ['color: var(--ring, var(--ink))'],
+    ['width: var(--size, 44px)'],
   ])('allows %s', (declaration) => {
     expect(
       rawValues(`@media (width < 48rem) {\n  .a:hover {\n    ${declaration};\n  }\n}\n`),

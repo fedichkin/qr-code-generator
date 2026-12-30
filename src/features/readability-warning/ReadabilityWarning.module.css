@@ -9,7 +9,7 @@
 .title {
   margin: 0 0 var(--space-6);
   font: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .reasons {
@@ -18,8 +18,8 @@
   margin: 0;
   padding: 0 0 0 var(--space-18);
   font: var(--text-label);
-  font-weight: 400;
-  line-height: 1.45;
+  font-weight: var(--weight-regular);
+  line-height: var(--line-height-body-sm);
   list-style: disc;
 }
 

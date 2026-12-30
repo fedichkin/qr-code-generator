@@ -56,6 +56,6 @@
   min-height: calc(2lh + 2 * var(--space-8));
   padding: var(--space-8) var(--space-14);
   font: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--hero-alert);
 }

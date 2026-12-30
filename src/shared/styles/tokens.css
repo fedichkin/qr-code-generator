@@ -151,6 +151,17 @@
   /* C3 has this value only inside its Button (.qr-btn[aria-disabled]), not among the tokens. */
   --opacity-disabled: 0.45;
 
+  /*
+   * Where a text takes a style but not its weight or line height. C3 writes these numbers straight
+   * into its components; here they have names, as every other value (ADR-0004).
+   */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --line-height-body: 1.5;
+  --line-height-body-sm: 1.45;
+  --line-height-caption: 1.4;
   /* The line height of the C3 heading style, for names set on one tight line. */
   --line-height-tight: 1.2;
 }

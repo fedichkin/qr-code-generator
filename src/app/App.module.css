@@ -113,7 +113,7 @@
   gap: var(--space-8);
   align-items: center;
   font: var(--text-label);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   color: var(--muted);
 }
 

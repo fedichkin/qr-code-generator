@@ -10,7 +10,7 @@
 .caption {
   margin: 0;
   font: var(--text-caption);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--muted);
   text-align: center;
 }
@@ -25,8 +25,8 @@
   min-height: 2lh;
   margin: 0;
   font: var(--text-label);
-  font-weight: 400;
-  line-height: 1.5;
+  font-weight: var(--weight-regular);
+  line-height: var(--line-height-body);
   text-align: center;
 }
 

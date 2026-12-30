@@ -67,7 +67,7 @@
   height: var(--control);
   margin: 0;
   font: var(--text-body-sm);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--ink);
 }
 
