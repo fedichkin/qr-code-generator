@@ -77,8 +77,16 @@ for (const viewport of [
       await page.goto('./');
       await showCurrent(page, 'https://example.com');
       await page.getByRole('textbox', { name: 'Text or link' }).focus();
-      for (let i = 0; i < 16; i++) {
+      const seen: string[] = [];
+      // Once with «Colors» open, then «Shapes»: its header again and the groups under it.
+      for (let i = 0; i < 20; i++) {
+        if (i === 16) {
+          await accordionHeader(page, 'Shapes').focus();
+          await page.keyboard.press('Enter');
+          await expect(accordionHeader(page, 'Shapes')).toHaveAttribute('aria-expanded', 'true');
+        }
         const name = await focused(page);
+        seen.push(name.replace(/^(Colors|Shapes) .*/, '$1'));
         const ring = await page.evaluate(async () => {
           // The content card fades its halo in.
           await Promise.all(document.getAnimations().map((animation) => animation.finished));
@@ -129,6 +137,7 @@ for (const viewport of [
         );
         await page.keyboard.press('Tab');
       }
+      expect(seen).toEqual([...TOP, 'Colors', ...COLORS, 'Shapes', 'Shapes', ...SHAPES]);
     });
   });
 }

@@ -1109,8 +1109,11 @@ describe('App accordions (c3-redesign AC-03, AC-04, AC-13, AC-14)', () => {
 describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
   const scrollBy = vi.fn();
   let actionsBottom = 0;
+  /** How much lower something else on the page has pushed the settings. */
+  let pushed = 0;
 
   beforeEach(() => {
+    pushed = 0;
     scrollBy.mockClear();
     vi.stubGlobal('scrollBy', scrollBy);
     // jsdom has no layout: the settings lie 100px lower while the card shows a warning.
@@ -1118,7 +1121,7 @@ describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
       this: Element,
     ) {
       const warned = !!document.querySelector('.warning section');
-      const top = this.closest('.settings') ? 300 + (warned ? 100 : 0) : 0;
+      const top = this.closest('.settings') ? 300 + (warned ? 100 : 0) + pushed : 0;
       return { top, bottom: this.closest('.settings') ? top + 40 : actionsBottom } as DOMRect;
     });
   });
@@ -1144,12 +1147,19 @@ describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
-  it('does not carry an unused hold over to the next change of the content', async () => {
+  it.each([
+    ['the next change of the content', () => fireEvent.change(field(), { target: { value: 'a' } })],
+    ['a restore from the back/forward cache', () => firePageshow(true)],
+  ])('does not carry an unused hold over to %s', (_, next) => {
     actionsBottom = -10;
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Reset colors' }));
+    swap();
+    // The system picker closed on the color it already had: a finished choice that changes nothing.
+    const picker = screen.getByLabelText<HTMLInputElement>('Pick module color');
+    fireEvent(picker, new Event('change', { bubbles: true }));
     scrollBy.mockClear();
-    await userEvent.type(field(), 'a');
+    pushed = 50;
+    next();
     expect(scrollBy).not.toHaveBeenCalled();
   });
 });

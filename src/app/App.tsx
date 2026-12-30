@@ -91,10 +91,11 @@ export function App() {
     setOpenId((open) => (open === id ? null : id));
   }
 
+  // After every render: a hold serves the one change it was taken for, even one that changed nothing.
   useLayoutEffect(() => {
     restoreAnchor.current?.();
     restoreAnchor.current = null;
-  }, [style, openId]);
+  });
 
   useEffect(() => {
     window.addEventListener('scroll', trimScrollRoom, { passive: true });

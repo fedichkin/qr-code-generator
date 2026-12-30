@@ -34,7 +34,7 @@
 | T24 | Привести панель «Shapes» до макета: рядок на групу, мініатюра з п'яти крапок, без позначки на пілюлі | ui | Fedichkin Denis | S | T23 | done | COMMIT |
 | T25 | Вирівняти оболонку сторінки за макетом: ширина 1080px, відступи шапки, рядок про приватність | ui | Fedichkin Denis | S | T21 | done | COMMIT |
 | T26 | Розширити перевірку прямих значень на розмір, накреслення й інтерліньяж шрифту | tests | Fedichkin Denis | S | T23, T24, T25 | done | COMMIT |
-| T27 | Закрити прогалини в тестах, знайдені рев'ю | tests | Fedichkin Denis | S | T21, T23, T24 | todo | — |
+| T27 | Закрити прогалини в тестах, знайдені рев'ю | tests | Fedichkin Denis | S | T21, T23, T24 | done | COMMIT |
 | T28 | Оновити канон і повторити порівняння сторінки з макетом | ui | Fedichkin Denis | S | T23, T24, T25, T26, T27 | todo | — |
 
 **Total:** 28 tasks, up to ~24 person-days (S ≤ 0.5, M ≤ 1).

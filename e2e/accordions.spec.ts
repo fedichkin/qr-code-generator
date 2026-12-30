@@ -3,7 +3,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { accordionHeader, openAccordion, type AccordionName } from './support/accordion';
 import { previewMarkup } from './support/download';
 import { chooseShape, showCurrent } from './support/dot-shape';
-import { applyHex, colorGroup, hexField, hexSlot, FORMAT } from './support/readability';
+import {
+  applyHex,
+  colorGroup,
+  hexField,
+  hexSlot,
+  FORMAT,
+  PUPIL_BACKGROUND,
+  SAME_COLORS,
+} from './support/readability';
 
 /*
  * c3-redesign spec §5 AC-03, AC-04 (ADR-0002, ADR-0007): one open accordion, live summaries, a
@@ -169,4 +177,24 @@ test('closing «Colors» loses neither «12345g» nor its explanation (AC-04)', 
   await expect(await hexSlot(page, 'Module color')).toHaveText(FORMAT);
   expect(await previewMarkup(page)).toBe(before);
   expect(await dots(page)).toEqual(['rgb(0, 0, 0)', 'rgb(255, 255, 255)', 'rgb(0, 0, 0)']);
+});
+
+test('a color that would match the background changes no dot of the summary (AC-10)', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await showCurrent(page, CONTENT);
+  const before = await dots(page);
+  for (const [group, refused, reason] of [
+    ['Module color', '#ffffff', SAME_COLORS],
+    ['Background color', '#000000', SAME_COLORS],
+    ['Pupil color', '#ffffff', PUPIL_BACKGROUND],
+  ] as const) {
+    await applyHex(page, group, refused);
+    await expect(await hexSlot(page, group)).toHaveText(reason);
+    expect(await dots(page), `${group} ${refused}`).toEqual(before);
+    await expect(accordionHeader(page, 'Colors')).toHaveAccessibleName(
+      'Colors Black, White, Same as module color',
+    );
+  }
 });

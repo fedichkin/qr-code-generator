@@ -69,12 +69,17 @@ test('a refused color changes neither the thumbnail nor the preview (AC-10)', as
   await scrollSquareBottomTo(page, -100);
   await expectBar(page, 'shown');
   const before = await barThumbnail(page).innerHTML();
-  for (const refused of ['12345g', '#ffffff']) {
-    await applyHex(page, 'Module color', refused);
-    await hexField(page, 'Module color').blur();
+  for (const [group, refused] of [
+    ['Module color', '12345g'],
+    ['Module color', '#ffffff'],
+    ['Background color', '#000000'],
+    ['Pupil color', '#ffffff'],
+  ] as const) {
+    await applyHex(page, group, refused);
+    await hexField(page, group).blur();
     await expectBar(page, 'shown');
-    expect(await barThumbnail(page).innerHTML(), refused).toBe(before);
-    await expectCodeInSight(page, refused);
+    expect(await barThumbnail(page).innerHTML(), `${group} ${refused}`).toBe(before);
+    await expectCodeInSight(page, `${group} ${refused}`);
   }
 });
 

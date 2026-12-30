@@ -68,6 +68,15 @@ test.describe('phone 360×640', () => {
       );
     const before = await places();
     await expectBar(page, 'hidden');
+    await page.evaluate(() => {
+      const w = window as unknown as { __cls: number };
+      w.__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as unknown as { value: number }[]) {
+          w.__cls += entry.value;
+        }
+      }).observe({ type: 'layout-shift', buffered: false });
+    });
 
     await scrollSquareBottomTo(page, 2);
     await expectBar(page, 'hidden');
@@ -80,6 +89,11 @@ test.describe('phone 360×640', () => {
     await scrollSquareBottomTo(page, 2);
     await expectBar(page, 'hidden');
     await expect(bar(page).getByText('Your code')).toHaveCount(0);
+    // Both ways are painted and reported before the sum is read (spec §6 «Стабільність розкладки»).
+    await page.evaluate(
+      () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50))),
+    );
+    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBe(0);
   });
 
   test('a tap on a swatch redraws the thumbnail; a tap on the thumbnail leads back to the card (AC-05)', async ({
