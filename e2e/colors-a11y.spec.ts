@@ -277,7 +277,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
       // eye-style: then the Frame shape and Pupil shape groups, each entered on its checked shape.
       page.getByRole('group', { name: 'Frame shape' }).getByRole('radio', { name: 'Square' }),
       page.getByRole('group', { name: 'Pupil shape' }).getByRole('radio', { name: 'Square' }),
-      page.getByRole('button', { name: 'Download SVG' }),
+      page.getByRole('button', { name: 'Download PNG' }),
     ];
     for (const [i, control] of order.entries()) {
       if (i > 0) await page.keyboard.press('Tab');

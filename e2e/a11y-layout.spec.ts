@@ -84,8 +84,8 @@ for (const state of ['current', 'demo', 'stale', 'none'] as const) {
     await expect(page.getByRole('button')).toHaveText([
       'Reset colors',
       'Swap colors',
-      'Download SVG',
-      'Download PNG',
+      'PNG',
+      'SVG',
     ]);
     for (const name of ['Download SVG', 'Download PNG']) {
       const button = page.getByRole('button', { name, exact: true });

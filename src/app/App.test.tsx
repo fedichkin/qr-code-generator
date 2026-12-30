@@ -106,8 +106,8 @@ describe('App', () => {
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Reset colors',
       'Swap colors',
-      'Download SVG',
-      'Download PNG',
+      'PNG',
+      'SVG',
     ]);
   });
 

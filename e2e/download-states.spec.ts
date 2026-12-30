@@ -137,6 +137,8 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   // shape; the next stop is the first action.
   await lastSetting(page).focus();
   await page.keyboard.press('Tab');
+  await expect(button(page, 'PNG')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(button(page, 'SVG')).toBeFocused();
   const svg = page.waitForEvent('download');
   await page.keyboard.press('Enter');
@@ -144,18 +146,18 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   // A newer result replaces an announcement still pending, so let the SVG one land first.
   await expect.poll(announced).toEqual(['SVG download started.']);
 
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
   await expect(button(page, 'PNG')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(button(page, 'PNG')).toHaveAttribute('aria-disabled', 'true');
   await expect(button(page, 'PNG')).toBeFocused();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Space');
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
   await expect(button(page, 'SVG')).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Space');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
 
   const png = page.waitForEvent('download');
   await releasePng(page);
@@ -176,7 +178,7 @@ test('AC-08 unavailable: Tab reaches both actions with their reason, and no pres
   const announced = await recordAnnouncements(page);
 
   await lastSetting(page).focus();
-  for (const format of ['SVG', 'PNG'] as const) {
+  for (const format of ['PNG', 'SVG'] as const) {
     await page.keyboard.press('Tab');
     await expect(button(page, format)).toBeFocused();
     await expect(button(page, format)).toHaveAttribute('aria-disabled', 'true');

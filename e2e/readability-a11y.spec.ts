@@ -113,7 +113,7 @@ async function expectFocusedSwatchClear(page: Page, viewportHeight: number) {
 /**
  * Scrolled to the end of the page, both download buttons can be tapped: a hit-test at each centre
  * lands on the button, not the banner (review R4-3). The banner then shows only its title and all
- * four reasons stay in the accessibility tree. Then Tab onto «Download SVG» from the control before
+ * four reasons stay in the accessibility tree. Then Tab onto «Download PNG» from the control before
  * it leaves the focused button clear of the banner too.
  */
 async function expectDownloadsClear(page: Page) {
@@ -133,15 +133,15 @@ async function expectDownloadsClear(page: Page) {
   await expect(warningRegion(page).getByRole('heading', { name: TITLE })).toBeVisible();
   await expect(warningItems(page)).toHaveCount(4);
 
-  const svg = button(page, 'Download SVG');
+  const png = button(page, 'Download PNG');
   await page.evaluate(() => scrollTo(0, 0));
-  await svg.evaluate((b) => {
+  await png.evaluate((b) => {
     const controls = [...document.querySelectorAll<HTMLElement>('input, button, [tabindex]')];
     controls[controls.indexOf(b as HTMLElement) - 1]!.focus({ preventScroll: true });
   });
   await page.keyboard.press('Tab');
-  await expect(svg).toBeFocused();
-  const hit = await svg.evaluate((b) => {
+  await expect(png).toBeFocused();
+  const hit = await png.evaluate((b) => {
     const r = b.getBoundingClientRect();
     return {
       clear: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
@@ -149,7 +149,7 @@ async function expectDownloadsClear(page: Page) {
       bottom: r.bottom,
     };
   });
-  expect(hit.clear, `focused Download SVG at ${hit.top}–${hit.bottom}`).toBe(true);
+  expect(hit.clear, `focused Download PNG at ${hit.top}–${hit.bottom}`).toBe(true);
 }
 
 for (const viewport of [
@@ -217,10 +217,11 @@ test('Tab never visits the banner, and its appearance leaves focus where it was 
       () => !!document.activeElement!.closest('section h2 + ul, section:has(> h2 + ul)'),
     );
     expect(inBanner, `Tab stop ${i + 1}`).toBe(false);
-    const isPng = await button(page, 'Download PNG').evaluate((b) => b === document.activeElement);
-    if (isPng) return;
+    // The last control of the page: the walk passes every other one.
+    const isLast = await button(page, 'Download SVG').evaluate((b) => b === document.activeElement);
+    if (isLast) return;
   }
-  throw new Error('Tab never reached Download PNG');
+  throw new Error('Tab never reached Download SVG');
 });
 
 for (const viewport of [

@@ -63,7 +63,7 @@ test.describe('AC-12: keyboard and screen reader', () => {
     await showCurrent(page, CONTENT);
   });
 
-  test('Tab enters each group on the chosen shape, arrows choose and redraw, Space keeps, Tab leaves to Download SVG', async ({
+  test('Tab enters each group on the chosen shape, arrows choose and redraw, Space keeps, Tab leaves to Download PNG', async ({
     page,
   }) => {
     await openAccordion(page, 'Shapes');
@@ -97,7 +97,7 @@ test.describe('AC-12: keyboard and screen reader', () => {
     expect((await eyePaths(page)).frames).toMatch(FRAME_ARC.Circle);
 
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Download SVG' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Download PNG' })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(pupilRadio(page, 'Rounded')).toBeFocused();
   });
