@@ -1,0 +1,17 @@
+.dots {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dot {
+  width: var(--space-20);
+  height: var(--space-20);
+  background-color: var(--swatch);
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-swatch-ring);
+}
+
+.dot + .dot {
+  margin-left: calc(-1 * var(--space-6));
+}

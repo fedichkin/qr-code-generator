@@ -53,7 +53,8 @@ export function Accordion<Id extends string>({
               >
                 <span className={styles.title}>{item.title}</span>{' '}
                 <span className={styles.visuallyHidden}>{item.summaryText}</span>
-                <span className={styles.summary} aria-hidden="true">
+                {/* A new summary is a new element: the aligned text does not count as moved (CLS). */}
+                <span key={item.summaryText} className={styles.summary} aria-hidden="true">
                   {item.summary}
                 </span>
                 <Icon name="chevron-down" size={16} className={styles.chevron} />

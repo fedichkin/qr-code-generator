@@ -82,6 +82,12 @@
   color: var(--ink);
 }
 
+.shapes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
 .privacy {
   display: flex;
   gap: var(--space-8);

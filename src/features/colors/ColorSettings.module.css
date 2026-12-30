@@ -4,12 +4,6 @@
   gap: var(--space-12);
 }
 
-.title {
-  margin: 0;
-  font: var(--text-title);
-  color: var(--ink);
-}
-
 .groups {
   display: flex;
   flex-direction: column;

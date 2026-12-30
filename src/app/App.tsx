@@ -1,17 +1,18 @@
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { editorReducer, initialEditorState, isTooLong } from '@/core/preview';
 import { encodeContent } from '@/core/qr';
 import { assessReadability, READABILITY_THRESHOLD } from '@/core/readability';
 import { renderSvg } from '@/core/render';
 import type { StyleSettings } from '@/core/style';
-import { ColorSettings } from '@/features/colors';
+import { ColorSettings, colorSummary } from '@/features/colors';
 import { ContentInput } from '@/features/content-input';
-import { DotShapeSettings } from '@/features/dot-shape';
+import { DotShapeSettings, dotShapeName } from '@/features/dot-shape';
 import { DownloadActions, useDownloadController } from '@/features/download-qr';
-import { EyeShapeSettings } from '@/features/eye-shape';
+import { EyeShapeSettings, eyeShapeNames } from '@/features/eye-shape';
 import { QrPreview } from '@/features/qr-preview';
 import { ReadabilityWarning } from '@/features/readability-warning';
 import { Icon } from '@/shared/ui/Icon';
+import { Accordion, ColorDots } from './accordion';
 import styles from './App.module.css';
 import { holdScrollAnchor } from './scroll-anchor';
 
@@ -19,10 +20,14 @@ import { holdScrollAnchor } from './scroll-anchor';
 const demo = encodeContent(new URL(import.meta.env.BASE_URL, location.origin).href);
 const DEMO_CODE = demo.ok ? demo.value : null;
 
+type SettingsId = 'colors' | 'shapes';
+
 export function App() {
   // The field and the preview change in one dispatch, so in one React commit (ADR-0003).
   const [state, dispatch] = useReducer(editorReducer, undefined, () => initialEditorState());
   const { preview, style, settledStyle } = state;
+  /** The open accordion; kept nowhere else, so a reload opens «Colors» again (AC-14). */
+  const [openId, setOpenId] = useState<SettingsId | null>('colors');
 
   const svg = useMemo(() => {
     switch (preview.kind) {
@@ -72,10 +77,19 @@ export function App() {
     dispatch({ type: 'styleChanged', style: next, interim: options?.interim });
   }
 
+  /** Closing the panel above must not move the pressed header from under the finger (AC-03). */
+  function toggle(id: SettingsId, button: HTMLButtonElement) {
+    restoreAnchor.current = holdScrollAnchor(button);
+    setOpenId((open) => (open === id ? null : id));
+  }
+
   useLayoutEffect(() => {
     restoreAnchor.current?.();
     restoreAnchor.current = null;
-  }, [style]);
+  }, [style, openId]);
+
+  const colors = colorSummary(style);
+  const shapes = [dotShapeName(style), ...eyeShapeNames(style)].join(' · ');
 
   return (
     <main>
@@ -109,9 +123,32 @@ export function App() {
         </section>
         <div ref={settingsRef} className={styles.settings}>
           <h2 className={styles.heading}>Pick a look</h2>
-          <ColorSettings style={style} onStyleChange={changeStyle} />
-          <DotShapeSettings style={style} onStyleChange={changeStyle} />
-          <EyeShapeSettings style={style} onStyleChange={changeStyle} />
+          <Accordion
+            headingLevel={3}
+            openId={openId}
+            onToggle={toggle}
+            items={[
+              {
+                id: 'colors',
+                title: 'Colors',
+                summary: <ColorDots colors={colors.colors} />,
+                summaryText: colors.text,
+                content: <ColorSettings style={style} onStyleChange={changeStyle} />,
+              },
+              {
+                id: 'shapes',
+                title: 'Shapes',
+                summary: shapes,
+                summaryText: shapes,
+                content: (
+                  <div className={styles.shapes}>
+                    <DotShapeSettings style={style} onStyleChange={changeStyle} />
+                    <EyeShapeSettings style={style} onStyleChange={changeStyle} />
+                  </div>
+                ),
+              },
+            ]}
+          />
           <p className={styles.privacy}>
             <Icon name="lock" />
             Runs in your browser. Nothing is uploaded.

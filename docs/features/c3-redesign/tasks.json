@@ -355,7 +355,7 @@
         "e2e/live-preview.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t16-wiring-colors-shapes-accordions.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",

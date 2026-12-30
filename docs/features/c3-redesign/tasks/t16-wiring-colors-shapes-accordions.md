@@ -9,8 +9,8 @@ files_hint: ["src/app/App.tsx", "src/app/App.module.css", "src/app/App.test.tsx"
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T16 — Поставити кольори й форми в акордеони «Colors» і «Shapes» з живими підсумками
@@ -101,12 +101,12 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Коміт тестів виду 3, потім код.
-- [ ] `openId` у `useState`, початково `'colors'`; ніде не зберігається.
-- [ ] Підсумки з експортів `colors`, `dot-shape`, `eye-shape` у тому самому рендері, що й прев'ю.
-- [ ] `holdScrollAnchor` на натиснутому заголовку в `useLayoutEffect`.
-- [ ] Прибрати `h2` «Colors» з `ColorSettings`; у помічнику T2 відсутній акордеон тепер помилка.
-- [ ] `e2e/accordions.spec.ts`: зсув заголовка ≤ 1px на 360×640, 390×844 і 1280×800, підсумки, збережений «12345g».
+- [x] Коміт тестів виду 3, потім код.
+- [x] `openId` у `useState`, початково `'colors'`; ніде не зберігається.
+- [x] Підсумки з експортів `colors`, `dot-shape`, `eye-shape` у тому самому рендері, що й прев'ю.
+- [x] `holdScrollAnchor` на натиснутому заголовку в `useLayoutEffect`.
+- [x] Прибрати `h2` «Colors» з `ColorSettings`; у помічнику T2 відсутній акордеон тепер помилка.
+- [x] `e2e/accordions.spec.ts`: зсув заголовка ≤ 1px на 360×640, 390×844 і 1280×800, підсумки, збережений «12345g».
 
 ## Edge cases
 
@@ -119,8 +119,8 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] `e2e/accordions.spec.ts` зелений на трьох в'юпортах
-- [ ] `App.test.tsx`: підсумки змінюються в одному оновленні з прев'ю
-- [ ] Усі e2e форм зелені з кроком «відкрити акордеон»
-- [ ] Кожен Hard rule вище й далі виконується
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] `e2e/accordions.spec.ts` зелений на трьох в'юпортах
+- [x] `App.test.tsx`: підсумки змінюються в одному оновленні з прев'ю
+- [x] Усі e2e форм зелені з кроком «відкрити акордеон»
+- [x] Кожен Hard rule вище й далі виконується
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

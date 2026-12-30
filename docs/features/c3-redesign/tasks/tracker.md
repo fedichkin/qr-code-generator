@@ -23,7 +23,7 @@
 | T13 | Створити `Accordion` і `holdScrollAnchor` у `src/app` | ui | Fedichkin Denis | M | T5 | done | COMMIT |
 | T14 | Створити фічу `preview-bar` як оболонку зі слотами | ui | Fedichkin Denis | M | T3 | done | COMMIT |
 | T15 | Перебудувати оболонку `App`: картка прев'ю, дві колонки, «Pick a look», рядок про приватність | wiring | Fedichkin Denis | M | T8, T10, T11, T12, T14 | done | COMMIT |
-| T16 | Поставити кольори й форми в акордеони «Colors» і «Shapes» з живими підсумками | wiring | Fedichkin Denis | M | T2, T6, T7, T13, T15 | todo | — |
+| T16 | Поставити кольори й форми в акордеони «Colors» і «Shapes» з живими підсумками | wiring | Fedichkin Denis | M | T2, T6, T7, T13, T15 | done | COMMIT |
 | T17 | Підключити смужку прев'ю в `App`: слоти, повернення до картки, утримання якоря | wiring | Fedichkin Denis | M | T10, T11, T12, T13, T14, T16 | todo | — |
 | T18 | Перевірити в e2e перекриття фокуса, оголошення й затримку зі смужкою прев'ю | tests | Fedichkin Denis | M | T17 | todo | — |
 | T19 | Перевірити в e2e сторінку C3: клавіатура, axe, приватність, CLS завантаження | tests | Fedichkin Denis | M | T4, T17 | todo | — |

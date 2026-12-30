@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import {
   BACKGROUND_SWATCHES,
   MODULE_SWATCHES,
@@ -118,7 +118,6 @@ function clearedBy(before: StyleSettings, after: StyleSettings): Set<ColorMessag
  * core, so only a valid style goes up; this component only routes the error code to a slot.
  */
 export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
-  const headingId = useId();
   const [fields, setFields] = useState<Fields>({ module: CLEAN, background: CLEAN, pupil: CLEAN });
 
   const withMessage = (state: FieldState, message: ColorMessage): FieldState => ({
@@ -257,10 +256,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   }
 
   return (
-    <section className={styles.root} aria-labelledby={headingId}>
-      <h2 id={headingId} className={styles.title}>
-        Colors
-      </h2>
+    <div className={styles.root}>
       <div className={styles.groups}>
         {TARGETS.map((target) => (
           <ColorField
@@ -302,6 +298,6 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
           Swap colors
         </Button>
       </div>
-    </section>
+    </div>
   );
 }
