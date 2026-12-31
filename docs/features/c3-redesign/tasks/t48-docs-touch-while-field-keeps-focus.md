@@ -9,8 +9,8 @@ files_hint: ["docs/features/c3-redesign/sad.md", "docs/features/c3-redesign/scre
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T48 — Звести документи до коду після п'ятого рев'ю
@@ -63,8 +63,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] R6 з обома дотиками.
-- [ ] Решта документів збігається з кодом.
+- [x] R6 з обома дотиками.
+- [x] Решта документів збігається з кодом.
 
 ## Edge cases
 
@@ -74,6 +74,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Документи описують торкнутий елемент, коли фокус лишився в полі; у ручних перевірках iPhone (sad §11 R6) є обидва дотики J1.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Документи описують торкнутий елемент, коли фокус лишився в полі; у ручних перевірках iPhone (sad §11 R6) є обидва дотики J1.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

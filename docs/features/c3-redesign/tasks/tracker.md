@@ -55,6 +55,6 @@
 | T45 | Показати очікування смужки прев'ю в screens.md і Flow 5 та звести документи до коду після четвертого рев'ю | ui | Fedichkin Denis | S | T41, T42, T43, T44 | done | COMMIT |
 | T46 | Закріпити тестами, що дотик до смужки, набір у полі й давніший дотик не зсувають сторінку | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T47 | Не закривати торкнутий елемент, коли фокус лишається в текстовому полі | ui | Fedichkin Denis | M | T46 | done | COMMIT |
-| T48 | Звести документи до коду після п'ятого рев'ю | ui | Fedichkin Denis | S | T46, T47 | todo | — |
+| T48 | Звести документи до коду після п'ятого рев'ю | ui | Fedichkin Denis | S | T46, T47 | done | COMMIT |
 
 **Total:** 48 tasks, up to ~37 person-days (S ≤ 0.5, M ≤ 1).
