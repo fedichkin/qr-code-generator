@@ -209,6 +209,31 @@ for (const viewport of [
       await expectWhollyVisible(olive, 'the tapped swatch');
     });
 
+    test('neither moves nor covers the tapped «+» while a hex field keeps focus (review K1)', async ({
+      page,
+    }) => {
+      await tapsLeaveFocus(page);
+      const field = hexField(page, 'Module color');
+      await field.focus();
+      const plus = picker(page, 'Module color');
+      await putAt(plus, 110);
+      const box = (await plus.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      // The system picker takes its time: the press is long over when the color comes.
+      await page.waitForTimeout(600);
+      await expect(field).toBeFocused();
+      await firePicker(plus, '#dddddd', 'change');
+      await expect(warningItems(page)).not.toHaveCount(0);
+      await page.waitForTimeout(100);
+      const moved = (await plus.boundingBox())!.y - box.y;
+      expect(Math.abs(moved), 'the page stands still').toBeLessThanOrEqual(1);
+      await field.blur();
+      await page.waitForTimeout(100);
+      await expectWhollyVisible(plus, 'the tapped «+»');
+      await page.mouse.wheel(0, -60);
+      await expect(barWarning(page)).toBeVisible();
+    });
+
     test('does not cover the swatch an arrow key has chosen', async ({ page }) => {
       const group = colorGroup(page, 'Module color');
       await group.getByRole('radio', { name: /^Burgundy/ }).click();

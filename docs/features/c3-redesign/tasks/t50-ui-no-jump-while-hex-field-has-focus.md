@@ -9,8 +9,8 @@ files_hint: ["src/features/preview-bar/PreviewBar.tsx", "src/features/preview-ba
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T50 — Не зсувати сторінку, поки фокус у полі hex, і не закривати торкнутий елемент після виходу з нього
@@ -65,8 +65,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: e2e з `tapsLeaveFocus` і `firePicker` на обох екранах, unit-тести.
-- [ ] Код.
+- [x] RED: e2e з `tapsLeaveFocus` і `firePicker` на обох екранах, unit-тести.
+- [x] Код.
 
 ## Edge cases
 
@@ -80,6 +80,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] З імітацією дотику, що лишає фокус у полі hex, на 360×640 і 390×844 вибір `#dddddd` через «+» зсуває «+» не більше ніж на 1px, а після виходу з поля «+» видно повністю; смужка повертається після прокрутки.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] З імітацією дотику, що лишає фокус у полі hex, на 360×640 і 390×844 вибір `#dddddd` через «+» зсуває «+» не більше ніж на 1px, а після виходу з поля «+» видно повністю; смужка повертається після прокрутки.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

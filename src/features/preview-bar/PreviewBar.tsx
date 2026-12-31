@@ -76,6 +76,7 @@ const bottomOf = (root: HTMLElement) =>
  * (AC-08): the page scrolls by just as much as brings the control clear, to where the browser puts
  * a control that gets focus. One that was scrolled off the screen before stays there, and so does
  * one the warning does not reach, however close: it may be a header just pressed (AC-03, review I1).
+ * Nothing moves while the bar is not seen, as over a text field that has focus (review K1).
  *
  * Asks the square itself whether the bar is there: its observer may report a little later. Until
  * then the warning lies higher, so its end is worked out from the height the bar will have.
@@ -88,6 +89,7 @@ function bringClear(
 ) {
   if (!control || !square || square.getBoundingClientRect().bottom > 0) return;
   if (root.hasAttribute(WAITS) || getComputedStyle(root).display === 'none') return;
+  if (document.activeElement?.matches(TEXT_FIELD)) return;
   const { top, bottom } = boxOf(control);
   const page = getComputedStyle(document.documentElement);
   const covered = parseFloat(page.getPropertyValue('--preview-bar-height')) + warningHeight;
@@ -100,7 +102,7 @@ function bringClear(
  * action and the first readability risk. For touch only — everything in it is in the card as well,
  * so it is hidden from screen readers, stays out of the Tab order and announces nothing (AC-13).
  * Its CSS hides it from 48rem up, while a text field has focus, until the press that takes that
- * focus away has ended, and then for as long as it would cover the control that press was on.
+ * focus away has ended, and then for as long as it would cover the control pressed last.
  */
 export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }: PreviewBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -164,17 +166,19 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
       forget();
       if (again || document.activeElement?.matches(TEXT_FIELD)) root.setAttribute(WAITS, '');
     };
+    /** Keeps the bar away for as long as it would cover `control`, on the screen as it is now. */
+    const spare = (control: Element | null) => {
+      const box = control && boxOf(control);
+      if (!box || box.bottom <= 0 || box.top >= bottomOf(root)) return end();
+      root.setAttribute(WAITS, '');
+      spared = { control, top: box.top };
+    };
     /** The press is over; what it changed on the page is looked at once it has been rendered. */
     const settle = () => {
       if (!waiting()) return;
       forget();
       if (!controlInUse(touchedRef.current)) return end();
-      frame = requestAnimationFrame(() => {
-        const control = controlInUse(touchedRef.current);
-        const top = control ? topOf(control) : Infinity;
-        if (control && top < bottomOf(root)) spared = { control, top };
-        else end();
-      });
+      frame = requestAnimationFrame(() => spare(controlInUse(touchedRef.current)));
     };
     const up = () => {
       clearTimeout(timer);
@@ -188,9 +192,12 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
       touchedRef.current = null;
       end();
     };
-    // A text field that lost its focus only after the tap says nothing about the tapped control.
-    const focusLeft = (event: FocusEvent) => {
-      if (spared?.control === event.target) end();
+    // A text field that lost its focus only after the tap says nothing about the tapped control. But
+    // it brings the bar back, maybe with a warning that came up meanwhile: not over that control.
+    const focusLeft = ({ target: left }: FocusEvent) => {
+      if (spared?.control === left) end();
+      if (waiting() || touchedRef.current === left) return;
+      if (left instanceof Element && left.matches(TEXT_FIELD)) spare(touchedRef.current);
     };
     const focusCame = (event: FocusEvent) => {
       if (touchedRef.current !== event.target) touchedRef.current = null;

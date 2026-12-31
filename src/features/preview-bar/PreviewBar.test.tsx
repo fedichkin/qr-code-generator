@@ -274,6 +274,68 @@ describe('PreviewBar: a focused control that the bar would cover (AC-08, review 
       expect(waits()).toBe(false);
     });
 
+    describe('and the bar would cover it only after the tap (review K1)', () => {
+      /** The tap is long over and the field still has focus; then the control is at `y`. */
+      function tapThenAt(y: number) {
+        renderBar();
+        scrolledPast();
+        field.focus();
+        top = 150;
+        fireEvent.pointerDown(control);
+        fireEvent.pointerUp(control);
+        fireEvent.click(control);
+        vi.runAllTimers();
+        expect(waits()).toBe(false);
+        top = y;
+      }
+
+      it('keeps the bar away once the field loses focus, until the visitor scrolls', () => {
+        tapThenAt(40);
+        field.blur();
+        expect(waits()).toBe(true);
+        top = 20;
+        fireEvent.scroll(window);
+        expect(waits()).toBe(false);
+      });
+
+      it.each([
+        ['the control lies below the bar', 105],
+        ['the control has been scrolled off the screen', -44],
+      ])('does not wait when %s', (_, y) => {
+        tapThenAt(y);
+        field.blur();
+        expect(waits()).toBe(false);
+      });
+
+      it('does not wait once the visitor has typed on', () => {
+        tapThenAt(40);
+        fireEvent.keyDown(field, { key: 'd' });
+        field.blur();
+        expect(waits()).toBe(false);
+      });
+
+      it('leaves the bar there when it is «Text or link» that loses focus', () => {
+        renderBar();
+        scrolledPast();
+        const content = document.createElement('textarea');
+        document.body.append(content);
+        content.focus();
+        fireEvent.pointerDown(control);
+        content.blur();
+        expect(waits()).toBe(false);
+        content.remove();
+      });
+
+      it('does not wait for the field itself', () => {
+        renderBar();
+        scrolledPast();
+        fireEvent.pointerDown(field);
+        field.focus();
+        field.blur();
+        expect(waits()).toBe(false);
+      });
+    });
+
     it('does not wait after a tap beside the controls', () => {
       tapWithoutFocus(document.body);
       expect(waits()).toBe(false);
@@ -431,6 +493,18 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
         field.blur();
         warningIs(87);
         expect(scrollBy.mock.calls).toEqual([[{ top: -80, behavior: 'instant' }]]);
+      });
+
+      it('moves nothing after a tap on another control while the field keeps focus (review K1)', () => {
+        vi.useFakeTimers();
+        field.focus();
+        fireEvent.pointerDown(control);
+        fireEvent.pointerUp(control);
+        fireEvent.click(control);
+        vi.runAllTimers();
+        warningIs(87);
+        vi.useRealTimers();
+        expect(scrollBy).not.toHaveBeenCalled();
       });
 
       it('moves nothing when the visitor types on after tapping another control', () => {
