@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { shapeRadio, type ShapeName } from './support/dot-shape';
 import { frameRadio } from './support/eyes';
@@ -169,8 +170,8 @@ test('p95 ≤ 100 ms from applying a colour to the updated warning, in the same 
 
 /*
  * sad.md §1 ¶4 and §10 QG-2 (review F3): every path but the hex code is also timed on a phone, where
- * the banner hangs from the sticky slot under the pinned preview and its height goes through a
- * ResizeObserver into --warning-height on each appearance and change.
+ * the banner stands last in the preview card, and the part under the preview bar puts its height
+ * through a ResizeObserver into --bar-warning-height on each appearance and change.
  */
 const PHONE_CYCLE: Step[] = [
   { kind: 'button', name: 'Swap colors', bg: '#000000', module: '#ffffff', reasons: 1 }, // inversion on
@@ -439,6 +440,7 @@ test('steps 5 and 6: choosing dot and eye-frame shapes keeps p95 ≤ 100 ms whil
 }) => {
   await openThrottled(page);
   await showInversion(page);
+  await openAccordion(page, 'Shapes');
   const dots: ShapeName[] = ['Rounded', 'Circle', 'Square'];
   const frames: ShapeName[] = ['Rounded', 'Circle', 'Square'];
 

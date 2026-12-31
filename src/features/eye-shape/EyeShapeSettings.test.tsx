@@ -42,16 +42,16 @@ const checked = (group: Scoped) =>
     .map((radio) => radio.value);
 
 describe('EyeShapeSettings', () => {
-  it('is a "Corner eyes" region with h3 groups "Frame shape" then "Pupil shape"', () => {
+  it('is a "Corner eyes" region with h5 groups "Frame shape" then "Pupil shape"', () => {
     renderSettings();
     const region = screen.getByRole('region', { name: 'Corner eyes' });
 
     expect(
-      within(region).getByRole('heading', { level: 2, name: 'Corner eyes' }),
+      within(region).getByRole('heading', { level: 4, name: 'Corner eyes' }),
     ).toBeInTheDocument();
     expect(
       within(region)
-        .getAllByRole('heading', { level: 3 })
+        .getAllByRole('heading', { level: 5 })
         .map((heading) => heading.textContent),
     ).toEqual(['Frame shape', 'Pupil shape']);
     expect(

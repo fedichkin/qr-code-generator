@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import {
   BACKGROUND_SWATCHES,
   MODULE_SWATCHES,
@@ -13,9 +13,11 @@ import {
   type ColorTarget,
 } from '@/core/colors';
 import type { HexColor, StyleSettings } from '@/core/style';
+import { Button } from '@/shared/ui/Button';
 import { ColorField } from './ColorField';
 import styles from './ColorSettings.module.css';
 import type { ColorMessage } from './messages';
+import { SAME_AS_MODULE } from './summary';
 import { COMMITS_DRAFTS_ITSELF } from './useCommitOnOutsidePointer';
 
 /** How a style change was made (readability-warning ADR-0003). */
@@ -116,7 +118,6 @@ function clearedBy(before: StyleSettings, after: StyleSettings): Set<ColorMessag
  * core, so only a valid style goes up; this component only routes the error code to a slot.
  */
 export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
-  const headingId = useId();
   const [fields, setFields] = useState<Fields>({ module: CLEAN, background: CLEAN, pupil: CLEAN });
 
   const withMessage = (state: FieldState, message: ColorMessage): FieldState => ({
@@ -185,11 +186,6 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
     return result.value;
   }
 
-  /** "Same as module color": also when chosen again, it discards the pupil text and explanation. */
-  function follow() {
-    settle('pupil', style, followModuleColor(style));
-  }
-
   /**
    * Finishes typing in `target` (Enter, blur, outside pointerdown). Idempotent for blur and
    * pointerdown; an `explicit` Enter retries a refused text — the other color may have changed
@@ -222,13 +218,30 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   }
 
   /**
-   * Reset / Swap: a valid typed code of each of the three fields is applied first, in turn, as
-   * leaving the field (AC-02, ADR-0002) — the `style` prop is still the old one inside this
-   * handler, so the committed style is the base. Then all unapplied text and explanations go.
+   * A valid typed code of each of the three fields is applied before a pressed control acts, in
+   * turn, as leaving the field (AC-02, ADR-0002). The `style` prop is still the old one inside that
+   * control's handler, so the returned style is the base of what it does.
    */
-  function act(action: (style: StyleSettings) => StyleSettings) {
+  function commitDrafts(): StyleSettings {
     let base = style;
     for (const target of TARGETS) base = commitDraft(target, base) ?? base;
+    return base;
+  }
+
+  /** A pressed swatch. */
+  function choose(target: ColorTarget, color: HexColor) {
+    tryApply(target, color, 'swatch', commitDrafts());
+  }
+
+  /** "Same as module color": also when chosen again, it discards the pupil text and explanation. */
+  function follow() {
+    const base = commitDrafts();
+    settle('pupil', base, followModuleColor(base));
+  }
+
+  /** Reset / Swap. After it all unapplied text and explanations go. */
+  function act(action: (style: StyleSettings) => StyleSettings) {
+    const base = commitDrafts();
     const next = action(base);
     // Unchanged colors are not a change: they must not clear the download status line (F8).
     if (colorsChanged(base, next)) onStyleChange(next);
@@ -255,10 +268,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
   }
 
   return (
-    <section className={styles.root} aria-labelledby={headingId}>
-      <h2 id={headingId} className={styles.title}>
-        Colors
-      </h2>
+    <div className={styles.root}>
       <div className={styles.groups}>
         {TARGETS.map((target) => (
           <ColorField
@@ -268,7 +278,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
             draft={fields[target].draft}
             message={fields[target].message}
             messageKey={fields[target].messageKey}
-            onSwatch={(color) => tryApply(target, color, 'swatch')}
+            onSwatch={(color) => choose(target, color)}
             onPickerInput={(value) => pickerInput(target, value)}
             onPickerChange={(value) => pickerChange(target, value)}
             onDraftChange={(text) =>
@@ -281,7 +291,7 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
             follow={
               target === 'pupil'
                 ? {
-                    label: 'Same as module color',
+                    label: SAME_AS_MODULE,
                     color: style.moduleColor,
                     selected: style.eyePupilColor === null,
                     onSelect: follow,
@@ -291,25 +301,15 @@ export function ColorSettings({ style, onStyleChange }: ColorSettingsProps) {
           />
         ))}
       </div>
-      {/* `act` commits both drafts before acting, so the outside-pointer commit stays out (F3). */}
+      {/* `act` commits the drafts before acting, so the outside-pointer commit stays out (F3). */}
       <div className={styles.actions}>
-        <button
-          type="button"
-          className={styles.button}
-          {...{ [COMMITS_DRAFTS_ITSELF]: '' }}
-          onClick={() => act(resetColors)}
-        >
+        <Button {...{ [COMMITS_DRAFTS_ITSELF]: '' }} onClick={() => act(resetColors)}>
           Reset colors
-        </button>
-        <button
-          type="button"
-          className={styles.button}
-          {...{ [COMMITS_DRAFTS_ITSELF]: '' }}
-          onClick={() => act(swapColors)}
-        >
+        </Button>
+        <Button {...{ [COMMITS_DRAFTS_ITSELF]: '' }} onClick={() => act(swapColors)}>
           Swap colors
-        </button>
+        </Button>
       </div>
-    </section>
+    </div>
   );
 }

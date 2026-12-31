@@ -1,27 +1,31 @@
+@import './fonts.css';
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* The page itself holds the scroll anchor (c3-redesign ADR-0002); the browser must not do it too. */
 html {
+  overflow-anchor: none;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: var(--font-family-base);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-base);
-  color: var(--color-text);
-  background-color: var(--color-bg);
+  font: var(--text-body);
+  color: var(--ink);
+  background-color: var(--surface);
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3,
+h4,
+h5,
 p {
   margin: 0;
 }
@@ -35,6 +39,13 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* Its text needs a third line there (tokens.css); everything that reads the height follows. */
+@media (width < 22.5rem) {
+  :root {
+    --preview-bar-height: var(--preview-bar-height-narrow);
+  }
 }

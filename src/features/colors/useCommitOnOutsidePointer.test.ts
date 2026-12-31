@@ -1,6 +1,10 @@
 import { fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { COMMITS_DRAFTS_ITSELF, useCommitOnOutsidePointer } from './useCommitOnOutsidePointer';
+import {
+  COMMITS_DRAFTS_ITSELF,
+  COMMITS_DRAFTS_ON_CLICK,
+  useCommitOnOutsidePointer,
+} from './useCommitOnOutsidePointer';
 
 let field: HTMLInputElement;
 let button: HTMLButtonElement;
@@ -221,5 +225,51 @@ describe('useCommitOnOutsidePointer', () => {
     expect(onCommit).not.toHaveBeenCalled();
     expect(latest).toHaveBeenCalledTimes(1);
     expect(add.mock.calls.filter(([type]) => type === 'pointerdown')).toHaveLength(1);
+  });
+});
+
+describe('a press in a part of the page that the commit may move (c3-redesign review F2)', () => {
+  let part: HTMLElement;
+  let control: HTMLButtonElement;
+
+  beforeEach(() => {
+    part = document.createElement('div');
+    part.setAttribute(COMMITS_DRAFTS_ON_CLICK, '');
+    control = document.createElement('button');
+    part.append(control);
+    document.body.append(part);
+  });
+  afterEach(() => part.remove());
+
+  it('commits on the click of the pressed control, once, after the control has acted', () => {
+    const { result, onCommit } = setup(true);
+    const seenAtClick: number[] = [];
+    control.addEventListener('click', () => seenAtClick.push(onCommit.mock.calls.length));
+
+    fireEvent.pointerDown(control);
+    fireEvent.pointerUp(control);
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(result.current()).toBe(true);
+    fireEvent.click(control);
+
+    expect(seenAtClick).toEqual([0]);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(result.current()).toBe(false);
+  });
+
+  it.each([
+    ['cancelled by a scroll', () => fireEvent.pointerCancel(control)],
+    ['released outside the control', () => fireEvent.pointerUp(part)],
+  ])('commits at once when the press is %s', (_, finish) => {
+    const { onCommit } = setup(true);
+    fireEvent.pointerDown(control);
+    finish();
+    expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it('commits at once on a press beside the controls: a tap there may send no click', () => {
+    const { onCommit } = setup(true);
+    fireEvent.pointerDown(part);
+    expect(onCommit).toHaveBeenCalledTimes(1);
   });
 });

@@ -19,11 +19,6 @@ function field(page: Page) {
   return page.getByRole('textbox', { name: 'Text or link' });
 }
 
-/** The last Tab stop of the settings: the checked shape of the Pupil shape group (eye-style). */
-function lastSetting(page: Page) {
-  return page.getByRole('group', { name: 'Pupil shape' }).getByRole('radio', { checked: true });
-}
-
 function button(page: Page, format: 'SVG' | 'PNG') {
   return page.getByRole('button', { name: `Download ${format}`, exact: true });
 }
@@ -41,12 +36,9 @@ function countDownloads(page: Page) {
 
 /** Records the text of the hidden download live region after every change, empty ones included. */
 async function recordRegion(page: Page) {
-  await page.evaluate(() => {
+  await button(page, 'SVG').evaluate((svgButton) => {
     const w = window as unknown as TestWindow;
     // The download actions' own region: the readability warning has one too, earlier in the DOM.
-    const svgButton = [...document.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Download SVG',
-    )!;
     const region = svgButton
       .closest('div:has(> [aria-live])')!
       .querySelector('[aria-live="polite"][aria-atomic="true"]')!;
@@ -136,9 +128,10 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   const downloads = countDownloads(page);
   const announced = await recordAnnouncements(page);
 
-  // Since eye-style the settings end with the Pupil shape group, whose Tab stop is the checked
-  // shape; the next stop is the first action.
-  await lastSetting(page).focus();
+  // Since c3-redesign (AC-02) the actions follow the content field, in the preview card.
+  await page.getByRole('textbox', { name: 'Text or link' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(button(page, 'PNG')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(button(page, 'SVG')).toBeFocused();
   const svg = page.waitForEvent('download');
@@ -147,18 +140,18 @@ test('AC-08 keyboard: Tab reaches both actions, focus stays on PNG, presses whil
   // A newer result replaces an announcement still pending, so let the SVG one land first.
   await expect.poll(announced).toEqual(['SVG download started.']);
 
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
   await expect(button(page, 'PNG')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(button(page, 'PNG')).toHaveAttribute('aria-disabled', 'true');
   await expect(button(page, 'PNG')).toBeFocused();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Space');
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
   await expect(button(page, 'SVG')).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Space');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
 
   const png = page.waitForEvent('download');
   await releasePng(page);
@@ -178,8 +171,8 @@ test('AC-08 unavailable: Tab reaches both actions with their reason, and no pres
   const downloads = countDownloads(page);
   const announced = await recordAnnouncements(page);
 
-  await lastSetting(page).focus();
-  for (const format of ['SVG', 'PNG'] as const) {
+  await page.getByRole('textbox', { name: 'Text or link' }).focus();
+  for (const format of ['PNG', 'SVG'] as const) {
     await page.keyboard.press('Tab');
     await expect(button(page, format)).toBeFocused();
     await expect(button(page, format)).toHaveAttribute('aria-disabled', 'true');

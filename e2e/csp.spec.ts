@@ -27,7 +27,7 @@ test('the page loads and renders under the CSP without a single violation', asyn
   const violations = collectCspViolations(page);
 
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1, name: 'QR Code Generator' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Make a QR code' })).toBeVisible();
   // Styles from the CSS bundle applied: the body has the token background, not the UA default white.
   await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
@@ -83,7 +83,7 @@ test('without native modulepreload the page makes no fetch() and no connect-src 
   });
 
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1, name: 'QR Code Generator' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Make a QR code' })).toBeVisible();
   // A modulepreload link appears the moment a second chunk is loaded; add one by hand so a
   // polyfill would have something to fetch.
   await page.evaluate(() => {

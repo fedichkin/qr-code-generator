@@ -1,14 +1,14 @@
 .thumbnail {
   display: block;
-  width: var(--space-6);
-  height: var(--space-6);
+  width: var(--icon);
+  height: var(--icon);
 }
 
 .emphasised {
-  fill: var(--color-text);
+  fill: var(--ink);
 }
 
 /* ≥ 3:1 to the surfaces (eye-style sad §8); checked in shared/styles/tokens.test.ts. */
 .muted {
-  fill: var(--color-text-muted);
+  fill: var(--muted);
 }

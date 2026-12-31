@@ -25,27 +25,27 @@ function renderOptions(props: Partial<ShapeOptionsProps<Shape>> = {}) {
 }
 
 describe('ShapeOptions', () => {
-  it('is a group named by its legend, with an h2 heading by default', () => {
+  it('is a group named by its legend, with an h4 heading by default', () => {
     renderOptions();
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Frame shape' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(screen.getByRole('heading', { level: 4, name: 'Frame shape' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 5 })).toBeNull();
   });
 
-  it('renders the legend heading as h3 when asked', () => {
-    renderOptions({ headingLevel: 3, legend: 'Pupil shape' });
+  it('renders the legend heading as h5 when asked', () => {
+    renderOptions({ headingLevel: 5, legend: 'Pupil shape' });
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Pupil shape' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+    expect(screen.getByRole('heading', { level: 5, name: 'Pupil shape' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 4 })).toBeNull();
   });
 
-  it('styles a nested h3 legend apart from a top-level h2 one', () => {
+  it('styles a nested h5 legend like an h4 one: C3 shows one level of names', () => {
     const { view } = renderOptions();
-    const top = screen.getByRole('heading', { level: 2 }).className;
+    const top = screen.getByRole('heading', { level: 4 }).className;
     view.unmount();
-    renderOptions({ headingLevel: 3 });
+    renderOptions({ headingLevel: 5 });
 
-    expect(screen.getByRole('heading', { level: 3 }).className).not.toBe(top);
+    expect(screen.getByRole('heading', { level: 5 }).className).toBe(top);
   });
 
   it('renders one native radio per value, in order, named by the visible label, in one group', () => {
@@ -61,15 +61,14 @@ describe('ShapeOptions', () => {
     for (const value of VALUES) expect(screen.getByTestId(`thumb-${value}`)).toBeInTheDocument();
   });
 
-  it.each(VALUES)('checks only the selected value %s and marks only it with ✓', (selected) => {
+  it.each(VALUES)('checks only the selected value %s and adds no mark to its text', (selected) => {
     const { group, view } = renderOptions({ selected });
     const checked = (group.getAllByRole('radio') as HTMLInputElement[]).filter((r) => r.checked);
 
     expect(checked.map((radio) => radio.value)).toEqual([selected]);
-    const marks = view.container.querySelectorAll('[data-check]');
-    expect(marks).toHaveLength(1);
-    expect(marks[0]).toHaveAttribute('aria-hidden', 'true');
-    expect(marks[0]!.closest('label')).toHaveTextContent(LABELS[selected]);
+    // How the choice looks — a 2 px border — is checked in e2e/shapes-panel.spec.ts.
+    const names = [...view.container.querySelectorAll('label')].map((label) => label.textContent);
+    expect(names).toEqual(VALUES.map((value) => LABELS[value]));
   });
 
   it('Tab enters the group on the selected value', async () => {

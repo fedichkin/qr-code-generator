@@ -16,7 +16,7 @@ describe('EyeShapeSettings with a one-option set', () => {
     const { EyeShapeSettings } = await import('./index');
     render(<EyeShapeSettings style={DEFAULT_STYLE} onStyleChange={vi.fn()} />);
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Corner eyes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: 'Corner eyes' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Frame shape' })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Pupil shape' })).toBeNull();
     expect(screen.getAllByRole('radio')).toHaveLength(3);

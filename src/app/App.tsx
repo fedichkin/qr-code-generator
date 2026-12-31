@@ -1,29 +1,34 @@
-import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { editorReducer, initialEditorState, isTooLong } from '@/core/preview';
 import { encodeContent } from '@/core/qr';
 import { assessReadability, READABILITY_THRESHOLD } from '@/core/readability';
 import { renderSvg } from '@/core/render';
-import { ColorSettings } from '@/features/colors';
+import type { StyleSettings } from '@/core/style';
+import { ColorSettings, COMMITS_DRAFTS_ON_CLICK, colorSummary } from '@/features/colors';
 import { ContentInput } from '@/features/content-input';
-import { DotShapeSettings } from '@/features/dot-shape';
-import { DownloadActions } from '@/features/download-qr';
-import { EyeShapeSettings } from '@/features/eye-shape';
+import { DotShapeSettings, dotShapeName } from '@/features/dot-shape';
+import { BarPngAction, DownloadActions, useDownloadController } from '@/features/download-qr';
+import { EyeShapeSettings, eyeShapeNames } from '@/features/eye-shape';
+import { PreviewBar, type PreviewBarPart } from '@/features/preview-bar';
 import { QrPreview } from '@/features/qr-preview';
-import {
-  COLLAPSES_WARNING,
-  ReadabilityWarning,
-  useCollapseWarningWhileVisible,
-} from '@/features/readability-warning';
+import { ReadabilityWarning, WarningSummary } from '@/features/readability-warning';
+import { Icon } from '@/shared/ui/Icon';
+import { Accordion, ColorDots } from './accordion';
 import styles from './App.module.css';
+import { holdScrollAnchor, trimScrollRoom } from './scroll-anchor';
 
 /** The demo code encodes this page's own address; encoded once per load (sad.md §8). */
 const demo = encodeContent(new URL(import.meta.env.BASE_URL, location.origin).href);
 const DEMO_CODE = demo.ok ? demo.value : null;
 
+type SettingsId = 'colors' | 'shapes';
+
 export function App() {
   // The field and the preview change in one dispatch, so in one React commit (ADR-0003).
   const [state, dispatch] = useReducer(editorReducer, undefined, () => initialEditorState());
   const { preview, style, settledStyle } = state;
+  /** The open accordion; kept nowhere else, so a reload opens «Colors» again (AC-14). */
+  const [openId, setOpenId] = useState<SettingsId | null>('colors');
 
   const svg = useMemo(() => {
     switch (preview.kind) {
@@ -54,69 +59,172 @@ export function App() {
     return () => window.removeEventListener('pageshow', onPageShow);
   }, []);
 
-  // The desktop warning hangs below the real bottom of the download actions (review F7): their
-  // height goes to --actions-height through the CSSOM, never a style attribute, so the CSP stays
-  // strict. Until the first measure the CSS falls back to --actions-block-size.
+  const controller = useDownloadController(preview, style);
+
+  const cardRef = useRef<HTMLElement>(null);
+  const squareRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const warningRef = useRef<HTMLDivElement>(null);
+  const settingsRef = useRef<HTMLDivElement>(null);
+  const restoreAnchor = useRef<(() => void) | null>(null);
+  /** The hold of the header pressed in this very click, for a second change the click may bring. */
+  const pressedHeader = useRef<(() => void) | null>(null);
+
+  /*
+   * On a phone the warning in the card pushes the settings down. While the card's actions are above
+   * the screen or under the preview bar, the control in use is held where it is; while they are
+   * visible, the code and the actions stay put and the page below makes room (ADR-0002) — the card is
+   * held, as at the end of the page a warning that goes would bring it down (review H1). A typed
+   * color applied by a press on an accordion header holds that header instead, wherever the actions
+   * are: both changes come before one paint (AC-03).
+   */
+  function changeStyle(next: StyleSettings, options?: { readonly interim?: boolean }) {
+    dispatch({ type: 'styleChanged', style: next, interim: options?.interim });
+    if (pressedHeader.current) {
+      restoreAnchor.current = pressedHeader.current;
+      return;
+    }
+    const settings = settingsRef.current!;
+    const inUse = settings.contains(document.activeElement) ? document.activeElement! : settings;
+    const bar = document.querySelector('[data-preview-bar="shown"]');
+    // While a hex field has focus the bar is there but not seen (AC-08): it covers nothing.
+    const barSeen = bar !== null && getComputedStyle(bar).visibility === 'visible';
+    const covered = barSeen ? bar.getBoundingClientRect().bottom : 0;
+    const actionsGone = actionsRef.current!.getBoundingClientRect().bottom <= covered;
+    restoreAnchor.current = holdScrollAnchor(actionsGone ? inUse : cardRef.current!);
+  }
+
+  /** Closing the panel above must not move the pressed header from under the finger (AC-03). */
+  function toggle(id: SettingsId, button: HTMLButtonElement) {
+    const hold = holdScrollAnchor(button);
+    restoreAnchor.current = hold;
+    pressedHeader.current = hold;
+    // Added last, so it runs after the listener that commits a typed color at the end of this very
+    // click. A timer would not do: the browser may handle the next key press before it.
+    window.addEventListener('click', () => (pressedHeader.current = null), { once: true });
+    setOpenId((open) => (open === id ? null : id));
+  }
+
+  // After every render: a hold serves the one change it was taken for, even one that changed nothing.
+  useLayoutEffect(() => {
+    restoreAnchor.current?.();
+    restoreAnchor.current = null;
+  });
+
   useEffect(() => {
-    const actions = actionsRef.current;
-    if (!actions || typeof ResizeObserver === 'undefined') return;
-    const root = document.documentElement.style;
-    const observer = new ResizeObserver(([entry]) => {
-      const height = entry?.borderBoxSize?.[0]?.blockSize ?? actions.getBoundingClientRect().height;
-      root.setProperty('--actions-height', `${height}px`);
-    });
-    observer.observe(actions);
+    // The on-screen keyboard takes some of the height too, but gives it back: the room stays for then.
+    const resized = () => {
+      if (!document.activeElement?.matches("input[type='text'], textarea")) trimScrollRoom();
+    };
+    window.addEventListener('scroll', trimScrollRoom, { passive: true });
+    window.addEventListener('resize', resized);
     return () => {
-      observer.disconnect();
-      root.removeProperty('--actions-height');
+      window.removeEventListener('scroll', trimScrollRoom);
+      window.removeEventListener('resize', resized);
     };
   }, []);
-  // On a phone the warning collapses to its title while the download actions are on screen, so it
-  // never covers them (readability-warning ADR-0002, review R4-3).
-  useCollapseWarningWhileVisible(actionsRef);
+
+  /**
+   * From the preview bar back to the card: its top, so the whole code shows — or, after a tap on the
+   * warning, every reason, which on a small screen means the bottom of a card taller than it.
+   * `scrollIntoView` would keep the room reserved for the bar (scroll-padding-top), and by then the
+   * bar is gone. Only where the screen is so low that the code would still be above it does the bar
+   * stay: then the warning starts below the bar.
+   */
+  function showPreview(tapped: PreviewBarPart) {
+    const card = cardRef.current!;
+    const { top, bottom } = card.getBoundingClientRect();
+    const toBottom = bottom - document.documentElement.clientHeight;
+    let toWarning = Math.max(top, toBottom);
+    if (squareRef.current!.getBoundingClientRect().bottom <= toWarning) {
+      const reserved = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const warningTop = warningRef.current!.getBoundingClientRect().top;
+      toWarning = Math.min(toWarning, warningTop - reserved);
+    }
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({
+      top: tapped === 'warning' ? toWarning : top,
+      behavior: calm ? 'instant' : 'smooth',
+    });
+    card.focus({ preventScroll: true });
+  }
+
+  const colors = colorSummary(style);
+  const shapes = [dotShapeName(style), ...eyeShapeNames(style)].join(' · ');
 
   return (
-    <main className={styles.app}>
-      <h1 className={styles.title}>QR Code Generator</h1>
+    <main>
       {/*
-        DOM order = phone order (qr-colors ADR-0003): input → preview → warning → settings →
-        actions; the warning follows the code it is about (readability-warning ADR-0002).
+        DOM order = phone order (c3-redesign AC-02): field → preview card (code → download actions →
+        warning, ADR-0002) → «Pick a look» → privacy line.
       */}
-      <div className={styles.editor}>
-        <div className={styles.input}>
+      <div className={styles.hero}>
+        <div className={styles.heroContent}>
+          <h1 className={styles.title}>Make a QR code</h1>
+          <p className={styles.lead}>
+            Paste a link or fill in a form, pick a look, download. Free, private, no sign-up.
+          </p>
           <ContentInput
             value={state.content}
             error={isTooLong(state) ? 'too-long' : null}
             onChange={(content) => dispatch({ type: 'contentChanged', content })}
           />
         </div>
-        <div className={styles.preview}>
-          <QrPreview state={preview.kind} svg={svg} />
-        </div>
-        <div className={styles.warning}>
-          <ReadabilityWarning reasons={reasons} settledReasons={settledReasons} />
-        </div>
-        <div className={styles.settings} {...COLLAPSES_WARNING}>
-          <ColorSettings
-            style={style}
-            onStyleChange={(next, options) =>
-              dispatch({ type: 'styleChanged', style: next, interim: options?.interim })
-            }
+      </div>
+      <div className={styles.columns}>
+        {/* Named and focusable by script, not by Tab: the preview bar brings the visitor back here. */}
+        <section ref={cardRef} className={styles.card} aria-label="Preview" tabIndex={-1}>
+          <div ref={squareRef}>
+            <QrPreview state={preview.kind} svg={svg} />
+          </div>
+          <div ref={actionsRef}>
+            <DownloadActions preview={preview} style={style} controller={controller} />
+          </div>
+          <div ref={warningRef} className={styles.warning}>
+            <ReadabilityWarning reasons={reasons} settledReasons={settledReasons} />
+          </div>
+        </section>
+        <div ref={settingsRef} className={styles.settings} {...{ [COMMITS_DRAFTS_ON_CLICK]: '' }}>
+          <h2 className={styles.heading}>Pick a look</h2>
+          <Accordion
+            headingLevel={3}
+            openId={openId}
+            onToggle={toggle}
+            items={[
+              {
+                id: 'colors',
+                title: 'Colors',
+                summary: <ColorDots colors={colors.colors} />,
+                summaryText: colors.text,
+                content: <ColorSettings style={style} onStyleChange={changeStyle} />,
+              },
+              {
+                id: 'shapes',
+                title: 'Shapes',
+                summary: shapes,
+                summaryText: shapes,
+                content: (
+                  <div className={styles.shapes}>
+                    <DotShapeSettings style={style} onStyleChange={changeStyle} />
+                    <EyeShapeSettings style={style} onStyleChange={changeStyle} />
+                  </div>
+                ),
+              },
+            ]}
           />
-          <DotShapeSettings
-            style={style}
-            onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
-          />
-          <EyeShapeSettings
-            style={style}
-            onStyleChange={(next) => dispatch({ type: 'styleChanged', style: next })}
-          />
-        </div>
-        <div ref={actionsRef} className={styles.actions} {...COLLAPSES_WARNING}>
-          <DownloadActions preview={preview} style={style} />
+          <p className={styles.privacy}>
+            <Icon name="lock" size={16} />
+            Runs in your browser. Nothing is uploaded.
+          </p>
         </div>
       </div>
+      <PreviewBar
+        target={squareRef}
+        thumbnail={<QrPreview state={preview.kind} svg={svg} variant="thumbnail" />}
+        action={<BarPngAction controller={controller} />}
+        warning={reasons.length > 0 ? <WarningSummary reasons={reasons} /> : null}
+        onShowPreview={showPreview}
+      />
     </main>
   );
 }

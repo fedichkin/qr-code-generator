@@ -1,0 +1,1130 @@
+{
+  "slug": "c3-redesign",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Зняти еталонні SVG і PNG зі збірки v1 і додати e2e порівняння з ними",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`e2e/v1-reference.spec.ts` зелений на збірці v1 для SVG, PNG і розмітки прев'ю; фікстури `darwin/` і `linux/` — окремий коміт до коду кроку 8.",
+      "files_hint": [
+        "e2e/fixtures/v1-reference/",
+        "e2e/v1-reference.spec.ts",
+        "e2e/support/reference.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t01-tests-e2e-v1-reference-files.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Додати в тести v1 крок «відкрити акордеон» і стійкі до вигляду пошуки кнопок",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Увесь набір тестів v1 зелений на незміненому коді; у диффі лише крок «відкрити акордеон» і пошук елементів.",
+      "files_hint": [
+        "e2e/support/accordion.ts",
+        "e2e/support/dot-shape.ts",
+        "e2e/support/eyes.ts",
+        "e2e/support/download.ts",
+        "e2e/*.spec.ts",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t02-tests-open-accordion-step.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Перенести токени C3 у `tokens.css` і додати тест відповідності та сканер прямих значень",
+      "layer": "ui",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "Тест відповідності `tokens.json` ↔ `tokens.css`, тест контрасту й сканер прямих значень зелені; e2e v1 без змін зелені.",
+      "files_hint": [
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/shared/styles/raw-values.test.ts",
+        "src/shared/styles/global.css",
+        "src/**/*.module.css",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t03-ui-c3-tokens-and-guards.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Підключити Onest і Unbounded із власної збірки з preload латиниці",
+      "layer": "infra",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-14"
+      ],
+      "dod": "`e2e/fonts.spec.ts`: ≤ 100 kB шрифтів, кирилиця лише на вимогу, 0 сторонніх запитів; CSP-тести зелені.",
+      "files_hint": [
+        "src/shared/styles/fonts.css",
+        "src/shared/styles/fonts/",
+        "src/shared/styles/global.css",
+        "src/shared/styles/tokens.css",
+        "vite.config.ts",
+        "e2e/fonts.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t04-infra-self-hosted-fonts.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Створити примітиви C3 `Button` та `Icon` у `src/shared/ui`",
+      "layer": "ui",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-13"
+      ],
+      "dod": "Компонентні тести `Button` та `Icon` зелені; бюджет JS тримається.",
+      "files_hint": [
+        "src/shared/ui/Button/",
+        "src/shared/ui/Icon/",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t05-ui-button-and-icon.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Перевести `ShapeOptions`, `DotShapeSettings` і `EyeShapeSettings` на пілюлі C3 і нові рівні заголовків",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-13"
+      ],
+      "dod": "Групи форм мають рівні заголовків 4/4/5, пілюлі ≥ 44×44, назви форм експортовано; тести v1 зелені.",
+      "files_hint": [
+        "src/shared/ui/ShapeOptions/",
+        "src/features/dot-shape/",
+        "src/features/eye-shape/",
+        "e2e/eye-style-a11y.spec.ts",
+        "e2e/dot-shape-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t06-ui-shape-options-c3.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Надати `ColorSettings` вигляд SwatchPicker C3 і віддати дані підсумку «Colors»",
+      "layer": "ui",
+      "deps": [
+        "T3",
+        "T5"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-10",
+        "AC-13"
+      ],
+      "dod": "Тести `colors` v1 зелені без змін, тест підсумку покриває зразок, hex і «Same as module color».",
+      "files_hint": [
+        "src/features/colors/"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t07-ui-colors-swatch-picker.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Побудувати шапку-герой із карткою поля MainInput",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "Шапка з `h1` і підзаголовком дослівно, картка поля сталої висоти; тести `ContentInput` без змін зелені, axe чистий.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "src/features/content-input/",
+        "e2e/csp.spec.ts",
+        "e2e/smoke.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t08-ui-hero-and-main-input.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Винести стан завантаження з `DownloadActions` у хук `useDownloadController`",
+      "layer": "ui",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "Усі тести `download-qr` кроку 3 зелені без змін; новий тест: два споживачі, один PNG, одне оголошення.",
+      "files_hint": [
+        "src/features/download-qr/useDownloadController.ts",
+        "src/features/download-qr/useDownloadController.test.tsx",
+        "src/features/download-qr/DownloadActions.tsx",
+        "src/features/download-qr/index.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t09-ui-download-controller-hook.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "Надати `DownloadActions` вигляд C3 (PNG, потім SVG) і додати `BarPngAction`",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T5",
+        "T9"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-12"
+      ],
+      "dod": "PNG стоїть перед SVG, доступні назви v1 збережено; `BarPngAction` показує той самий стан без live-області.",
+      "files_hint": [
+        "src/features/download-qr/",
+        "e2e/a11y-layout.spec.ts",
+        "e2e/live-preview.spec.ts",
+        "e2e/download-states.spec.ts",
+        "e2e/eye-style-a11y.spec.ts",
+        "e2e/colors-a11y.spec.ts",
+        "e2e/readability-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t10-ui-download-actions-c3.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Перевести `QrPreview` на вигляд C3 і додати `variant=\"thumbnail\"`",
+      "layer": "ui",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "`card` і `thumbnail` показують чотири стани; мініатюра без ролі й назви; демо й застарілий код не скануються.",
+      "files_hint": [
+        "src/features/qr-preview/"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t11-ui-qr-preview-card-and-thumbnail.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Надати `ReadabilityWarning` вигляд WarningPanel і додати `WarningSummary`",
+      "layer": "ui",
+      "deps": [
+        "T3",
+        "T5"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "`WarningSummary` дає повний текст для однієї причини й перше речення з «+N» для кількох; тести оголошень v1 без змін.",
+      "files_hint": [
+        "src/features/readability-warning/messages.ts",
+        "src/features/readability-warning/WarningSummary.tsx",
+        "src/features/readability-warning/WarningSummary.module.css",
+        "src/features/readability-warning/WarningSummary.test.tsx",
+        "src/features/readability-warning/ReadabilityWarning.tsx",
+        "src/features/readability-warning/ReadabilityWarning.module.css",
+        "src/features/readability-warning/index.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t12-ui-warning-panel-and-summary.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Створити `Accordion` і `holdScrollAnchor` у `src/app`",
+      "layer": "ui",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-13"
+      ],
+      "dod": "Компонентні тести `Accordion` (один відкритий, стан збережено, назва з підсумком) і юніт-тести `holdScrollAnchor` зелені.",
+      "files_hint": [
+        "src/app/accordion/",
+        "src/app/scroll-anchor.ts",
+        "src/app/scroll-anchor.test.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t13-ui-accordion-and-scroll-anchor.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Створити фічу `preview-bar` як оболонку зі слотами",
+      "layer": "ui",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Компонентні тести смужки: поріг в обох напрямках, `aria-hidden`, `tabindex=-1`, `onShowPreview`, вимір висоти попередження.",
+      "files_hint": [
+        "src/features/preview-bar/"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t14-ui-preview-bar-shell.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Перебудувати оболонку `App`: картка прев'ю, дві колонки, «Pick a look», рядок про приватність",
+      "layer": "wiring",
+      "deps": [
+        "T8",
+        "T10",
+        "T11",
+        "T12",
+        "T14"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "Порядок сторінки за AC-02, дві колонки від 48rem, 0 px зсуву коду й дій; кожну перевірку геометрії v1 замінено окремим комітом.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/features/readability-warning/",
+        "e2e/readability-a11y.spec.ts",
+        "e2e/colors-a11y.spec.ts",
+        "e2e/dot-shape-a11y.spec.ts",
+        "e2e/eye-style-a11y.spec.ts",
+        "e2e/download-states.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t15-wiring-c3-page-shell.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Поставити кольори й форми в акордеони «Colors» і «Shapes» з живими підсумками",
+      "layer": "wiring",
+      "deps": [
+        "T2",
+        "T6",
+        "T7",
+        "T13",
+        "T15"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "Один відкритий акордеон, живі підсумки, натиснутий заголовок зсувається ≤ 1px, «12345g» переживає згортання — `e2e/accordions.spec.ts`.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.test.tsx",
+        "e2e/support/accordion.ts",
+        "e2e/accordions.spec.ts",
+        "e2e/a11y-layout.spec.ts",
+        "e2e/live-preview.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t16-wiring-colors-shapes-accordions.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Підключити смужку прев'ю в `App`: слоти, повернення до картки, утримання якоря",
+      "layer": "wiring",
+      "deps": [
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T16"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "`e2e/preview-bar.spec.ts` на 360×640: поява за порогом, жива мініатюра, той самий PNG, повернення з фокусом на «Preview».",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/App.module.css",
+        "src/app/App.test.tsx",
+        "e2e/preview-bar.spec.ts",
+        "e2e/colors-a11y.spec.ts",
+        "e2e/dot-shape-a11y.spec.ts",
+        "e2e/eye-style-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t17-wiring-preview-bar-in-app.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Перевірити в e2e перекриття фокуса, оголошення й затримку зі смужкою прев'ю",
+      "layer": "tests",
+      "deps": [
+        "T17"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "Нові e2e: 0 перекритих елементів у фокусі, ≤ 1 оголошення за зміну, p95 ≤ 100 мс для мініатюри на 360×640.",
+      "files_hint": [
+        "e2e/preview-bar-a11y.spec.ts",
+        "e2e/preview-bar-states.spec.ts",
+        "e2e/preview-bar-latency.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t18-tests-e2e-phone-bar-a11y-latency.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "Перевірити в e2e сторінку C3: клавіатура, axe, приватність, CLS завантаження",
+      "layer": "tests",
+      "deps": [
+        "T4",
+        "T17"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-12",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "Нові e2e: порядок Tab і назви за AC-13, axe чистий, CLS завантаження ≤ 0,05, 0 сторонніх запитів і порушень CSP.",
+      "files_hint": [
+        "e2e/c3-page.spec.ts",
+        "e2e/c3-keyboard.spec.ts",
+        "e2e/c3-privacy.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t19-tests-e2e-page-a11y-privacy-cls.md",
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Видалити перехідні токени v1 і звести `docs/design-system.md` до коду C3",
+      "layer": "ui",
+      "deps": [
+        "T4",
+        "T17"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "У `src` немає `--v1-*` (стереже тест), а компоненти C3 і відхилення записано в `docs/design-system.md` з `file:line`.",
+      "files_hint": [
+        "src/shared/styles/tokens.css",
+        "src/shared/styles/tokens.test.ts",
+        "src/shared/styles/global.css",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t20-ui-drop-v1-tokens-and-update-canon.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Утримати натиснутий заголовок акордеона на місці й показати попередження під смужкою на низькому екрані",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03",
+        "AC-06"
+      ],
+      "dod": "Натиснутий заголовок зсувається ≤ 1px унизу, посередині й угорі екрана на 360×640, 390×844, 1280×800 і 1440×900; на 640×360 і 320×568 панель попередження після дотику починається під смужкою.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/scroll-anchor.ts",
+        "src/app/scroll-anchor.test.ts",
+        "src/app/App.module.css",
+        "e2e/accordions.spec.ts",
+        "e2e/preview-bar.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t21-ui-hold-pressed-header-and-warning.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "Не губити дотик, коли незастосований hex-код викликає попередження",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-06"
+      ],
+      "dod": "На 360×640 і 390×844 після введення `#dddddd` перший же дотик до зразка чи заголовка акордеона спрацьовує; усі тести `colors` v1 зелені без змін.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/ColorField.tsx",
+        "e2e/colors-flows.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t22-ui-keep-tap-after-hex-draft.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Привести панель «Colors» до макета: рядок на групу, кружечок «+», компактне поле hex",
+      "layer": "ui",
+      "deps": [
+        "T22"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "На 1280px кожна група кольору — один рядок «назва · зразки · + · hex», як у макеті; «Same as module color» — перший кружечок ряду; доступні назви й цілі 44×44 як у v1; CLS = 0.",
+      "files_hint": [
+        "src/features/colors/ColorField.tsx",
+        "src/features/colors/ColorField.module.css",
+        "src/features/colors/ColorSettings.tsx",
+        "src/features/colors/ColorSettings.module.css",
+        "src/app/accordion/ColorDots.module.css",
+        "src/shared/ui/Icon/Icon.tsx",
+        "docs/features/c3-redesign/spec.md",
+        "docs/features/c3-redesign/screens.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t23-ui-colors-panel-as-mockup.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Привести панель «Shapes» до макета: рядок на групу, мініатюра з п'яти крапок, без позначки на пілюлі",
+      "layer": "ui",
+      "deps": [
+        "T23"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "На 1280px кожна група форм — один рядок «назва · три пілюлі»; мініатюра «Dot shape» — п'ять крапок; вибір показує лише обвідка 2px; рівні заголовків і назви AC-13 збережено.",
+      "files_hint": [
+        "src/shared/ui/ShapeOptions/ShapeOptions.tsx",
+        "src/shared/ui/ShapeOptions/ShapeOptions.module.css",
+        "src/features/dot-shape/ShapeThumbnail.tsx",
+        "src/features/dot-shape/ShapeThumbnail.module.css",
+        "src/features/eye-shape/EyeShapeSettings.tsx",
+        "src/features/eye-shape/EyeShapeSettings.module.css",
+        "src/features/eye-shape/EyeThumbnail.module.css",
+        "docs/features/c3-redesign/spec.md",
+        "docs/features/c3-redesign/screens.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t24-ui-shapes-panel-as-mockup.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Вирівняти оболонку сторінки за макетом: ширина 1080px, відступи шапки, рядок про приватність",
+      "layer": "ui",
+      "deps": [
+        "T21"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "На 1280px вміст займає x = 100…1180, як у макеті; відступи й розміри з таблиці збігаються з точністю до 1px.",
+      "files_hint": [
+        "src/app/App.module.css",
+        "src/app/accordion/Accordion.module.css",
+        "src/app/accordion/Accordion.tsx",
+        "e2e/c3-page.spec.ts",
+        "docs/features/c3-redesign/screens.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t25-ui-shell-spacing-as-mockup.md",
+      "status": "done"
+    },
+    {
+      "id": "T26",
+      "title": "Розширити перевірку прямих значень на розмір, накреслення й інтерліньяж шрифту",
+      "layer": "tests",
+      "deps": [
+        "T23",
+        "T24",
+        "T25"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "`rawValues` ловить усі властивості зі списку, кожна з прикладом у тесті; у стилях компонентів прямих значень немає.",
+      "files_hint": [
+        "src/test/raw-values.ts",
+        "src/shared/styles/raw-values.test.ts",
+        "src/shared/styles/tokens.css",
+        "src/features/download-qr/DownloadActions.module.css",
+        "src/features/readability-warning/ReadabilityWarning.module.css"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t26-tests-raw-value-scanner.md",
+      "status": "done"
+    },
+    {
+      "id": "T27",
+      "title": "Закрити прогалини в тестах, знайдені рев'ю",
+      "layer": "tests",
+      "deps": [
+        "T21",
+        "T23",
+        "T24"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-10",
+        "AC-13"
+      ],
+      "dod": "П'ять пунктів F5 покрито; переписаний тест якоря падає, якщо прибрати скидання `restoreAnchor`.",
+      "files_hint": [
+        "e2e/c3-keyboard.spec.ts",
+        "e2e/preview-bar-states.spec.ts",
+        "e2e/accordions.spec.ts",
+        "e2e/preview-bar.spec.ts",
+        "src/app/App.test.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t27-tests-close-review-gaps.md",
+      "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "Оновити канон і повторити порівняння сторінки з макетом",
+      "layer": "ui",
+      "deps": [
+        "T23",
+        "T24",
+        "T25",
+        "T26",
+        "T27"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "`docs/design-system.md` збігається з кодом, D10 закрито; порівняння скриншотів на 1280px і 360px не показує розбіжностей поза таблицею відхилень.",
+      "files_hint": [
+        "docs/design-system.md",
+        "docs/features/c3-redesign/spec.md",
+        "docs/roadmap.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t28-docs-canon-and-visual-check.md",
+      "status": "done"
+    },
+    {
+      "id": "T29",
+      "title": "Утримати заголовок акордеона, коли під сторінкою вже є запас висоти, і прибирати цей запас після повторного відкриття",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Дотики «Colors» → «Colors» → «Shapes» без прокрутки між ними зсувають натиснутий заголовок ≤ 1px на 360×640, 390×844 і 412×915; після закриття й відкриття «Colors» унизу сторінки немає зайвої порожнечі.",
+      "files_hint": [
+        "src/app/scroll-anchor.ts",
+        "src/app/scroll-anchor.test.ts",
+        "e2e/accordions.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t29-ui-anchor-with-room-under-page.md",
+      "status": "done"
+    },
+    {
+      "id": "T30",
+      "title": "Застосовувати набраний hex-код до натиснутої дії, не губити дотик і не зсувати натиснутий заголовок",
+      "layer": "ui",
+      "deps": [
+        "T29"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "Після `#dddddd` без Enter дотик до заголовка акордеона зсуває його ≤ 1px; набраний код завжди застосовується раніше за натиснуту дію, як у v1; тести T22 зелені.",
+      "files_hint": [
+        "src/features/colors/useCommitOnOutsidePointer.ts",
+        "src/features/colors/useCommitOnOutsidePointer.test.ts",
+        "src/features/colors/ColorSettings.tsx",
+        "src/app/App.tsx",
+        "src/app/App.test.tsx",
+        "e2e/hex-draft-tap.spec.ts",
+        "docs/features/qr-colors/adr/0002-commit-hex-draft-on-blur-and-outside-pointerdown.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t30-ui-draft-first-and-held-header.md",
+      "status": "done"
+    },
+    {
+      "id": "T31",
+      "title": "Не показувати смужку прев'ю під пальцем, поки не завершилося натискання",
+      "layer": "ui",
+      "deps": [
+        "T30"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "На 360×640 з фокусом у полі hex перший дотик до зразка чи заголовка акордеона, що лежить на місці смужки, спрацьовує.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.module.css",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/preview-bar.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t31-ui-bar-waits-for-press-end.md",
+      "status": "done"
+    },
+    {
+      "id": "T32",
+      "title": "Не накладати назву групи кольору на перший зразок при збільшених інтервалах тексту",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "На 1024, 1100 і 1280px з інтервалами WCAG 1.4.12 жодна назва групи не заходить на зразки; без них вигляд не змінюється.",
+      "files_hint": [
+        "src/features/colors/ColorField.module.css",
+        "src/shared/ui/ShapeOptions/ShapeOptions.module.css",
+        "e2e/colors-panel.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t32-ui-legend-with-text-spacing.md",
+      "status": "done"
+    },
+    {
+      "id": "T33",
+      "title": "Навчити перевірку прямих значень бачити calc(), вкладені var() і власні змінні модулів",
+      "layer": "tests",
+      "deps": [
+        "T32"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "Сканер ловить три приклади з контексту, кожен є в тесті; у стилях компонентів прямих значень немає.",
+      "files_hint": [
+        "src/test/raw-values.ts",
+        "src/shared/styles/raw-values.test.ts",
+        "src/shared/ui/ShapeOptions/ShapeOptions.module.css"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t33-tests-scanner-nested-values.md",
+      "status": "done"
+    },
+    {
+      "id": "T34",
+      "title": "Звести ADR-0002, sad.md, screens.md і design-system.md до коду",
+      "layer": "ui",
+      "deps": [
+        "T29",
+        "T30",
+        "T31",
+        "T32",
+        "T33"
+      ],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Чотири документи описують запас висоти, виняток AC-03 і чинну умову утримання.",
+      "files_hint": [
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t34-docs-anchor-and-canon.md",
+      "status": "done"
+    },
+    {
+      "id": "T35",
+      "title": "Утримати код і дії, коли попередження зникає внизу сторінки, і рахувати запас від більшої висоти екрана",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Зникнення попередження в кінці сторінки зсуває код і дії на 0px на десктопі й в одній колонці; після `#dddddd` + Enter і `#000000` без Enter клік на «Download PNG» чи «Download SVG» зберігає файл; запас висоти рахується від більшої з двох висот екрана.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/app/scroll-anchor.ts",
+        "src/app/scroll-anchor.test.ts",
+        "e2e/preview-bar.spec.ts",
+        "e2e/hex-draft-tap.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t35-ui-hold-card-when-page-shortens.md",
+      "status": "done"
+    },
+    {
+      "id": "T36",
+      "title": "Не повертати смужку прев'ю, поки вона закривала б елемент у фокусі",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Після дотику, що забрав фокус із поля hex, елемент у фокусі видно повністю, і він не рухається; смужка повертається з наступною прокруткою чи зміною фокуса; `contextmenu` і `keydown` теж завершують очікування; виняток записано в AC-05.",
+      "files_hint": [
+        "docs/features/c3-redesign/spec.md",
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.module.css",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/preview-bar.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t36-ui-bar-waits-while-covering-focus.md",
+      "status": "done"
+    },
+    {
+      "id": "T37",
+      "title": "Показати елемент у фокусі повністю, коли зміна кольору сама викликала попередження",
+      "layer": "ui",
+      "deps": [
+        "T35",
+        "T36"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "На 360×640 і 390×844 після дотику, стрілки, Tab і Shift+Tab, які вмикають попередження, елемент у фокусі видно повністю.",
+      "files_hint": [
+        "src/app/App.tsx",
+        "src/features/preview-bar/PreviewBar.tsx",
+        "e2e/preview-bar.spec.ts",
+        "e2e/preview-bar-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t37-ui-focus-clear-of-new-warning.md",
+      "status": "done"
+    },
+    {
+      "id": "T38",
+      "title": "Вмістити текст відмови в смужці на 320px з інтервалами WCAG 1.4.12",
+      "layer": "ui",
+      "deps": [
+        "T37"
+      ],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "На 320, 360 і 390px з інтервалами WCAG 1.4.12 і без них жоден текст стану в смужці не обрізається.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.module.css",
+        "e2e/preview-bar-states.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t38-ui-bar-failure-text-at-320.md",
+      "status": "done"
+    },
+    {
+      "id": "T39",
+      "title": "Навчити перевірку прямих значень читати оголошення після вкладеного блоку й не чіпати !important та env()",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "Приклади з контексту є в тесті й дають очікуваний результат; у стилях компонентів прямих значень немає.",
+      "files_hint": [
+        "src/test/raw-values.ts",
+        "src/shared/styles/raw-values.test.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t39-tests-scanner-after-nested-block.md",
+      "status": "done"
+    },
+    {
+      "id": "T40",
+      "title": "Звести ADR-0002, sad.md, screens.md і design-system.md до коду після третього рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T35",
+        "T36",
+        "T37",
+        "T38",
+        "T39"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Документи описують утримання картки, очікування смужки й прокрутку до елемента у фокусі; ручний чекліст перед ship містить дотик до заголовка на Android зі схованим адресним рядком.",
+      "files_hint": [
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t40-docs-anchor-bar-and-phone-check.md",
+      "status": "done"
+    },
+    {
+      "id": "T41",
+      "title": "Закріпити тестами, що сторінка не стрибає, поки смужка прев'ю чекає",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Без перевірки `WAITS` падають e2e й unit-тест, без перевірки `display: none` — unit-тест; з чинним кодом усі зелені.",
+      "files_hint": [
+        "e2e/preview-bar.spec.ts",
+        "src/features/preview-bar/PreviewBar.test.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t41-tests-bar-waits-and-new-warning.md",
+      "status": "done"
+    },
+    {
+      "id": "T42",
+      "title": "Не зсувати елемент, якого нове попередження не закриває",
+      "layer": "ui",
+      "deps": [
+        "T41"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-08"
+      ],
+      "dod": "Заголовок на 1–7px нижче нового попередження зсувається не більше ніж на 1px на 360×640 і 390×844; закритий елемент і далі відкривається повністю.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/hex-draft-tap.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t42-ui-header-still-near-new-warning.md",
+      "status": "done"
+    },
+    {
+      "id": "T43",
+      "title": "Не закривати торкнутий елемент і там, де дотик не дає фокуса (Safari)",
+      "layer": "ui",
+      "deps": [
+        "T42"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "З імітацією Safari на 360×640 і 390×844 торкнутий елемент видно повністю і після нового попередження, і після дотику з поля hex; з фокусом поведінка та сама, що й була.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/preview-bar.spec.ts",
+        "e2e/preview-bar-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t43-ui-touched-control-without-focus.md",
+      "status": "done"
+    },
+    {
+      "id": "T44",
+      "title": "Не додавати запас висоти, коли сторінка коротша за екран",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Після вибору кольору на екрані, вищому за сторінку, і зменшення вікна сторінка не прокручується далі свого кінця.",
+      "files_hint": [
+        "src/app/scroll-anchor.ts",
+        "src/app/scroll-anchor.test.ts",
+        "src/app/App.tsx",
+        "src/app/App.test.tsx",
+        "e2e/hex-draft-tap.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t44-ui-no-room-on-tall-screen.md",
+      "status": "done"
+    },
+    {
+      "id": "T45",
+      "title": "Показати очікування смужки прев'ю в screens.md і Flow 5 та звести документи до коду після четвертого рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T41",
+        "T42",
+        "T43",
+        "T44"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Рядок стану, рядок переходу й діаграма Flow 5 показують, коли смужка повертається; ADR-0002 описує запас і умову прокрутки; у ручних перевірках є два дотики в Safari на iOS.",
+      "files_hint": [
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t45-docs-bar-waits-and-touch.md",
+      "status": "done"
+    },
+    {
+      "id": "T46",
+      "title": "Закріпити тестами, що дотик до смужки, набір у полі й давніший дотик не зсувають сторінку",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Без перевірки `TEXT_FIELD` у `controlInUse`, без `root.contains` у `down` і з дотиком, важливішим за фокус, падає свій unit-тест; з чинним кодом усі зелені.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.test.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t46-tests-touch-and-focus-guards.md",
+      "status": "done"
+    },
+    {
+      "id": "T47",
+      "title": "Не закривати торкнутий елемент, коли фокус лишається в текстовому полі",
+      "layer": "ui",
+      "deps": [
+        "T46"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "З імітацією дотику, що лишає фокус у полі, на 360×640 і 390×844 торкнутий елемент видно повністю: заголовок «Colors» після `#dddddd` і зразок «Olive» з фокусом у «Text or link»; набір у полі сторінку не зсуває.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/support/layout.ts",
+        "e2e/preview-bar.spec.ts",
+        "e2e/preview-bar-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t47-ui-touched-control-while-field-keeps-focus.md",
+      "status": "done"
+    },
+    {
+      "id": "T48",
+      "title": "Звести документи до коду після п'ятого рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T46",
+        "T47"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Документи описують торкнутий елемент, коли фокус лишився в полі; у ручних перевірках iPhone (sad §11 R6) є обидва дотики J1.",
+      "files_hint": [
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t48-docs-touch-while-field-keeps-focus.md",
+      "status": "done"
+    },
+    {
+      "id": "T49",
+      "title": "Закріпити тестами дотик до поля hex, набір у ньому й вихід із нього",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Без кожної з чотирьох умов T47 (K2) падає хоча б один unit-тест; з чинним кодом усі зелені.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.test.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t49-tests-hex-field-touch-and-typing.md",
+      "status": "done"
+    },
+    {
+      "id": "T50",
+      "title": "Не зсувати сторінку, поки фокус у полі hex, і не закривати торкнутий елемент після виходу з нього",
+      "layer": "ui",
+      "deps": [
+        "T49"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "З імітацією дотику, що лишає фокус у полі hex, на 360×640 і 390×844 вибір `#dddddd` через «+» зсуває «+» не більше ніж на 1px, а після виходу з поля «+» видно повністю; смужка повертається після прокрутки.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/preview-bar-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t50-ui-no-jump-while-hex-field-has-focus.md",
+      "status": "done"
+    },
+    {
+      "id": "T51",
+      "title": "Звести документи до коду після шостого рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T49",
+        "T50"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Документи описують, що поки фокус у полі hex, сторінка не прокручується, а після виходу з нього смужка чекає над торкнутим елементом; у ручних перевірках iPhone (sad §11 R6) є дотик до «+».",
+      "files_hint": [
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t51-docs-no-jump-while-hex-field-has-focus.md",
+      "status": "done"
+    },
+    {
+      "id": "T52",
+      "title": "Назвати в документах виняток для самого поля hex після сьомого рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T51"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "sad §6, screens.md, ADR-0002, design-system.md і JSDoc `PreviewBar` називають виняток: над самим полем hex, з якого вийшли, смужка не чекає; ручна перевірка «+» на iPhone (sad §11 R6) каже закрити клавіатуру кнопкою «Done».",
+      "files_hint": [
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/design-system.md",
+        "src/features/preview-bar/PreviewBar.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t52-docs-hex-field-itself-exempt.md",
+      "status": "done"
+    }
+  ]
+}

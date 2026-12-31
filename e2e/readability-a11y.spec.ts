@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { accordionHeader } from './support/accordion';
 import {
   TEXT,
   TITLE,
@@ -11,6 +12,7 @@ import {
   warningItems,
   warningRegion,
 } from './support/readability';
+import { tapInPlace } from './support/layout';
 
 /*
  * readability-warning spec §5 AC-09, AC-11 (screens.md SCR-01 «Розкладка», W3): the warning never
@@ -48,18 +50,16 @@ async function pick(
 
 /** Document positions of the preview and both download buttons. */
 async function positions(page: Page) {
-  return page.evaluate(() => {
-    const box = (el: Element | null | undefined) => {
-      const r = el!.getBoundingClientRect();
+  const box = (locator: Locator) =>
+    locator.evaluate((el) => {
+      const r = el.getBoundingClientRect();
       return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height };
-    };
-    const buttons = [...document.querySelectorAll('button')];
-    return {
-      preview: box(document.querySelector('[role="img"]')),
-      svg: box(buttons.find((b) => b.textContent === 'Download SVG')),
-      png: box(buttons.find((b) => b.textContent === 'Download PNG')),
-    };
-  });
+    });
+  return {
+    preview: await box(preview(page)),
+    svg: await box(button(page, 'Download SVG')),
+    png: await box(button(page, 'Download PNG')),
+  };
 }
 
 /** The W3 worst case on a phone: four reasons. */
@@ -76,9 +76,38 @@ async function fourReasons(page: Page) {
 }
 
 /**
+ * The banner is the last thing in the preview card, under the download actions, with every reason
+ * drawn in full (c3-redesign ADR-0002).
+ */
+async function expectFullInCard(page: Page, label: string) {
+  const at = await warningRegion(page).evaluate((banner) => {
+    const b = banner.getBoundingClientRect();
+    const card = banner.closest('section[aria-label="Preview"]')?.getBoundingClientRect();
+    const png = document.querySelector('[aria-label="Download PNG"]')!.getBoundingClientRect();
+    const list = banner.querySelector('ul')!.getBoundingClientRect();
+    const last = banner.querySelector('li:last-child')!.getBoundingClientRect();
+    return {
+      collapsed: document.documentElement.hasAttribute('data-warning-collapsed'),
+      inCard: !!card && b.top >= card.top && b.bottom <= card.bottom,
+      wide: !!card && b.left >= card.left && b.right <= card.right,
+      belowActions: b.top >= png.bottom,
+      list: { width: list.width, height: list.height },
+      inside: last.top >= b.top && last.bottom <= b.bottom,
+    };
+  });
+  expect(at.collapsed, `${label}: banner collapsed`).toBe(false);
+  expect(at.inCard, `${label}: banner inside the card`).toBe(true);
+  expect(at.wide, `${label}: banner no wider than the card`).toBe(true);
+  expect(at.belowActions, `${label}: banner under the actions`).toBe(true);
+  expect(at.list.height, `${label}: reasons list height`).toBeGreaterThan(1);
+  expect(at.list, `${label}: reasons list visually hidden`).not.toEqual({ width: 1, height: 1 });
+  expect(at.inside, `${label}: last reason inside the banner`).toBe(true);
+}
+
+/**
  * Tabs from the module hex field onto the background group's swatches and checks the focused
- * swatch is fully on screen and not under the banner (WCAG 2.2 SC 2.4.11). On a phone the banner
- * then shows only its title; all four reasons stay in the accessibility tree.
+ * swatch is fully on screen and not under the banner (WCAG 2.2 SC 2.4.11). The banner stays in the
+ * preview card with all four reasons, never collapsed to its title.
  */
 async function expectFocusedSwatchClear(page: Page, viewportHeight: number) {
   const radios = colorGroup(page, 'Background color').getByRole('radio');
@@ -101,26 +130,19 @@ async function expectFocusedSwatchClear(page: Page, viewportHeight: number) {
   expect(hit.covered, `focused swatch at ${hit.top}–${hit.bottom}`).toBe(false);
   expect(hit.bottom).toBeLessThanOrEqual(viewportHeight + 1);
   await expect(warningRegion(page).getByRole('heading', { name: TITLE })).toBeVisible();
-  // Collapsed to its title: the reasons are visually hidden (1×1 px), yet all four are still read.
-  const list = await warningRegion(page)
-    .getByRole('list')
-    .evaluate((ul) => {
-      const r = ul.getBoundingClientRect();
-      return { width: r.width, height: r.height };
-    });
-  expect(list, 'the reasons list is visually collapsed').toEqual({ width: 1, height: 1 });
+  await expectFullInCard(page, 'focused swatch');
   await expect(warningItems(page)).toHaveCount(4);
 }
 
 /**
- * Scrolled to the end of the page, both download buttons can be tapped: a hit-test at each centre
- * lands on the button, not the banner (review R4-3). The banner then shows only its title and all
- * four reasons stay in the accessibility tree. Then Tab onto «Download SVG» from the control before
+ * Scrolled to the preview card, both download buttons can be tapped: a hit-test at each centre
+ * lands on the button, not the banner (review R4-3), and all four reasons stay in the
+ * accessibility tree. Then Tab onto «Download PNG» from the control before
  * it leaves the focused button clear of the banner too.
  */
 async function expectDownloadsClear(page: Page) {
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   for (const name of ['Download SVG', 'Download PNG']) {
+    await button(page, name).scrollIntoViewIfNeeded();
     await expect
       .poll(
         () =>
@@ -128,22 +150,22 @@ async function expectDownloadsClear(page: Page) {
             const r = b.getBoundingClientRect();
             return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
           }),
-        { message: `${name} under the banner at the end of the page`, timeout: 2000 },
+        { message: `${name} under the banner`, timeout: 2000 },
       )
       .toBe(true);
   }
   await expect(warningRegion(page).getByRole('heading', { name: TITLE })).toBeVisible();
   await expect(warningItems(page)).toHaveCount(4);
 
-  const svg = button(page, 'Download SVG');
+  const png = button(page, 'Download PNG');
   await page.evaluate(() => scrollTo(0, 0));
-  await svg.evaluate((b) => {
+  await png.evaluate((b) => {
     const controls = [...document.querySelectorAll<HTMLElement>('input, button, [tabindex]')];
     controls[controls.indexOf(b as HTMLElement) - 1]!.focus({ preventScroll: true });
   });
   await page.keyboard.press('Tab');
-  await expect(svg).toBeFocused();
-  const hit = await svg.evaluate((b) => {
+  await expect(png).toBeFocused();
+  const hit = await png.evaluate((b) => {
     const r = b.getBoundingClientRect();
     return {
       clear: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
@@ -151,7 +173,7 @@ async function expectDownloadsClear(page: Page) {
       bottom: r.bottom,
     };
   });
-  expect(hit.clear, `focused Download SVG at ${hit.top}–${hit.bottom}`).toBe(true);
+  expect(hit.clear, `focused Download PNG at ${hit.top}–${hit.bottom}`).toBe(true);
 }
 
 for (const viewport of [
@@ -215,17 +237,21 @@ test('Tab never visits the banner, and its appearance leaves focus where it was 
   await page.getByRole('textbox', { name: 'Text or link' }).focus();
   for (let i = 0; i < 200; i++) {
     await page.keyboard.press('Tab');
-    const where = await page.evaluate(() => {
-      const active = document.activeElement!;
-      return {
-        inBanner: !!active.closest('section h2 + ul, section:has(> h2 + ul)'),
-        isPng: active.textContent === 'Download PNG',
-      };
-    });
-    expect(where.inBanner, `Tab stop ${i + 1}`).toBe(false);
-    if (where.isPng) return;
+    const inBanner = await page.evaluate(
+      () => !!document.activeElement!.closest('section h2 + ul, section:has(> h2 + ul)'),
+    );
+    expect(inBanner, `Tab stop ${i + 1}`).toBe(false);
+    // «Shapes» opens on the way (c3-redesign AC-13), so the walk passes its groups too.
+    if (await accordionHeader(page, 'Shapes').evaluate((b) => b === document.activeElement)) {
+      await page.keyboard.press('Enter');
+    }
+    // The last control of the page: the walk passes every other one.
+    const isLast = await page.evaluate(() =>
+      document.activeElement!.closest('fieldset')?.textContent?.startsWith('Pupil shape'),
+    );
+    if (isLast) return;
   }
-  throw new Error('Tab never reached Download PNG');
+  throw new Error('Tab never reached the Pupil shape group');
 });
 
 for (const viewport of [
@@ -235,57 +261,19 @@ for (const viewport of [
   test.describe(`AC-11: phone ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
 
-    async function expectOnScreen(page: Page, label: string) {
-      for (const [name, locator] of [
-        ['preview', preview(page)],
-        ['banner', warningRegion(page)],
-      ] as const) {
-        const box = await locator.boundingBox();
-        expect(box, `${label}: ${name}`).not.toBeNull();
-        expect(box!.y, `${label}: ${name} top`).toBeGreaterThanOrEqual(0);
-        expect(box!.x, `${label}: ${name} left`).toBeGreaterThanOrEqual(0);
-        expect(box!.y + box!.height, `${label}: ${name} bottom`).toBeLessThanOrEqual(
-          viewport.height,
-        );
-        expect(box!.x + box!.width, `${label}: ${name} right`).toBeLessThanOrEqual(viewport.width);
-      }
-      // Right after the tap, before any scrolling: the banner shows in full, not collapsed to its
-      // title (AC-11; the download actions are still below the screen, review R5-1).
-      const full = await warningRegion(page).evaluate((banner) => {
-        const b = banner.getBoundingClientRect();
-        const list = banner.querySelector('ul')!.getBoundingClientRect();
-        const last = banner.querySelector('li:last-child')!.getBoundingClientRect();
-        return {
-          collapsed: document.documentElement.hasAttribute('data-warning-collapsed'),
-          list: { width: list.width, height: list.height },
-          inside: last.top >= b.top && last.bottom <= b.bottom,
-        };
-      });
-      // Collapsed, the list is visually hidden at 1×1 px while each reason keeps its own height
-      // (review R6-1): unlike a reason's own height, the list's size tells a full banner from a
-      // collapsed one. The `inside` check below catches the collapse too; keep both.
-      expect(full.collapsed, `${label}: banner collapsed at the tap`).toBe(false);
-      expect(full.list.height, `${label}: reasons list height at the tap`).toBeGreaterThan(1);
-      expect(full.list, `${label}: reasons list visually hidden at the tap`).not.toEqual({
-        width: 1,
-        height: 1,
-      });
-      expect(full.inside, `${label}: last reason inside the banner at the tap`).toBe(true);
-    }
-
-    test('after a tap that gives 1, 2 and 4 reasons, the code and the banner are both on screen', async ({
+    test('after a tap that gives 1, 2 and 4 reasons, the control stays in place and the banner is whole in the card', async ({
       page,
     }) => {
       await showCurrent(page);
-      await button(page, 'Swap colors').tap();
+      await tapInPlace(button(page, 'Swap colors'), '1 reason');
       await expect(warningItems(page)).toHaveCount(1);
-      await expectOnScreen(page, '1 reason');
+      await expectFullInCard(page, '1 reason');
 
       await button(page, 'Reset colors').tap();
       await pick(page, 'Pupil color', '#7a1f2b');
-      await button(page, 'Swap colors').tap();
+      await tapInPlace(button(page, 'Swap colors'), '2 reasons');
       await expect(warningItems(page)).toHaveText([TEXT.inversion, TEXT.pupilLighter]);
-      await expectOnScreen(page, '2 reasons');
+      await expectFullInCard(page, '2 reasons');
 
       await button(page, 'Reset colors').tap();
       await pick(page, 'Background color', '#777777');
@@ -296,10 +284,9 @@ for (const viewport of [
         name: 'Burgundy #7a1f2b',
         exact: true,
       });
-      await burgundy.scrollIntoViewIfNeeded();
-      await burgundy.tap();
+      await tapInPlace(burgundy, '4 reasons');
       await expect(warningItems(page)).toHaveCount(4);
-      await expectOnScreen(page, '4 reasons');
+      await expectFullInCard(page, '4 reasons');
 
       // A tap gives focus but no :focus-visible, so by itself it never collapses the banner (AC-09):
       // with the download actions scrolled off screen, all four reasons still show in full.
@@ -339,6 +326,8 @@ for (const viewport of [
       const field = hexField(page, 'Module color');
       // The visitor has scrolled the field up near the top of the screen, with focus still on the
       // module color picker they used last, then reaches the field with Tab (review R2-2).
+      // On a tall screen the page may end before the field gets there, so the test gives it room.
+      await page.evaluate(() => (document.body.style.paddingBottom = '300px'));
       await field.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 60));
       await picker(page, 'Module color').evaluate((el) =>
         (el as HTMLElement).focus({ preventScroll: true }),
@@ -370,7 +359,7 @@ for (const viewport of [
       await expect(hexField(page, 'Background color')).toBeInViewport();
     });
 
-    test('with 4 reasons, the download buttons are tappable at the end of the page and clear of the banner on Tab (AC-09)', async ({
+    test('with 4 reasons, the download buttons are tappable in the preview card and clear of the banner on Tab (AC-09)', async ({
       page,
     }) => {
       await showCurrent(page);
@@ -401,7 +390,7 @@ for (const viewport of [
       await expectFocusedSwatchClear(page, viewport.height);
     });
 
-    test('with 4 reasons, the download buttons are tappable at the end of the page and clear of the banner on Tab', async ({
+    test('with 4 reasons, the download buttons are tappable in the preview card and clear of the banner on Tab', async ({
       page,
     }) => {
       await showCurrent(page);
@@ -420,41 +409,36 @@ test.describe('1280×800 with WCAG 1.4.12 text spacing', () => {
     page,
   }) => {
     await showCurrent(page);
+    // The actions' box without the override: the check below needs them to have grown.
+    const usualHeight = await button(page, 'Download SVG').evaluate(
+      (svg) => svg.parentElement!.parentElement!.getBoundingClientRect().height,
+    );
     await page.addStyleTag({
       content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important;
         word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`,
     });
     await fourReasons(page);
 
-    const { actionsHeight, fallbackHeight, actionsBottom, bannerTop } = await page.evaluate(() => {
-      const svg = [...document.querySelectorAll('button')].find(
-        (b) => b.textContent === 'Download SVG',
-      )!;
-      const root = svg.parentElement!.parentElement!;
-      const bottoms = [root, ...root.querySelectorAll('*')].map(
-        (el) => el.getBoundingClientRect().bottom,
-      );
-      // The step-3 token in pixels, as a box of exactly that block size reports it.
-      const probe = document.createElement('div');
-      probe.style.setProperty('block-size', 'var(--actions-block-size)');
-      document.body.append(probe);
-      const fallbackHeight = probe.getBoundingClientRect().height;
-      probe.remove();
-      const banner = document.querySelector('section[aria-labelledby]')!;
-      return {
-        actionsHeight: Math.max(...bottoms) - root.getBoundingClientRect().top,
-        fallbackHeight,
-        actionsBottom: Math.max(...bottoms),
-        bannerTop: banner.getBoundingClientRect().top,
-      };
-    });
+    const { actionsHeight, actionsBottom, bannerTop } = await button(page, 'Download SVG').evaluate(
+      (svg) => {
+        const root = svg.parentElement!.parentElement!;
+        const bottoms = [root, ...root.querySelectorAll('*')].map(
+          (el) => el.getBoundingClientRect().bottom,
+        );
+        const banner = document.querySelector('section[aria-labelledby]')!;
+        return {
+          actionsHeight: Math.max(...bottoms) - root.getBoundingClientRect().top,
+          actionsBottom: Math.max(...bottoms),
+          bannerTop: banner.getBoundingClientRect().top,
+        };
+      },
+    );
     // Review R2-1: without this the check below proves nothing on a machine whose fonts keep the
-    // spaced-out labels on one line — a banner hung from the token would pass it too.
-    expect(fallbackHeight, 'the --actions-block-size token resolves').toBeGreaterThan(0);
+    // spaced-out labels on one line.
     expect(
       actionsHeight,
-      `the text-spacing override grows the actions (${actionsHeight} px) past --actions-block-size (${fallbackHeight} px)`,
-    ).toBeGreaterThan(fallbackHeight);
+      `the text-spacing override grows the actions (${actionsHeight} px) past ${usualHeight} px`,
+    ).toBeGreaterThan(usualHeight);
     expect(
       bannerTop,
       `banner at ${bannerTop}, actions end at ${actionsBottom}`,

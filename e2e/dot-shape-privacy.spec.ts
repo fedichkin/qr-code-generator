@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { previewMarkup } from './support/download';
 import { SHAPES, chooseShape, contentField, shapeRadio, showCurrent } from './support/dot-shape';
 
@@ -18,6 +19,7 @@ async function dotsAreSquare(page: Page, name: string) {
 }
 
 async function expectSquare(page: Page, name = 'Example QR code') {
+  await openAccordion(page, 'Shapes');
   await expect(shapeRadio(page, 'Square')).toBeChecked();
   await expect(shapeRadio(page, 'Circle')).not.toBeChecked();
   expect(await dotsAreSquare(page, name)).toBe(true);

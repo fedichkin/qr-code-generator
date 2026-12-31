@@ -1,4 +1,4 @@
-import type { EyeFrameShape, EyePupilShape } from '@/core/style';
+import type { EyeFrameShape, EyePupilShape, StyleSettings } from '@/core/style';
 
 /**
  * Visible names of the eye shapes (screens.md SCR-01 microtext). `Record`s so that removing a
@@ -15,3 +15,8 @@ export const PUPIL_LABELS: Readonly<Record<EyePupilShape, string>> = Object.free
   rounded: 'Rounded',
   circle: 'Circle',
 });
+
+/** The names of the applied frame and pupil, for the summary of the Shapes accordion (AC-03). */
+export function eyeShapeNames(style: StyleSettings): readonly [frame: string, pupil: string] {
+  return [FRAME_LABELS[style.eyeFrameShape], PUPIL_LABELS[style.eyePupilShape]];
+}

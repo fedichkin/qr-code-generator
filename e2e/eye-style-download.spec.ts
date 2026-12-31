@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
+import { openAccordion } from './support/accordion';
 import { TOO_LONG } from './support/content';
 import { decodeLikeCamera } from './support/decode';
 import { applyPair, chooseShape, showCurrent, type ShapeName } from './support/dot-shape';
@@ -102,6 +103,7 @@ async function setColours(page: Page, pair: ColourPair, how: 'hex' | 'swap', cus
   if (how === 'hex') await applyPair(page, pair);
   if (custom) await applyPupil(page, PUPIL);
   // Swap keeps a custom pupil that differs from the old module colour (AC-06).
+  await openAccordion(page, 'Colors');
   if (how === 'swap') await page.getByRole('button', { name: 'Swap colors' }).click();
 }
 

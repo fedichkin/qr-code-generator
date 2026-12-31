@@ -1,0 +1,56 @@
+/* Heights are minimums: longer text wraps and the button grows, nothing is cut (WCAG 1.4.12). */
+.button {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: center;
+  justify-content: center;
+  font: var(--text-label);
+  color: var(--ink);
+  cursor: pointer;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.icon {
+  flex: none;
+}
+
+.lg {
+  min-height: var(--control-lg);
+  padding: var(--space-4) var(--space-20);
+  font: var(--text-title);
+  border-radius: var(--radius-xl);
+}
+
+.md {
+  min-height: var(--control);
+  padding: var(--space-4) var(--space-16);
+  font-weight: var(--weight-bold);
+  border-radius: var(--radius-lg);
+}
+
+.sm {
+  min-height: var(--control-md);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-md);
+}
+
+.primary {
+  color: var(--on-ink);
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.outline {
+  border: 2px solid var(--ink);
+}
+
+.soft {
+  font-weight: var(--weight-semibold);
+  background-color: var(--surface-tint);
+}
+
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}

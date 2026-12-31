@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import type { Locator, Page } from '@playwright/test';
+import { openAccordion } from './accordion';
 
 /*
  * readability-warning e2e helpers. The texts are written out here, not imported from `src`, so the
@@ -62,6 +63,7 @@ export async function hexSlot(page: Page, name: ColorGroup): Promise<Locator> {
 
 /** Types a hex code and finishes it with Enter (a finished change, step 4). */
 export async function applyHex(page: Page, name: ColorGroup, value: string): Promise<void> {
+  await openAccordion(page, 'Colors');
   await hexField(page, name).fill(value);
   await hexField(page, name).press('Enter');
 }

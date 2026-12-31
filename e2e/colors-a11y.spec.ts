@@ -1,6 +1,9 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { accordionHeader, openAccordion } from './support/accordion';
+import { expectWhollyVisible, tapInPlace } from './support/layout';
+import { expectCodeInSight } from './support/preview-bar';
 
 /*
  * qr-colors spec §5 AC-09, AC-10 + §6 «Телефон», «Стабільність розкладки», «Доступність»
@@ -59,15 +62,16 @@ async function previewFills(page: Page) {
     .evaluateAll((elements) => [...new Set(elements.map((el) => el.getAttribute('fill')))]);
 }
 
-/** The preview's area of the page shell (`grid-area: preview`): its position and its box. */
-async function previewArea(page: Page) {
-  return preview(page).evaluate((img) => {
-    let node: Element | null = img;
-    while (node && getComputedStyle(node).gridRowStart !== 'preview') node = node.parentElement;
-    if (!node) throw new Error('no element with grid-area: preview');
-    const { top, bottom, left, right } = node.getBoundingClientRect();
-    return { position: getComputedStyle(node).position, top, bottom, left, right };
-  });
+/** From the content field through the download actions and the «Colors» header (c3-redesign AC-13). */
+async function tabPastDownloads(page: Page) {
+  await contentField(page).focus();
+  for (const name of ['Download PNG', 'Download SVG']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
+  await expect(accordionHeader(page, 'Colors')).toBeFocused();
+  await page.keyboard.press('Tab');
 }
 
 async function typeColour(page: Page, name: Group, code: string) {
@@ -88,7 +92,7 @@ for (const viewport of [
   test.describe(`AC-09: phone ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
 
-    test('the whole code stays on screen after every tap on a swatch, Reset colors and Swap colors', async ({
+    test('the control stays in place and in full view after every tap on a swatch, Reset colors and Swap colors', async ({
       page,
     }) => {
       await showCurrent(page);
@@ -101,39 +105,25 @@ for (const viewport of [
       ];
 
       for (const target of targets) {
-        await target.scrollIntoViewIfNeeded();
-        await target.tap();
         const label = (await target.getAttribute('value')) ?? (await target.textContent());
-        const box = await preview(page).boundingBox();
-        expect(box, `${label}`).not.toBeNull();
-        expect(box!.y, `${label}: top`).toBeGreaterThanOrEqual(0);
-        expect(box!.x, `${label}: left`).toBeGreaterThanOrEqual(0);
-        expect(box!.y + box!.height, `${label}: bottom`).toBeLessThanOrEqual(viewport.height);
-        expect(box!.x + box!.width, `${label}: right`).toBeLessThanOrEqual(viewport.width);
+        await tapInPlace(target, `${label}`);
+        await expectCodeInSight(page, `${label}`);
       }
       // The taps did apply: the last action swapped the standard pair (Reset came just before).
       expect(await previewFills(page)).toEqual(['#000000', '#ffffff']);
     });
 
-    test('the preview stops being sticky while a hex field has focus, and sticks again after', async ({
+    test('a hex field with focus is in full view with nothing over it, and still is after blur', async ({
       page,
     }) => {
       await showCurrent(page);
       await contentField(page).blur();
-      expect((await previewArea(page)).position).toBe('sticky');
 
       for (const name of ['Module color', 'Background color'] as const) {
         await hexField(page, name).focus();
-        expect((await previewArea(page)).position, `${name}: focused`).toBe('static');
+        await expectWhollyVisible(hexField(page, name), `${name}: focused`);
         await hexField(page, name).blur();
-        await page.evaluate(() => window.scrollTo(0, document.scrollingElement!.scrollHeight));
-
-        const area = await previewArea(page);
-        expect(area.position, `${name}: after blur`).toBe('sticky');
-        expect(area.top, `${name}: top`).toBeGreaterThanOrEqual(0);
-        expect(area.left, `${name}: left`).toBeGreaterThanOrEqual(0);
-        expect(area.bottom, `${name}: bottom`).toBeLessThanOrEqual(viewport.height);
-        expect(area.right, `${name}: right`).toBeLessThanOrEqual(viewport.width);
+        await expectWhollyVisible(hexField(page, name), `${name}: after blur`);
       }
     });
 
@@ -155,45 +145,39 @@ for (const viewport of [
 test.describe('AC-10: keyboard on a phone-width screen (360×640)', () => {
   test.use({ viewport: { width: 360, height: 640 } });
 
-  test('Shift+Tab back from the last control never leaves focus under the sticky preview (WCAG 2.4.11)', async ({
+  test('Shift+Tab back from the last control never leaves focus covered or off screen (WCAG 2.4.11)', async ({
     page,
   }) => {
     await showCurrent(page);
-    await page.getByRole('button', { name: 'Download PNG', exact: true }).focus();
-
     const seen: string[] = [];
-    for (let i = 0; i < 40; i++) {
-      await page.keyboard.press('Shift+Tab');
-      const focused = await page.evaluate(() => {
-        const element = document.activeElement as HTMLElement;
-        const img = document.querySelector('[role="img"]');
-        let area: Element | null = img;
-        while (area && getComputedStyle(area).gridRowStart !== 'preview') area = area.parentElement;
-        const box = element.getBoundingClientRect();
-        const preview = area!.getBoundingClientRect();
-        return {
-          name:
+    // One accordion is open at a time: walk back from the last stop of each to the preview card.
+    for (const [open, last] of [
+      [
+        'Shapes',
+        page.getByRole('group', { name: 'Pupil shape' }).getByRole('radio', { checked: true }),
+      ],
+      ['Colors', accordionHeader(page, 'Shapes')],
+    ] as const) {
+      await openAccordion(page, open);
+      await last.focus();
+      for (let i = 0; i < 40; i++) {
+        await page.keyboard.press('Shift+Tab');
+        const name = await page.evaluate(() => {
+          const element = document.activeElement as HTMLElement;
+          return (
             element.getAttribute('aria-label') ??
             element.getAttribute('value') ??
             element.textContent?.trim() ??
-            element.tagName,
-          afterPreview: !!(
-            area!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING
-          ),
-          sticky: getComputedStyle(area!).position === 'sticky',
-          box: { top: box.top, bottom: box.bottom },
-          preview: { top: preview.top, bottom: preview.bottom },
-        };
-      });
-      if (!focused.afterPreview) break;
-      seen.push(focused.name);
-      if (!focused.sticky) continue;
-      expect(focused.box.top, `${focused.name}: below the preview`).toBeGreaterThanOrEqual(
-        focused.preview.bottom,
-      );
-      expect(focused.box.bottom, `${focused.name}: on screen`).toBeLessThanOrEqual(640);
+            element.tagName
+          );
+        });
+        if (name === 'Download SVG') break;
+        seen.push(name);
+        await expectWhollyVisible(page.locator(':focus'), name);
+      }
     }
-    // The walk really went through the colour settings up to the first module swatch.
+    // The walk really went through the shapes and the colour settings up to the first swatch.
+    expect(seen).toContain('square');
     expect(seen).toContain('Reset colors');
     expect(seen).toContain('#000000');
   });
@@ -206,7 +190,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
     await showCurrent(page);
     await expect(group(page, 'Module color')).toBeVisible();
 
-    await contentField(page).press('Tab');
+    await tabPastDownloads(page);
     await expect(radio(page, 'Module color', 'Black #000000')).toBeFocused();
     await expect(radio(page, 'Module color', 'Black #000000')).toBeChecked();
 
@@ -224,8 +208,7 @@ test.describe('AC-10: keyboard and screen reader', () => {
     await typeColour(page, 'Module color', '#ff6b35');
     await expect(group(page, 'Module color').getByRole('radio', { checked: true })).toHaveCount(0);
 
-    await contentField(page).focus();
-    await page.keyboard.press('Tab');
+    await tabPastDownloads(page);
     await expect(radio(page, 'Module color', 'Black #000000')).toBeFocused();
     await expect(radio(page, 'Module color', 'Black #000000')).not.toBeChecked();
 
@@ -254,12 +237,16 @@ test.describe('AC-10: keyboard and screen reader', () => {
     expect(await previewFills(page)).toEqual(['#fff6dc', '#ffffff']);
   });
 
-  test('Tab goes swatches → picker → hex code per group, then Reset colors, Swap colors, the Dot shape and Corner eyes groups', async ({
+  test('Tab goes download actions → swatches → picker → hex code per group, then Reset colors, Swap colors, and from the opened Shapes to the Dot shape and Corner eyes groups', async ({
     page,
   }) => {
     await showCurrent(page);
     await contentField(page).press('Tab');
     const order = [
+      // c3-redesign AC-02: the preview card with the download actions comes before the settings.
+      page.getByRole('button', { name: 'Download PNG' }),
+      page.getByRole('button', { name: 'Download SVG' }),
+      accordionHeader(page, 'Colors'),
       radio(page, 'Module color', 'Black #000000'),
       group(page, 'Module color').getByLabel('Pick module color'),
       hexField(page, 'Module color'),
@@ -272,16 +259,18 @@ test.describe('AC-10: keyboard and screen reader', () => {
       group(page, 'Pupil color').getByRole('textbox', { name: 'Hex code' }),
       page.getByRole('button', { name: 'Reset colors' }),
       page.getByRole('button', { name: 'Swap colors' }),
-      // dot-shape: the Dot shape group follows Colors; Tab enters it on the checked shape.
+      // c3-redesign AC-13: the header of «Shapes» is a stop of its own; Enter opens it below.
+      accordionHeader(page, 'Shapes'),
+      // dot-shape: the Dot shape group follows; Tab enters it on the checked shape.
       page.getByRole('group', { name: 'Dot shape' }).getByRole('radio', { name: 'Square' }),
       // eye-style: then the Frame shape and Pupil shape groups, each entered on its checked shape.
       page.getByRole('group', { name: 'Frame shape' }).getByRole('radio', { name: 'Square' }),
       page.getByRole('group', { name: 'Pupil shape' }).getByRole('radio', { name: 'Square' }),
-      page.getByRole('button', { name: 'Download SVG' }),
     ];
     for (const [i, control] of order.entries()) {
       if (i > 0) await page.keyboard.press('Tab');
       await expect(control).toBeFocused();
+      if (i === order.length - 4) await page.keyboard.press('Enter');
     }
   });
 });

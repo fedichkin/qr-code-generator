@@ -1,0 +1,85 @@
+/* No `overflow: hidden` for the corners: it would cut the focus ring of the headers. */
+.root {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-accordion);
+}
+
+.item + .item {
+  border-top: 1px solid var(--line);
+}
+
+.heading {
+  margin: 0;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  width: 100%;
+  min-height: var(--row-accordion);
+  padding: 0 var(--space-16);
+  font: var(--text-title);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+  background-color: var(--surface-tint);
+  border: 0;
+}
+
+.item:first-child .header {
+  border-start-start-radius: var(--radius-accordion);
+  border-start-end-radius: var(--radius-accordion);
+}
+
+.item:last-child .header[aria-expanded='false'] {
+  border-end-start-radius: var(--radius-accordion);
+  border-end-end-radius: var(--radius-accordion);
+}
+
+.header:focus-visible {
+  z-index: 1;
+}
+
+.title {
+  flex: none;
+}
+
+/* "Rounded · Rounded · Rounded" takes two lines at 360 px and still fits the row's height. */
+.summary {
+  flex: 1;
+  min-width: 0;
+  font: var(--text-label);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+  text-align: end;
+}
+
+.chevron {
+  flex: none;
+  transition: transform 0.15s;
+}
+
+.header[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+
+.panel {
+  padding: var(--space-14) var(--space-16);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

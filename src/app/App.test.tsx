@@ -20,6 +20,18 @@ function previewSvg(name: string) {
   return screen.getByRole('img', { name }).querySelector('svg')?.outerHTML;
 }
 
+/** Opens the accordion the settings live in (c3-redesign AC-03); does nothing when it is open. */
+function openAccordion(name: 'Colors' | 'Shapes') {
+  const header = screen.getByRole('button', { name: new RegExp(`^${name}\\b`) });
+  if (header.getAttribute('aria-expanded') !== 'true') fireEvent.click(header);
+}
+
+/** A settings group, with its accordion opened first. */
+function settingsGroup(name: string) {
+  openAccordion(/ shape$/.test(name) ? 'Shapes' : 'Colors');
+  return screen.getByRole('group', { name });
+}
+
 function firePageshow(persisted: boolean) {
   act(() => {
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted }));
@@ -34,12 +46,19 @@ describe('App', () => {
   it('renders the page heading', () => {
     render(<App />);
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'QR Code Generator' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Make a QR code' })).toBeInTheDocument();
   });
 
-  it('keeps the phone order in the DOM: field → preview → settings → download (qr-colors ADR-0003)', () => {
+  it('says under the heading what the page does (c3-redesign AC-01, spec §1)', () => {
+    render(<App />);
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.nextElementSibling).toHaveTextContent(
+      /^Paste a link or fill in a form, pick a look, download\. Free, private, no sign-up\.$/,
+    );
+  });
+
+  it('keeps the phone order in the DOM: field → preview card → «Pick a look» → privacy line (c3-redesign AC-02)', () => {
     const { container } = render(<App />);
     const settings = container.querySelector('.settings');
     expect(settings).not.toBeNull();
@@ -47,16 +66,21 @@ describe('App', () => {
     const order = [
       field(),
       screen.getByRole('img', { name: 'Example QR code' }),
-      settings!,
+      screen.getByRole('button', { name: 'Download PNG' }),
       screen.getByRole('button', { name: 'Download SVG' }),
+      settings!,
+      screen.getByRole('heading', { level: 2, name: 'Pick a look' }),
+      screen.getByText('Runs in your browser. Nothing is uploaded.'),
     ];
     for (let i = 1; i < order.length; i++) {
       expect(
         order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
-    // The preview and the download actions sit in separate areas, so only the square is pinned on a phone.
-    expect(order[1]!.closest('.preview')?.contains(order[3]!)).toBe(false);
+    // The code and the download actions share the preview card, a named region out of the Tab order.
+    const card = screen.getByRole('region', { name: 'Preview' });
+    expect(card).toHaveAttribute('tabindex', '-1');
+    expect(card.contains(order[1]!) && card.contains(order[3]!)).toBe(true);
   });
 
   it('opens with an empty field and the dimmed example code (AC-03)', () => {
@@ -79,13 +103,15 @@ describe('App', () => {
       expect(seen.has(svg!)).toBe(false);
       seen.add(svg!);
     }
-    // No button redraws the code: the only buttons on the page are the color actions (step 4) and
-    // the download actions (step 3).
+    // No button redraws the code: the only buttons on the page are the download actions (step
+    // 3), the accordion headers (c3-redesign AC-13) and the color actions (step 4).
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'PNG',
+      'SVG',
+      expect.stringMatching(/^Colors /),
       'Reset colors',
       'Swap colors',
-      'Download SVG',
-      'Download PNG',
+      expect.stringMatching(/^Shapes /),
     ]);
   });
 
@@ -266,8 +292,7 @@ describe('App download actions', () => {
 });
 
 describe('App colors (qr-colors)', () => {
-  const group = (name: 'Module color' | 'Background color') =>
-    within(screen.getByRole('group', { name }));
+  const group = (name: 'Module color' | 'Background color') => within(settingsGroup(name));
   const hexField = (name: 'Module color' | 'Background color') =>
     group(name).getByRole('textbox', { name: 'Hex code' });
   const fills = (svg: string | undefined) =>
@@ -397,9 +422,8 @@ describe('App colors (qr-colors)', () => {
 });
 
 describe('App dot shape (dot-shape)', () => {
-  const shapes = () => within(screen.getByRole('group', { name: 'Dot shape' }));
-  const colorGroup = (name: 'Module color' | 'Background color') =>
-    within(screen.getByRole('group', { name }));
+  const shapes = () => within(settingsGroup('Dot shape'));
+  const colorGroup = (name: 'Module color' | 'Background color') => within(settingsGroup(name));
   const hexField = (name: 'Module color' | 'Background color') =>
     colorGroup(name).getByRole('textbox', { name: 'Hex code' });
   /** The dot path: the first `<path>` of the preview — arcs only when the dots are not squares. */
@@ -407,15 +431,15 @@ describe('App dot shape (dot-shape)', () => {
   const distinctFills = (name: string) =>
     [...new Set((previewSvg(name) ?? '').match(/fill="#[0-9a-f]{6}"/g))].sort();
 
-  it('sits in the settings area under Colors, before the download actions', () => {
+  it('sits in the settings area under Colors, after the download actions (c3-redesign AC-02)', () => {
     const { container } = render(<App />);
-    const group = screen.getByRole('group', { name: 'Dot shape' });
-    const colors = screen.getByRole('heading', { level: 2, name: 'Colors' });
+    const group = settingsGroup('Dot shape');
+    const colors = screen.getByRole('heading', { level: 3, name: /^Colors / });
 
     expect(container.querySelector('.settings')?.contains(group)).toBe(true);
     expect(colors.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
-      group.compareDocumentPosition(screen.getByRole('button', { name: 'Download SVG' })) &
+      screen.getByRole('button', { name: 'Download SVG' }).compareDocumentPosition(group) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
@@ -507,6 +531,21 @@ describe('App dot shape (dot-shape)', () => {
     expect(shapes().getByRole('radio', { name: 'Circle' })).toBeChecked();
   });
 
+  it('applies a typed valid hex code before a pressed swatch that then matches it (c3-redesign review G3)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.clear(hexField('Background color'));
+    await user.type(hexField('Background color'), '#7a1f2b');
+
+    const burgundy = colorGroup('Module color').getByRole('radio', { name: 'Burgundy #7a1f2b' });
+    await user.click(burgundy);
+
+    expect(hexField('Background color')).toHaveValue('#7a1f2b');
+    expect(hexField('Module color')).toHaveValue('#000000');
+    expect(burgundy).not.toBeChecked();
+    expect(screen.getByText('Module and background colors must be different.')).toBeVisible();
+  });
+
   it('keeps an invalid typed code with its explanation and still applies the shape (AC-02)', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -590,9 +629,9 @@ describe('App dot shape (dot-shape)', () => {
 });
 
 describe('App corner eyes (eye-style)', () => {
-  const frameGroup = () => within(screen.getByRole('group', { name: 'Frame shape' }));
-  const pupilGroup = () => within(screen.getByRole('group', { name: 'Pupil shape' }));
-  const pupilColor = () => within(screen.getByRole('group', { name: 'Pupil color' }));
+  const frameGroup = () => within(settingsGroup('Frame shape'));
+  const pupilGroup = () => within(settingsGroup('Pupil shape'));
+  const pupilColor = () => within(settingsGroup('Pupil color'));
   /** The `<path>` elements of a preview: [dots, frames, pupils]. */
   const paths = (name: string) =>
     [...(previewSvg(name) ?? '').matchAll(/<path ([^>]*)d="([^"]+)"/g)].map(([, attrs, d]) => ({
@@ -600,15 +639,15 @@ describe('App corner eyes (eye-style)', () => {
       d: d!,
     }));
 
-  it('sits in the settings area after Dot shape, before the download actions (sad §8)', () => {
+  it('sits in the settings area after Dot shape and the download actions (c3-redesign AC-02)', () => {
     const { container } = render(<App />);
+    const dotShape = settingsGroup('Dot shape');
     const eyes = screen.getByRole('region', { name: 'Corner eyes' });
-    const dotShape = screen.getByRole('group', { name: 'Dot shape' });
 
     expect(container.querySelector('.settings')?.contains(eyes)).toBe(true);
     expect(dotShape.compareDocumentPosition(eyes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
-      eyes.compareDocumentPosition(screen.getByRole('button', { name: 'Download SVG' })) &
+      screen.getByRole('button', { name: 'Download SVG' }).compareDocumentPosition(eyes) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
@@ -657,8 +696,13 @@ describe('App corner eyes (eye-style)', () => {
     await user.type(field(), 'https://example.com');
     await user.click(field());
     await user.paste('a'.repeat(MAX_CONTENT_BYTES + 1));
-    // The ✓ moves to the chosen card; apart from it, no text appears or goes.
-    const text = () => document.body.textContent!.replace(/✓/g, '');
+    // The ✓ moves to the chosen card, and the summary of «Shapes» names it (c3-redesign AC-03);
+    // apart from them, no text appears or goes.
+    const text = () => {
+      const page = document.body.cloneNode(true) as HTMLElement;
+      for (const header of page.querySelectorAll('[aria-expanded]')) header.remove();
+      return page.textContent!.replace(/✓/g, '');
+    };
     const textBefore = text();
 
     await user.click(frameGroup().getByRole('radio', { name: 'Circle' }));
@@ -746,7 +790,7 @@ describe('App readability warning (readability-warning)', () => {
   const FORMAT = 'Enter 3 or 6 hex digits, with or without #, like #ff6633.';
 
   type Group = 'Module color' | 'Background color' | 'Pupil color';
-  const group = (name: Group) => within(screen.getByRole('group', { name }));
+  const group = (name: Group) => within(settingsGroup(name));
   const hexField = (name: Group) => group(name).getByRole('textbox', { name: 'Hex code' });
   const banner = () => screen.queryByRole('region', { name: TITLE });
   const reasons = () =>
@@ -779,13 +823,14 @@ describe('App readability warning (readability-warning)', () => {
     expect(banner()).toBeNull();
   });
 
-  it('places the warning between the preview and the settings in the DOM (ADR-0002)', async () => {
+  it('places the warning between the download actions and the settings in the DOM (c3-redesign ADR-0002)', async () => {
     const user = userEvent.setup();
     const { container } = render(<App />);
     await user.click(screen.getByRole('button', { name: 'Swap colors' }));
 
     const order = [
       screen.getByRole('img', { name: 'Example QR code' }),
+      screen.getByRole('button', { name: 'Download SVG' }),
       banner()!,
       container.querySelector('.settings')!,
     ];
@@ -952,7 +997,7 @@ describe('App readability warning (readability-warning)', () => {
     observer.observe(region, { childList: true, characterData: true, subtree: true });
 
     await user.click(
-      within(screen.getByRole('group', { name: 'Dot shape' })).getByRole('radio', {
+      within(settingsGroup('Dot shape')).getByRole('radio', {
         name: 'Circle',
       }),
     );
@@ -986,62 +1031,182 @@ describe('App readability warning (readability-warning)', () => {
   });
 });
 
-describe('App --actions-height (readability-warning review F7)', () => {
-  type Callback = (entries: { borderBoxSize: { blockSize: number }[] }[]) => void;
-  const observers: { callback: Callback; targets: Set<Element>; disconnected: boolean }[] = [];
+describe('App accordions (c3-redesign AC-03, AC-04, AC-13, AC-14)', () => {
+  const header = (name: 'Colors' | 'Shapes') =>
+    screen.getByRole('button', { name: new RegExp(`^${name}\\b`) });
+  const open = () => [header('Colors'), header('Shapes')].map((b) => b.ariaExpanded);
+  const dots = () =>
+    [...header('Colors').querySelectorAll('[data-color]')].map((dot) =>
+      dot.getAttribute('data-color'),
+    );
 
-  class FakeResizeObserver {
-    private readonly record: (typeof observers)[number];
-    constructor(callback: Callback) {
-      this.record = { callback, targets: new Set(), disconnected: false };
-      observers.push(this.record);
-    }
-    observe(target: Element) {
-      this.record.targets.add(target);
-    }
-    unobserve(target: Element) {
-      this.record.targets.delete(target);
-    }
-    disconnect() {
-      this.record.disconnected = true;
-      this.record.targets.clear();
-    }
-  }
-
-  const height = () => document.documentElement.style.getPropertyValue('--actions-height');
-  const actionsObserver = (container: HTMLElement) =>
-    observers.find((o) => o.targets.has(container.querySelector('.editor > .actions')!));
-
-  beforeEach(() => {
-    observers.length = 0;
-    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
-    document.documentElement.style.removeProperty('--actions-height');
+  it('opens with «Colors» open, «Shapes» closed and the default summaries', () => {
+    render(<App />);
+    expect(open()).toEqual(['true', 'false']);
+    expect(dots()).toEqual(['#000000', '#ffffff', '#000000']);
+    expect(header('Colors')).toHaveAccessibleName('Colors Black, White, Same as module color');
+    expect(header('Shapes')).toHaveAccessibleName('Shapes Square · Square · Square');
   });
 
+  it('has the heading levels 1, 2, 3 and, inside «Shapes», 4 and 5', () => {
+    render(<App />);
+    openAccordion('Shapes');
+    expect(
+      screen.getAllByRole('heading').map((h) => `${h.tagName} ${h.textContent!.split(' ')[0]}`),
+    ).toEqual([
+      'H1 Make',
+      'H2 Pick',
+      'H3 Colors',
+      'H3 Shapes',
+      'H4 Dot',
+      'H4 Corner',
+      'H5 Frame',
+      'H5 Pupil',
+    ]);
+  });
+
+  it('changes a summary in the same update as the preview', () => {
+    render(<App />);
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => {
+      seen.push(`${dots()[0]} ${previewSvg('Example QR code')!.includes('#7a1f2b')}`);
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    fireEvent.click(
+      settingsGroup('Module color').querySelector<HTMLInputElement>('[value="#7a1f2b"]')!,
+    );
+    return Promise.resolve().then(() => {
+      observer.disconnect();
+      expect(seen).toEqual(['#7a1f2b true']);
+      expect(header('Colors')).toHaveAccessibleName('Colors Burgundy, White, Same as module color');
+      expect(dots()).toEqual(['#7a1f2b', '#ffffff', '#7a1f2b']);
+    });
+  });
+
+  it('names the chosen shapes in the summary of «Shapes»', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const choose = (group: string, name: string) =>
+      user.click(within(settingsGroup(group)).getByRole('radio', { name }));
+    await choose('Dot shape', 'Circle');
+    await choose('Frame shape', 'Rounded');
+    expect(header('Shapes')).toHaveAccessibleName('Shapes Circle · Rounded · Square');
+  });
+
+  it('keeps a refused hex code and its explanation while «Colors» is closed (AC-04)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const hexField = () =>
+      within(screen.getByRole('group', { name: 'Module color' })).getByRole('textbox');
+    await user.clear(hexField());
+    await user.type(hexField(), '12345g{Enter}');
+    const explanation = hexField().getAttribute('aria-describedby')!;
+    const text = document.getElementById(explanation)!.textContent;
+    expect(text).not.toBe('');
+
+    await user.click(header('Colors'));
+    expect(open()).toEqual(['false', 'false']);
+    expect(dots()).toEqual(['#000000', '#ffffff', '#000000']);
+    await user.click(header('Colors'));
+
+    expect(hexField()).toHaveValue('12345g');
+    expect(document.getElementById(explanation)).toHaveTextContent(text!);
+  });
+
+  it('keeps the open accordion on a restore from the back/forward cache', () => {
+    render(<App />);
+    openAccordion('Shapes');
+    firePageshow(true);
+    expect(open()).toEqual(['false', 'true']);
+  });
+});
+
+describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
+  const scrollTo = vi.fn();
+  let actionsBottom = 0;
+  /** How much lower something else on the page has pushed the settings. */
+  let pushed = 0;
+
+  beforeEach(() => {
+    pushed = 0;
+    scrollTo.mockClear();
+    vi.stubGlobal('scrollTo', scrollTo);
+    // jsdom has no layout: the settings lie 100px lower while the card shows a warning.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const warned = !!document.querySelector('.warning section');
+      const top = this.closest('.settings') ? 300 + (warned ? 100 : 0) + pushed : 0;
+      return { top, bottom: this.closest('.settings') ? top + 40 : actionsBottom } as DOMRect;
+    });
+  });
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('follows the measured height of the download actions slot', () => {
-    const { container } = render(<App />);
-    const observer = actionsObserver(container);
-    expect(observer).toBeDefined();
+  const swap = () => fireEvent.click(screen.getByRole('button', { name: 'Swap colors' }));
 
-    act(() => observer!.callback([{ borderBoxSize: [{ blockSize: 132 }] }]));
-    expect(height()).toBe('132px');
-    act(() => observer!.callback([{ borderBoxSize: [{ blockSize: 171 }] }]));
-    expect(height()).toBe('171px');
+  it('holds the control in use while the download actions are above the screen', () => {
+    actionsBottom = -10;
+    render(<App />);
+    swap();
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 100, behavior: 'instant' });
+    swap();
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: -100, behavior: 'instant' });
   });
 
-  it('stops observing and removes the height on unmount, writing no style attribute (CSP)', () => {
-    const view = render(<App />);
-    const observer = actionsObserver(view.container)!;
-    act(() => observer.callback([{ borderBoxSize: [{ blockSize: 132 }] }]));
-    expect(view.container.querySelector('.editor > .actions')!.hasAttribute('style')).toBe(false);
-    expect(document.documentElement.getAttribute('style')).toContain('--actions-height');
+  it('leaves the page where it is while the actions are on screen, even partly', () => {
+    actionsBottom = 1;
+    render(<App />);
+    swap();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
 
-    view.unmount();
-    expect(height()).toBe('');
-    expect(observer.disconnected).toBe(true);
+  it('holds the card while its actions are on screen, though the page gets shorter (review H1)', () => {
+    actionsBottom = 1;
+    render(<App />);
+    swap();
+    // The warning goes and the browser cannot keep the scroll: the card comes down by 60px.
+    const card = screen.getByRole('region', { name: 'Preview' });
+    card.getBoundingClientRect = () =>
+      ({ top: document.querySelector('.warning section') ? 0 : 60, bottom: 500 }) as DOMRect;
+    swap();
+    expect(scrollTo.mock.calls).toEqual([[{ top: 60, behavior: 'instant' }]]);
+  });
+
+  it.each([
+    ['the next change of the content', () => fireEvent.change(field(), { target: { value: 'a' } })],
+    ['a restore from the back/forward cache', () => firePageshow(true)],
+  ])('does not carry an unused hold over to %s', (_, next) => {
+    actionsBottom = -10;
+    render(<App />);
+    swap();
+    // The system picker closed on the color it already had: a finished choice that changes nothing.
+    const picker = screen.getByLabelText<HTMLInputElement>('Pick module color');
+    fireEvent(picker, new Event('change', { bubbles: true }));
+    scrollTo.mockClear();
+    pushed = 50;
+    next();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('the room under the page when the window changes its size (review I6)', () => {
+  const room = () => document.documentElement.style.getPropertyValue('--scroll-anchor-room');
+
+  beforeEach(() => document.documentElement.style.setProperty('--scroll-anchor-room', '500px'));
+  afterEach(() => document.documentElement.style.removeProperty('--scroll-anchor-room'));
+
+  it('goes, as far as the page does not need it', () => {
+    render(<App />);
+    fireEvent(window, new Event('resize'));
+    expect(room()).toBe('0px');
+  });
+
+  it('stays while the on-screen keyboard may have taken the height', () => {
+    render(<App />);
+    screen.getByRole('textbox', { name: 'Text or link' }).focus();
+    fireEvent(window, new Event('resize'));
+    expect(room()).toBe('500px');
   });
 });

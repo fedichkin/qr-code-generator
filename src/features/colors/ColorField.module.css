@@ -1,3 +1,4 @@
+/* The C3 SwatchPicker over native radios (c3-redesign spec §1, D9). */
 .root {
   display: flex;
   flex-direction: column;
@@ -8,18 +9,26 @@
 }
 
 .legend {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-4);
   padding: 0;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
+  font: var(--text-label);
+  font-weight: var(--weight-bold);
+  color: var(--ink);
+}
+
+/*
+ * One line where there is room for it, as in C3; else the custom color and the hex field wrap. The
+ * 44 px targets touch, so the circles inside them stand 10 px apart (C3: 6 px).
+ */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .swatches {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, var(--space-7)));
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
 }
 
 .cell {
@@ -37,170 +46,178 @@
   opacity: 0;
 }
 
+/* The target is the 44 px label (WCAG 2.5.8, v1 check); the C3 circle is drawn inside it. */
 .swatch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  background-color: var(--swatch);
-  border: 1px solid var(--color-swatch-border);
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
   border-radius: var(--radius-pill);
   cursor: pointer;
+}
+
+.swatch::before {
+  grid-area: 1 / 1;
+  width: var(--swatch-size);
+  height: var(--swatch-size);
+  content: '';
+  background-color: var(--swatch);
+  border: 1px solid var(--border-dashed);
+  border-radius: var(--radius-pill);
 }
 
 .check {
   display: none;
-  align-items: center;
-  justify-content: center;
-  width: 40%;
-  aspect-ratio: 1;
-  font-size: var(--font-size-sm);
-  line-height: 1;
-  color: var(--color-text);
-  background-color: var(--color-surface);
-  border-radius: var(--radius-pill);
+  grid-area: 1 / 1;
+  color: var(--ink);
+}
+
+.dark .check {
+  color: var(--on-ink);
+}
+
+/* The colors here are the content: a forced palette would make all swatches alike (review F6). */
+.swatch::before,
+.check {
+  forced-color-adjust: none;
 }
 
 @media (hover: hover) {
-  .radio:hover:not(:checked) + .swatch {
-    border-color: var(--color-text-muted);
+  .radio:hover:not(:checked) + .swatch::before {
+    border-color: var(--ink);
   }
 }
 
-.radio:checked + .swatch {
-  border: 3px solid var(--color-text);
+.radio:checked + .swatch::before {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .radio:checked + .swatch .check {
-  display: flex;
+  display: block;
 }
 
 .radio:focus-visible + .swatch {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-/* "Same as module color" (eye-style SCR-01): a card over the whole first row of the grid. */
-.followCell {
-  grid-column: 1 / -1;
-}
+@media (forced-colors: active) {
+  .swatch::before {
+    border-color: CanvasText;
+  }
 
-.follow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--space-7);
-  padding: var(--space-1) var(--space-3);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-swatch-border);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-}
-
-.followDot {
-  flex: none;
-  width: var(--space-5);
-  height: var(--space-5);
-  background-color: var(--swatch);
-  border: 1px solid var(--color-swatch-border);
-  border-radius: var(--radius-pill);
-}
-
-.followName {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.followCheck {
-  flex: none;
-  font-size: var(--font-size-sm);
-  line-height: 1;
-  color: var(--color-text);
-}
-
-@media (hover: hover) {
-  .radio:hover:not(:checked) + .follow {
-    border-color: var(--color-text-muted);
+  .radio:checked + .swatch::before {
+    outline-color: CanvasText;
   }
 }
 
-/* A 3 px look without changing the card's box (CLS = 0): a 2 px inset shadow over the 1 px border. */
-.radio:checked + .follow {
-  border-color: var(--color-text);
-  box-shadow: inset 0 0 0 2px var(--color-text);
+/* The system picker lies unseen over the «+» and takes the press. */
+.picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
 }
 
-.radio:focus-visible + .follow {
-  outline: 3px solid var(--color-focus-ring);
+.custom {
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+}
+
+.custom::before {
+  grid-area: 1 / 1;
+  width: var(--swatch-size);
+  height: var(--swatch-size);
+  content: '';
+  border: 1px dashed var(--border-dashed);
+  border-radius: var(--radius-pill);
+}
+
+.custom > svg {
+  grid-area: 1 / 1;
+}
+
+@media (hover: hover) {
+  .picker:hover + .custom::before {
+    border-color: var(--ink);
+  }
+}
+
+.picker:focus-visible + .custom {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.row {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-3);
-}
-
-.picker {
-  flex: none;
-  width: var(--space-7);
-  height: var(--space-7);
-  padding: 0;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-swatch-border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
 .hex {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
+  position: relative;
+  width: calc(2 * var(--space-48));
 }
 
-.label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-/* 16 px so iOS does not zoom the page on focus (AC-09). */
 .field {
   width: 100%;
-  height: var(--space-7);
-  padding: var(--space-2) var(--space-3);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-md);
-  color: var(--color-text);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  height: var(--control);
+  padding: 0 var(--space-10);
+  font: var(--text-mono-field);
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .field[aria-invalid='true'] {
-  border-color: var(--color-error-text);
+  border-color: var(--danger);
 }
 
-/* Height reserved for two lines whether or not it holds text: its appearance shifts nothing. */
+/* Room for the longest explanation whether or not it holds one: its appearance shifts nothing. */
 .slot {
-  min-height: calc(2 * var(--line-height-base) * var(--font-size-sm) + 2 * var(--space-2));
-  margin: var(--space-2) 0 0;
-  padding: var(--space-2);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-base);
-  border-radius: var(--radius-sm);
+  min-height: calc(2lh + var(--space-2));
+  padding-top: var(--space-2);
+  font: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--danger);
 }
 
-.slotFilled {
-  background-color: var(--color-error-bg);
-  color: var(--color-error-text);
+@media (min-width: 64rem) {
+  .root {
+    position: relative;
+  }
+
+  /*
+   * Out of the flow: only so can a fieldset's legend stand on the line of its controls. With
+   * wider text spacing it wraps in its own column (WCAG 1.4.12).
+   */
+  .legend {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    width: calc(3 * var(--control-md));
+    height: var(--control);
+    margin: 0;
+  }
+
+  .controls {
+    flex-wrap: nowrap;
+    padding-left: calc(3 * var(--control-md) + var(--space-12));
+  }
+
+  .hex {
+    margin-left: auto;
+  }
+
+  .slot {
+    min-height: calc(1lh + var(--space-2));
+  }
 }
 
 .visuallyHidden {

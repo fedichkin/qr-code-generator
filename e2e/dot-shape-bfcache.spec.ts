@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { previewMarkup } from './support/download';
 import {
   applyPair,
@@ -53,8 +54,10 @@ test('Back from another page restores from the bfcache: the content is gone, sha
   );
   await expect(contentField(page)).toHaveValue('');
   await expect(page.getByRole('img', { name: 'Example QR code', exact: true })).toBeVisible();
+  await openAccordion(page, 'Shapes');
   await expect(shapeRadio(page, 'Circle')).toBeChecked();
   expect(await previewMarkup(page, 'Example QR code')).toMatch(/<path [^>]*d="[^"]*a\.5 \.5/);
+  await openAccordion(page, 'Colors');
   await expect(hexField(page, 'Module color')).toHaveValue('#4b2a4f');
   await expect(hexField(page, 'Background color')).toHaveValue('#e3eedb');
   const stored = await page.evaluate(() => [localStorage.length, sessionStorage.length]);

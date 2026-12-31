@@ -4,8 +4,8 @@ import styles from './ShapeOptions.module.css';
 export interface ShapeOptionsProps<T extends string> {
   /** The visible group name, rendered as a heading inside the `<legend>`. */
   readonly legend: string;
-  /** The legend heading level; 2 by default (a top-level settings block). */
-  readonly headingLevel?: 2 | 3;
+  /** The legend heading level: 4 by default (a block of an accordion), 5 for a group inside one. */
+  readonly headingLevel?: 4 | 5;
   /** Every option in UI order. */
   readonly values: readonly T[];
   readonly selected: T;
@@ -19,13 +19,13 @@ export interface ShapeOptionsProps<T extends string> {
 }
 
 /**
- * A group of native radio cards (eye-style ADR-0001): a `<fieldset>` with a heading legend, each
- * card a thumbnail, a visible name and a ✓ on the chosen one. Moved from `DotShapeSettings`
- * without behaviour changes; thumbnails and names come from the feature.
+ * A group of native radio pills (eye-style ADR-0001): a `<fieldset>` with a heading legend, each
+ * pill a thumbnail and a visible name, the chosen one with a thicker border. Thumbnails and names
+ * come from the feature.
  */
 export function ShapeOptions<T extends string>({
   legend,
-  headingLevel = 2,
+  headingLevel = 4,
   values,
   selected,
   renderThumbnail,
@@ -33,21 +33,18 @@ export function ShapeOptions<T extends string>({
   onChoose,
 }: ShapeOptionsProps<T>) {
   const name = useId();
-  const Heading = headingLevel === 3 ? 'h3' : 'h2';
+  const Heading = headingLevel === 5 ? 'h5' : 'h4';
 
   const choose = (event: ChangeEvent<HTMLInputElement>) => onChoose(event.currentTarget.value);
 
   return (
     <fieldset className={styles.root}>
-      <legend className={headingLevel === 3 ? styles.legendNested : styles.legend}>
-        <Heading className={headingLevel === 3 ? styles.titleNested : styles.title}>
-          {legend}
-        </Heading>
+      <legend className={styles.legend}>
+        <Heading className={styles.title}>{legend}</Heading>
       </legend>
       <div className={styles.options}>
         {values.map((value) => {
           const id = `${name}-${value}`;
-          const checked = selected === value;
           return (
             <div key={value} className={styles.cell}>
               <input
@@ -56,17 +53,12 @@ export function ShapeOptions<T extends string>({
                 type="radio"
                 name={name}
                 value={value}
-                checked={checked}
+                checked={selected === value}
                 onChange={choose}
               />
-              <label htmlFor={id} className={styles.card}>
+              <label htmlFor={id} className={styles.pill}>
                 {renderThumbnail(value)}
                 <span className={styles.name}>{label(value)}</span>
-                {checked && (
-                  <span className={styles.check} aria-hidden="true" data-check>
-                    ✓
-                  </span>
-                )}
               </label>
             </div>
           );

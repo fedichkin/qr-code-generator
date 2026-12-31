@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { shapeRadio, type ShapeName } from './support/dot-shape';
 import { chooseEyes } from './support/eyes';
@@ -55,11 +56,13 @@ async function openThrottled(page: Page, shape: ShapeName) {
   await page.goto('./');
   await page.getByRole('textbox', { name: 'Text or link' }).fill('w'.repeat(MAX_CONTENT_BYTES - 1));
   await expect(page.getByRole('img', { name: 'QR code for your text', exact: true })).toBeVisible();
+  await openAccordion(page, 'Shapes');
   if (shape !== 'Square') {
     await shapeRadio(page, shape).click();
     await chooseEyes(page, 'Circle', 'Circle');
   }
   await expect(shapeRadio(page, shape)).toBeChecked();
+  await openAccordion(page, 'Colors');
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.evaluate((threshold) => {

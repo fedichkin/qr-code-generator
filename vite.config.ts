@@ -27,6 +27,46 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/** The two files every visitor needs (c3-redesign ADR-0003); the other sets wait for unicode-range. */
+const PRELOADED_FONTS = ['Onest-latin.woff2', 'Unbounded-latin.woff2'];
+
+function fontPreload(fileNames: readonly string[]): Plugin {
+  let base = '/';
+  return {
+    name: 'qr:font-preload',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, { bundle }) {
+        return fileNames.map((name) => {
+          const asset = Object.values(bundle ?? {}).find(
+            (output) => output.type === 'asset' && output.names.includes(name),
+          );
+          if (!asset) {
+            throw new Error(
+              `[qr:font-preload] ${name} is not among the built files: check fonts.css and PRELOADED_FONTS in vite.config.ts`,
+            );
+          }
+          return {
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              href: `${base}${asset.fileName}`,
+              as: 'font',
+              type: 'font/woff2',
+              crossorigin: '',
+            },
+            injectTo: 'head' as const,
+          };
+        });
+      },
+    },
+  };
+}
+
 function initialJsBudget(budgetBytes: number): Plugin {
   return {
     name: 'qr:initial-js-budget',
@@ -62,11 +102,18 @@ function initialJsBudget(budgetBytes: number): Plugin {
 // GitHub Pages serves the site from /qr-code-generator/ (ADR-0004).
 export default defineConfig({
   base: '/qr-code-generator/',
-  plugins: [react(), contentSecurityPolicy(), initialJsBudget(INITIAL_JS_BUDGET_BYTES)],
+  plugins: [
+    react(),
+    contentSecurityPolicy(),
+    fontPreload(PRELOADED_FONTS),
+    initialJsBudget(INITIAL_JS_BUDGET_BYTES),
+  ],
   build: {
     // The polyfill re-fetches modulepreload links with fetch(), which connect-src 'none' blocks
     // (ADR-0008); every browser we target supports modulepreload natively.
     modulePreload: { polyfill: false },
+    // Vite turns files under 4 kB into data: URLs, which default-src 'self' blocks for fonts.
+    assetsInlineLimit: (filePath) => (filePath.endsWith('.woff2') ? false : undefined),
   },
   resolve: {
     alias: {

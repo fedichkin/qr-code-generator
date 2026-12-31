@@ -69,13 +69,15 @@ test('AC-01: every typed character redraws the current code, with no button, rel
   await expect(field(page)).toHaveValue('https://ex.dev');
   await expect(preview(page, 'current')).not.toContainText(/Example|Outdated/);
   await expect(preview(page, 'current').locator('svg').locator('..')).toHaveCSS('opacity', '1');
-  // No button redraws the code: the only buttons are the color actions (qr-colors) and the
-  // download actions (download-qr).
+  // No button redraws the code: the only buttons are the download actions (download-qr), the
+  // accordion headers (c3-redesign AC-13) and the color actions (qr-colors).
   await expect(page.getByRole('button')).toHaveText([
+    'PNG',
+    'SVG',
+    /^Colors /,
     'Reset colors',
     'Swap colors',
-    'Download SVG',
-    'Download PNG',
+    /^Shapes /,
   ]);
   expect(navigations).toBe(0);
 });

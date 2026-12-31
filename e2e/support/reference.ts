@@ -8,3 +8,12 @@ export const SQUARE_REFERENCE = new URL(
   `../fixtures/square-reference/${process.platform}/`,
   import.meta.url,
 );
+
+/**
+ * The files and the preview markup of the v1 build — the last one before the C3 redesign
+ * (e2e/fixtures/v1-reference README; c3-redesign spec AC-09). One folder per OS, as above.
+ */
+export const V1_REFERENCE = new URL(
+  `../fixtures/v1-reference/${process.platform}/`,
+  import.meta.url,
+);

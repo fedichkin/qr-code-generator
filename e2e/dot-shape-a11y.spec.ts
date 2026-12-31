@@ -1,6 +1,9 @@
 /// <reference lib="dom" />
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { accordionHeader, openAccordion } from './support/accordion';
+import { expectWhollyVisible, tapInPlace } from './support/layout';
+import { expectCodeInSight } from './support/preview-bar';
 import { previewMarkup } from './support/download';
 import {
   SHAPES,
@@ -21,10 +24,6 @@ const CONTENT = 'https://example.com';
 
 function group(page: Page) {
   return page.getByRole('group', { name: 'Dot shape', exact: true });
-}
-
-function preview(page: Page) {
-  return page.getByRole('img', { name: 'QR code for your text', exact: true });
 }
 
 /** The visible card of a shape: the label of its radio. */
@@ -49,6 +48,9 @@ test.describe('AC-07: keyboard and screen reader', () => {
     page,
   }) => {
     await page.getByRole('button', { name: 'Swap colors' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(accordionHeader(page, 'Shapes')).toBeFocused();
+    await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
     await expect(shapeRadio(page, 'Square')).toBeFocused();
 
@@ -82,10 +84,11 @@ test.describe('AC-07: keyboard and screen reader', () => {
     await page.keyboard.press('Shift+Tab');
     await expect(shapeRadio(page, 'Circle')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
-    await expect(page.getByRole('button', { name: 'Swap colors' })).toBeFocused();
+    await expect(accordionHeader(page, 'Shapes')).toBeFocused();
   });
 
   test('Space chooses the focused shape', async ({ page }) => {
+    await openAccordion(page, 'Shapes');
     await shapeRadio(page, 'Rounded').focus();
     await page.keyboard.press('Space');
 
@@ -125,8 +128,10 @@ test.describe('AC-07: keyboard and screen reader', () => {
   test('thumbnails and borders keep their computed colours when the visitor changes colours', async ({
     page,
   }) => {
-    const colours = () =>
-      group(page)
+    const colours = async () => {
+      // Opening the panel may bring a pill under the pointer: its hover is not what is measured.
+      await page.mouse.move(0, 0);
+      return group(page)
         .locator('label')
         .evaluateAll((labels) =>
           labels.map((label) => {
@@ -134,11 +139,14 @@ test.describe('AC-07: keyboard and screen reader', () => {
             return [getComputedStyle(svg).fill, getComputedStyle(label).borderTopColor].join(' ');
           }),
         );
+    };
+    await openAccordion(page, 'Shapes');
     const before = await colours();
     expect(before).toHaveLength(3);
 
     await applyPair(page, { module: '#7a1f2b', background: '#e3eedb' });
     await page.getByRole('button', { name: 'Swap colors' }).click();
+    await openAccordion(page, 'Shapes');
 
     expect(await colours()).toEqual(before);
   });
@@ -147,6 +155,7 @@ test.describe('AC-07: keyboard and screen reader', () => {
 test.describe('screens.md card typography', () => {
   test('every shape name is set in --line-height-tight', async ({ page }) => {
     await page.goto('./');
+    await openAccordion(page, 'Shapes');
 
     const names = await group(page)
       .locator('label')
@@ -186,6 +195,7 @@ test.describe('AC-07: axe', () => {
     }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
+      await openAccordion(page, 'Shapes');
       await reach(page);
       await expect(group(page).getByRole('radio')).toHaveCount(3);
 
@@ -207,17 +217,9 @@ for (const viewport of [
   test.describe(`AC-08: phone ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
 
-    async function expectWholeCode(page: Page, label: string) {
-      const box = await preview(page).boundingBox();
-      expect(box, label).not.toBeNull();
-      expect(box!.y, `${label}: top`).toBeGreaterThanOrEqual(0);
-      expect(box!.x, `${label}: left`).toBeGreaterThanOrEqual(0);
-      expect(box!.y + box!.height, `${label}: bottom`).toBeLessThanOrEqual(viewport.height);
-      expect(box!.x + box!.width, `${label}: right`).toBeLessThanOrEqual(viewport.width);
-    }
-
     test('every shape card is a touch target of at least 44×44 CSS pixels', async ({ page }) => {
       await page.goto('./');
+      await openAccordion(page, 'Shapes');
       for (const name of SHAPES) {
         for (const target of [card(page, name), shapeRadio(page, name)]) {
           const box = await target.boundingBox();
@@ -227,40 +229,35 @@ for (const viewport of [
       }
     });
 
-    test('the whole code stays on screen after a tap on every shape', async ({ page }) => {
-      await page.goto('./');
-      await showCurrent(page, CONTENT);
-      await contentField(page).blur();
-
-      for (const name of [...SHAPES].reverse()) {
-        await shapeRadio(page, name).scrollIntoViewIfNeeded();
-        await shapeRadio(page, name).tap();
-        await expect(shapeRadio(page, name)).toBeChecked();
-        expect(await dotsAre(page, name), `${name} drawn`).toBe(true);
-        await expectWholeCode(page, `tap ${name}`);
-      }
-    });
-
-    test('the whole code stays on screen and the focused card is not under it, for keyboard focus', async ({
+    test('the card stays in place and in full view after a tap on every shape', async ({
       page,
     }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
-      await page.getByRole('button', { name: 'Swap colors' }).focus();
+      await contentField(page).blur();
+      await openAccordion(page, 'Shapes');
+
+      for (const name of [...SHAPES].reverse()) {
+        await tapInPlace(shapeRadio(page, name), `tap ${name}`);
+        await expectCodeInSight(page, `tap ${name}`);
+        await expect(shapeRadio(page, name)).toBeChecked();
+        expect(await dotsAre(page, name), `${name} drawn`).toBe(true);
+      }
+    });
+
+    test('the focused card is in full view with nothing over it, for keyboard focus', async ({
+      page,
+    }) => {
+      await page.goto('./');
+      await showCurrent(page, CONTENT);
+      await openAccordion(page, 'Shapes');
+      await accordionHeader(page, 'Shapes').focus();
       await page.keyboard.press('Tab');
 
       for (const name of ['Square', 'Rounded', 'Circle'] as const) {
         if (name !== 'Square') await page.keyboard.press('ArrowRight');
         await expect(shapeRadio(page, name)).toBeFocused();
-        await expectWholeCode(page, `focus ${name}`);
-        const previewBox = (await preview(page).boundingBox())!;
-        const cardBox = (await card(page, name).boundingBox())!;
-        expect(cardBox.y, `${name} card below the sticky preview`).toBeGreaterThanOrEqual(
-          previewBox.y + previewBox.height,
-        );
-        expect(cardBox.y + cardBox.height, `${name} card on screen`).toBeLessThanOrEqual(
-          viewport.height,
-        );
+        await expectWhollyVisible(shapeRadio(page, name), `focus ${name}`);
       }
     });
   });
@@ -276,6 +273,7 @@ for (const viewport of [
     test('CLS = 0 when the shape changes', async ({ page }) => {
       await page.goto('./');
       await showCurrent(page, CONTENT);
+      await openAccordion(page, 'Shapes');
       await page.evaluate(() => {
         const w = window as unknown as { __cls: number };
         w.__cls = 0;

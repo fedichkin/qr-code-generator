@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
+import { openAccordion } from './support/accordion';
 import { appendAsPaste, MAX_CONTENT_BYTES } from './support/content';
 import { shapeRadio, type ShapeName } from './support/dot-shape';
 import { chooseEyes } from './support/eyes';
@@ -42,6 +43,7 @@ test('latency budgets get no retries, even on CI — a retry would hide a budget
 
 async function openThrottled(page: Page, shape: ShapeName = 'Square') {
   await page.goto('./');
+  await openAccordion(page, 'Shapes');
   if (shape !== 'Square') {
     await shapeRadio(page, shape).click();
     await chooseEyes(page, 'Circle', 'Circle');

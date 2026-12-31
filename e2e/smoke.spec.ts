@@ -5,5 +5,5 @@ test('page opens and shows the heading', async ({ page }) => {
 
   await expect(page).toHaveTitle('QR Code Generator');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { level: 1, name: 'QR Code Generator' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Make a QR code' })).toBeVisible();
 });

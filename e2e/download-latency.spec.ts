@@ -41,9 +41,9 @@ async function openThrottled(page: Page) {
 
 /** Milliseconds from the button click to the download link click, measured in the page. */
 function timeHandOff(page: Page, format: 'SVG' | 'PNG'): Promise<number> {
-  return page.evaluate((name) => {
+  return page.getByRole('button', { name: `Download ${format}`, exact: true }).evaluate((el) => {
     const w = window as unknown as HandOffWindow;
-    const button = [...document.querySelectorAll('button')].find((b) => b.textContent === name)!;
+    const button = el as HTMLButtonElement;
     return new Promise<number>((resolve) => {
       const start = performance.now();
       w.__handOff = (at) => {
@@ -52,7 +52,7 @@ function timeHandOff(page: Page, format: 'SVG' | 'PNG'): Promise<number> {
       };
       button.click();
     });
-  }, `Download ${format}`);
+  });
 }
 
 function p95(samples: number[]) {

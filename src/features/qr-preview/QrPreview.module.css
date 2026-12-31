@@ -4,18 +4,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(100%, var(--preview-size-sm));
   aspect-ratio: 1;
   overflow: hidden;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.card {
+  width: 100%;
+  padding: var(--space-12);
+  border-radius: var(--radius-2xl);
+}
+
+.thumbnail {
+  width: var(--preview-thumb);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
 }
 
 .code {
   width: 100%;
   height: 100%;
+}
+
+@media (width < 48rem) {
+  .card .code {
+    max-width: var(--preview-code-phone);
+    max-height: var(--preview-code-phone);
+  }
 }
 
 .code > svg {
@@ -24,7 +40,11 @@
   height: 100%;
 }
 
-/* demo + stale: dimmed code under a solid band over the central 40 % — not scannable (R3). */
+/*
+ * demo + stale: the code in the visitor's colors, dimmed, under a solid band over the central 40 % —
+ * not scannable (live-qr-preview R3). C3's 40 px ribbon lets scanners read a long outdated code
+ * (measured, screens.md), so only its color and font are C3's.
+ */
 .demo .code,
 .stale .code {
   opacity: var(--opacity-dimmed);
@@ -36,37 +56,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-}
-
-.demo .band {
-  background-color: var(--color-butter);
-  color: var(--color-text);
-}
-
-.stale .band {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning-text);
-}
-
-.current {
-  /* the default look above */
-}
-
-.none {
-  background-color: var(--color-surface-muted);
-  border: 2px dashed var(--color-border);
-  box-shadow: none;
+  color: var(--on-ink);
+  background-color: var(--ink);
 }
 
 .empty {
-  font-size: var(--font-size-md);
-  color: var(--color-text-muted);
+  color: var(--muted);
 }
 
-@media (min-width: 48rem) {
-  .root {
-    width: min(100%, var(--preview-size-lg));
-  }
+.card .band,
+.card .empty {
+  font: var(--text-ribbon);
+}
+
+/* "Outdated" does not fit 76 px in the ribbon font. */
+.thumbnail .band,
+.thumbnail .empty {
+  font: var(--text-badge);
 }

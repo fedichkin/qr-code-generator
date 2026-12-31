@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-19"
+updated_at: "2026-12-31"
 ---
 
 # Roadmap — qr-code-generator
@@ -25,7 +25,7 @@ updated_at: "2026-12-19"
 | 5 | Форма крапок — квадрат, заокруглений квадрат і коло для всіх модулів поза кутовими очима; у наборі лише форми, підтверджені скануванням телефонами ([`dot-shape`](features/dot-shape/)) | `idea-brief.md` §1 Raw idea, §6 Risks | S | shipped |
 | 6 | Кутові «очі» — форма рамки (квадрат, заокруглений квадрат, коло), форма зіниці (ті самі три) і колір зіниці («як колір модулів» або власний); зіниця ніколи не збігається з фоном; у наборі лише форми, підтверджені скануванням телефонами ([`eye-style`](features/eye-style/)) | `idea-brief.md` §1 Raw idea, §5 Out of scope | S | shipped |
 | 7 | М'яке попередження про читабельність — контраст / інверсія для пар «модулі — фон» і «зіниця — фон», з причиною й підказкою; у всіх станах прев'ю; завантаження не блокує; поріг перевіряє сходинка сканувань телефонами перед ship ([`readability-warning`](features/readability-warning/)) | `idea-brief.md` §6 Risks | S | shipped |
-| 8 | Редизайн C3 — наявна v1 у візуальному каноні C3: токени, власні шрифти Onest / Unbounded, hero, картка прев'ю, акордеони «Кольори» / «Форми», StickyPreviewBar на телефоні; без нових функцій | `idea-brief.md` §7 Recommendation; `v2.0/qr-design-system/README.md` §Компонування | M | idea |
+| 8 | Редизайн C3 — наявна v1 у візуальному каноні C3: токени, власні шрифти Onest / Unbounded, hero, картка прев'ю, акордеони «Кольори» / «Форми», StickyPreviewBar на телефоні; без нових функцій ([`c3-redesign`](features/c3-redesign/)) | `idea-brief.md` §7 Recommendation; `v2.0/qr-design-system/README.md` §Компонування | M | shipped |
 | 9 | Мови інтерфейсу en / uk / es — перемикач у шапці, адреси `/`, `/uk/`, `/es/` з власним `lang` і `hreflang`, ненав'язлива плашка-пропозиція, переклад усіх рядків v1; далі кожна фіча виходить трьома мовами | `v2.0/v2.0-spec.md` §F-10; `idea-brief.md` §7 Recommendation | M | idea |
 | 10 | Перемикач типів вмісту і Wi-Fi — «Text or link» / «Wi-Fi», форма збирає службовий рядок, дані типів живуть у пам'яті, лічильник заповненості від зібраного рядка; Wi-Fi-код з'єднує телефони з мережею | `v2.0/v2.0-spec.md` §F-01, §F-02 | M | idea |
 | 11 | Email, SMS, дзвінок + вибір префікса країни — три форми; пошуковий вибір коду країни з початковим значенням із мови браузера (без мережевих запитів), який далі перевикористовують візитка й месенджери | `v2.0/v2.0-spec.md` §F-04, §F-05 | M | idea |
@@ -57,9 +57,6 @@ updated_at: "2026-12-19"
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D8 | Оновити дизайн-канон `docs/design-system.md` на C3 (`/sdd:design-system`): зараз він описує пастельну тему й `tokens.css` v1 | task | human | 8 |
-| D9 | Що є воротами «без регресій» для редизайну: тести v1 мають пройти без змін? Специфікація §0 вимагає нативних радіокнопок, а компоненти C3 мають `role="radiogroup"` / `aria-checked` і `aria-pressed` — котрий ARIA-контракт канонічний? | grilling | human | 8 |
-| D10 | qr-colors ADR-0003 у формі StickyPreviewBar: мініатюра 76px + кнопка PNG проти «повний квадрат без кнопок» — поправка чи заміна ADR, і чи видно на мініатюрі зміну форм | grilling | human | 8 |
 | D11 | Як віддати `/qr-code-generator/uk/` і `/es/` на GitHub Pages (статичні `uk/index.html` / `es/index.html` з `lang`, `hreflang`, CSP-meta) і як e2e ловить 404 прямого відкриття | research | agent | 9 |
 | D12 | Чи вміщаються шрифти, іконки Tabler, каталоги перекладів і контури тексту рамки в бюджет початкового JS 120 kB — заміряти після кроків 8 і 9 | research | agent | 17 |
 | D13 | Частки логотипа Small / Medium / Large на рівні H, за яких коди скануються камерою iOS, Google Lens і стороннім сканером | prototype | human | 15 |
@@ -83,6 +80,9 @@ updated_at: "2026-12-19"
 - Порядок: редизайн C3 → мови → фічі; C3 — візуальний канон, який переносимо в наш стек, а не код для копіювання → [`docs/idea-brief.md` §7](idea-brief.md), §6 журнал доказів (Q4, Q7, Q8)
 - Пресети — окрема фіча F-11, не частина редизайну → [`docs/idea-brief.md` §6](idea-brief.md) журнал доказів (Q6)
 - Склад кроків v2.0: F-01 приходить разом із Wi-Fi; вибір префікса країни — у кроці Email / SMS / дзвінок; F-08 розділено на «Прозорий фон» і «Рамку з підписом»; F-09 — один крок; хвилі v2.0 з двома паралельними доріжками (вміст і стиль) → рішення власника в сесії `roadmap` (цей файл, §Execution path)
+- D8 закрито: канон `docs/design-system.md` отримав шар C3 (коміт `e12dddd`, 2026-12-19) → [`docs/design-system.md`](design-system.md)
+- D9 закрито: групи вибору лишаються нативними радіокнопками, C3 — лише вигляд (ARIA-ролі груп і оголошень із каталогу C3 не переносяться); ворота «без регресій» — поведінкові перевірки v1 дослівні, три дозволені види змін тестів окремими комітами до коду → [`c3-redesign/spec.md`](features/c3-redesign/spec.md) §1
+- D10 закрито: на телефоні смужка прев'ю замінює sticky-квадрат, qr-colors ADR-0003 замінено в цій частині → [`c3-redesign/adr/0001`](features/c3-redesign/adr/0001-replace-phone-sticky-preview-with-overlay-preview-bar.md); чи видно на мініатюрі 76px зміну форм, власник перевірив на телефоні й прийняв значення за замовчуванням → [`c3-redesign/changelog.md`](features/c3-redesign/changelog.md) «Ручні перевірки перед ship»
 
 ## Dependency graph
 
@@ -137,3 +137,4 @@ flowchart LR
 | 5 · Форма крапок — квадрат, заокруглений квадрат, коло (`dot-shape`) | 2026-12-12 | [changelog](features/dot-shape/changelog.md) · [PR #4](https://github.com/fedichkin/qr-code-generator/pull/4) |
 | 6 · Кутові очі — форма рамки, форма зіниці, колір зіниці (`eye-style`) | 2026-12-14 | [changelog](features/eye-style/changelog.md) · [PR #5](https://github.com/fedichkin/qr-code-generator/pull/5) |
 | 7 · М'яке попередження про читабельність (`readability-warning`) | 2026-12-17 | [changelog](features/readability-warning/changelog.md) · [PR #6](https://github.com/fedichkin/qr-code-generator/pull/6) |
+| 8 · Редизайн C3 (`c3-redesign`) | 2026-12-31 | [changelog](features/c3-redesign/changelog.md) · [PR #8](https://github.com/fedichkin/qr-code-generator/pull/8) |

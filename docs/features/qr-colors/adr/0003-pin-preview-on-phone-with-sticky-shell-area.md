@@ -9,7 +9,7 @@ ticket: ""
 
 # 0003 — Закріпити прев'ю на телефоні sticky-областю оболонки сторінки
 
-- **Status:** Accepted
+- **Status:** Accepted — Superseded in part by [c3-redesign ADR-0001](../../c3-redesign/adr/0001-replace-phone-sticky-preview-with-overlay-preview-bar.md) (phone layout, 2026-12-19): на `< 48rem` sticky-квадрат замінює смужка прев'ю; мета «код видно під час налаштування» лишається.
 - **Date:** 2026-12-08
 - **Deciders:** Fedichkin Denis (owner), Claude (design)
 
