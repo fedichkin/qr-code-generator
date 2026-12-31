@@ -247,6 +247,7 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
     scrollBy.mockClear();
     vi.stubGlobal('scrollBy', scrollBy);
     document.documentElement.style.scrollPaddingTop = '200px';
+    document.documentElement.style.setProperty('--preview-bar-height', '105px');
     control = document.createElement('button');
     document.body.append(control);
     top = 110;
@@ -271,8 +272,16 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
     expect(scrollBy.mock.calls).toEqual([[{ top: -90, behavior: 'instant' }]]);
   });
 
+  it('counts a control covered by a single pixel', () => {
+    top = 191;
+    control.focus();
+    warningIs(87);
+    expect(scrollBy.mock.calls).toEqual([[{ top: -9, behavior: 'instant' }]]);
+  });
+
   it.each([
     ['the control lies below the warning', () => (top = 200)],
+    ['the control lies right under the warning (review I1)', () => (top = 193)],
     ['the control has long been scrolled off the screen', () => (top = -300)],
     ['nothing has focus', () => control.blur()],
     ['the square is on screen, so there is no bar', () => (squareBottom = 1)],

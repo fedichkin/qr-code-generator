@@ -60,17 +60,21 @@ const bottomOf = (root: HTMLElement) =>
 /**
  * A warning that has just come up, or grown, under the bar may cover the control that brought it up
  * (AC-08): the page scrolls by just as much as brings the control clear, to where the browser puts
- * a control that gets focus. One that was scrolled off the screen before stays there.
+ * a control that gets focus. One that was scrolled off the screen before stays there, and so does
+ * one the warning does not reach, however close: it may be a header just pressed (AC-03, review I1).
  *
- * Asks the square itself whether the bar is there: its observer may report a little later.
+ * Asks the square itself whether the bar is there: its observer may report a little later. Until
+ * then the warning lies higher, so its end is worked out from the height the bar will have.
  */
-function bringFocusClear(root: HTMLElement, square: Element | null) {
+function bringFocusClear(root: HTMLElement, square: Element | null, warningHeight: number) {
   const control = focusedControl();
   if (!control || !square || square.getBoundingClientRect().bottom > 0) return;
   if (root.hasAttribute(WAITS) || getComputedStyle(root).display === 'none') return;
   const { top, bottom } = boxOf(control);
-  const clear = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  if (bottom > 0 && top < clear) window.scrollBy({ top: top - clear, behavior: 'instant' });
+  const page = getComputedStyle(document.documentElement);
+  const covered = parseFloat(page.getPropertyValue('--preview-bar-height')) + warningHeight;
+  const clear = parseFloat(page.scrollPaddingTop) || 0;
+  if (bottom > 0 && top < covered) window.scrollBy({ top: top - clear, behavior: 'instant' });
 }
 
 /**
@@ -194,8 +198,9 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
       return;
     }
     const observer = new ResizeObserver(([entry]) => {
-      setHeight(entry?.borderBoxSize?.[0]?.blockSize ?? slot.getBoundingClientRect().height);
-      if (rootRef.current) bringFocusClear(rootRef.current, target.current);
+      const height = entry?.borderBoxSize?.[0]?.blockSize ?? slot.getBoundingClientRect().height;
+      setHeight(height);
+      if (rootRef.current) bringFocusClear(rootRef.current, target.current, height);
     });
     observer.observe(slot);
     return () => {

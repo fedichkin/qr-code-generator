@@ -921,7 +921,7 @@
         "e2e/hex-draft-tap.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t42-ui-header-still-near-new-warning.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T43",

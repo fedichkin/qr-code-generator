@@ -9,8 +9,8 @@ files_hint: ["src/features/preview-bar/PreviewBar.tsx", "src/features/preview-ba
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T42 — Не зсувати елемент, якого нове попередження не закриває
@@ -65,8 +65,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: e2e для смуги 1–7px і unit-тест.
-- [ ] Код.
+- [x] RED: e2e для смуги 1–7px і unit-тест.
+- [x] Код.
 
 ## Edge cases
 
@@ -78,6 +78,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Заголовок на 1–7px нижче нового попередження зсувається не більше ніж на 1px на 360×640 і 390×844; закритий елемент і далі відкривається повністю.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Заголовок на 1–7px нижче нового попередження зсувається не більше ніж на 1px на 360×640 і 390×844; закритий елемент і далі відкривається повністю.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

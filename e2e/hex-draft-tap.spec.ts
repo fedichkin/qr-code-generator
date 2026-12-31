@@ -3,7 +3,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { accordionHeader, type AccordionName } from './support/accordion';
 import { download } from './support/download';
 import { showCurrent } from './support/dot-shape';
+import { barWarning, scrollSquareBottomTo } from './support/preview-bar';
 import {
+  applyHex,
   colorGroup,
   hexField,
   hexSlot,
@@ -101,6 +103,8 @@ for (const viewport of [
       await touch(page, header);
       await expect(header).not.toHaveAttribute('aria-expanded', expanded!);
       await expect(warningItems(page)).toHaveText([TEXT.moduleDarker]);
+      // The bar comes back only after the press, and with it may come a scroll (review I1).
+      await page.waitForTimeout(600);
       return Math.abs((await top()) - before);
     }
 
@@ -116,6 +120,22 @@ for (const viewport of [
     test('«Colors» stays, with the download actions on screen', async ({ page }) => {
       expect(await shift(page, 'Colors', viewport.height - 80)).toBeLessThanOrEqual(1);
     });
+
+    for (const below of [1, 4, 7]) {
+      test(`«Colors» stays ${below}px under where the warning comes up (review I1)`, async ({
+        page,
+      }) => {
+        // Where the warning will end: measured on the same color, applied and taken back.
+        await applyHex(page, 'Module color', RISKY);
+        await hexField(page, 'Module color').blur();
+        await scrollSquareBottomTo(page, -100);
+        await expect(barWarning(page)).toBeVisible();
+        const box = (await barWarning(page).boundingBox())!;
+        await applyHex(page, 'Module color', '#000000');
+        await expect(warningItems(page)).toHaveCount(0);
+        expect(await shift(page, 'Colors', box.y + box.height + below)).toBeLessThanOrEqual(1);
+      });
+    }
 
     test('«Colors» stays when the tap leaves focus in the field, as in Safari', async ({
       page,

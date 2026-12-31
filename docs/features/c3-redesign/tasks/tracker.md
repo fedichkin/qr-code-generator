@@ -49,7 +49,7 @@
 | T39 | Навчити перевірку прямих значень читати оголошення після вкладеного блоку й не чіпати !important та env() | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T40 | Звести ADR-0002, sad.md, screens.md і design-system.md до коду після третього рев'ю | ui | Fedichkin Denis | S | T35, T36, T37, T38, T39 | done | COMMIT |
 | T41 | Закріпити тестами, що сторінка не стрибає, поки смужка прев'ю чекає | tests | Fedichkin Denis | S | — | done | COMMIT |
-| T42 | Не зсувати елемент, якого нове попередження не закриває | ui | Fedichkin Denis | S | T41 | todo | — |
+| T42 | Не зсувати елемент, якого нове попередження не закриває | ui | Fedichkin Denis | S | T41 | done | COMMIT |
 | T43 | Не закривати торкнутий елемент і там, де дотик не дає фокуса (Safari) | ui | Fedichkin Denis | M | T42 | todo | — |
 | T44 | Не додавати запас висоти, коли сторінка коротша за екран | ui | Fedichkin Denis | S | — | todo | — |
 | T45 | Показати очікування смужки прев'ю в screens.md і Flow 5 та звести документи до коду після четвертого рев'ю | ui | Fedichkin Denis | S | T41, T42, T43, T44 | todo | — |
