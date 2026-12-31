@@ -9,8 +9,8 @@ files_hint: ["src/features/preview-bar/PreviewBar.test.tsx"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T46 — Закріпити тестами, що дотик до смужки, набір у полі й давніший дотик не зсувають сторінку
@@ -57,9 +57,9 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Розміри поля й кнопки смужки в тестах.
-- [ ] Тест на фокус після дотику.
-- [ ] Кожен із трьох мутантів валить свій тест.
+- [x] Розміри поля й кнопки смужки в тестах.
+- [x] Тест на фокус після дотику.
+- [x] Кожен із трьох мутантів валить свій тест.
 
 ## Edge cases
 
@@ -71,6 +71,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Без перевірки `TEXT_FIELD` у `controlInUse`, без `root.contains` у `down` і з дотиком, важливішим за фокус, падає свій unit-тест; з чинним кодом усі зелені.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Без перевірки `TEXT_FIELD` у `controlInUse`, без `root.contains` у `down` і з дотиком, важливішим за фокус, падає свій unit-тест; з чинним кодом усі зелені.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

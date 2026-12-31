@@ -1001,7 +1001,7 @@
         "src/features/preview-bar/PreviewBar.test.tsx"
       ],
       "file": "docs/features/c3-redesign/tasks/t46-tests-touch-and-focus-guards.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T47",

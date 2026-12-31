@@ -329,7 +329,11 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
       ['the next tap was beside the controls', () => fireEvent.pointerDown(document.body)],
       [
         'the next tap was on the bar',
-        () => fireEvent.pointerDown(document.querySelector('[data-preview-bar] button')!),
+        () => {
+          const button = document.querySelector('[data-preview-bar] button')!;
+          button.getBoundingClientRect = () => ({ top: 113, bottom: 157 }) as DOMRect;
+          fireEvent.pointerDown(button);
+        },
       ],
       ['the control has left the page', () => control.remove()],
     ])('moves nothing when %s', (_, then) => {
@@ -342,6 +346,7 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
     it('moves nothing while a text field has focus', () => {
       const field = document.createElement('input');
       field.type = 'text';
+      field.getBoundingClientRect = () => ({ top: 110, bottom: 154 }) as DOMRect;
       document.body.append(field);
       fireEvent.pointerDown(control);
       field.focus();
@@ -349,6 +354,18 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
       expect(scrollBy).not.toHaveBeenCalled();
       field.remove();
     });
+  });
+
+  it('brings out the control that has focus now, not the one touched before (review J3)', () => {
+    const touched = document.createElement('button');
+    touched.getBoundingClientRect = () => ({ top: 150, bottom: 194 }) as DOMRect;
+    document.body.append(touched);
+    fireEvent.pointerDown(touched);
+    touched.focus();
+    control.focus();
+    warningIs(87);
+    expect(scrollBy.mock.calls).toEqual([[{ top: -90, behavior: 'instant' }]]);
+    touched.remove();
   });
 
   it('counts a control covered by a single pixel', () => {
