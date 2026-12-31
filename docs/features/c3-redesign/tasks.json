@@ -1103,6 +1103,28 @@
       ],
       "file": "docs/features/c3-redesign/tasks/t51-docs-no-jump-while-hex-field-has-focus.md",
       "status": "done"
+    },
+    {
+      "id": "T52",
+      "title": "Назвати в документах виняток для самого поля hex після сьомого рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T51"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "sad §6, screens.md, ADR-0002, design-system.md і JSDoc `PreviewBar` називають виняток: над самим полем hex, з якого вийшли, смужка не чекає; ручна перевірка «+» на iPhone (sad §11 R6) каже закрити клавіатуру кнопкою «Done».",
+      "files_hint": [
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/design-system.md",
+        "src/features/preview-bar/PreviewBar.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t52-docs-hex-field-itself-exempt.md",
+      "status": "todo"
     }
   ]
 }
