@@ -9,8 +9,8 @@ files_hint: ["docs/features/c3-redesign/sad.md", "docs/features/c3-redesign/scre
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T52 — Назвати в документах виняток для самого поля hex після сьомого рев'ю
@@ -63,9 +63,9 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Виняток названо в чотирьох документах і JSDoc.
-- [ ] R6: клавіатуру закрити кнопкою «Done».
-- [ ] Посилання `file:line` на `PreviewBar.tsx` правильні.
+- [x] Виняток названо в чотирьох документах і JSDoc.
+- [x] R6: клавіатуру закрити кнопкою «Done».
+- [x] Посилання `file:line` на `PreviewBar.tsx` правильні.
 
 ## Edge cases
 
@@ -75,6 +75,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] sad §6, screens.md, ADR-0002, design-system.md і JSDoc `PreviewBar` називають виняток: над самим полем hex, з якого вийшли, смужка не чекає; ручна перевірка «+» на iPhone (sad §11 R6) каже закрити клавіатуру кнопкою «Done».
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] sad §6, screens.md, ADR-0002, design-system.md і JSDoc `PreviewBar` називають виняток: над самим полем hex, з якого вийшли, смужка не чекає; ручна перевірка «+» на iPhone (sad §11 R6) каже закрити клавіатуру кнопкою «Done».
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

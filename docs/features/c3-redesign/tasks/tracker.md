@@ -59,6 +59,6 @@
 | T49 | Закріпити тестами дотик до поля hex, набір у ньому й вихід із нього | tests | Fedichkin Denis | S | — | done | COMMIT |
 | T50 | Не зсувати сторінку, поки фокус у полі hex, і не закривати торкнутий елемент після виходу з нього | ui | Fedichkin Denis | M | T49 | done | COMMIT |
 | T51 | Звести документи до коду після шостого рев'ю | ui | Fedichkin Denis | S | T49, T50 | done | COMMIT |
-| T52 | Назвати в документах виняток для самого поля hex після сьомого рев'ю | ui | Fedichkin Denis | S | T51 | todo | — |
+| T52 | Назвати в документах виняток для самого поля hex після сьомого рев'ю | ui | Fedichkin Denis | S | T51 | done | COMMIT |
 
 **Total:** 52 tasks, up to ~40 person-days (S ≤ 0.5, M ≤ 1).

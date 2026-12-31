@@ -102,7 +102,8 @@ function bringClear(
  * action and the first readability risk. For touch only — everything in it is in the card as well,
  * so it is hidden from screen readers, stays out of the Tab order and announces nothing (AC-13).
  * Its CSS hides it from 48rem up, while a text field has focus, until the press that takes that
- * focus away has ended, and then for as long as it would cover the control pressed last.
+ * focus away has ended, and then for as long as it would cover the control pressed last, unless that
+ * is the very text field that lost the focus.
  */
 export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }: PreviewBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
