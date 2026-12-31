@@ -1060,7 +1060,7 @@
         "src/features/preview-bar/PreviewBar.test.tsx"
       ],
       "file": "docs/features/c3-redesign/tasks/t49-tests-hex-field-touch-and-typing.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T50",

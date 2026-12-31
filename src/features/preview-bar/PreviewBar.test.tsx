@@ -403,6 +403,49 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
       expect(scrollBy).not.toHaveBeenCalled();
       field.remove();
     });
+
+    describe('around a hex field (review K2)', () => {
+      let field: HTMLInputElement;
+      beforeEach(() => {
+        field = document.createElement('input');
+        field.type = 'text';
+        field.getBoundingClientRect = () => ({ top: 120, bottom: 164 }) as DOMRect;
+        document.body.append(field);
+      });
+      afterEach(() => field.remove());
+
+      function tapFieldAndType() {
+        fireEvent.pointerDown(field);
+        field.focus();
+        fireEvent.keyDown(field, { key: 'd' });
+      }
+
+      it('moves nothing while the visitor types in the field just tapped', () => {
+        tapFieldAndType();
+        warningIs(87);
+        expect(scrollBy).not.toHaveBeenCalled();
+      });
+
+      it('brings the tapped field out once it has lost focus', () => {
+        tapFieldAndType();
+        field.blur();
+        warningIs(87);
+        expect(scrollBy.mock.calls).toEqual([[{ top: -80, behavior: 'instant' }]]);
+      });
+
+      it('moves nothing when the visitor types on after tapping another control', () => {
+        vi.useFakeTimers();
+        field.focus();
+        fireEvent.pointerDown(control);
+        fireEvent.pointerUp(control);
+        fireEvent.click(control);
+        vi.runAllTimers();
+        fireEvent.keyDown(field, { key: 'd' });
+        warningIs(87);
+        vi.useRealTimers();
+        expect(scrollBy).not.toHaveBeenCalled();
+      });
+    });
   });
 
   it('brings out the control that has focus now, not the one touched before (review J3)', () => {

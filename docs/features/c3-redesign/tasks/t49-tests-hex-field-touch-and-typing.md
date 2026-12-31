@@ -9,8 +9,8 @@ files_hint: ["src/features/preview-bar/PreviewBar.test.tsx"]
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T49 — Закріпити тестами дотик до поля hex, набір у ньому й вихід із нього
@@ -57,8 +57,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Три тести.
-- [ ] Кожен із чотирьох мутантів валить хоча б один тест.
+- [x] Три тести.
+- [x] Кожен із чотирьох мутантів валить хоча б один тест.
 
 ## Edge cases
 
@@ -70,6 +70,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Без кожної з чотирьох умов T47 (K2) падає хоча б один unit-тест; з чинним кодом усі зелені.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Без кожної з чотирьох умов T47 (K2) падає хоча б один unit-тест; з чинним кодом усі зелені.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
