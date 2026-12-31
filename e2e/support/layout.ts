@@ -69,6 +69,14 @@ export async function tapsGiveNoFocus(page: Page) {
 }
 
 /**
+ * The other thing Safari may do: the tap gives no focus and leaves it in the text field (review J1).
+ * A stand-in as well.
+ */
+export async function tapsLeaveFocus(page: Page) {
+  await page.evaluate(() => addEventListener('mousedown', (event) => event.preventDefault(), true));
+}
+
+/**
  * Taps a control below the preview card: whatever the change does to the card above, the control
  * stays under the finger (c3-redesign ADR-0002) and wholly visible.
  */

@@ -1023,7 +1023,7 @@
         "e2e/preview-bar-a11y.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t47-ui-touched-control-while-field-keeps-focus.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T48",

@@ -9,8 +9,8 @@ files_hint: ["src/features/preview-bar/PreviewBar.tsx", "src/features/preview-ba
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T47 — Не закривати торкнутий елемент, коли фокус лишається в текстовому полі
@@ -65,8 +65,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: e2e на обидва дотики з імітацією без `blur`, unit-тести.
-- [ ] Код.
+- [x] RED: e2e на обидва дотики з імітацією без `blur`, unit-тести.
+- [x] Код.
 
 ## Edge cases
 
@@ -79,6 +79,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] З імітацією дотику, що лишає фокус у полі, на 360×640 і 390×844 торкнутий елемент видно повністю: заголовок «Colors» після `#dddddd` і зразок «Olive» з фокусом у «Text or link»; набір у полі сторінку не зсуває.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] З імітацією дотику, що лишає фокус у полі, на 360×640 і 390×844 торкнутий елемент видно повністю: заголовок «Colors» після `#dddddd` і зразок «Olive» з фокусом у «Text or link»; набір у полі сторінку не зсуває.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

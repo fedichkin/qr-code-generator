@@ -39,13 +39,16 @@ const CLICK_COMES_WITHIN_MS = 400;
 const WAITS = 'data-preview-bar-waits';
 
 const TEXT_FIELD = "input[type='text']";
+const TYPED_IN = `${TEXT_FIELD}, textarea`;
 
 /**
  * The control in use, if any: the one that has focus or, in Safari, where a tap gives a button or a
- * radio none, the one `touched` last (review I2). Over a text field the CSS hides the bar itself.
+ * radio none, the one `touched` last (review I2) — also when the tap has left the focus in a text
+ * field (review J1). Over a text field the CSS hides the bar itself.
  */
 function controlInUse(touched: Element | null): Element | null {
   const element = document.activeElement;
+  if (touched?.isConnected && touched !== element && element?.matches(TYPED_IN)) return touched;
   if (element?.matches(TEXT_FIELD)) return null;
   if (element?.matches(CONTROL)) return element;
   return touched?.isConnected ? touched : null;
@@ -102,7 +105,10 @@ function bringClear(
 export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }: PreviewBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const warningRef = useRef<HTMLDivElement>(null);
-  /** The control of the last press on the page, unless the touch became a scroll. */
+  /**
+   * The control of the last press on the page, unless the touch became a scroll, or focus has come to
+   * another control since, or the visitor has gone on typing.
+   */
   const touchedRef = useRef<Element | null>(null);
   const [shown, setShown] = useState(false);
   const hasWarning = warning !== null;
@@ -182,31 +188,44 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
       touchedRef.current = null;
       end();
     };
-    const focusMoved = () => {
+    // A text field that lost its focus only after the tap says nothing about the tapped control.
+    const focusLeft = (event: FocusEvent) => {
+      if (spared?.control === event.target) end();
+    };
+    const focusCame = (event: FocusEvent) => {
+      if (touchedRef.current !== event.target) touchedRef.current = null;
       if (spared) end();
+    };
+    const typed = (event: KeyboardEvent) => {
+      const field = event.target;
+      if (field instanceof Element && field.matches(TYPED_IN) && touchedRef.current !== field) {
+        touchedRef.current = null;
+      }
     };
     const options = { capture: true };
     document.addEventListener('pointerdown', down, options);
     document.addEventListener('pointerup', up, options);
     document.addEventListener('pointercancel', cancelled, options);
+    document.addEventListener('keydown', typed, options);
     // A context menu takes the click of its press, and a key may come after a press with no end.
     for (const type of ['click', 'contextmenu', 'keydown']) {
       document.addEventListener(type, settle, options);
     }
     // Focus that no control had before leaves none: only its arrival tells.
-    document.addEventListener('focusout', focusMoved, options);
-    document.addEventListener('focusin', focusMoved, options);
+    document.addEventListener('focusout', focusLeft, options);
+    document.addEventListener('focusin', focusCame, options);
     window.addEventListener('scroll', scrolled, { passive: true });
     return () => {
       end();
       document.removeEventListener('pointerdown', down, options);
       document.removeEventListener('pointerup', up, options);
       document.removeEventListener('pointercancel', cancelled, options);
+      document.removeEventListener('keydown', typed, options);
       for (const type of ['click', 'contextmenu', 'keydown']) {
         document.removeEventListener(type, settle, options);
       }
-      document.removeEventListener('focusout', focusMoved, options);
-      document.removeEventListener('focusin', focusMoved, options);
+      document.removeEventListener('focusout', focusLeft, options);
+      document.removeEventListener('focusin', focusCame, options);
       window.removeEventListener('scroll', scrolled);
     };
   }, []);

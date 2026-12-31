@@ -259,6 +259,21 @@ describe('PreviewBar: a focused control that the bar would cover (AC-08, review 
       other.remove();
     });
 
+    it('keeps the bar away from it when the field loses focus only later (review J1)', () => {
+      renderBar();
+      scrolledPast();
+      field.focus();
+      fireEvent.pointerDown(control);
+      fireEvent.pointerUp(control);
+      fireEvent.click(control);
+      vi.runAllTimers();
+      field.blur();
+      expect(waits()).toBe(true);
+      top = 20;
+      fireEvent.scroll(window);
+      expect(waits()).toBe(false);
+    });
+
     it('does not wait after a tap beside the controls', () => {
       tapWithoutFocus(document.body);
       expect(waits()).toBe(false);
@@ -341,6 +356,40 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
       then();
       warningIs(87);
       expect(scrollBy).not.toHaveBeenCalled();
+    });
+
+    describe('and the text field keeps it (review J1)', () => {
+      let content: HTMLTextAreaElement;
+      beforeEach(() => {
+        content = document.createElement('textarea');
+        content.getBoundingClientRect = () => ({ top: -300, bottom: -200 }) as DOMRect;
+        document.body.append(content);
+        content.focus();
+        fireEvent.pointerDown(control);
+      });
+      afterEach(() => content.remove());
+
+      it('brings the tapped control out', () => {
+        warningIs(87);
+        expect(scrollBy.mock.calls).toEqual([[{ top: -90, behavior: 'instant' }]]);
+      });
+
+      it('moves nothing once the visitor types in the field again', () => {
+        fireEvent.keyDown(content, { key: 'a' });
+        warningIs(87);
+        expect(scrollBy).not.toHaveBeenCalled();
+      });
+
+      it('moves nothing once focus has gone to another control', () => {
+        const other = document.createElement('button');
+        other.getBoundingClientRect = () => ({ top: 300, bottom: 344 }) as DOMRect;
+        document.body.append(other);
+        other.focus();
+        content.focus();
+        warningIs(87);
+        expect(scrollBy).not.toHaveBeenCalled();
+        other.remove();
+      });
     });
 
     it('moves nothing while a text field has focus', () => {

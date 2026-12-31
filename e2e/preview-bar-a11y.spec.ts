@@ -4,7 +4,7 @@ import { accordionHeader, openAccordion } from './support/accordion';
 import { MAX_CONTENT_BYTES } from './support/content';
 import { frameRadio } from './support/eyes';
 import { shapeRadio, showCurrent } from './support/dot-shape';
-import { expectWhollyVisible, tapsGiveNoFocus } from './support/layout';
+import { expectWhollyVisible, tapsGiveNoFocus, tapsLeaveFocus } from './support/layout';
 import { barThumbnail, barWarning, expectBar, scrollSquareBottomTo } from './support/preview-bar';
 import {
   announcementOf,
@@ -188,6 +188,24 @@ for (const viewport of [
       await expect(barWarning(page)).toBeVisible();
       await page.waitForTimeout(100);
       await expect(page.locator(':focus')).toHaveCount(0);
+      await expectWhollyVisible(olive, 'the tapped swatch');
+    });
+
+    test('does not cover the tapped swatch while «Text or link» keeps focus (review J1)', async ({
+      page,
+    }) => {
+      await firePicker(picker(page, 'Background color'), '#7f7f7f', 'change');
+      await tapsLeaveFocus(page);
+      const content = page.getByRole('textbox', { name: 'Text or link' });
+      await content.focus();
+      const olive = colorGroup(page, 'Module color').getByRole('radio', { name: /^Olive/ });
+      await putAt(olive, 110);
+      const box = (await olive.boundingBox())!;
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(olive).toBeChecked();
+      await expect(barWarning(page)).toBeVisible();
+      await page.waitForTimeout(100);
+      await expect(content).toBeFocused();
       await expectWhollyVisible(olive, 'the tapped swatch');
     });
 

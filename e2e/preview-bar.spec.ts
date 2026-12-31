@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { accordionHeader, openAccordion } from './support/accordion';
 import { download } from './support/download';
 import { shapeRadio, showCurrent } from './support/dot-shape';
-import { expectWhollyVisible, tapInPlace, tapsGiveNoFocus } from './support/layout';
+import { expectWhollyVisible, tapInPlace, tapsGiveNoFocus, tapsLeaveFocus } from './support/layout';
 import {
   bar,
   barPng,
@@ -290,6 +290,23 @@ test.describe('phone 360×640', () => {
       await page.waitForTimeout(600);
       await expect(page.locator(':focus')).toHaveCount(0);
       await expectWhollyVisible(swatch, 'the tapped swatch');
+      await page.mouse.wheel(0, -60);
+      await expect(barThumbnail(page)).toBeVisible();
+    });
+  }
+
+  for (const draft of [null, '#333333']) {
+    test(`a header tapped ${draft ? `after typing ${draft}` : 'from a hex field'} stays uncovered when the field keeps focus (AC-08, review J1)`, async ({
+      page,
+    }) => {
+      await tapsLeaveFocus(page);
+      const header = accordionHeader(page, 'Colors');
+      if (draft) await hexField(page, 'Background color').fill(draft);
+      await tapAt(page, header, draft ? 110 : 10);
+      await expect(header).toHaveAttribute('aria-expanded', 'false');
+      await page.waitForTimeout(600);
+      await expectWhollyVisible(header, 'the tapped header');
+      await expect(barThumbnail(page)).toBeHidden();
       await page.mouse.wheel(0, -60);
       await expect(barThumbnail(page)).toBeVisible();
     });
