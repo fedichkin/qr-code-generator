@@ -9,8 +9,8 @@ files_hint: ["src/app/scroll-anchor.ts", "src/app/scroll-anchor.test.ts", "src/a
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T44 — Не додавати запас висоти, коли сторінка коротша за екран
@@ -57,8 +57,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: unit-тести й e2e зі зміною розміру вікна.
-- [ ] Код.
+- [x] RED: unit-тести й e2e зі зміною розміру вікна.
+- [x] Код.
 
 ## Edge cases
 
@@ -70,6 +70,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Після вибору кольору на екрані, вищому за сторінку, і зменшення вікна сторінка не прокручується далі свого кінця.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Після вибору кольору на екрані, вищому за сторінку, і зменшення вікна сторінка не прокручується далі свого кінця.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

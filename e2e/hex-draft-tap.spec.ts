@@ -232,3 +232,23 @@ for (const { touch: isTouch, ...viewport } of [
     }
   });
 }
+
+/* A color picked on a screen higher than the page must not leave empty room under it (review I6). */
+for (const [name, high, low] of [
+  ['a tablet turned', { width: 1024, height: 1366 }, { width: 1366, height: 1024 }],
+  ['a window made lower', { width: 1920, height: 1200 }, { width: 1920, height: 960 }],
+] as const) {
+  test(`the page ends where it did after a color and ${name}`, async ({ page }) => {
+    await page.setViewportSize(low);
+    await page.goto('./');
+    await showCurrent(page, 'https://example.com');
+    const height = () => page.evaluate(() => document.querySelector('main')!.offsetHeight);
+    const own = await height();
+    await page.setViewportSize(high);
+    await colorGroup(page, 'Module color')
+      .getByRole('radio', { name: /^Burgundy/ })
+      .click();
+    await page.setViewportSize(low);
+    await expect.poll(height).toBe(own);
+  });
+}

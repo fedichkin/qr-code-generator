@@ -961,7 +961,7 @@
         "e2e/hex-draft-tap.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t44-ui-no-room-on-tall-screen.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T45",

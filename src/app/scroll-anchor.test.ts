@@ -133,6 +133,15 @@ describe('the room at the end of a page too short to hold the element (AC-03)', 
     expect(scrolled).toBe(700);
   });
 
+  it('is not needed on a screen higher than the page (review I6)', () => {
+    pageHeight = 500;
+    scrolled = 0;
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(0);
+    const { element } = anchorAt(100);
+    holdScrollAnchor(element)();
+    expect(parseFloat(room()) || 0).toBe(0);
+  });
+
   it('never grows back on the way down', () => {
     scrolled = 500;
     trimScrollRoom();

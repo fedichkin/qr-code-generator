@@ -1190,3 +1190,23 @@ describe('App scroll anchor of the warning (c3-redesign ADR-0002)', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 });
+
+describe('the room under the page when the window changes its size (review I6)', () => {
+  const room = () => document.documentElement.style.getPropertyValue('--scroll-anchor-room');
+
+  beforeEach(() => document.documentElement.style.setProperty('--scroll-anchor-room', '500px'));
+  afterEach(() => document.documentElement.style.removeProperty('--scroll-anchor-room'));
+
+  it('goes, as far as the page does not need it', () => {
+    render(<App />);
+    fireEvent(window, new Event('resize'));
+    expect(room()).toBe('0px');
+  });
+
+  it('stays while the on-screen keyboard may have taken the height', () => {
+    render(<App />);
+    screen.getByRole('textbox', { name: 'Text or link' }).focus();
+    fireEvent(window, new Event('resize'));
+    expect(room()).toBe('500px');
+  });
+});

@@ -9,8 +9,12 @@ const roomNow = () => parseFloat(document.documentElement.style.getPropertyValue
  */
 const screenHeight = () => Math.max(document.documentElement.clientHeight, window.innerHeight);
 
-/** How much lower than its own end the page must reach to be scrolled to `y`. */
+/**
+ * How much lower than its own end the page must reach to be scrolled to `y`. Its very top needs none,
+ * even on a screen higher than the page: that would only be empty room once the screen gets lower.
+ */
 function roomFor(y: number): number {
+  if (y <= 0) return 0;
   const page = document.querySelector('main');
   if (!page) return 0;
   const end = page.getBoundingClientRect().bottom + window.scrollY - roomNow();
@@ -24,7 +28,8 @@ function setRoom(px: number) {
 
 /**
  * Gives back the part of the room that is below the screen, so nothing visible changes: all of it
- * goes once the visitor has scrolled up to the page's own end. Call it whenever the page scrolls.
+ * goes once the visitor has scrolled up to the page's own end. Call it whenever the page scrolls or
+ * the screen changes its size.
  */
 export function trimScrollRoom() {
   if (roomNow() > 0) setRoom(Math.min(roomNow(), roomFor(window.scrollY)));

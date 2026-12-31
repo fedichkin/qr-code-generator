@@ -112,8 +112,16 @@ export function App() {
   });
 
   useEffect(() => {
+    // The on-screen keyboard takes some of the height too, but gives it back: the room stays for then.
+    const resized = () => {
+      if (!document.activeElement?.matches("input[type='text'], textarea")) trimScrollRoom();
+    };
     window.addEventListener('scroll', trimScrollRoom, { passive: true });
-    return () => window.removeEventListener('scroll', trimScrollRoom);
+    window.addEventListener('resize', resized);
+    return () => {
+      window.removeEventListener('scroll', trimScrollRoom);
+      window.removeEventListener('resize', resized);
+    };
   }, []);
 
   /**
