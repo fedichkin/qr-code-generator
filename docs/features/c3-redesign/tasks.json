@@ -885,6 +885,108 @@
       ],
       "file": "docs/features/c3-redesign/tasks/t40-docs-anchor-bar-and-phone-check.md",
       "status": "done"
+    },
+    {
+      "id": "T41",
+      "title": "Закріпити тестами, що сторінка не стрибає, поки смужка прев'ю чекає",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Без перевірки `WAITS` падають e2e й unit-тест, без перевірки `display: none` — unit-тест; з чинним кодом усі зелені.",
+      "files_hint": [
+        "e2e/preview-bar.spec.ts",
+        "src/features/preview-bar/PreviewBar.test.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t41-tests-bar-waits-and-new-warning.md",
+      "status": "todo"
+    },
+    {
+      "id": "T42",
+      "title": "Не зсувати елемент, якого нове попередження не закриває",
+      "layer": "ui",
+      "deps": [
+        "T41"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-08"
+      ],
+      "dod": "Заголовок на 1–7px нижче нового попередження зсувається не більше ніж на 1px на 360×640 і 390×844; закритий елемент і далі відкривається повністю.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/hex-draft-tap.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t42-ui-header-still-near-new-warning.md",
+      "status": "todo"
+    },
+    {
+      "id": "T43",
+      "title": "Не закривати торкнутий елемент і там, де дотик не дає фокуса (Safari)",
+      "layer": "ui",
+      "deps": [
+        "T42"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "З імітацією Safari на 360×640 і 390×844 торкнутий елемент видно повністю і після нового попередження, і після дотику з поля hex; з фокусом поведінка та сама, що й була.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/preview-bar.spec.ts",
+        "e2e/preview-bar-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t43-ui-touched-control-without-focus.md",
+      "status": "todo"
+    },
+    {
+      "id": "T44",
+      "title": "Не додавати запас висоти, коли сторінка коротша за екран",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "Після вибору кольору на екрані, вищому за сторінку, і зменшення вікна сторінка не прокручується далі свого кінця.",
+      "files_hint": [
+        "src/app/scroll-anchor.ts",
+        "src/app/scroll-anchor.test.ts",
+        "src/app/App.tsx",
+        "src/app/App.test.tsx",
+        "e2e/hex-draft-tap.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t44-ui-no-room-on-tall-screen.md",
+      "status": "todo"
+    },
+    {
+      "id": "T45",
+      "title": "Показати очікування смужки прев'ю в screens.md і Flow 5 та звести документи до коду після четвертого рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T41",
+        "T42",
+        "T43",
+        "T44"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Рядок стану, рядок переходу й діаграма Flow 5 показують, коли смужка повертається; ADR-0002 описує запас і умову прокрутки; у ручних перевірках є два дотики в Safari на iOS.",
+      "files_hint": [
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t45-docs-bar-waits-and-touch.md",
+      "status": "todo"
     }
   ]
 }
