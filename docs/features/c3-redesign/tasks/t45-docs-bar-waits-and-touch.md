@@ -9,8 +9,8 @@ files_hint: ["docs/features/c3-redesign/adr/0002-place-warning-below-download-ac
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T45 — Показати очікування смужки прев'ю в screens.md і Flow 5 та звести документи до коду після четвертого рев'ю
@@ -71,11 +71,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] `screens.md`, `sad.md`, ADR-0002 і `design-system.md` звірено з кодом T41–T44.
-- [ ] Дотики в Safari на iOS додано до ручних перевірок.
+- [x] `screens.md`, `sad.md`, ADR-0002 і `design-system.md` звірено з кодом T41–T44.
+- [x] Дотики в Safari на iOS додано до ручних перевірок.
 
 ## Definition of Done
 
-- [ ] Рядок стану, рядок переходу й діаграма Flow 5 показують, коли смужка повертається; ADR-0002 описує запас і умову прокрутки; у ручних перевірках є два дотики в Safari на iOS.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Рядок стану, рядок переходу й діаграма Flow 5 показують, коли смужка повертається; ADR-0002 описує запас і умову прокрутки; у ручних перевірках є два дотики в Safari на iOS.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
