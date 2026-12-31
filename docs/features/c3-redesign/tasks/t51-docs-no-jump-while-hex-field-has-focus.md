@@ -9,8 +9,8 @@ files_hint: ["docs/features/c3-redesign/sad.md", "docs/features/c3-redesign/scre
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T51 — Звести документи до коду після шостого рев'ю
@@ -63,8 +63,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] R6 з дотиком до «+».
-- [ ] Решта документів збігається з кодом.
+- [x] R6 з дотиком до «+».
+- [x] Решта документів збігається з кодом.
 
 ## Edge cases
 
@@ -74,6 +74,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Документи описують, що поки фокус у полі hex, сторінка не прокручується, а після виходу з нього смужка чекає над торкнутим елементом; у ручних перевірках iPhone (sad §11 R6) є дотик до «+».
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Документи описують, що поки фокус у полі hex, сторінка не прокручується, а після виходу з нього смужка чекає над торкнутим елементом; у ручних перевірках iPhone (sad §11 R6) є дотик до «+».
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
