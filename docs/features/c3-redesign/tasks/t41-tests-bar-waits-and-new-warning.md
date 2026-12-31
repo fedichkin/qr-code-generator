@@ -9,8 +9,8 @@ files_hint: ["e2e/preview-bar.spec.ts", "src/features/preview-bar/PreviewBar.tes
 owner: "Fedichkin Denis"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T41 — Закріпити тестами, що сторінка не стрибає, поки смужка прев'ю чекає
@@ -63,8 +63,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] e2e на дотик до «Olive» і unit-тести на обидві умови рядка.
-- [ ] Без рядка кожен із них червоний, з ним — зелений.
+- [x] e2e на дотик до «Olive» і unit-тести на обидві умови рядка.
+- [x] Без рядка кожен із них червоний, з ним — зелений.
 
 ## Edge cases
 
@@ -75,6 +75,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Без перевірки `WAITS` падають e2e й unit-тест, без перевірки `display: none` — unit-тест; з чинним кодом усі зелені.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] Без перевірки `WAITS` падають e2e й unit-тест, без перевірки `display: none` — unit-тест; з чинним кодом усі зелені.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

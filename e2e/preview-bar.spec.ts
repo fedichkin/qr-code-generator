@@ -224,9 +224,9 @@ test.describe('phone 360×640', () => {
   }
 
   /** The control just tapped has focus, has not moved and is not covered, long after the tap. */
-  async function expectStillUncovered(page: Page, control: Locator) {
+  async function expectStillUncovered(page: Page, control: Locator, tappedAt?: number) {
     const top = () => control.evaluate((el) => el.getBoundingClientRect().top);
-    const before = await top();
+    const before = tappedAt ?? (await top());
     await page.waitForTimeout(600);
     await expect(control).toBeFocused();
     await expectWhollyVisible(control, 'the tapped control');
@@ -234,8 +234,8 @@ test.describe('phone 360×640', () => {
   }
 
   /** … and the bar comes back with the visitor's next scroll (AC-05, owner's decision on H2). */
-  async function expectUncoveredUntilScroll(page: Page, control: Locator) {
-    await expectStillUncovered(page, control);
+  async function expectUncoveredUntilScroll(page: Page, control: Locator, tappedAt?: number) {
+    await expectStillUncovered(page, control, tappedAt);
     await expect(barThumbnail(page)).toBeHidden();
     // Up: a page that a closed panel made shorter is at its end.
     await page.mouse.wheel(0, -60);
@@ -256,6 +256,18 @@ test.describe('phone 360×640', () => {
     expect(middle, 'the warning would cover the swatch').toBeLessThan(warning.y + warning.height);
     await expect(swatch).toBeChecked();
     await expectUncoveredUntilScroll(page, swatch);
+  });
+
+  test('a swatch whose tap brings the warning up stays where it was tapped (AC-08, review I5)', async ({
+    page,
+  }) => {
+    await pick(page, 'Background color', '#7f7f7f');
+    await expect(warningItems(page)).toHaveCount(0);
+    const swatch = colorGroup(page, 'Module color').getByRole('radio', { name: /^Olive/ });
+    await tapAt(page, swatch, 60);
+    await expect(swatch).toBeChecked();
+    await expect(warningItems(page)).toHaveCount(1);
+    await expectUncoveredUntilScroll(page, swatch, 60);
   });
 
   test('a header where the bar is about to come back takes the tap (AC-08, review G4)', async ({

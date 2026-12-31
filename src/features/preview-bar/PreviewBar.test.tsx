@@ -283,6 +283,25 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
+  it('moves nothing while the bar waits: it covers nothing then (review I5)', () => {
+    const field = document.createElement('input');
+    field.type = 'text';
+    document.body.append(field);
+    field.focus();
+    fireEvent.pointerDown(control);
+    control.focus();
+    warningIs(87);
+    expect(scrollBy).not.toHaveBeenCalled();
+    field.remove();
+  });
+
+  it('moves nothing on a wide screen, where the CSS shows no bar (review I5)', () => {
+    control.focus();
+    document.querySelector<HTMLElement>('[data-preview-bar]')!.style.display = 'none';
+    warningIs(87);
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
   it('moves nothing when only the card has focus, as after a tap on the bar', () => {
     const card = document.createElement('section');
     card.tabIndex = -1;

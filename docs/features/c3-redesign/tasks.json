@@ -901,7 +901,7 @@
         "src/features/preview-bar/PreviewBar.test.tsx"
       ],
       "file": "docs/features/c3-redesign/tasks/t41-tests-bar-waits-and-new-warning.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T42",
