@@ -1046,6 +1046,63 @@
       ],
       "file": "docs/features/c3-redesign/tasks/t48-docs-touch-while-field-keeps-focus.md",
       "status": "done"
+    },
+    {
+      "id": "T49",
+      "title": "Закріпити тестами дотик до поля hex, набір у ньому й вихід із нього",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Без кожної з чотирьох умов T47 (K2) падає хоча б один unit-тест; з чинним кодом усі зелені.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.test.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t49-tests-hex-field-touch-and-typing.md",
+      "status": "todo"
+    },
+    {
+      "id": "T50",
+      "title": "Не зсувати сторінку, поки фокус у полі hex, і не закривати торкнутий елемент після виходу з нього",
+      "layer": "ui",
+      "deps": [
+        "T49"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "З імітацією дотику, що лишає фокус у полі hex, на 360×640 і 390×844 вибір `#dddddd` через «+» зсуває «+» не більше ніж на 1px, а після виходу з поля «+» видно повністю; смужка повертається після прокрутки.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/preview-bar-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t50-ui-no-jump-while-hex-field-has-focus.md",
+      "status": "todo"
+    },
+    {
+      "id": "T51",
+      "title": "Звести документи до коду після шостого рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T49",
+        "T50"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Документи описують, що поки фокус у полі hex, сторінка не прокручується, а після виходу з нього смужка чекає над торкнутим елементом; у ручних перевірках iPhone (sad §11 R6) є дотик до «+».",
+      "files_hint": [
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t51-docs-no-jump-while-hex-field-has-focus.md",
+      "status": "todo"
     }
   ]
 }
