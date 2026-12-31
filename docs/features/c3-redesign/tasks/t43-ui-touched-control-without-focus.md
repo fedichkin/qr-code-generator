@@ -9,8 +9,8 @@ files_hint: ["src/features/preview-bar/PreviewBar.tsx", "src/features/preview-ba
 owner: "Fedichkin Denis"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T43 — Не закривати торкнутий елемент і там, де дотик не дає фокуса (Safari)
@@ -65,8 +65,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] RED: e2e H2 і H3 з імітацією Safari, unit-тести.
-- [ ] Код.
+- [x] RED: e2e H2 і H3 з імітацією Safari, unit-тести.
+- [x] Код.
 
 ## Edge cases
 
@@ -79,6 +79,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] З імітацією Safari на 360×640 і 390×844 торкнутий елемент видно повністю і після нового попередження, і після дотику з поля hex; з фокусом поведінка та сама, що й була.
-- [ ] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті
+- [x] З імітацією Safari на 360×640 і 390×844 торкнутий елемент видно повністю і після нового попередження, і після дотику з поля hex; з фокусом поведінка та сама, що й була.
+- [x] Ворота «без регресій» (spec §1): жодної поведінкової перевірки v1 не послаблено
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm format:check` чисті

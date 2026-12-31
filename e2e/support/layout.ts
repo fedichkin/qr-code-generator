@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { expect, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /*
  * c3-redesign: layout checks shared by the phone tests. A radio is measured by its visible card
@@ -49,6 +49,23 @@ export async function expectWhollyVisible(control: Locator, name: string) {
   expect(seen.below, `${name}: bottom`).toBeLessThanOrEqual(SUBPIXEL);
   expect(seen.beyond, `${name}: right`).toBeLessThanOrEqual(SUBPIXEL);
   expect(seen.covered, `${name} at y ${seen.y}: covered`).toBe(false);
+}
+
+/**
+ * As in Safari, where a tap on a button or a radio gives it no focus, but still takes the focus of a
+ * text field (c3-redesign review I2). Only a stand-in: the real browser is checked by hand.
+ */
+export async function tapsGiveNoFocus(page: Page) {
+  await page.evaluate(() =>
+    addEventListener(
+      'mousedown',
+      (event) => {
+        event.preventDefault();
+        (document.activeElement as HTMLElement | null)?.blur();
+      },
+      true,
+    ),
+  );
 }
 
 /**

@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { accordionHeader, openAccordion } from './support/accordion';
 import { download } from './support/download';
 import { shapeRadio, showCurrent } from './support/dot-shape';
-import { expectWhollyVisible, tapInPlace } from './support/layout';
+import { expectWhollyVisible, tapInPlace, tapsGiveNoFocus } from './support/layout';
 import {
   bar,
   barPng,
@@ -278,6 +278,22 @@ test.describe('phone 360×640', () => {
     await expect(header).toHaveAttribute('aria-expanded', 'false');
     await expectUncoveredUntilScroll(page, header);
   });
+
+  for (const y of [15, 50]) {
+    test(`a swatch tapped at ${y}px stays uncovered without focus, as in Safari (AC-08, review I2)`, async ({
+      page,
+    }) => {
+      await tapsGiveNoFocus(page);
+      const swatch = colorGroup(page, 'Module color').getByRole('radio', { name: /^Plum/ });
+      await tapAt(page, swatch, y);
+      await expect(swatch).toBeChecked();
+      await page.waitForTimeout(600);
+      await expect(page.locator(':focus')).toHaveCount(0);
+      await expectWhollyVisible(swatch, 'the tapped swatch');
+      await page.mouse.wheel(0, -60);
+      await expect(barThumbnail(page)).toBeVisible();
+    });
+  }
 
   test('the bar comes back once focus leaves a control it would cover (AC-08, review H2)', async ({
     page,

@@ -942,7 +942,7 @@
         "e2e/preview-bar-a11y.spec.ts"
       ],
       "file": "docs/features/c3-redesign/tasks/t43-ui-touched-control-without-focus.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T44",

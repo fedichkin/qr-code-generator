@@ -230,6 +230,41 @@ describe('PreviewBar: a focused control that the bar would cover (AC-08, review 
     expect(waits()).toBe(true);
   });
 
+  describe('when a tap gives no focus, as in Safari (review I2)', () => {
+    function tapWithoutFocus(what: Element) {
+      renderBar();
+      scrolledPast();
+      field.focus();
+      fireEvent.pointerDown(what);
+      fireEvent.pointerUp(what);
+      field.blur();
+      fireEvent.click(what);
+      vi.runAllTimers();
+    }
+
+    it('keeps the bar away from the tapped control until the visitor scrolls', () => {
+      tapWithoutFocus(control);
+      expect(waits()).toBe(true);
+      top = 20;
+      fireEvent.scroll(window);
+      expect(waits()).toBe(false);
+    });
+
+    it('brings the bar back when another control gets focus', () => {
+      tapWithoutFocus(control);
+      const other = document.createElement('button');
+      document.body.append(other);
+      other.focus();
+      expect(waits()).toBe(false);
+      other.remove();
+    });
+
+    it('does not wait after a tap beside the controls', () => {
+      tapWithoutFocus(document.body);
+      expect(waits()).toBe(false);
+    });
+  });
+
   it('brings the bar back at once over a control that lies below it', () => {
     top = 105;
     tapFromField();
@@ -270,6 +305,50 @@ describe('PreviewBar: a warning that comes up over the focused control (AC-08, r
     control.focus();
     warningIs(87);
     expect(scrollBy.mock.calls).toEqual([[{ top: -90, behavior: 'instant' }]]);
+  });
+
+  describe('when a tap gives no focus, as in Safari (review I2)', () => {
+    it('brings the tapped control out, a radio by its label too', () => {
+      fireEvent.pointerDown(control);
+      warningIs(87);
+      expect(scrollBy.mock.calls).toEqual([[{ top: -90, behavior: 'instant' }]]);
+
+      scrollBy.mockClear();
+      const label = document.createElement('label');
+      label.innerHTML = '<span>Olive</span><input type="radio" />';
+      document.body.append(label);
+      label.getBoundingClientRect = () => ({ top: 120, bottom: 164 }) as DOMRect;
+      fireEvent.pointerDown(label.querySelector('span')!);
+      warningIs(87);
+      expect(scrollBy.mock.calls).toEqual([[{ top: -80, behavior: 'instant' }]]);
+      label.remove();
+    });
+
+    it.each([
+      ['the touch became a scroll', () => fireEvent.pointerCancel(control)],
+      ['the next tap was beside the controls', () => fireEvent.pointerDown(document.body)],
+      [
+        'the next tap was on the bar',
+        () => fireEvent.pointerDown(document.querySelector('[data-preview-bar] button')!),
+      ],
+      ['the control has left the page', () => control.remove()],
+    ])('moves nothing when %s', (_, then) => {
+      fireEvent.pointerDown(control);
+      then();
+      warningIs(87);
+      expect(scrollBy).not.toHaveBeenCalled();
+    });
+
+    it('moves nothing while a text field has focus', () => {
+      const field = document.createElement('input');
+      field.type = 'text';
+      document.body.append(field);
+      fireEvent.pointerDown(control);
+      field.focus();
+      warningIs(87);
+      expect(scrollBy).not.toHaveBeenCalled();
+      field.remove();
+    });
   });
 
   it('counts a control covered by a single pixel', () => {

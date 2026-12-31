@@ -40,10 +40,21 @@ const WAITS = 'data-preview-bar-waits';
 
 const TEXT_FIELD = "input[type='text']";
 
-/** The control that has focus, if any; over a text field the CSS hides the bar itself. */
-function focusedControl(): Element | null {
+/**
+ * The control in use, if any: the one that has focus or, in Safari, where a tap gives a button or a
+ * radio none, the one `touched` last (review I2). Over a text field the CSS hides the bar itself.
+ */
+function controlInUse(touched: Element | null): Element | null {
   const element = document.activeElement;
-  return element?.matches(CONTROL) && !element.matches(TEXT_FIELD) ? element : null;
+  if (element?.matches(TEXT_FIELD)) return null;
+  if (element?.matches(CONTROL)) return element;
+  return touched?.isConnected ? touched : null;
+}
+
+/** The control a press at `target` acts on; a label stands for its own. */
+function controlAt(target: EventTarget | null): Element | null {
+  const element = target instanceof Element ? target.closest(`${CONTROL}, label`) : null;
+  return element instanceof HTMLLabelElement ? element.control : element;
 }
 
 /** What is seen of a control: a radio lies in its label or beside it. */
@@ -66,8 +77,12 @@ const bottomOf = (root: HTMLElement) =>
  * Asks the square itself whether the bar is there: its observer may report a little later. Until
  * then the warning lies higher, so its end is worked out from the height the bar will have.
  */
-function bringFocusClear(root: HTMLElement, square: Element | null, warningHeight: number) {
-  const control = focusedControl();
+function bringClear(
+  root: HTMLElement,
+  square: Element | null,
+  control: Element | null,
+  warningHeight: number,
+) {
   if (!control || !square || square.getBoundingClientRect().bottom > 0) return;
   if (root.hasAttribute(WAITS) || getComputedStyle(root).display === 'none') return;
   const { top, bottom } = boxOf(control);
@@ -82,11 +97,13 @@ function bringFocusClear(root: HTMLElement, square: Element | null, warningHeigh
  * action and the first readability risk. For touch only — everything in it is in the card as well,
  * so it is hidden from screen readers, stays out of the Tab order and announces nothing (AC-13).
  * Its CSS hides it from 48rem up, while a text field has focus, until the press that takes that
- * focus away has ended, and then for as long as it would cover the control that press focused.
+ * focus away has ended, and then for as long as it would cover the control that press was on.
  */
 export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }: PreviewBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const warningRef = useRef<HTMLDivElement>(null);
+  /** The control of the last press on the page, unless the touch became a scroll. */
+  const touchedRef = useRef<Element | null>(null);
   const [shown, setShown] = useState(false);
   const hasWarning = warning !== null;
 
@@ -115,7 +132,7 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
 
   // A press outside a text field takes its focus on `mousedown`: a bar that came back at once would
   // get the rest of the press, and the control under the finger no click (AC-08). Nor does it come
-  // back over the control that has the focus now: it waits until the visitor scrolls or moves the
+  // back over the control that is in use now: it waits until the visitor scrolls or moves the
   // focus (AC-05). The attribute is set and removed on the element itself, so the CSS follows
   // within the same event.
   useEffect(() => {
@@ -123,7 +140,7 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
     if (!root) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let frame = 0;
-    /** The focused control the bar would cover, and where it was: set once the press has ended. */
+    /** The control in use that the bar would cover, and where it was: set once the press has ended. */
     let spared: { readonly control: Element; readonly top: number } | null = null;
     const waiting = () => root.hasAttribute(WAITS);
     const forget = () => {
@@ -135,7 +152,8 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
       forget();
       root.removeAttribute(WAITS);
     };
-    const down = () => {
+    const down = (event: PointerEvent) => {
+      touchedRef.current = root.contains(event.target as Node) ? null : controlAt(event.target);
       const again = waiting();
       forget();
       if (again || document.activeElement?.matches(TEXT_FIELD)) root.setAttribute(WAITS, '');
@@ -144,9 +162,9 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
     const settle = () => {
       if (!waiting()) return;
       forget();
-      if (!focusedControl()) return end();
+      if (!controlInUse(touchedRef.current)) return end();
       frame = requestAnimationFrame(() => {
-        const control = focusedControl();
+        const control = controlInUse(touchedRef.current);
         const top = control ? topOf(control) : Infinity;
         if (control && top < bottomOf(root)) spared = { control, top };
         else end();
@@ -160,28 +178,35 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
     const scrolled = () => {
       if (spared && Math.abs(topOf(spared.control) - spared.top) > 1) end();
     };
-    const blurred = () => {
+    const cancelled = () => {
+      touchedRef.current = null;
+      end();
+    };
+    const focusMoved = () => {
       if (spared) end();
     };
     const options = { capture: true };
     document.addEventListener('pointerdown', down, options);
     document.addEventListener('pointerup', up, options);
-    document.addEventListener('pointercancel', end, options);
+    document.addEventListener('pointercancel', cancelled, options);
     // A context menu takes the click of its press, and a key may come after a press with no end.
     for (const type of ['click', 'contextmenu', 'keydown']) {
       document.addEventListener(type, settle, options);
     }
-    document.addEventListener('focusout', blurred, options);
+    // Focus that no control had before leaves none: only its arrival tells.
+    document.addEventListener('focusout', focusMoved, options);
+    document.addEventListener('focusin', focusMoved, options);
     window.addEventListener('scroll', scrolled, { passive: true });
     return () => {
       end();
       document.removeEventListener('pointerdown', down, options);
       document.removeEventListener('pointerup', up, options);
-      document.removeEventListener('pointercancel', end, options);
+      document.removeEventListener('pointercancel', cancelled, options);
       for (const type of ['click', 'contextmenu', 'keydown']) {
         document.removeEventListener(type, settle, options);
       }
-      document.removeEventListener('focusout', blurred, options);
+      document.removeEventListener('focusout', focusMoved, options);
+      document.removeEventListener('focusin', focusMoved, options);
       window.removeEventListener('scroll', scrolled);
     };
   }, []);
@@ -200,7 +225,10 @@ export function PreviewBar({ target, thumbnail, action, warning, onShowPreview }
     const observer = new ResizeObserver(([entry]) => {
       const height = entry?.borderBoxSize?.[0]?.blockSize ?? slot.getBoundingClientRect().height;
       setHeight(height);
-      if (rootRef.current) bringFocusClear(rootRef.current, target.current, height);
+      if (rootRef.current) {
+        const control = controlInUse(touchedRef.current);
+        bringClear(rootRef.current, target.current, control, height);
+      }
     });
     observer.observe(slot);
     return () => {
