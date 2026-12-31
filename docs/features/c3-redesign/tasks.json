@@ -987,6 +987,65 @@
       ],
       "file": "docs/features/c3-redesign/tasks/t45-docs-bar-waits-and-touch.md",
       "status": "done"
+    },
+    {
+      "id": "T46",
+      "title": "Закріпити тестами, що дотик до смужки, набір у полі й давніший дотик не зсувають сторінку",
+      "layer": "tests",
+      "deps": [],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "Без перевірки `TEXT_FIELD` у `controlInUse`, без `root.contains` у `down` і з дотиком, важливішим за фокус, падає свій unit-тест; з чинним кодом усі зелені.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.test.tsx"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t46-tests-touch-and-focus-guards.md",
+      "status": "todo"
+    },
+    {
+      "id": "T47",
+      "title": "Не закривати торкнутий елемент, коли фокус лишається в текстовому полі",
+      "layer": "ui",
+      "deps": [
+        "T46"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "З імітацією дотику, що лишає фокус у полі, на 360×640 і 390×844 торкнутий елемент видно повністю: заголовок «Colors» після `#dddddd` і зразок «Olive» з фокусом у «Text or link»; набір у полі сторінку не зсуває.",
+      "files_hint": [
+        "src/features/preview-bar/PreviewBar.tsx",
+        "src/features/preview-bar/PreviewBar.test.tsx",
+        "e2e/support/layout.ts",
+        "e2e/preview-bar.spec.ts",
+        "e2e/preview-bar-a11y.spec.ts"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t47-ui-touched-control-while-field-keeps-focus.md",
+      "status": "todo"
+    },
+    {
+      "id": "T48",
+      "title": "Звести документи до коду після п'ятого рев'ю",
+      "layer": "ui",
+      "deps": [
+        "T46",
+        "T47"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08"
+      ],
+      "dod": "Документи описують торкнутий елемент, коли фокус лишився в полі; у ручних перевірках iPhone (sad §11 R6) є обидва дотики J1.",
+      "files_hint": [
+        "docs/features/c3-redesign/sad.md",
+        "docs/features/c3-redesign/screens.md",
+        "docs/features/c3-redesign/adr/0002-place-warning-below-download-actions-and-hold-scroll-anchor.md",
+        "docs/design-system.md"
+      ],
+      "file": "docs/features/c3-redesign/tasks/t48-docs-touch-while-field-keeps-focus.md",
+      "status": "todo"
     }
   ]
 }
